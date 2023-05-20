@@ -4,6 +4,7 @@ import {
 	AiOutlineLogout,
 } from 'react-icons/ai'
 import { Link, useLocation } from 'react-router-dom'
+
 function Navbar() {
 	const inactiveLink =
 		'flex gap-1 p-2 text-gray-300 transition-colors duration-300 ease-in-out'
@@ -38,6 +39,14 @@ function Navbar() {
 								}
 							>
 								Shifts
+							</Link>
+							<Link
+								to="/company"
+								className={
+									pathname.includes('/company') ? activeLink : inactiveLink
+								}
+							>
+								Company
 							</Link>
 							<Link
 								to="/leave"
