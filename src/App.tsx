@@ -1,26 +1,28 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
-
+import './App.css'
+import Navbar from './components/Navbar/Navbar'
+import { Route, Routes } from 'react-router-dom'
+import Dashboard from './components/Dashboard/Dashboard'
+import Shifts from './components/Shifts/Shifts'
+import Leave from './components/Leave/Leave'
+import Attendance from './components/Attendance/Attendance'
+import Availability from './components/Availability/Availability'
+import Chat from './components/Chat/Chat'
+import Setting from './components/Setting/Setting'
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <Navbar />
+      <Routes>
+        <Route path="/dashboard" element={<Dashboard />}></Route>
+        <Route path="/shifts" element={<Shifts />}></Route>
+        <Route path="/leave" element={<Leave />}></Route>
+        <Route path="/attendance" element={<Attendance />}></Route>
+        <Route path="/availability" element={<Availability />}></Route>
+        <Route path="/chat" element={<Chat />}></Route>
+        <Route path="/setting" element={<Setting />}></Route>
+      </Routes>
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
