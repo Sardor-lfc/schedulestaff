@@ -4,7 +4,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import DeleteIcon from '@mui/icons-material/Delete'
 import SaveIcon from '@mui/icons-material/Save'
 import FilterTiltShiftIcon from '@mui/icons-material/FilterTiltShift'
-const labelsClasses = ['indigo', 'gray', 'green', 'blue', 'red', 'purple']
+//const labelsClasses = ['indigo', 'gray', 'green', 'blue', 'red', 'purple']
 
 export default function EventModal() {
   const {
@@ -19,23 +19,16 @@ export default function EventModal() {
   const [timeEnd, settimeEnd] = useState(
     selectedEvent ? selectedEvent.timeEnd : '',
   )
-  const [description, setDescription] = useState(
-    selectedEvent ? selectedEvent.description : '',
-  )
-  const [selectedLabel, setSelectedLabel] = useState(
-    selectedEvent
-      ? labelsClasses.find((lbl) => lbl === selectedEvent.label)
-      : labelsClasses[0],
-  )
+  const [email, setEmail] = useState(selectedEvent ? selectedEvent.email : '')
 
   function handleSubmit(e) {
     e.preventDefault()
     const calendarEvent = {
       title,
       time,
+      email,
       timeEnd,
-      description,
-      label: selectedLabel,
+
       day: daySelected.valueOf(),
       id: selectedEvent ? selectedEvent.id : Date.now(),
     }
@@ -85,10 +78,10 @@ export default function EventModal() {
             <input
               type="text"
               name="title"
-              placeholder="Add title"
+              placeholder="e.g. John - Supervisor"
               value={title}
               required
-              className="pt-3 border-0 text-gray-600 text-xl font-semibold pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
+              className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
               onChange={(e) => setTitle(e.target.value)}
             />
             <div>
@@ -98,44 +91,27 @@ export default function EventModal() {
                 placeholder="Add hours"
                 value={time}
                 required
-                className="pt-3 border-0 text-gray-600 text-xl font-semibold pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
+                className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
                 onChange={(e) => setTime(e.target.value)}
               />
               <input
                 type="time"
                 name="timeEnd"
-                placeholder="Add hours"
+                placeholder="Add End hours"
                 value={timeEnd}
                 required
-                className="pt-3 border-0 text-gray-600 text-xl font-semibold pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
+                className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
                 onChange={(e) => settimeEnd(e.target.value)}
               />
-            </div>
-
-            <input
-              type="text"
-              name="description"
-              placeholder="Add a description"
-              value={description}
-              required
-              className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
-              onChange={(e) => setDescription(e.target.value)}
-            />
-
-            <div className="flex gap-x-2">
-              {labelsClasses.map((lblClass, i) => (
-                <span
-                  key={i}
-                  onClick={() => setSelectedLabel(lblClass)}
-                  className={`bg-${lblClass}-500 w-6 h-6 rounded-full flex items-center justify-center cursor-pointer`}
-                >
-                  {selectedLabel === lblClass && (
-                    <span className="material-icons-outlined text-white text-sm">
-                      check
-                    </span>
-                  )}
-                </span>
-              ))}
+              <input
+                type="email"
+                name="email"
+                placeholder="Add Email Address"
+                value={email}
+                required
+                className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
+                onChange={(e) => setEmail(e.target.value)}
+              />
             </div>
           </div>
         </div>
