@@ -15,6 +15,10 @@ export default function EventModal() {
   } = useContext(GlobalContext)
 
   const [title, setTitle] = useState(selectedEvent ? selectedEvent.title : '')
+  const [time, setTime] = useState(selectedEvent ? selectedEvent.time : '')
+  const [timeEnd, settimeEnd] = useState(
+    selectedEvent ? selectedEvent.timeEnd : '',
+  )
   const [description, setDescription] = useState(
     selectedEvent ? selectedEvent.description : '',
   )
@@ -28,6 +32,8 @@ export default function EventModal() {
     e.preventDefault()
     const calendarEvent = {
       title,
+      time,
+      timeEnd,
       description,
       label: selectedLabel,
       day: daySelected.valueOf(),
@@ -72,7 +78,10 @@ export default function EventModal() {
         </header>
         <div className="p-3">
           <div className="grid grid-cols-1/5 items-end gap-y-7">
-            <div></div>
+            <div>
+              {' '}
+              <p>{daySelected.format('dddd, MMMM DD')}</p>
+            </div>
             <input
               type="text"
               name="title"
@@ -82,13 +91,27 @@ export default function EventModal() {
               className="pt-3 border-0 text-gray-600 text-xl font-semibold pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
               onChange={(e) => setTitle(e.target.value)}
             />
-            <span className="material-icons-outlined text-gray-400">
-              schedule
-            </span>
-            <p>{daySelected.format('dddd, MMMM DD')}</p>
-            <span className="material-icons-outlined text-gray-400">
-              segment
-            </span>
+            <div>
+              <input
+                type="time"
+                name="time"
+                placeholder="Add hours"
+                value={time}
+                required
+                className="pt-3 border-0 text-gray-600 text-xl font-semibold pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
+                onChange={(e) => setTime(e.target.value)}
+              />
+              <input
+                type="time"
+                name="timeEnd"
+                placeholder="Add hours"
+                value={timeEnd}
+                required
+                className="pt-3 border-0 text-gray-600 text-xl font-semibold pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
+                onChange={(e) => settimeEnd(e.target.value)}
+              />
+            </div>
+
             <input
               type="text"
               name="description"
@@ -98,9 +121,7 @@ export default function EventModal() {
               className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
               onChange={(e) => setDescription(e.target.value)}
             />
-            <span className="material-icons-outlined text-gray-400">
-              bookmark_border
-            </span>
+
             <div className="flex gap-x-2">
               {labelsClasses.map((lblClass, i) => (
                 <span
