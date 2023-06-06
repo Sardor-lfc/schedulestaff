@@ -99,33 +99,7 @@ function Form() {
 								</p>
 							</div>
 
-							<div className="col-span-full">
-								<label
-									htmlFor="photo"
-									className="block text-sm font-medium leading-6 text-gray-900"
-								>
-									Photo
-								</label>
-								<div className="mt-1 flex items-center gap-x-3">
-									<UserCircleIcon
-										className="h-12 w-12 text-gray-300"
-										aria-hidden="true"
-									/>
 
-									<label
-										htmlFor="file-upload"
-										className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 hover:text-indigo-500"
-									>
-										<span>Upload a photo</span>
-										<input
-											id="file-upload"
-											name="file-upload"
-											type="file"
-											className="sr-only"
-										/>
-									</label>
-								</div>
-							</div>
 						</div>
 					</div>
 				</div>
