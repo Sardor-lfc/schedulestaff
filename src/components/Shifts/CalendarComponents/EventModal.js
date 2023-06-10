@@ -4,7 +4,6 @@ import CloseIcon from '@mui/icons-material/Close'
 import DeleteIcon from '@mui/icons-material/Delete'
 import SaveIcon from '@mui/icons-material/Save'
 import FilterTiltShiftIcon from '@mui/icons-material/FilterTiltShift'
-//const labelsClasses = ['indigo', 'gray', 'green', 'blue', 'red', 'purple']
 
 export default function EventModal() {
   const {
