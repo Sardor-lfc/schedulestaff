@@ -7,8 +7,8 @@ import StaffDetails from './StaffDetails'
 export default function Dashboard() {
   return (
 
-    <div>
-      <div>
+    <div className=''>
+      <div className='ml-3'>
         <div className="p-5  text-center  font-bold text-2xl text-gray-800/90 font-bold	 subpixel-antialiased">
           Dashboard
         </div>

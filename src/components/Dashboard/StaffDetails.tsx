@@ -5,7 +5,7 @@ function StaffDetails() {
 		<div>
 
 
-			<div className="flex w-4/5	justify-center ml-24 p-2 gap-5">
+			<div className="flex w-4/5	justify-center ml-24 pt-5 gap-2">
 
 				<div className="flex-auto w-64 h-8  ">
 					<table className="min-w-full divide-y divide-gray-200 border border-sky-500">
@@ -35,7 +35,7 @@ function StaffDetails() {
 					</table>
 
 				</div>
-				<div className="flex-auto w-32 border border-sky-500">
+				<div className="flex-auto w-64 border border-sky-500">
 					<div className="bg-gray-100 p-6">
 						<div className="flex items-center mb-4">
 							<div className="w-4 h-4 bg-blue-500 mr-2"></div>
