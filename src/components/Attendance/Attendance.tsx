@@ -1,14 +1,14 @@
-import React from 'react'
-
+import React, { Component } from 'react'
+import { Button, Card, Image, Confirm } from 'semantic-ui-react'
 function Attendance() {
   return (
     <div className="container mx-auto">
-      <div className="">
+      <div className="pt-5">
         <h2>Attendance</h2>
       </div>
       <div>
-        <div>
-          <div className="relative ml-10 justify-end">
+        <div className="flex pt-5 pb-5">
+          <div className="relative ml justify-end">
             <select className="cursor-pointer  border-1 rounded-md px-3 py-2   text-black appearance-none w-40">
               <option className="cursor-pointer bg-black-900  " value="DPD">
                 DPD
@@ -57,6 +57,33 @@ function Attendance() {
             </select>
           </div>
         </div>
+        <Card.Group>
+          <Card>
+            <Card.Content>
+              <Image
+                floated="right"
+                size="mini"
+                src="https://react.semantic-ui.com/images/avatar/large/steve.jpg"
+              />
+              <Card.Header>Steve Sanders</Card.Header>
+              <Card.Meta>Manager</Card.Meta>
+              <Card.Description>
+                <strong>stevesanders@gmail.com</strong>
+              </Card.Description>
+              <Card.Description>70 hours worked</Card.Description>
+            </Card.Content>
+            <Card.Content extra>
+              <div className="ui two buttons ">
+                <Button basic color="green">
+                  Send Message
+                </Button>
+                <Button basic color="red">
+                  Delete
+                </Button>
+              </div>
+            </Card.Content>
+          </Card>
+        </Card.Group>
       </div>
     </div>
   )
