@@ -1,6 +1,6 @@
 import React, { Component } from 'react'
 import { Button, Card, Image, Confirm } from 'semantic-ui-react'
-function Attendance() {
+function Employees() {
   return (
     <div className="container mx-auto">
       <div className="pt-5">
@@ -92,4 +92,4 @@ function Attendance() {
   )
 }
 
-export default Attendance
+export default Employees

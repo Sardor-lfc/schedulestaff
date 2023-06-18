@@ -50,12 +50,12 @@ function Navbar() {
               </Link>
 
               <Link
-                to="/attendance"
+                to="/employee"
                 className={
-                  pathname.includes('/attendance') ? activeLink : inactiveLink
+                  pathname.includes('/employee') ? activeLink : inactiveLink
                 }
               >
-                Attendance
+                Employees
               </Link>
               <Link
                 to="/availability"
