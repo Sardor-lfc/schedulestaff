@@ -9,6 +9,7 @@ function Attendance() {
       <div>
         <div className="flex pt-5 pb-5">
           <div className="relative ml justify-end">
+            <div className="font-bold">Company Name</div>
             <select className="cursor-pointer  border-1 rounded-md px-3 py-2   text-black appearance-none w-40">
               <option className="cursor-pointer bg-black-900  " value="DPD">
                 DPD
@@ -25,6 +26,7 @@ function Attendance() {
             </select>
           </div>
           <div className="relative ml-10 justify-end">
+            <div className="font-bold">Gender</div>
             <select className="cursor-pointer  border-1 rounded-md px-3 py-2   text-black appearance-none w-40">
               <option className="cursor-pointer bg-black-900  " value="Male">
                 Male
@@ -38,6 +40,7 @@ function Attendance() {
             </select>
           </div>
           <div className="relative ml-10 justify-end">
+            <div className="font-bold">By Role</div>
             <select className="cursor-pointer  border-1 rounded-md px-3 py-2   text-black appearance-none w-60">
               <option
                 className="cursor-pointer bg-black-900  "
