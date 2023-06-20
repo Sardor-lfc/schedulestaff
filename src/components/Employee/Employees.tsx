@@ -1,5 +1,6 @@
 import React, { Component } from 'react'
 import { Button, Card, Image, Confirm } from 'semantic-ui-react'
+import EmployeeForm from './EmployeeForm'
 function Employees() {
   return (
     <div className="container mx-auto">
@@ -58,6 +59,10 @@ function Employees() {
                 Warehouse Operative
               </option>
             </select>
+          </div>
+          <div className="relative ml-10 justify-end">
+            <div className="font-bold">Add</div>
+            <EmployeeForm />
           </div>
         </div>
         <Card.Group>

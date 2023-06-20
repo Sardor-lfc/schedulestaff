@@ -4,7 +4,7 @@ import { Route, Routes } from 'react-router-dom'
 import Dashboard from './components/Dashboard/Dashboard'
 import Shifts from './components/Shifts/Shifts'
 
-import Employees from './components/Attendance/Employees'
+import Employees from './components/Employee/Employees'
 import Availability from './components/Availability/Availability'
 import Chat from './components/Chat/Chat'
 import Setting from './components/Setting/Setting'
