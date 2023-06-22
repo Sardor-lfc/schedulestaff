@@ -41,6 +41,14 @@ function Navbar() {
                 Shifts
               </Link>
               <Link
+                to="/schedule"
+                className={
+                  pathname.includes('/schedule') ? activeLink : inactiveLink
+                }
+              >
+                Test
+              </Link>
+              <Link
                 to="/company"
                 className={
                   pathname.includes('/company') ? activeLink : inactiveLink
