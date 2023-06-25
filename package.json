@@ -36,7 +36,11 @@
     "@types/react-dom": "^18.2.4",
     "date-fns": "^2.30.0",
     "dayjs": "^1.11.8",
+    "express": "^4.18.2",
+    "joi": "^17.9.2",
     "moment-timezone": "^0.5.43",
+    "mongoose": "^7.3.1",
+    "nodemon": "^2.0.22",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-icons": "^4.8.0",
@@ -74,5 +78,17 @@
   },
   "devDependencies": {
     "tailwindcss": "^3.3.2"
-  }
+  },
+  "description": "This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).",
+  "main": "tailwind.config.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sardor-lfc/schedulestaff.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Sardor-lfc/schedulestaff/issues"
+  },
+  "homepage": "https://github.com/Sardor-lfc/schedulestaff#readme"
 }
