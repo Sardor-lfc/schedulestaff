@@ -5,7 +5,7 @@ function Employees() {
   return (
     <div className="container mx-auto">
       <div className="pt-5">
-        <h2>Attendance</h2>
+        <h2>Employee Details</h2>
       </div>
       <div>
         <div className="flex pt-5 pb-5">
