@@ -1,9 +1,8 @@
-import React, { Component } from 'react'
-import { Button, Card, Image, Confirm } from 'semantic-ui-react'
+import { Button, Card, Image } from 'semantic-ui-react'
 import EmployeeForm from './EmployeeForm'
 function Employees() {
   return (
-    <div className="container mx-auto">
+    <div className="container pl-10">
       <div className="pt-5">
         <h2>Employee Details</h2>
       </div>
