@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -18,6 +18,27 @@ const style = {
   p: 4,
 }
 function EmployeeForm() {
+  const [name, setName] = useState('')
+
+  const handleOnSubmit = async (e: { preventDefault: () => void }) => {
+    e.preventDefault()
+    let result = await fetch('http://localhost:3000/EmployeeForm', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
+    result = await result.json()
+    console.warn(result)
+    if (result) {
+      alert('Data saved succesfully')
+
+      setName('')
+    }
+  }
+
+  //
   const [open, setOpen] = React.useState(false)
   const handleOpen = () => setOpen(true)
   const handleClose = () => setOpen(false)
@@ -45,11 +66,7 @@ function EmployeeForm() {
           </Typography>
           <Typography id="modal-modal-description">
             <div className="flex justify-center">
-              <form
-                className="w-full max-w-lg"
-                action="/EmployeeForm"
-                method="POST"
-              >
+              <form className="w-full max-w-lg" action="">
                 <div className="flex flex-wrap -mx-3 mb-6">
                   <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
                     <label
@@ -63,7 +80,8 @@ function EmployeeForm() {
                       id="Full Name"
                       type="text"
                       placeholder="John Doe"
-                      name="fullName"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                     />
                     <p className="text-red-500 text-xs italic">
                       Please fill out this field.
@@ -150,7 +168,8 @@ function EmployeeForm() {
                 </div>
 
                 <button
-                  type="button"
+                  onClick={handleOnSubmit}
+                  type="submit"
                   className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-500 dark:focus:ring-blue-800"
                 >
                   Submit
