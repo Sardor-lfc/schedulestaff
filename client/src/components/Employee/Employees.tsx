@@ -1,5 +1,6 @@
 import { Button, Card, Image } from 'semantic-ui-react'
 import EmployeeForm from './EmployeeForm'
+
 function Employees(props: any) {
   return (
     <div className="container pl-10">

@@ -1,61 +1,40 @@
 const express = require('express')
-const mongoose = require('mongoose')
 const app = express()
-const port = 3000
-const bodyParser = require('body-parser')
-const path = require('path')
+const port = 4000
+//const bodyParser = require('body-parser')
+const employees = require('./models/employee')
 const cors = require('cors')
-const router = express.Router()
-mongoose
-  .connect('mongodb://localhost/ScheduleStaffDB', {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  })
-  .then(() => {
-    console.log('Connected to MongoDB')
-  })
-  .catch((error) => {
-    console.error('Error connecting to MongoDB:', error)
-  })
-
+const mongoose = require('mongoose')
 app.use(express.static('client '))
 app.set('view engine', 'ejs')
-app.use(bodyParser.urlencoded({ extended: true }))
-app.use(express.static('client'))
-app.use(cors({ credentials: true, origin: 'http://localhost:3000' }))
-//app.get('*', (req, res) => {
-//  res.sendFile(path.join(__dirname, 'client ', 'App.tsx'))
-//})
-const UserSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true,
-  },
-})
-const User = mongoose.model('users', UserSchema)
-User.createIndexes()
-app.get('/', (req, res) => {
-  res.send('Hi')
-})
+//app.use(bodyParser.urlencoded({ extended: true }))
 
-router.post('/EmployeeForm', async (req, res) => {
-  try {
-    const user = new User(req.body)
-    let result = await user.save()
-    result = result.toObject()
-    console.log(req.body.name)
-    if (result) {
-      delete result.password
-      resp.send(req.body)
-      console.log(result)
-    } else {
-      console.log('User already register')
-    }
-  } catch (e) {
-    resp.send('Something Went Wrong')
-  }
+app.use(cors())
+app.use(express.json())
+//
+
+mongoose.connect(
+  'mongodb+srv://Staff:Egbo5HZ6Gixcdt44@atlascluster.sztafwz.mongodb.net/?retryWrites=true&w=majority',
+)
+
+//
+app.post('/employee', async (req, res) => {
+  const { name, position, company, gender, email } = req.body
+
+  const EmployeeDoc = await employees.create({
+    name,
+    position,
+    company,
+    gender,
+    email,
+  })
+  res.json('Sardor test is ok')
+  res.json(EmployeeDoc)
+  console.log(EmployeeDoc)
 })
 //
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`)
 })
+//Egbo5HZ6Gixcdt44
+//mongodb+srv://Staff:Egbo5HZ6Gixcdt44@atlascluster.sztafwz.mongodb.net/?retryWrites=true&w=majority
