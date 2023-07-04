@@ -1,10 +1,9 @@
 import React from 'react'
-import Form from './Form'
+import Form from '../Company/Form'
 import Calendar from './Calendar'
 function Shifts() {
   return (
     <div>
-      <Form />
       <Calendar />
     </div>
   )

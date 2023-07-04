@@ -1,12 +1,20 @@
 import React from 'react'
 import ButtonGroup from '@mui/material/ButtonGroup'
 import Button from '@mui/material/Button'
+import { Link } from 'react-router-dom'
+
 function Company() {
   return (
     <div className="container mx-auto px-4 sm:px-8">
       <div className="py-8">
-        <div>
-          <h2 className="text-2xl font-semibold leading-tight">Companies</h2>
+        <div className="flex justify-between">
+          <div className="text-2xl font-semibold leading-tight">Comapany</div>
+          <Link to="/form">
+            <button className="ui primary button">
+              <i className="icon plus"></i>
+              Add Company
+            </button>
+          </Link>
         </div>
         <div className="-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto">
           <div className="inline-block min-w-full shadow-md rounded-lg overflow-hidden">

@@ -3,7 +3,7 @@ import Navbar from './components/Navbar/Navbar'
 import { Route, Routes } from 'react-router-dom'
 import Dashboard from './components/Dashboard/Dashboard'
 import Shifts from './components/Shifts/Shifts'
-
+import Form from './components/Company/Form'
 import Employees from './components/Employee/Employees'
 import Availability from './components/Availability/Availability'
 import Chat from './components/Chat/Chat'
@@ -18,7 +18,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />}></Route>
         <Route path="/shifts" element={<Shifts />}></Route>
         <Route path="/company" element={<Company />}></Route>
-
+        <Route path="/form" element={<Form />}></Route>
         <Route path="/employee" element={<Employees />}></Route>
 
         <Route path="/availability" element={<Availability />}></Route>
