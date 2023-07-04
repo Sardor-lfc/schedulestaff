@@ -35,7 +35,10 @@ app.post('/employee', async (req, res) => {
 
   console.log(EmployeeDoc)
 })
-
+//app.get('/employee', async (req, res) => {
+//  const employee = await EmployeeModel.find()
+//  res.json(employee)
+//})
 //
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`)

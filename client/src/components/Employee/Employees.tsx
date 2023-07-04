@@ -1,7 +1,15 @@
 import { Button, Card, Image } from 'semantic-ui-react'
 import EmployeeForm from './EmployeeForm'
+import { useEffect } from 'react'
 
 function Employees(props: any) {
+  //useEffect(() => {
+  //  fetch('http://localhost:4000/employee').then((response) => {
+  //    response.json().then((Employees) => {
+  //      console.log(Employees)
+  //    })
+  //  })
+  //}, [])
   return (
     <div className="container pl-10">
       <div className="pt-5">
