@@ -16,7 +16,7 @@ function Navbar() {
   return (
     <nav className="bg-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-20">
           <div className="flex-shrink-0">
             <a href="/" className="text-white">
               My Website
@@ -66,25 +66,27 @@ function Navbar() {
               >
                 Availability
               </Link>
-              <div className="ml-10 flex items-baseline space-x-4">
-                <AiOutlineMessage
-                  href="/chat"
-                  className="text-gray-300 hover:text-white cursor-pointer"
-                  size={20}
-                />
-              </div>
-              <div className="ml-10 flex items-baseline space-x-4">
-                <AiOutlineSetting
-                  href="/setting"
-                  className="text-gray-300 hover:text-white cursor-pointer"
-                  size={20}
-                />
-              </div>
-              <div className="ml-10 flex items-baseline space-x-4">
-                <AiOutlineLogout
-                  className="text-gray-300 hover:text-white cursor-pointer"
-                  size={20}
-                />
+              <div className="flex items-center">
+                <div className="ml-10 flex items-baseline space-x-4">
+                  <AiOutlineMessage
+                    href="/chat"
+                    className="text-gray-300 hover:text-white cursor-pointer"
+                    size={25}
+                  />
+                </div>
+                <div className="ml-10  flex items-baseline space-x-4  ">
+                  <AiOutlineSetting
+                    href="/setting"
+                    className="text-gray-300 hover:text-white cursor-pointer "
+                    size={25}
+                  />
+                </div>
+                <div className="ml-10 flex items-baseline space-x-4">
+                  <AiOutlineLogout
+                    className="text-gray-300 hover:text-white cursor-pointer"
+                    size={25}
+                  />
+                </div>
               </div>
             </div>
           </div>
