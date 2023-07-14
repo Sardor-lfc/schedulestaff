@@ -11,7 +11,6 @@ app.use(bodyParser.urlencoded({ extended: true }))
 
 app.use(cors())
 app.use(express.json())
-//
 
 mongoose.connect(
   'mongodb://localhost:27017/EmployeeDB',

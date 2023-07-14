@@ -75,11 +75,12 @@ function Navbar() {
                   />
                 </div>
                 <div className="ml-10  flex items-baseline space-x-4  ">
-                  <AiOutlineSetting
-                    href="/setting"
-                    className="text-gray-300 hover:text-white cursor-pointer "
-                    size={25}
-                  />
+                  <Link to={'/setting'}>
+                    <AiOutlineSetting
+                      className="text-gray-300 hover:text-white cursor-pointer "
+                      size={25}
+                    />
+                  </Link>
                 </div>
                 <div className="ml-10 flex items-baseline space-x-4">
                   <AiOutlineLogout

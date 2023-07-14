@@ -36,9 +36,6 @@ function Employees(props: any) {
               <option className="bg-black-900 cursor-pointer" value="Female">
                 Female
               </option>
-              <option className="bg-black-900 cursor-pointer" value="Female">
-                Female
-              </option>
             </select>
           </div>
           <div className="relative ml-10 justify-end">
