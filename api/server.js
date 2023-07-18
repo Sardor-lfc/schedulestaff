@@ -2,7 +2,7 @@ const express = require('express')
 const app = express()
 const port = 4000
 const bodyParser = require('body-parser')
-const employees = require('./models/employee')
+const EmployeeModel = require('./models/employee')
 const cors = require('cors')
 const mongoose = require('mongoose')
 app.use(express.static('client'))
@@ -12,20 +12,15 @@ app.use(bodyParser.urlencoded({ extended: true }))
 app.use(cors())
 app.use(express.json())
 
-mongoose.connect(
-  'mongodb://localhost:27017/EmployeeDB',
-  //'mongodb+srv://sardorrakhmonkuloff:aBT3YiQuZGnPOQsy@cluster0.djd8mss.mongodb.net/?retryWrites=true&w=majority',
-)
+mongoose.connect('mongodb://localhost:27017/EmployeeDB')
 app.get('/', function (req, res) {
   res.json('Hi')
 })
-//
 
-//
 app.post('/employee', async (req, res) => {
   const { name, position, company, gender, email } = req.body
 
-  const EmployeeDoc = await employees.create({
+  const EmployeeDoc = await EmployeeModel.create({
     name,
     position,
     company,
@@ -38,14 +33,9 @@ app.post('/employee', async (req, res) => {
 })
 //
 
-//app.get('/employee', async (req, res) => {
-//  const employees = await EmployeeModel.find()
-//  res.json(employees)
-//})
-
-//
+app.get('/employees/', async (req, res) => {
+  res.json(await EmployeeModel.find())
+})
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`)
 })
-//Egbo5HZ6Gixcdt44
-//mongodb+srv://Staff:Egbo5HZ6Gixcdt44@atlascluster.sztafwz.mongodb.net/?retryWrites=true&w=majority

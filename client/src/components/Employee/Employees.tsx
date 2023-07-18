@@ -1,8 +1,17 @@
-import { Button, Card, Image } from 'semantic-ui-react'
+import { useEffect, useState } from 'react'
 import EmployeeForm from './EmployeeForm'
-import { useEffect } from 'react'
+import EmployeeShow from './EmployeeShow'
+import { Card, Image, Button, Grid } from 'semantic-ui-react'
+function Employees(_props: any) {
+  const [employees, setEmployees] = useState([])
+  useEffect(() => {
+    fetch('http://localhost:4000/employees').then((response) => {
+      response.json().then((employees) => {
+        setEmployees(employees)
+      })
+    })
+  }, [])
 
-function Employees(props: any) {
   return (
     <div className="container pl-10">
       <div className="pt-5">
@@ -63,33 +72,17 @@ function Employees(props: any) {
             <EmployeeForm />
           </div>
         </div>
-        <Card.Group>
-          <Card>
-            <Card.Content>
-              <Image
-                floated="right"
-                size="mini"
-                src="https://react.semantic-ui.com/images/avatar/large/steve.jpg"
-              />
-              <Card.Header>Steve Sanders</Card.Header>
-              <Card.Meta>Manager</Card.Meta>
-              <Card.Description>
-                <strong>stevesanders@gmail.com</strong>
-              </Card.Description>
-              <Card.Description>70 hours worked</Card.Description>
-            </Card.Content>
-            <Card.Content extra>
-              <div className="ui two buttons ">
-                <Button basic color="green">
-                  Send Message
-                </Button>
-                <Button basic color="red">
-                  Delete
-                </Button>
-              </div>
-            </Card.Content>
-          </Card>
-        </Card.Group>
+        <>
+          <Grid columns={4} doubling>
+            {employees.length > 0 &&
+              employees.map((employee: any) => (
+                <Grid.Column>
+                  {' '}
+                  <EmployeeShow {...employee} />
+                </Grid.Column>
+              ))}
+          </Grid>
+        </>
       </div>
     </div>
   )
