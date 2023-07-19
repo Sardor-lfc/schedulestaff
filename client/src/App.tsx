@@ -1,5 +1,6 @@
 import './App.css'
 import Navbar from './components/Navbar/Navbar'
+import Footer from './components/Navbar/Footer'
 import { Route, Routes } from 'react-router-dom'
 import Dashboard from './components/Dashboard/Dashboard'
 import Shifts from './components/Shifts/Shifts'
@@ -12,7 +13,7 @@ import Company from './components/Company/Company'
 
 function App() {
   return (
-    <div>
+    <div className="">
       <Navbar />
       <Routes>
         <Route path="/dashboard" element={<Dashboard />}></Route>
@@ -25,6 +26,7 @@ function App() {
         <Route path="/chat" element={<Chat />}></Route>
         <Route path="/setting" element={<Setting />}></Route>
       </Routes>
+      <Footer />
     </div>
   )
 }

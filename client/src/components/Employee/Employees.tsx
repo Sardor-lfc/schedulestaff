@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import EmployeeForm from './EmployeeForm'
 import EmployeeShow from './EmployeeShow'
 import { Card, Image, Button, Grid } from 'semantic-ui-react'
 function Employees(_props: any) {
   const [employees, setEmployees] = useState([])
+
   useEffect(() => {
     fetch('http://localhost:4000/employees').then((response) => {
       response.json().then((employees) => {

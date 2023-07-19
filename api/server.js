@@ -32,10 +32,20 @@ app.post('/employee', async (req, res) => {
   console.log(EmployeeDoc)
 })
 //
-
+app.delete('/employee', async (req, res) => {
+  try {
+    const deleteData = await EmployeeModel.findByIdAndDelete(req.body)
+    res.json(deleteData)
+  } catch (err) {
+    res
+      .status(404)
+      .send({ message: 'Failed to delete data', employee: EmployeeDoc })
+  }
+})
 app.get('/employees/', async (req, res) => {
   res.json(await EmployeeModel.find())
 })
+
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`)
 })
