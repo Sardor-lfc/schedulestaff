@@ -26,7 +26,7 @@ function App() {
         <Route path="/chat" element={<Chat />}></Route>
         <Route path="/setting" element={<Setting />}></Route>
       </Routes>
-      <Footer />
+      {/*<Footer />*/}
     </div>
   )
 }

@@ -3,6 +3,7 @@ const app = express()
 const port = 4000
 const bodyParser = require('body-parser')
 const EmployeeModel = require('./models/employee')
+const CompanyModel = require('./models/company')
 const cors = require('cors')
 const mongoose = require('mongoose')
 app.use(express.static('client'))
@@ -31,17 +32,39 @@ app.post('/employee', async (req, res) => {
 
   console.log(EmployeeDoc)
 })
-//
-app.delete('/employee', async (req, res) => {
-  try {
-    const deleteData = await EmployeeModel.findByIdAndDelete(req.body)
-    res.json(deleteData)
-  } catch (err) {
-    res
-      .status(404)
-      .send({ message: 'Failed to delete data', employee: EmployeeDoc })
-  }
+app.post('/company', async (req, res) => {
+  const {
+    companyName,
+    companyPhoto,
+    companyCity,
+    companyCountry,
+    companyDate,
+    companyCategory,
+  } = req.body
+
+  const CompanyDoc = await CompanyModel.create({
+    companyName,
+    companyPhoto,
+    companyCity,
+    companyCountry,
+    companyDate,
+    companyCategory,
+  })
+  res.json({ message: 'Sardor test is ok', employee: CompanyDoc })
+
+  console.log(CompanyDoc)
 })
+//
+//app.delete('/employee', async (req, res) => {
+//  try {
+//    const deleteData = await EmployeeModel.findByIdAndDelete(req.body)
+//    res.json(deleteData)
+//  } catch (err) {
+//    res
+//      .status(404)
+//      .send({ message: 'Failed to delete data', employee: EmployeeDoc })
+//  }
+//})
 app.get('/employees/', async (req, res) => {
   res.json(await EmployeeModel.find())
 })
