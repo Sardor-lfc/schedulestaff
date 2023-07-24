@@ -50,25 +50,24 @@ app.post('/company', async (req, res) => {
     companyDate,
     companyCategory,
   })
-  res.json({ message: 'Sardor test is ok', employee: CompanyDoc })
+  res.json({ message: 'Sardor test is ok', companies: CompanyDoc })
 
   console.log(CompanyDoc)
 })
-//
-//app.delete('/employee', async (req, res) => {
-//  try {
-//    const deleteData = await EmployeeModel.findByIdAndDelete(req.body)
-//    res.json(deleteData)
-//  } catch (err) {
-//    res
-//      .status(404)
-//      .send({ message: 'Failed to delete data', employee: EmployeeDoc })
-//  }
-//})
+
 app.get('/employees/', async (req, res) => {
   res.json(await EmployeeModel.find())
 })
+app.get('/company/', async (req, res) => {
+  res.json(await CompanyModel.find())
+})
+app.get('/company/:companyId', async (req, res) => {
+  const companyId = req.params.companyId
+  const result = await CompanyModel.deleteOne({ _id: companyId })
+  res.json(result)
+})
 
+//
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`)
 })

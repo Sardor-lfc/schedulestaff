@@ -100,13 +100,50 @@ function Form() {
               <label className="text-sm text-gray-700 block mb-1 font-medium">
                 Category
               </label>
-              <input
-                type="text"
-                className="bg-gray-100 border border-gray-200 rounded py-1 px-3 block focus:ring-blue-500 focus:border-blue-500 text-gray-700 w-full"
+
+              <select
                 placeholder="(ex. Financial)"
                 value={companyCategory}
                 onChange={(e) => setCompanyCategory(e.target.value)}
-              />
+                className="bg-gray-100 border border-gray-200 rounded py-1 px-3 block focus:ring-blue-500 focus:border-blue-500 text-gray-700 w-100"
+                style={{ fontSize: '16px', height: '30px', width: '150px' }}
+              >
+                <option value="Technology">Technology</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Finance">Finance</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Retail">Retail</option>
+                <option value="Automotive">Automotive</option>
+                <option value="Energy">Energy</option>
+                <option value="Consumer Goods">Consumer Goods</option>
+                <option value="Aerospace and Defense">
+                  Aerospace and Defense
+                </option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Hospitality">Hospitality</option>
+                <option value="Telecommunications">Telecommunications</option>
+                <option value="Food and Beverage">Food and Beverage</option>
+                <option value="Pharmaceuticals">Pharmaceuticals</option>
+                <option value="Real Estate">Real Estate</option>
+                <option value="Manufacturing">Manufacturing</option>
+                <option value="Education">Education</option>
+                <option value="Transportation">Transportation</option>
+                <option value="Fashion and Apparel">Fashion and Apparel</option>
+                <option value="E-commerce">E-commerce</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Software">Software</option>
+                <option value="Internet Services">Internet Services</option>
+                <option value="Artificial Intelligence">
+                  Artificial Intelligence
+                </option>
+                <option value="Biotechnology">Biotechnology</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Construction">Construction</option>
+                <option value="Consulting">Consulting</option>
+                <option value="Non-profit Organizations">
+                  Non-profit Organizations
+                </option>
+              </select>
             </div>
           </div>
 

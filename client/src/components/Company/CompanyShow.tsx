@@ -1,0 +1,54 @@
+import ButtonGroup from '@mui/material/ButtonGroup'
+import Button from '@mui/material/Button'
+import { useEffect } from 'react'
+function CompanyShow(props: any) {
+  return (
+    <div className="container mx-auto px-4 sm:px-8">
+      <table className="table w-full bg-white border-collapse">
+        <tbody>
+          <tr>
+            <td className="px-5 py-5 border-b border-gray-200">
+              <div className="flex items-center">
+                <div className="flex-shrink-0 w-10 h-10">
+                  <img
+                    className="w-full h-full rounded-full"
+                    src="https://d2q79iu7y748jz.cloudfront.net/s/_squarelogo/256x256/12e3807a80b1b83bed79c454f7c60dab"
+                    alt="Company Logo"
+                  />
+                </div>
+                <div className="ml-3">
+                  <p className="text-gray-900 font-semibold">
+                    {props.companyName}
+                  </p>
+                  <p className="text-gray-600">{props._id}</p>
+                </div>
+              </div>
+            </td>
+            <td className="px-5 py-5 border-b border-gray-200">
+              <p className="text-gray-900 font-semibold">{props.companyCity}</p>
+              <p className="text-gray-600">{props.companyCountry}</p>
+            </td>
+            <td className="px-5 py-5 border-b border-gray-200">
+              <p className="text-gray-900">{props.companyDate}</p>
+            </td>
+            <td className="px-5 py-5 border-b border-gray-200">
+              <span className="inline-block px-3 py-1 font-semibold text-green-900 bg-green-200 rounded-full">
+                {props.companyCategory}
+              </span>
+            </td>
+            <td className="px-10 py-5 border-b border-gray-200 text-right">
+              <div className="flex items-center justify-end space-x-2">
+                <Button variant="outlined">Edit</Button>
+                <Button variant="contained" color="error">
+                  Delete
+                </Button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export default CompanyShow
