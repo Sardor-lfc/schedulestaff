@@ -28,11 +28,11 @@ function CompanyShow(props: any) {
   }
 
   return (
-    <div className="container mx-auto px-4 sm:px-8">
-      <table className="table w-full bg-white border-collapse">
+    <div className="">
+      <table className=" ">
         <tbody>
           <tr>
-            <td className="px-5 py-5 border-b border-gray-200">
+            <td className=" ">
               <div className="flex items-center">
                 <div className="flex-shrink-0 w-10 h-10">
                   <img

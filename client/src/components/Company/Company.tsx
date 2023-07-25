@@ -18,7 +18,10 @@ function Company(props: any) {
     <div className="container mx-auto px-4 sm:px-8">
       <div className="py-8">
         <div className="flex justify-between">
-          <div className="text-2xl font-semibold leading-tight">Comapany</div>
+          <div className="text-2xl font-semibold leading-tight">
+            Comapany <strong>10</strong>
+          </div>
+
           <Link to="/form">
             <button className="ui primary button">
               <i className="icon plus"></i>
@@ -31,16 +34,16 @@ function Company(props: any) {
             <table className="min-w-full leading-normal">
               <thead>
                 <tr>
-                  <th className="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th className=" px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                     Company Name
                   </th>
-                  <th className="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th className=" px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                     City
                   </th>
-                  <th className="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th className=" px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                     Registered Date
                   </th>
-                  <th className="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th className=" px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                     Category
                   </th>
                   <th className="px-5 py-3 border-b-2 border-gray-200 bg-gray-100"></th>

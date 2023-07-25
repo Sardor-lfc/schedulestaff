@@ -2,12 +2,12 @@ const mongoose = require('mongoose')
 const { Schema, model } = mongoose
 
 const companySchema = new Schema({
-  companyName: String,
+  companyName: { type: 'string', required: true },
   companyPhoto: String,
-  companyCity: String,
-  companyCountry: String,
+  companyCity: { type: 'string', required: true },
+  companyCountry: { type: 'string', required: true },
   companyDate: String,
-  companyCategory: String,
+  companyCategory: { type: 'string', required: true },
 })
 const CompanyModel = model('Company', companySchema)
 

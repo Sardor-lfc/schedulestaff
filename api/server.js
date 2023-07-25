@@ -6,6 +6,9 @@ const EmployeeModel = require('./models/employee')
 const CompanyModel = require('./models/company')
 const cors = require('cors')
 const mongoose = require('mongoose')
+//
+
+//
 app.use(express.static('client'))
 app.set('view engine', 'ejs')
 app.use(bodyParser.urlencoded({ extended: true }))
@@ -80,7 +83,7 @@ app.delete('/employees/', async (req, res) => {
   const { employeeId } = req.params //
 
   try {
-    await EmployeeModel.deleteOne({ id: employeeId }) // Use deleteMany to delete all matching employees
+    await EmployeeModel.deleteOne({ id: employeeId })
     res.status(200).json({ message: 'Employees deleted successfully' })
   } catch (err) {
     console.log(err)
