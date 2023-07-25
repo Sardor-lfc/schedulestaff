@@ -6,13 +6,15 @@ function Employees(_props: any) {
   const [employees, setEmployees] = useState([])
 
   useEffect(() => {
+    getAllEmployees()
+  }, [])
+  const getAllEmployees = () => {
     fetch('http://localhost:4000/employees').then((response) => {
       response.json().then((employees) => {
         setEmployees(employees)
       })
     })
-  }, [])
-
+  }
   return (
     <div className="container pl-10">
       <div className="pt-5">

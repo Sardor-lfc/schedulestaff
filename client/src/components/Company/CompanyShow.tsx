@@ -1,7 +1,32 @@
-import ButtonGroup from '@mui/material/ButtonGroup'
 import Button from '@mui/material/Button'
 import { useEffect } from 'react'
+
 function CompanyShow(props: any) {
+  const deleteCompany = (_id: any, companyName: any) => {
+    if (
+      window.confirm(
+        `Are you sure you want to delete ${companyName} from Database?`,
+      )
+    ) {
+      fetch('http://localhost:4000/company', {
+        method: 'DELETE',
+        body: JSON.stringify({ companyId: _id }),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          console.log(data)
+        })
+        .catch((error) => {
+          console.error('Error:', error)
+        })
+    } else {
+      // Handle the case when the user cancels the deletion
+    }
+  }
+
   return (
     <div className="container mx-auto px-4 sm:px-8">
       <table className="table w-full bg-white border-collapse">
@@ -39,7 +64,11 @@ function CompanyShow(props: any) {
             <td className="px-10 py-5 border-b border-gray-200 text-right">
               <div className="flex items-center justify-end space-x-2">
                 <Button variant="outlined">Edit</Button>
-                <Button variant="contained" color="error">
+                <Button
+                  variant="contained"
+                  color="error"
+                  onClick={() => deleteCompany(props.id, props.companyName)}
+                >
                   Delete
                 </Button>
               </div>

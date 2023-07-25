@@ -5,6 +5,28 @@ import AlternateEmailIcon from '@mui/icons-material/AlternateEmail'
 import MaleIcon from '@mui/icons-material/Male'
 import QueryBuilderIcon from '@mui/icons-material/QueryBuilder'
 function EmployeeShow(props: any) {
+  const deleteEmployee = (_id: any, name: any) => {
+    if (
+      window.confirm(`Are you sure you want to delete ${name} from Database?`)
+    ) {
+      fetch('http://localhost:4000/employees/', {
+        method: 'DELETE',
+        body: JSON.stringify({ employeeId: _id }),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          console.log(data)
+        })
+        .catch((error) => {
+          console.error('Error:', error)
+        })
+    } else {
+      // Handle the case when the user cancels the deletion
+    }
+  }
   return (
     <div className=" ">
       <div>
@@ -47,7 +69,11 @@ function EmployeeShow(props: any) {
               <div className="ui two buttons">
                 <Button color="green">Edit</Button>
 
-                <Button basic color="red">
+                <Button
+                  basic
+                  color="red"
+                  onClick={() => deleteEmployee(props.id, props.name)}
+                >
                   Delete
                 </Button>
               </div>

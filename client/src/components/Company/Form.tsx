@@ -1,6 +1,9 @@
 import React, { useState } from 'react'
 
 function Form() {
+  const handleCloseButton = () => {
+    console.log('closed')
+  }
   const [companyName, setCompanyName] = useState('')
   const [companyPhoto, setCompanyPhoto] = useState('')
   const [companyCity, setCompanyCity] = useState('')
@@ -170,7 +173,10 @@ function Form() {
             Save
           </button>
 
-          <button className="py-2 px-4 bg-white border border-gray-200 text-gray-600 rounded hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50">
+          <button
+            className="py-2 px-4 bg-white border border-gray-200 text-gray-600 rounded hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50"
+            onClick={handleCloseButton}
+          >
             Cancel
           </button>
         </div>

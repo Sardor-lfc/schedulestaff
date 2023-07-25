@@ -18,20 +18,6 @@ app.get('/', function (req, res) {
   res.json('Hi')
 })
 
-app.post('/employee', async (req, res) => {
-  const { name, position, company, gender, email } = req.body
-
-  const EmployeeDoc = await EmployeeModel.create({
-    name,
-    position,
-    company,
-    gender,
-    email,
-  })
-  res.json({ message: 'Sardor test is ok', employee: EmployeeDoc })
-
-  console.log(EmployeeDoc)
-})
 app.post('/company', async (req, res) => {
   const {
     companyName,
@@ -54,20 +40,54 @@ app.post('/company', async (req, res) => {
 
   console.log(CompanyDoc)
 })
+app.get('/company', async (req, res) => {
+  res.json(await CompanyModel.find())
+})
+app.delete('/company', async (req, res) => {
+  const { companyId } = req.body
 
+  try {
+    await CompanyModel.deleteOne({ id: companyId })
+    res.status(200).json({ message: 'Company deleted successfully' })
+  } catch (err) {
+    console.log(err)
+    res.status(500).json({ error: 'Internal Server Error' })
+  }
+})
+//
+//
+//
+//
+app.post('/employee', async (req, res) => {
+  const { name, position, company, gender, email } = req.body
+
+  const EmployeeDoc = await EmployeeModel.create({
+    name,
+    position,
+    company,
+    gender,
+    email,
+  })
+  res.json({ message: 'Sardor test is ok', employee: EmployeeDoc })
+
+  console.log(EmployeeDoc)
+})
 app.get('/employees/', async (req, res) => {
   res.json(await EmployeeModel.find())
 })
-app.get('/company/', async (req, res) => {
-  res.json(await CompanyModel.find())
-})
-app.get('/company/:companyId', async (req, res) => {
-  const companyId = req.params.companyId
-  const result = await CompanyModel.deleteOne({ _id: companyId })
-  res.json(result)
+
+app.delete('/employees/', async (req, res) => {
+  const { employeeId } = req.params //
+
+  try {
+    await EmployeeModel.deleteOne({ id: employeeId }) // Use deleteMany to delete all matching employees
+    res.status(200).json({ message: 'Employees deleted successfully' })
+  } catch (err) {
+    console.log(err)
+    res.status(500).json({ error: 'Internal Server Error' })
+  }
 })
 
-//
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`)
 })

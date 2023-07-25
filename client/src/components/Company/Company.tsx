@@ -5,12 +5,15 @@ import { Card, Image, Button, Grid } from 'semantic-ui-react'
 function Company(props: any) {
   const [company, setCompany] = useState([])
   useEffect(() => {
+    getAllCompany()
+  }, [])
+  const getAllCompany = () => {
     fetch('http://localhost:4000/company').then((response) => {
       response.json().then((company) => {
         setCompany(company)
       })
     })
-  }, [])
+  }
   return (
     <div className="container mx-auto px-4 sm:px-8">
       <div className="py-8">
