@@ -1,5 +1,4 @@
 import Button from '@mui/material/Button'
-import { useEffect } from 'react'
 
 function CompanyShow(props: any) {
   const deleteCompany = (_id: any, companyName: any) => {
