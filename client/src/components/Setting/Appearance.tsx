@@ -1,8 +1,13 @@
-import React from 'react'
-
+import DarkMode from './colors/DarkMode'
+import PrimaryColor from './colors/PrimaryColor'
+import SecondaryColor from './colors/SecondaryColor'
 function Appearance() {
   return (
-	<div>Appearance</div>
+    <div>
+      <PrimaryColor />
+      <SecondaryColor />
+      <DarkMode />
+    </div>
   )
 }
 

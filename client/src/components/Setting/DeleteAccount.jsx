@@ -6,7 +6,7 @@ import Modal from '@mui/material/Modal'
 import Box from '@mui/material/Box'
 import SendIcon from '@mui/icons-material/Send'
 import Stack from '@mui/material/Stack'
-import BackspaceIcon from '@mui/icons-material/Backspace'
+import CancelPresentationIcon from '@mui/icons-material/CancelPresentation';
 const style = {
   position: 'absolute',
   top: '50%',
@@ -58,7 +58,7 @@ function DeleteAccount() {
                 </p>
               </Typography>
               <Stack direction="row" spacing={4} className="mt-10">
-                <Button variant="outlined" endIcon={<BackspaceIcon />}>
+                <Button variant="outlined" endIcon={<CancelPresentationIcon />}>
                   Cancel
                 </Button>
                 <Button
