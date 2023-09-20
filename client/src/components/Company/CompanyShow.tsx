@@ -1,5 +1,7 @@
 import Button from '@mui/material/Button'
 
+import { Link } from 'react-router-dom'
+
 function CompanyShow(props: any) {
   const deleteCompany = (_id: any, companyName: any) => {
     if (
@@ -62,7 +64,13 @@ function CompanyShow(props: any) {
             </td>
             <td className="px-10 py-5 border-b border-gray-200 text-right">
               <div className="flex items-center justify-end space-x-2">
-                <Button variant="outlined">Edit</Button>
+                {props._id && (
+                  <div>
+                    <Link className="edit-button" to={`/edit/${props._id}`}>
+                      Edit
+                    </Link>
+                  </div>
+                )}
                 <Button
                   variant="contained"
                   color="error"

@@ -10,6 +10,7 @@ import Availability from './components/Availability/Availability'
 import Chat from './components/Chat/Chat'
 import Setting from './components/Setting/Setting'
 import Company from './components/Company/Company'
+import EditCompany from './components/Company/EditCompany'
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
         <Route path="/company" element={<Company />}></Route>
         <Route path="/form" element={<Form />}></Route>
         <Route path="/employee" element={<Employees />}></Route>
+        <Route path="/edit/:id" element={<EditCompany />}></Route>
 
         <Route path="/availability" element={<Availability />}></Route>
         <Route path="/chat" element={<Chat />}></Route>

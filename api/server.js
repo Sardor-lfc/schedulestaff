@@ -59,6 +59,25 @@ app.delete('/company', async (req, res) => {
 })
 //
 //
+app.put('/post', async (req, res) => {
+  const {
+    companyName,
+    companyPhoto,
+    companyCity,
+    companyCountry,
+    companyDate,
+    companyCategory,
+  } = req.body
+
+  const CompanyDoc = await CompanyModel.create({
+    companyName,
+    companyPhoto,
+    companyCity,
+    companyCountry,
+    companyDate,
+    companyCategory,
+  })
+})
 //
 //
 app.post('/employee', async (req, res) => {
