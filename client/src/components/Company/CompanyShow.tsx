@@ -3,6 +3,7 @@ import Button from '@mui/material/Button'
 import { Link } from 'react-router-dom'
 
 function CompanyShow(props: any) {
+  //
   const deleteCompany = (_id: any, companyName: any) => {
     if (
       window.confirm(

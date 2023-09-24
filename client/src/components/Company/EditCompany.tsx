@@ -30,17 +30,27 @@ function EditCompany() {
   }
   //
   useEffect(() => {
-    fetch('http://localhost:4000/company' + id).then((response) => {
-      response.json().then((id) => {
-        setCompanyName(id.companyName)
-        setCompanyPhoto(id.companyPhoto)
-        setCompanyCity(id.companyCity)
-        setCompanyCountry(id.companyCountry)
-        setCompanyDate(id.companyDate)
-        setCompanyCategory(id.companyCategory)
+    fetch('http://localhost:4000/company' + id)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Failed to fetch company data')
+        }
+        response.json().then((_id) => {
+          setCompanyName(_id.companyName)
+          setCompanyPhoto(_id.companyPhoto)
+          setCompanyCity(_id.companyCity)
+          setCompanyCountry(_id.companyCountry)
+          setCompanyDate(_id.companyDate)
+          setCompanyCategory(_id.companyCategory)
+        })
+        console.log(id)
       })
-    })
-  }, [])
+
+      .catch((error) => {
+        console.error(error)
+      })
+  }, [id])
+
   //
   if (redirect) {
     return <Navigate to={'/company'} />
