@@ -68,7 +68,9 @@ app.put('/post', async (req, res) => {
     companyDate,
     companyCategory,
   } = req.body
+  //
 
+  //
   const CompanyDoc = await CompanyModel.create({
     companyName,
     companyPhoto,

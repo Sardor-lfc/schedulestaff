@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
-function EditCompany() {
+function EditCompany(props: any) {
   const { id } = useParams()
   const [companyName, setCompanyName] = useState('')
   const [companyPhoto, setCompanyPhoto] = useState('')
@@ -9,12 +9,12 @@ function EditCompany() {
   const [companyDate, setCompanyDate] = useState('')
   const [companyCategory, setCompanyCategory] = useState('')
   const [redirect, setRedirect] = useState(false)
-  function updateCompany(event: any, props: any) {
-    event.preventDefault()
+  function updateCompany(e: any) {
+    e.preventDefault()
   }
   async function handleUpdateCompany(event: any) {
     event.preventDefault()
-    const response = await fetch('http://localhost:4000/company', {
+    const response = await fetch('http://localhost:4000/company/', {
       method: 'PUT',
       body: JSON.stringify({ companyId: id }),
       headers: {
@@ -30,20 +30,16 @@ function EditCompany() {
   }
   //
   useEffect(() => {
-    fetch('http://localhost:4000/company' + id)
+    fetch('http://localhost:4000/company/' + id) // You were missing a '/' here
       .then((response) => {
-        if (!response.ok) {
-          throw new Error('Failed to fetch company data')
-        }
-        response.json().then((_id) => {
-          setCompanyName(_id.companyName)
-          setCompanyPhoto(_id.companyPhoto)
-          setCompanyCity(_id.companyCity)
-          setCompanyCountry(_id.companyCountry)
-          setCompanyDate(_id.companyDate)
-          setCompanyCategory(_id.companyCategory)
-        })
-        console.log(id)
+        return response.json().then((postInfo) => {
+          setCompanyName(postInfo.companyName)
+          setCompanyPhoto(postInfo.companyPhoto)
+          setCompanyCity(postInfo.companyCity)
+          setCompanyCountry(postInfo.companyCountry)
+          setCompanyDate(postInfo.companyDate)
+          setCompanyCategory(postInfo.companyCategory)
+        }) // Return the JSON data
       })
 
       .catch((error) => {
@@ -63,9 +59,9 @@ function EditCompany() {
           Lorem ipsum dolor sit, amet consectetur adipisicing elit. Dignissimos
           dolorem vel cupiditate laudantium dicta.
         </p>
+        {id}
 
-        <form>
-          {/*onSubmit={updateCompany}*/}
+        <form onSubmit={updateCompany}>
           <div className="mt-8 grid lg:grid-cols-2 gap-4">
             <div>
               <label className="text-sm text-gray-700 block mb-1 font-medium">
@@ -183,7 +179,6 @@ function EditCompany() {
               />
             </div>
           </div>
-
           <div className="space-x-4 mt-8">
             <button
               type="submit"
