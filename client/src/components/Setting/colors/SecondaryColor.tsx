@@ -11,17 +11,23 @@ function SecondaryColor() {
     setSecondaryColor(event.target.value as string)
   }
   return (
-    <div className="mt-10">
+    <div className="mt-10 dark:bg-gray-800">
       {' '}
       <Box>
         <FormControl fullWidth>
-          <InputLabel id="demo-simple-select-label">Secondary Color</InputLabel>
+          <InputLabel
+            id="demo-simple-select-label"
+            className="dark:text-gray-300"
+          >
+            Secondary Color
+          </InputLabel>
           <Select
             labelId="demo-simple-select-label"
             id="demo-simple-select"
             value={secondaryColor}
             label="Primar Color"
             onChange={handleChange}
+            className="dark:text-gray-300"
           >
             <MenuItem value="Blue">Blue</MenuItem>
             <MenuItem value="Red">Red</MenuItem>

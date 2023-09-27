@@ -24,15 +24,15 @@ function DeleteAccount() {
   const handleOpen = () => setOpen(true)
   const handleClose = () => setOpen(false)
 	return (
-	  <div className='w-96'>
+	  <div className='w-96 dark:bg-gray-800 '>
 			
  
 	  <div className="flex justify-between mt-10">
         <div>
-          <DeleteIcon />
+          <DeleteIcon className="dark:text-gray-300"/>
         </div>
         <div>
-          <div>Delete account</div>
+          <div className="dark:text-gray-300">Delete account</div>
           <div className="mb-3 font-normal text-gray-500 dark:text-gray-400">
             Accounts can't be recovered
           </div>

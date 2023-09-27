@@ -11,17 +11,23 @@ function PrimaryColor() {
     setPrimaryColor(event.target.value as string)
   }
   return (
-    <div>
+    <div className="dark:bg-gray-800">
       {' '}
       <Box>
         <FormControl fullWidth>
-          <InputLabel id="demo-simple-select-label">Primary Color</InputLabel>
+          <InputLabel
+            id="demo-simple-select-label"
+            className="dark:text-gray-300"
+          >
+            Primary Color
+          </InputLabel>
           <Select
             labelId="demo-simple-select-label"
             id="demo-simple-select"
             value={primaryColor}
             label="Primar Color"
             onChange={handleChange}
+            className="dark:text-gray-300"
           >
             <MenuItem value="Blue">Blue</MenuItem>
             <MenuItem value="Red">Red</MenuItem>

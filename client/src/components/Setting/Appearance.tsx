@@ -3,7 +3,7 @@ import PrimaryColor from './colors/PrimaryColor'
 import SecondaryColor from './colors/SecondaryColor'
 function Appearance() {
   return (
-    <div>
+    <div className="dark:bg-gray-800">
       <PrimaryColor />
       <SecondaryColor />
       <DarkMode />

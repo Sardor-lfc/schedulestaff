@@ -14,7 +14,7 @@ import EditCompany from './components/Company/EditCompany'
 
 function App() {
   return (
-    <div className="">
+    <div className="dark:bg-gray-800">
       <Navbar />
       <Routes>
         <Route path="/dashboard" element={<Dashboard />}></Route>

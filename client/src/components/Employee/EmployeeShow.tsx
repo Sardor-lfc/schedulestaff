@@ -28,7 +28,7 @@ function EmployeeShow(props: any) {
     }
   }
   return (
-    <div className=" ">
+    <div className="dark:bg-gray-800">
       <div>
         <Card.Group>
           <Card className="w-50">

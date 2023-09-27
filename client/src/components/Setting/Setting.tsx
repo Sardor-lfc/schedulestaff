@@ -4,8 +4,8 @@ import Appearance from './Appearance'
 
 function Setting() {
   return (
-    <div>
-      <Sheet variant="outlined" color="neutral" sx={{ p: 4 }}>
+    <div className="dark:bg-gray-800  h-screen w-screen  ">
+      <Sheet color="neutral" sx={{ p: 4 }} className="dark:bg-gray-800">
         <DeleteAccount />
         <Appearance />
       </Sheet>

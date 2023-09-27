@@ -1,7 +1,7 @@
-import {  useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import EmployeeForm from './EmployeeForm'
 import EmployeeShow from './EmployeeShow'
-import {  Grid } from 'semantic-ui-react'
+import { Grid } from 'semantic-ui-react'
 function Employees(_props: any) {
   const [employees, setEmployees] = useState([])
 
@@ -18,12 +18,12 @@ function Employees(_props: any) {
   return (
     <div className="container pl-10">
       <div className="pt-5">
-        <h2>Employee Details</h2>
+        <h2 className="dark:text-gray-300">Employee Details</h2>
       </div>
       <div>
         <div className="flex pt-5 pb-5">
           <div className="relative ml justify-end">
-            <div className="font-bold">Company Name</div>
+            <div className="font-bold dark:text-gray-300">Company Name</div>
             <select className="cursor-pointer  border-1 rounded-md px-3 py-2   text-black appearance-none w-40">
               <option className="cursor-pointer bg-black-900  " value="DPD">
                 DPD
@@ -40,7 +40,7 @@ function Employees(_props: any) {
             </select>
           </div>
           <div className="relative ml-10 justify-end">
-            <div className="font-bold">Gender</div>
+            <div className="font-bold dark:text-gray-300">Gender</div>
             <select className="cursor-pointer  border-1 rounded-md px-3 py-2   text-black appearance-none w-40">
               <option className="cursor-pointer bg-black-900  " value="Male">
                 Male
@@ -51,7 +51,7 @@ function Employees(_props: any) {
             </select>
           </div>
           <div className="relative ml-10 justify-end">
-            <div className="font-bold">By Role</div>
+            <div className="font-bold dark:text-gray-300">By Role</div>
             <select className="cursor-pointer  border-1 rounded-md px-3 py-2   text-black appearance-none w-60">
               <option
                 className="cursor-pointer bg-black-900  "
@@ -71,7 +71,7 @@ function Employees(_props: any) {
             </select>
           </div>
           <div className="relative ml-10 justify-end">
-            <div className="font-bold">Add</div>
+            <div className="font-bold dark:text-gray-300">Add</div>
             <EmployeeForm />
           </div>
         </div>
