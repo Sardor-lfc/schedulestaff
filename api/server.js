@@ -6,8 +6,10 @@ const EmployeeModel = require('./models/employee')
 const CompanyModel = require('./models/company')
 const cors = require('cors')
 const mongoose = require('mongoose')
+//const http = require('http')
 //
-
+const { ApolloServer } = require('apollo-server-express')
+const messages = []
 //
 app.use(express.static('client'))
 app.set('view engine', 'ejs')
@@ -111,7 +113,64 @@ app.delete('/employees/', async (req, res) => {
     res.status(500).json({ error: 'Internal Server Error' })
   }
 })
+//
+//
+//
+//
+//
+//
+const typeDefs = `
+  type Message {
+    id: ID!
+    user: String!
+    content: String!
+  }
 
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`)
+  type Query {
+    messages: [Message!]
+  }
+  type Mutation {
+postMessage(user: String!, content: String!): ID!
+  }
+`
+const resolvers = {
+  Query: {
+    messages: () => messages,
+  },
+  Mutation: {
+    postMessage: (parent, { user, content }) => {
+      const id = messages.length
+      messages.push({
+        id,
+        user,
+        content,
+      })
+      return id
+    },
+  },
+}
+
+// Move this line after defining ApolloServer
+
+//
+//
+//
+//
+//
+async function startServer() {
+  server = new ApolloServer({ typeDefs, resolvers })
+  await server.start()
+  server.applyMiddleware({ app })
+  app.listen(port, () => {
+    console.log(`Server is running on http://localhost:${port}`)
+    console.log(
+      `GraphQL server is running at http://localhost:${port}${server.graphqlPath}`,
+    )
+  })
+}
+startServer()
+//const httpserver = http.createServer(app)
+
+app.get('/rest', function (req, res) {
+  res.json({ data: 'api working' })
 })
