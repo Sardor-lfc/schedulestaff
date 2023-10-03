@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import CompanyShow from './CompanyShow'
 import { useEffect, useState } from 'react'
-import { Card, Image, Button, Grid } from 'semantic-ui-react'
+import { Grid } from 'semantic-ui-react'
 function Company(props: any) {
   const [company, setCompany] = useState([])
   useEffect(() => {

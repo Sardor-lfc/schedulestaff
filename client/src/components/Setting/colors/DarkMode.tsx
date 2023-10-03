@@ -1,12 +1,11 @@
 import Divider from '@mui/material/Divider'
-import { BiLabel } from 'react-icons/bi'
 
 import FormGroup from '@mui/material/FormGroup'
-import FormControlLabel from '@mui/material/FormControlLabel'
+
 import { useState, useEffect } from 'react'
 import { styled } from '@mui/material/styles'
 import Switch from '@mui/material/Switch'
-const label = { inputProps: { 'aria-label': 'Checkbox demo' } }
+//const label = { inputProps: { 'aria-label': 'Checkbox demo' } }
 const MaterialUISwitch = styled(Switch)(({ theme }) => ({
   width: 62,
   height: 34,

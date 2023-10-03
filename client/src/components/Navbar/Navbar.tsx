@@ -69,14 +69,17 @@ function Navbar() {
                 >
                   Availability
                 </Link>
+
                 <div className="flex items-center">
-                  <div className="ml-10 flex items-baseline space-x-4">
-                    <AiOutlineMessage
-                      href="/chat"
-                      className="text-gray-300 hover:text-white cursor-pointer"
-                      size={25}
-                    />
-                  </div>
+                  <Link to="/chat">
+                    <div className="ml-10 flex items-baseline space-x-4">
+                      <AiOutlineMessage
+                        href="/chat"
+                        className="text-gray-300 hover:text-white cursor-pointer"
+                        size={25}
+                      />
+                    </div>
+                  </Link>
                   <div className="ml-10  flex items-baseline space-x-4  ">
                     <Link to={'/setting'}>
                       <AiOutlineSetting
