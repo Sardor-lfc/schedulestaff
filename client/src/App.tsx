@@ -1,6 +1,6 @@
 import './App.css'
 import Navbar from './components/Navbar/Navbar'
-import Footer from './components/Navbar/Footer'
+//import Footer from './components/Navbar/Footer'
 import { Route, Routes } from 'react-router-dom'
 import Dashboard from './components/Dashboard/Dashboard'
 import Shifts from './components/Shifts/Shifts'

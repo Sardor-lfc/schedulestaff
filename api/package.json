@@ -13,7 +13,11 @@
     "apollo-server-express": "^3.12.1",
     "cors": "^2.8.5",
     "express": "^4.18.2",
+    "express-graphql": "^0.12.0",
+    "graphql": "^16.8.1",
+    "graphql-ws": "^5.14.1",
     "mongoose": "^7.3.1",
-    "nodemon": "^2.0.22"
+    "nodemon": "^2.0.22",
+    "PubSub": "^4.0.0"
   }
 }
