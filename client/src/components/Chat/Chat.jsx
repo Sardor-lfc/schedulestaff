@@ -143,7 +143,7 @@ const onSend = () => {
           </div>
         </div>
         <div class="p-2">
-       <button className='mt-3 px-2 py-3 bg-blue-500 text-white p-4 rounded-lg' onClick={onSend}>Send</button>
+       <button className='mt-3 px-2 py-3 bg-blue-500 text-white p-4 rounded-lg' onClick={onSend} style={{width:100}}>Send</button>
 
         </div>
       </div>
