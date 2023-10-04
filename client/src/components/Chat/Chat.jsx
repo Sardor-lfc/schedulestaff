@@ -9,7 +9,9 @@ import {
 } from '@apollo/client'
 import { WebSocketLink } from "@apollo/client/link/ws"
 //const link = new WebSocketLink({
-//  uri: `ws://localhost:4000/graphql/`, 
+//  uri: `ws://localhost:4000/graphql/`, options: {
+//    reconnect: true
+//  },
 //})
 const client = new ApolloClient({
   //link,
