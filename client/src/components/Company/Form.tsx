@@ -163,8 +163,29 @@ function Form() {
             />
           </div>
         </div>
-
-        <div className="space-x-4 mt-8">
+        <div className="flex items-center">
+          <input
+            id="terms-and-privacy"
+            name="terms-and-privacy"
+            type="checkbox"
+            className=""
+          />
+          <label
+            htmlFor="terms-and-privacy"
+            className="ml-2 block text-sm text-gray-900"
+          >
+            I agree to the
+            <a href="#" className="text-indigo-600 hover:text-indigo-500">
+              Terms
+            </a>
+            and
+            <a href="#" className="text-indigo-600 hover:text-indigo-500">
+              Privacy Policy
+            </a>
+            .
+          </label>
+        </div>
+        <div className="space-x-8 mt-8">
           <button
             type="submit"
             className="py-2 px-4 bg-blue-500 text-white rounded hover:bg-blue-600 active:bg-blue-700 disabled:opacity-50"
