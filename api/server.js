@@ -6,12 +6,15 @@ const EmployeeModel = require('./models/employee')
 const CompanyModel = require('./models/company')
 const cors = require('cors')
 const mongoose = require('mongoose')
-//const http = require('http')
 //
 const { ApolloServer } = require('apollo-server-express')
 const PubSub = require('PubSub')
 const messages = []
 //
+const User = require('./models/User')
+//const bcrypt = require('bcryptjs')
+
+//const salt = bcrypt.getSaltSync(10)
 app.use(express.static('client'))
 app.set('view engine', 'ejs')
 app.use(bodyParser.urlencoded({ extended: true }))
@@ -20,10 +23,25 @@ app.use(cors())
 app.use(express.json())
 
 mongoose.connect('mongodb://localhost:27017/EmployeeDB')
-app.get('/', function (req, res) {
-  res.json('Hi')
+app.get('/test', function (req, res) {
+  res.json('Hello World')
+})
+// Authentication
+
+app.post('/register', async function (req, res) {
+  const { username, password } = req.body
+  try {
+    const userDoc = await User.create({
+      username,
+      password: bcrypt.hashSync(password, salt),
+    })
+    res.json(userDoc)
+  } catch (err) {
+    res.status(400).json(e)
+  }
 })
 
+//
 app.post('/company', async (req, res) => {
   const {
     companyName,

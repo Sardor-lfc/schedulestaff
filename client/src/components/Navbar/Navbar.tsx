@@ -1,8 +1,4 @@
-import {
-  AiOutlineMessage,
-  AiOutlineSetting,
-  AiOutlineLogout,
-} from 'react-icons/ai'
+import { AiOutlineMessage, AiOutlineSetting } from 'react-icons/ai'
 import { Link, useLocation } from 'react-router-dom'
 
 function Navbar() {
@@ -89,10 +85,12 @@ function Navbar() {
                     </Link>
                   </div>
                   <div className="ml-10 flex items-baseline space-x-4">
-                    <AiOutlineLogout
-                      className="text-gray-300 hover:text-white cursor-pointer"
-                      size={25}
-                    />
+                    <div className="flex">
+                      <a href="/login" className="mr-5">
+                        Login
+                      </a>
+                      <a href="/register">Register</a>
+                    </div>
                   </div>
                 </div>
               </div>

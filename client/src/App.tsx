@@ -11,6 +11,8 @@ import Chat from './components/Chat/Chat'
 import Setting from './components/Setting/Setting'
 import Company from './components/Company/Company'
 import EditCompany from './components/Company/EditCompany'
+import LoginPage from './components/Authentication/LoginPage'
+import RegisterPage from './components/Authentication/RegisterPage'
 
 function App() {
   return (
@@ -18,6 +20,7 @@ function App() {
       <Navbar />
       <Routes>
         <Route path="/dashboard" element={<Dashboard />}></Route>
+
         <Route path="/shifts" element={<Shifts />}></Route>
         <Route path="/company" element={<Company />}></Route>
         <Route path="/form" element={<Form />}></Route>
@@ -27,6 +30,8 @@ function App() {
         <Route path="/availability" element={<Availability />}></Route>
         <Route path="/chat" element={<Chat />}></Route>
         <Route path="/setting" element={<Setting />}></Route>
+        <Route path="/login" element={<LoginPage />}></Route>
+        <Route path="/register" element={<RegisterPage />}></Route>
       </Routes>
       {/*<Footer />*/}
     </div>
