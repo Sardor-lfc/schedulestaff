@@ -7,11 +7,13 @@ const CompanyModel = require('./models/company')
 const cors = require('cors')
 const mongoose = require('mongoose')
 //
+const secret = 'dgdgdgrgdrgdrgddr'
 const { ApolloServer } = require('apollo-server-express')
 const PubSub = require('PubSub')
 const messages = []
 //
 const User = require('./models/User')
+const jwt = require('jsonwebtoken')
 //const bcrypt = require('bcryptjs')
 
 //const salt = bcrypt.getSaltSync(10)
@@ -19,7 +21,7 @@ app.use(express.static('client'))
 app.set('view engine', 'ejs')
 app.use(bodyParser.urlencoded({ extended: true }))
 
-app.use(cors())
+app.use(cors({ credentials: true, origin: 'http://localhost:3000' }))
 app.use(express.json())
 
 mongoose.connect('mongodb://localhost:27017/EmployeeDB')
@@ -33,14 +35,32 @@ app.post('/register', async function (req, res) {
   try {
     const userDoc = await User.create({
       username,
-      password: bcrypt.hashSync(password, salt),
+      password,
+      //bcrypt.hashSync(password, salt)
     })
     res.json(userDoc)
   } catch (err) {
-    res.status(400).json(e)
+    res.status(400).json(err) // Use 'err' instead of 'e'
   }
 })
 
+//Login
+app.post('/login', async function (req, res) {
+  const { username, password } = req.body
+
+  const userDoc = await User.findOne({
+    username,
+  })
+  const passOk = (password, userDoc.password)
+  if (passOk) {
+    jwt.sign({ username, id: userDoc._id }, secret, {}, (err, token) => {
+      if (err) throw err
+      res.cookie('token', token).json('ok')
+    })
+  } else {
+    res.status(404).json('Wrong password')
+  }
+})
 //
 app.post('/company', async (req, res) => {
   const {

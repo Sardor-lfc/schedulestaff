@@ -3,18 +3,32 @@ import { useState } from 'react'
 export default function RegisterPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  async function register(ev: { preventDefault: () => void }) {
-    const response = await fetch('http://localhost:4000', {
-      method: 'POST',
-      body: JSON.stringify({ username, password }),
-      headers: { 'Content-Type': 'application/json' },
-    })
-    if (response.status === 200) {
-      alert('Registration Succcessfully')
-    } else {
+  async function register(event: any) {
+    event.preventDefault()
+    try {
+      const response = await fetch('http://localhost:4000/register', {
+        method: 'POST',
+        body: JSON.stringify({ username, password }), // Make sure username and password are defined
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': 'http://localhost:4000',
+        },
+      })
+
+      if (response.status === 200) {
+        // HTTP status code 200-299 indicates success
+        alert('Registration Successfully')
+      } else {
+        // Handle other HTTP status codes
+        alert('Registration Failed')
+      }
+    } catch (error) {
+      // Handle network errors
+      console.error('Network error:', error)
       alert('Registration Failed')
     }
   }
+
   return (
     <form className="max-w-md mx-auto mt-10" onSubmit={register}>
       <h1>Register</h1>
