@@ -1,7 +1,17 @@
 import { AiOutlineMessage, AiOutlineSetting } from 'react-icons/ai'
 import { Link, useLocation } from 'react-router-dom'
-
+import { useEffect, useState } from 'react'
 function Navbar() {
+  const [username, setUsername] = useState(null)
+  useEffect(() => {
+    fetch('http://localhost:4000/profile', {
+      credentials: 'include',
+    }).then((response) => {
+      response.json().then((userInfo) => {
+        setUsername(userInfo.username)
+      })
+    })
+  }, [])
   const inactiveLink =
     'flex gap-1 p-2 text-gray-300 transition-colors duration-300 ease-in-out'
   const activeLink =
@@ -9,6 +19,14 @@ function Navbar() {
     ' bg-white rounded-md text-gray-800 transition-colors duration-300 ease-in-out'
   const location = useLocation()
   const { pathname } = location
+  function logout() {
+    fetch('http://localhost:4000/logout', {
+      credentials: 'include',
+      method: 'POST',
+    })
+    setUsername(null)
+  }
+
   return (
     <div>
       <nav className="bg-gray-800">
@@ -86,10 +104,23 @@ function Navbar() {
                   </div>
                   <div className="ml-10 flex items-baseline space-x-4">
                     <div className="flex">
-                      <a href="/login" className="mr-5">
-                        Login
-                      </a>
-                      <a href="/register">Register</a>
+                      {username && (
+                        <>
+                          {' '}
+                          <a href="/logout" className="mr-5" onClick={logout}>
+                            Log out
+                          </a>
+                        </>
+                      )}
+                      {!username && (
+                        <>
+                          {' '}
+                          <a href="/login" className="mr-5">
+                            Login
+                          </a>
+                          <a href="/register">Register</a>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>

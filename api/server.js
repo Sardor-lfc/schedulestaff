@@ -11,15 +11,18 @@ const secret = 'dgdgdgrgdrgdrgddr'
 const { ApolloServer } = require('apollo-server-express')
 const PubSub = require('PubSub')
 const messages = []
+const cookieParser = require('cookie-parser')
 //
 const User = require('./models/User')
 const jwt = require('jsonwebtoken')
+
 //const bcrypt = require('bcryptjs')
 
 //const salt = bcrypt.getSaltSync(10)
 app.use(express.static('client'))
 app.set('view engine', 'ejs')
 app.use(bodyParser.urlencoded({ extended: true }))
+app.use(cookieParser())
 
 app.use(cors({ credentials: true, origin: 'http://localhost:3000' }))
 app.use(express.json())
@@ -60,6 +63,16 @@ app.post('/login', async function (req, res) {
   } else {
     res.status(404).json('Wrong password')
   }
+})
+app.get('/profile', (req, res) => {
+  const { token } = req.cookies
+  jwt.verify(token, secret, {}, (err, info) => {
+    if (err) throw err
+    res.json(info)
+  })
+})
+app.post('/logout', (req, res) => {
+  res.cookie('token', '').json('ok')
 })
 //
 app.post('/company', async (req, res) => {
