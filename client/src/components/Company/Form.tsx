@@ -1,9 +1,7 @@
 import React, { useState } from 'react'
+import { Navigate } from 'react-router-dom'
 
 function Form() {
-  const handleCloseButton = () => {
-    console.log('closed')
-  }
   const [companyName, setCompanyName] = useState('')
   const [companyPhoto, setCompanyPhoto] = useState('')
   const [companyCity, setCompanyCity] = useState('')
@@ -188,17 +186,19 @@ function Form() {
         <div className="space-x-8 mt-8">
           <button
             type="submit"
-            className="py-2 px-4 bg-blue-500 text-white rounded hover:bg-blue-600 active:bg-blue-700 disabled:opacity-50"
             onClick={handleOnSubmitCompany}
+            className="py-2 px-4 bg-blue-500 text-white rounded hover:bg-blue-600 active:bg-blue-700 disabled:opacity-50"
           >
             Save
           </button>
 
-          <button
-            className="py-2 px-4 bg-white border border-gray-200 text-gray-600 rounded hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50"
-            onClick={handleCloseButton}
-          >
-            Cancel
+          <button>
+            <a
+              href="/company"
+              className="py-2 px-4 bg-white border border-red-600 text-red-600 rounded  active:bg-gray-200 disabled:opacity-50"
+            >
+              Cancel
+            </a>
           </button>
         </div>
       </form>

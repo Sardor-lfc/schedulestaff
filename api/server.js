@@ -6,33 +6,33 @@ const EmployeeModel = require('./models/employee')
 const CompanyModel = require('./models/company')
 const cors = require('cors')
 const mongoose = require('mongoose')
-//
 const secret = 'dgdgdgrgdrgdrgddr'
 const { ApolloServer } = require('apollo-server-express')
 const PubSub = require('PubSub')
 const messages = []
 const cookieParser = require('cookie-parser')
-//
 const User = require('./models/User')
 const jwt = require('jsonwebtoken')
 
-//const bcrypt = require('bcryptjs')
-
-//const salt = bcrypt.getSaltSync(10)
+// Middlewares
 app.use(express.static('client'))
 app.set('view engine', 'ejs')
 app.use(bodyParser.urlencoded({ extended: true }))
 app.use(cookieParser())
-
 app.use(cors({ credentials: true, origin: 'http://localhost:3000' }))
 app.use(express.json())
 
+// Database connection
 mongoose.connect('mongodb://localhost:27017/EmployeeDB')
+
+// Test route
 app.get('/test', function (req, res) {
   res.json('Hello World')
 })
+
 // Authentication
 
+// Registration
 app.post('/register', async function (req, res) {
   const { username, password } = req.body
   try {
@@ -47,14 +47,15 @@ app.post('/register', async function (req, res) {
   }
 })
 
-//Login
+// Login
 app.post('/login', async function (req, res) {
   const { username, password } = req.body
 
   const userDoc = await User.findOne({
     username,
   })
-  const passOk = (password, userDoc.password)
+  const passOk = (password, userDoc)
+
   if (passOk) {
     jwt.sign({ username, id: userDoc._id }, secret, {}, (err, token) => {
       if (err) throw err
@@ -64,6 +65,8 @@ app.post('/login', async function (req, res) {
     res.status(404).json('Wrong password')
   }
 })
+
+// Profile
 app.get('/profile', (req, res) => {
   const { token } = req.cookies
   jwt.verify(token, secret, {}, (err, info) => {
@@ -71,10 +74,13 @@ app.get('/profile', (req, res) => {
     res.json(info)
   })
 })
+
+// Logout
 app.post('/logout', (req, res) => {
   res.cookie('token', '').json('ok')
 })
-//
+
+// Company routes
 app.post('/company', async (req, res) => {
   const {
     companyName,
@@ -97,9 +103,11 @@ app.post('/company', async (req, res) => {
 
   console.log(CompanyDoc)
 })
+
 app.get('/company', async (req, res) => {
   res.json(await CompanyModel.find())
 })
+
 app.delete('/company', async (req, res) => {
   const { companyId } = req.body
 
@@ -111,31 +119,8 @@ app.delete('/company', async (req, res) => {
     res.status(500).json({ error: 'Internal Server Error' })
   }
 })
-//
-//
-app.put('/post', async (req, res) => {
-  const {
-    companyName,
-    companyPhoto,
-    companyCity,
-    companyCountry,
-    companyDate,
-    companyCategory,
-  } = req.body
-  //
 
-  //
-  const CompanyDoc = await CompanyModel.create({
-    companyName,
-    companyPhoto,
-    companyCity,
-    companyCountry,
-    companyDate,
-    companyCategory,
-  })
-})
-//
-//
+// Employee routes
 app.post('/employee', async (req, res) => {
   const { name, position, company, gender, email } = req.body
 
@@ -150,27 +135,24 @@ app.post('/employee', async (req, res) => {
 
   console.log(EmployeeDoc)
 })
-app.get('/employees/', async (req, res) => {
+
+app.get('/employees', async (req, res) => {
   res.json(await EmployeeModel.find())
 })
 
-app.delete('/employees/', async (req, res) => {
-  const { employeeId } = req.params //
+app.delete('/employees', async (req, res) => {
+  const { employeeId } = req.params
 
   try {
     await EmployeeModel.deleteOne({ id: employeeId })
-    res.status(200).json({ message: 'Employees deleted successfully' })
+    res.status(200).json({ message: 'Employee deleted successfully' })
   } catch (err) {
     console.log(err)
     res.status(500).json({ error: 'Internal Server Error' })
   }
 })
-//
-//
-//
-//
-//
-//
+
+// GraphQL
 const typeDefs = `
   type Message {
     id: ID!
@@ -182,7 +164,7 @@ const typeDefs = `
     messages: [Message!]
   }
   type Mutation {
-postMessage(user: String!, content: String!): ID!
+    postMessage(user: String!, content: String!): ID!
   }
   type Subscription {
     messages: [Message!]
@@ -219,13 +201,7 @@ const resolvers = {
   },
 }
 const pubsub = new PubSub()
-// Move this line after defining ApolloServer
 
-//
-//
-//
-//
-//
 async function startServer() {
   server = new ApolloServer({ typeDefs, resolvers, context: { pubsub } })
   await server.start()
@@ -237,9 +213,9 @@ async function startServer() {
     )
   })
 }
+
 startServer()
-//const httpserver = http.createServer(app)
 
 app.get('/rest', function (req, res) {
-  res.json({ data: 'api working' })
+  res.json({ data: 'API working' })
 })
