@@ -4,6 +4,7 @@ import WorkIcon from '@mui/icons-material/Work'
 import AlternateEmailIcon from '@mui/icons-material/AlternateEmail'
 import MaleIcon from '@mui/icons-material/Male'
 import QueryBuilderIcon from '@mui/icons-material/QueryBuilder'
+
 function EmployeeShow(props: any) {
   const deleteEmployee = (_id: any, name: any) => {
     if (
@@ -16,7 +17,7 @@ function EmployeeShow(props: any) {
           'Content-Type': 'application/json',
         },
       })
-        .then((response) => response.json())
+        .then((response) => response.json().then())
         .then((data) => {
           console.log(data)
         })

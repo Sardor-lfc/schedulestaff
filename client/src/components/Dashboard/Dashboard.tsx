@@ -1,9 +1,9 @@
-import React from 'react'
 import AccountBalanceTwoToneIcon from '@mui/icons-material/AccountBalanceTwoTone'
 import AccessibilityNewOutlinedIcon from '@mui/icons-material/AccessibilityNewOutlined'
 import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined'
 import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined'
 import StaffDetails from './StaffDetails'
+
 export default function Dashboard() {
   return (
     <div className=" ">
@@ -31,7 +31,7 @@ export default function Dashboard() {
             <div className="w-80 h-24 border border-sky-500 p-2">
               <span className="text-lg text-gray-800/90 font-bold">Staff</span>
               <div className="flex items-center mt-2">
-                <span className="text-2xl text-red-400/100 mr-4">82</span>
+                <span className="text-2xl text-red-400/100 mr-4">24</span>
                 <div className="rounded-full bg-red-400 text-white p-2">
                   <AccessibilityNewOutlinedIcon className="text-xl" />
                 </div>
