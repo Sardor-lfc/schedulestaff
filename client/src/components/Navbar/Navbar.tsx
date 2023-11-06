@@ -2,8 +2,9 @@ import { AiOutlineMessage, AiOutlineSetting } from 'react-icons/ai'
 import { Link, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useUserContext } from '../../UserContext'
-function Navbar(props: any) {
-  const [redirect, setRedirect] = useState(false)
+import Button from '@mui/material/Button'
+import { CgProfile } from 'react-icons/cg'
+function Navbar() {
   const { setUserInfo, userInfo } = useUserContext()
   useEffect(() => {
     fetch('http://localhost:4000/profile', {
@@ -108,10 +109,24 @@ function Navbar(props: any) {
                   <div className="ml-10 flex items-baseline space-x-4">
                     <div className="flex">
                       {username && (
-                        <a href="/logout" className="mr-5" onClick={logout}>
-                          <h3>Hello {userInfo.fullName}</h3>
-                          Log out
-                        </a>
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <h3
+                            style={{
+                              marginRight: '5px',
+                              marginTop: '20px',
+                              color: 'white',
+                            }}
+                          >
+                            Hello {userInfo.fullName}
+                          </h3>
+                          <a
+                            href="/logout"
+                            onClick={logout}
+                            style={{ marginLeft: '5px' }}
+                          >
+                            <Button variant="contained">Log out</Button>
+                          </a>
+                        </div>
                       )}
                       {!username && (
                         <>
