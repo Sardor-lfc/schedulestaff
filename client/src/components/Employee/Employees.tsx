@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Grid } from 'semantic-ui-react'
 import EmployeeForm from './EmployeeForm'
 import EmployeeShow from './EmployeeShow'
 
-function Employees(props: any) {
+function Employees() {
   const [employees, setEmployees] = useState([])
   const [employeeCount, setEmployeeCount] = useState(0)
 

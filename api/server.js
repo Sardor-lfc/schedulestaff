@@ -73,17 +73,25 @@ app.post('/login', async function (req, res) {
 })
 
 // Profile 1:27:03
+// Profile route
 app.get('/profile', (req, res) => {
   const { token } = req.cookies
-  jwt.verify(token, secret, {}, (err, info) => {
-    if (err) throw err
-    res.json(info)
+  jwt.verify(token, secret, {}, (err, decodedInfo) => {
+    if (err) {
+      return res.status(401).json({ error: 'Unauthorized' })
+    }
+
+    // You can access the full name from the decoded information
+    const fullName = decodedInfo.fullName
+
+    res.json({ fullName })
   })
 })
 
 // Logout
 app.post('/logout', (req, res) => {
   res.cookie('token', '').json('ok')
+  res.send(fullName)
 })
 
 // Company routes

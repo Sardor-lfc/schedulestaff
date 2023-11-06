@@ -9,6 +9,7 @@ import React, {
 
 // Define the type for user information
 type UserInfoType = {
+  fullName: ReactNode
   // Define the properties you have in your user info
   // For example:
   username: string

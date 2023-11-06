@@ -2,7 +2,7 @@ import { AiOutlineMessage, AiOutlineSetting } from 'react-icons/ai'
 import { Link, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { useUserContext } from '../../UserContext'
-function Navbar() {
+function Navbar(props: any) {
   const { setUserInfo, userInfo } = useUserContext()
   useEffect(() => {
     fetch('http://localhost:4000/profile', {
@@ -28,6 +28,7 @@ function Navbar() {
     setUserInfo(null)
   }
   const username = userInfo?.username
+
   return (
     <div>
       <nav className="bg-gray-800">
@@ -107,6 +108,7 @@ function Navbar() {
                     <div className="flex">
                       {username && (
                         <a href="/logout" className="mr-5" onClick={logout}>
+                          <h3>{userInfo.fullName}</h3>
                           Log out
                         </a>
                       )}
