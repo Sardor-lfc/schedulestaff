@@ -59,14 +59,14 @@ app.post('/login', async function (req, res) {
   if (passOk) {
     jwt.sign({ username, id: userDoc._id }, secret, {}, (err, token) => {
       if (err) throw err
-      res.cookie('token', token).json('ok')
+      res.cookie('token', token).json({ id: userDoc._id, username })
     })
   } else {
     res.status(404).json('Wrong password')
   }
 })
 
-// Profile
+// Profile 1:27:03
 app.get('/profile', (req, res) => {
   const { token } = req.cookies
   jwt.verify(token, secret, {}, (err, info) => {

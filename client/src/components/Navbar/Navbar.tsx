@@ -1,14 +1,15 @@
 import { AiOutlineMessage, AiOutlineSetting } from 'react-icons/ai'
 import { Link, useLocation } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { UserContext, useUserContext } from '../../UserContext'
 function Navbar() {
-  const [username, setUsername] = useState(null)
+  const { setUserInfo, userInfo } = useUserContext()
   useEffect(() => {
     fetch('http://localhost:4000/profile', {
       credentials: 'include',
     }).then((response) => {
       response.json().then((userInfo) => {
-        setUsername(userInfo.username)
+        setUserInfo(userInfo)
       })
     })
   }, [])
@@ -24,9 +25,9 @@ function Navbar() {
       credentials: 'include',
       method: 'POST',
     })
-    setUsername(null)
+    setUserInfo(null)
   }
-
+  const username = userInfo?.username
   return (
     <div>
       <nav className="bg-gray-800">
@@ -105,16 +106,12 @@ function Navbar() {
                   <div className="ml-10 flex items-baseline space-x-4">
                     <div className="flex">
                       {username && (
-                        <>
-                          {' '}
-                          <a href="/logout" className="mr-5" onClick={logout}>
-                            Log out
-                          </a>
-                        </>
+                        <a href="/logout" className="mr-5" onClick={logout}>
+                          Log out
+                        </a>
                       )}
                       {!username && (
                         <>
-                          {' '}
                           <a href="/login" className="mr-5">
                             Login
                           </a>
