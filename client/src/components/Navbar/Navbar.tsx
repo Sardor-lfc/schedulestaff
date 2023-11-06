@@ -1,8 +1,9 @@
 import { AiOutlineMessage, AiOutlineSetting } from 'react-icons/ai'
 import { Link, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useUserContext } from '../../UserContext'
 function Navbar(props: any) {
+  const [redirect, setRedirect] = useState(false)
   const { setUserInfo, userInfo } = useUserContext()
   useEffect(() => {
     fetch('http://localhost:4000/profile', {

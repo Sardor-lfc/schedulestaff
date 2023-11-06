@@ -1,9 +1,12 @@
-import { useState } from 'react'
-
+import { useContext, useState } from 'react'
+import { UserContext } from '../../UserContext'
+import { Navigate } from 'react-router-dom'
 export default function RegisterPage() {
   const [fullName, setFullName] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [redirect, setRedirect] = useState(false)
+  const { setUserInfo } = useContext(UserContext)
   async function register(event: any) {
     event.preventDefault()
     try {
@@ -18,7 +21,10 @@ export default function RegisterPage() {
 
       if (response.status === 200) {
         // HTTP status code 200-299 indicates success
-        alert('Registration Successfully')
+        response.json().then((userInfo) => {
+          setUserInfo(userInfo)
+          setRedirect(true)
+        })
       } else {
         // Handle other HTTP status codes
         alert('Registration Failed')
@@ -29,7 +35,9 @@ export default function RegisterPage() {
       alert('Registration Failed')
     }
   }
-
+  if (redirect) {
+    return <Navigate to={'/dashboard'} />
+  }
   return (
     <form className="max-w-md mx-auto mt-10" onSubmit={register}>
       <h1>Register</h1>
