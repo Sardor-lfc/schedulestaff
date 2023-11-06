@@ -108,7 +108,7 @@ function Navbar(props: any) {
                     <div className="flex">
                       {username && (
                         <a href="/logout" className="mr-5" onClick={logout}>
-                          <h3>{userInfo.fullName}</h3>
+                          <h3>Hello {userInfo.fullName}</h3>
                           Log out
                         </a>
                       )}
