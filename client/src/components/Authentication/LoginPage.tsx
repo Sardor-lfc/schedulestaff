@@ -1,9 +1,9 @@
-import { userInfo } from 'os'
-import React, { useContext, useState } from 'react'
+import { useContext, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { UserContext } from '../../UserContext'
 
 function LoginPage() {
+  const [fullName, setFullName] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [redirect, setRedirect] = useState(false)
@@ -13,7 +13,7 @@ function LoginPage() {
 
     const response = await fetch('http://localhost:4000/login', {
       method: 'POST',
-      body: JSON.stringify({ username, password }), // Make sure username and password are defined
+      body: JSON.stringify({ username, password, fullName }), // Make sure username and password are defined
       headers: {
         'Content-Type': 'application/json',
         'Access-Control-Allow-Origin': 'http://localhost:4000',
@@ -35,6 +35,13 @@ function LoginPage() {
   return (
     <form className="max-w-md mx-auto mt-10" onSubmit={login}>
       <h1 className="">Login</h1>
+      <input
+        type="text"
+        className="block mb-5 w-full p-2 border rounded bg-white border-1 border-gray-300"
+        placeholder="Username"
+        value={fullName}
+        onChange={(event) => setFullName(event.target.value)}
+      />
       <input
         type="text"
         className="block mb-5 w-full p-2 border rounded bg-white border-1 border-gray-300"

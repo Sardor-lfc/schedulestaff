@@ -1,7 +1,7 @@
 import { AiOutlineMessage, AiOutlineSetting } from 'react-icons/ai'
 import { Link, useLocation } from 'react-router-dom'
-import { useContext, useEffect, useState } from 'react'
-import { UserContext, useUserContext } from '../../UserContext'
+import { useEffect } from 'react'
+import { useUserContext } from '../../UserContext'
 function Navbar() {
   const { setUserInfo, userInfo } = useUserContext()
   useEffect(() => {

@@ -34,11 +34,12 @@ app.get('/test', function (req, res) {
 
 // Registration
 app.post('/register', async function (req, res) {
-  const { username, password } = req.body
+  const { username, password, fullName } = req.body
   try {
     const userDoc = await User.create({
       username,
       password,
+      fullName,
       //bcrypt.hashSync(password, salt)
     })
     res.json(userDoc)
@@ -49,18 +50,23 @@ app.post('/register', async function (req, res) {
 
 // Login
 app.post('/login', async function (req, res) {
-  const { username, password } = req.body
+  const { username, password, fullName } = req.body
 
   const userDoc = await User.findOne({
     username,
   })
-  const passOk = (password, userDoc)
+  const passOk = (fullName, password, userDoc)
 
   if (passOk) {
-    jwt.sign({ username, id: userDoc._id }, secret, {}, (err, token) => {
-      if (err) throw err
-      res.cookie('token', token).json({ id: userDoc._id, username })
-    })
+    jwt.sign(
+      { username, fullName, id: userDoc._id },
+      secret,
+      {},
+      (err, token) => {
+        if (err) throw err
+        res.cookie('token', token).json({ id: userDoc._id, username, fullName })
+      },
+    )
   } else {
     res.status(404).json('Wrong password')
   }
