@@ -3,6 +3,7 @@ import AccessibilityNewOutlinedIcon from '@mui/icons-material/AccessibilityNewOu
 import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined'
 import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined'
 import StaffDetails from './StaffDetails'
+import DashboardReceivingData from './DashboardReceivingData'
 
 export default function Dashboard() {
   return (
@@ -65,7 +66,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <StaffDetails />
+      <DashboardReceivingData />
     </div>
   )
 }
