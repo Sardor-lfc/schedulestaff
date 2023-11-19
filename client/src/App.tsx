@@ -10,9 +10,10 @@ import Availability from './components/Availability/Availability'
 import Chat from './components/Chat/Chat'
 import Setting from './components/Setting/Setting'
 import Company from './components/Company/Company'
-import EditCompany from './components/Company/EditCompany'
+
 import LoginPage from './components/Authentication/LoginPage'
 import RegisterPage from './components/Authentication/RegisterPage'
+import EditCompany from './components/Company/EditCompany'
 
 function App() {
   return (

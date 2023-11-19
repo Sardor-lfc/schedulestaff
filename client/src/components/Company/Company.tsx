@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Grid } from 'semantic-ui-react'
 import CompanyShow from './CompanyShow'
 
 function Company(props: any) {
   const [company, setCompany] = useState([])
+
   const [companyCount, setCompanyCount] = useState(0)
 
   useEffect(() => {
