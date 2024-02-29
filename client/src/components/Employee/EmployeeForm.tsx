@@ -182,13 +182,18 @@ function EmployeeForm() {
                   </div>
                 </div>
 
-                <button
-                  onClick={handleOnSubmit}
-                  type="submit"
-                  className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-500 dark:focus:ring-blue-800"
-                >
-                  Submit
-                </button>
+                <div>
+                  <button
+                    onClick={handleOnSubmit}
+                    type="submit"
+                    className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded  "
+                  >
+                    Save
+                  </button>
+                  <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded inline-flex items-center ml-1">
+                    <span>Close</span>
+                  </button>
+                </div>
               </form>
             </div>
           </Typography>
