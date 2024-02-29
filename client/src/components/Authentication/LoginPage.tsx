@@ -45,7 +45,7 @@ function LoginPage() {
       <input
         type="text"
         className="block mb-5 w-full p-2 border rounded bg-white border-1 border-gray-300"
-        placeholder="Username"
+        placeholder="User Email"
         value={username}
         onChange={(event) => setUsername(event.target.value)}
       />

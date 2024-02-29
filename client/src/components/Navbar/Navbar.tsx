@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useUserContext } from '../../UserContext'
 import Button from '@mui/material/Button'
-import { CgProfile } from 'react-icons/cg'
+import Avatar from '@mui/material/Avatar'
+import Stack from '@mui/material/Stack'
 function Navbar() {
   const { setUserInfo, userInfo } = useUserContext()
   useEffect(() => {
@@ -119,6 +120,12 @@ function Navbar() {
                           >
                             Hello {userInfo.fullName}
                           </h3>
+                          <Stack direction="row" spacing={2}>
+                            <Avatar
+                              alt={`${userInfo.fullName}`}
+                              src="/static/images/avatar/1.jpg"
+                            />
+                          </Stack>
                           <a
                             href="/logout"
                             onClick={logout}
