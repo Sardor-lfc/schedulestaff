@@ -4,7 +4,7 @@ import WorkIcon from '@mui/icons-material/Work'
 import AlternateEmailIcon from '@mui/icons-material/AlternateEmail'
 import MaleIcon from '@mui/icons-material/Male'
 import QueryBuilderIcon from '@mui/icons-material/QueryBuilder'
-
+import { IoBusinessOutline } from 'react-icons/io5'
 function EmployeeShow(props: any) {
   const deleteEmployee = (_id: any, name: any) => {
     if (
@@ -30,58 +30,56 @@ function EmployeeShow(props: any) {
   }
   return (
     <div className="dark:bg-gray-800">
-      <div>
-        <Card.Group>
-          <Card className="w-50">
-            <Card.Content>
-              <Image
-                floated="right"
-                size="tiny"
-                circular
-                src="https://react.semantic-ui.com/images/avatar/large/steve.jpg"
-              />
+      <Card fluid>
+        <Card.Content>
+          <Image
+            floated="right"
+            size="tiny"
+            circular
+            src="https://react.semantic-ui.com/images/avatar/large/steve.jpg"
+          />
 
-              <Card.Header>
-                <BadgeIcon />
-                {props.name}
-              </Card.Header>
+          <Card.Header>
+            <BadgeIcon />
+            {props.name}
+          </Card.Header>
 
-              <div className="flex flex-col w-18">
-                <div>
-                  <WorkIcon />
-                  {props.position}
-                </div>
-                <div>
-                  <MaleIcon />
-                  {props.gender}
-                </div>
-              </div>
-              <div className="">
-                <AlternateEmailIcon />
-                {props.email}
-              </div>
-              <div>
-                <QueryBuilderIcon />
-                70 hours worked
-              </div>
-              <div>{/*Added at: {format(new Date(), 'dd/MM/YYYY')}*/}</div>
-            </Card.Content>
-            <Card.Content extra>
-              <div className="ui two buttons">
-                <Button color="green">Edit</Button>
+          <div className="flex flex-col">
+            <div>
+              <WorkIcon />
+              {props.position}
+            </div>
+            <div>
+              <MaleIcon />
+              {props.gender}
+            </div>
+            <div>
+              <IoBusinessOutline />
+              {props.company}
+            </div>
+          </div>
 
-                <Button
-                  basic
-                  color="red"
-                  onClick={() => deleteEmployee(props.id, props.name)}
-                >
-                  Delete
-                </Button>
-              </div>
-            </Card.Content>
-          </Card>
-        </Card.Group>
-      </div>
+          <div>
+            <AlternateEmailIcon />
+            {props.email}
+          </div>
+
+          <div>
+            <QueryBuilderIcon />
+            70 hours worked
+          </div>
+        </Card.Content>
+
+        <Card.Content extra>
+          <div className="ui two buttons">
+            <Button color="green">Edit</Button>
+
+            <Button basic color="red" onClick={deleteEmployee}>
+              Delete
+            </Button>
+          </div>
+        </Card.Content>
+      </Card>
     </div>
   )
 }
