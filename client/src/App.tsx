@@ -6,7 +6,7 @@ import Dashboard from './components/Dashboard/Dashboard'
 import Shifts from './components/Shifts/Shifts'
 import Form from './components/Company/Form'
 import Employees from './components/Employee/Employees'
-import Availability from './components/Availability/Availability'
+
 import Chat from './components/Chat/Chat'
 import Setting from './components/Setting/Setting'
 import Company from './components/Company/Company'
@@ -28,7 +28,6 @@ function App() {
         <Route path="/employee" element={<Employees />}></Route>
         <Route path="/edit/:id" element={<EditCompany />}></Route>
 
-        <Route path="/availability" element={<Availability />}></Route>
         <Route path="/chat" element={<Chat />}></Route>
         <Route path="/setting" element={<Setting />}></Route>
         <Route path="/login" element={<LoginPage />}></Route>

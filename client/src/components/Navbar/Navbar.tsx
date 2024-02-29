@@ -78,16 +78,6 @@ function Navbar() {
                 >
                   Employees
                 </Link>
-                <Link
-                  to="/availability"
-                  className={
-                    pathname.includes('/availability')
-                      ? activeLink
-                      : inactiveLink
-                  }
-                >
-                  Availability
-                </Link>
 
                 <div className="flex items-center">
                   <Link to="/chat">
