@@ -74,7 +74,22 @@ export default function EventModal() {
               {' '}
               <p>{daySelected.format('dddd, MMMM DD')}</p>
             </div>
-            <input
+            <label for="title">Choose a title:</label>
+            <select
+              id="title"
+              name="title"
+              value={title}
+              required
+              className="custom-dropdown"
+              onChange={(e) => setTitle(e.target.value)}
+            >
+              <option value="" disabled selected>
+                Select a title
+              </option>
+              <option value="John - Supervisor">John - Supervisor</option>
+            </select>
+
+            {/*<input
               type="text"
               name="title"
               placeholder="e.g. John - Supervisor"
@@ -82,7 +97,7 @@ export default function EventModal() {
               required
               className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
               onChange={(e) => setTitle(e.target.value)}
-            />
+            />*/}
             <div>
               <input
                 type="time"
