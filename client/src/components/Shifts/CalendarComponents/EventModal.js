@@ -71,7 +71,6 @@ export default function EventModal() {
         <div className="p-3">
           <div className="grid grid-cols-1/5 items-end gap-y-7">
             <div>
-              {' '}
               <p>{daySelected.format('dddd, MMMM DD')}</p>
             </div>
             <label for="title">Choose a title:</label>
@@ -87,17 +86,9 @@ export default function EventModal() {
                 Select a title
               </option>
               <option value="John - Supervisor">John - Supervisor</option>
+              <option value="John - Supervisor">John - Supervisor</option>
             </select>
 
-            {/*<input
-              type="text"
-              name="title"
-              placeholder="e.g. John - Supervisor"
-              value={title}
-              required
-              className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
-              onChange={(e) => setTitle(e.target.value)}
-            />*/}
             <div>
               <input
                 type="time"
