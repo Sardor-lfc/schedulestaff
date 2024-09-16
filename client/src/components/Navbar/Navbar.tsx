@@ -62,9 +62,11 @@ function Navbar() {
                 </Link>
 
                 <Link
-                  to="/company"
+                  to="/companyshow"
                   className={
-                    pathname.includes('/company') ? activeLink : inactiveLink
+                    pathname.includes('/companyshow')
+                      ? activeLink
+                      : inactiveLink
                   }
                 >
                   Company

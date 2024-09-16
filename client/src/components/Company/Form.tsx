@@ -14,7 +14,6 @@ function Form() {
 
     const organization = await fetch('http://localhost:4000/company', {
       method: 'POST',
-
       body: JSON.stringify({
         companyName,
         companyPhoto,
@@ -28,180 +27,155 @@ function Form() {
         'Access-Control-Allow-Origin': 'http://localhost:4000',
       },
     })
+
     if (organization.status === 200) {
       alert('Register Successfully')
     } else {
       alert('Register Failed')
     }
   }
-  //function createCompanyForm(e: { preventDefault: () => void }) {
-  //  e.preventDefault()
-  //}
+
   return (
-    <div className="p-8 rounded border border-gray-200">
-      <h1 className="font-medium text-3xl">Add Company</h1>
-      <p className="text-gray-600 mt-6">
-        Lorem ipsum dolor sit, amet consectetur adipisicing elit. Dignissimos
-        dolorem vel cupiditate laudantium dicta.
-      </p>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-50 to-blue-100 font-inter">
+      {/* Main Form Container */}
+      <div className="max-w-4xl w-full bg-white shadow-lg rounded-lg p-8 lg:p-12">
+        {/* Title */}
+        <h1 className="text-4xl font-bold text-gray-800 text-center mb-6">
+          Add Company
+        </h1>
+        <p className="text-gray-500 text-center mb-8">
+          Fill out the details below to add your company.
+        </p>
 
-      <form>
-        <div className="mt-8 grid lg:grid-cols-2 gap-4">
-          <div>
-            <label className="text-sm text-gray-700 block mb-1 font-medium">
-              Name
-            </label>
-            <input
-              type="text"
-              className="bg-gray-100 border border-gray-200 rounded py-1 px-3 block focus:ring-blue-500 focus:border-blue-500 text-gray-700 w-full"
-              placeholder="Enter company name"
-              value={companyName}
-              onChange={(e) => setCompanyName(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label className="text-sm text-gray-700 block mb-1 font-medium">
-              Photo of Company
-            </label>
-            <input
-              type="file"
-              className="bg-gray-100 border border-gray-200 rounded py-1 px-3 block focus:ring-blue-500 focus:border-blue-500 text-gray-700 w-full"
-              value={companyPhoto}
-              onChange={(e) => setCompanyPhoto(e.target.value)}
-            />
-          </div>
-
-          <div className="flex justify-between">
+        {/* Form */}
+        <form onSubmit={handleOnSubmitCompany}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Company Name */}
             <div>
-              <label className="text-sm text-gray-700 block mb-1 font-medium">
+              <label className="text-sm font-semibold text-gray-600 block">
+                Name
+              </label>
+              <input
+                type="text"
+                className="w-full mt-1 p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-300 focus:outline-none transition duration-150"
+                placeholder="Enter company name"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+              />
+            </div>
+
+            {/* Company Photo */}
+            <div>
+              <label className="text-sm font-semibold text-gray-600 block">
+                Logo of Company
+              </label>
+              <input
+                type="file"
+                className="w-full mt-1 p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-300 focus:outline-none transition duration-150"
+                onChange={(e) => setCompanyPhoto(e.target.value)}
+              />
+            </div>
+
+            {/* City */}
+            <div>
+              <label className="text-sm font-semibold text-gray-600 block">
                 City
               </label>
               <input
                 type="text"
-                className="bg-gray-100 border border-gray-200 rounded py-1 px-3 block focus:ring-blue-500 focus:border-blue-500 text-gray-700 w-full"
+                className="w-full mt-1 p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-300 focus:outline-none transition duration-150"
                 placeholder="(ex. London)"
                 value={companyCity}
                 onChange={(e) => setCompanyCity(e.target.value)}
               />
             </div>
+
+            {/* Country */}
             <div>
-              <label className="text-sm text-gray-700 block mb-1 font-medium">
+              <label className="text-sm font-semibold text-gray-600 block">
                 Country
               </label>
               <input
                 type="text"
-                className="bg-gray-100 border border-gray-200 rounded py-1 px-3 block focus:ring-blue-500 focus:border-blue-500 text-gray-700 w-full"
+                className="w-full mt-1 p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-300 focus:outline-none transition duration-150"
                 placeholder="(ex. UK)"
                 value={companyCountry}
                 onChange={(e) => setCompanyCountry(e.target.value)}
               />
             </div>
+
+            {/* Category */}
             <div>
-              <label className="text-sm text-gray-700 block mb-1 font-medium">
+              <label className="text-sm font-semibold text-gray-600 block">
                 Category
               </label>
-
               <select
-                placeholder="(ex. Financial)"
+                className="w-full mt-1 p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-300 focus:outline-none transition duration-150"
                 value={companyCategory}
                 onChange={(e) => setCompanyCategory(e.target.value)}
-                className="bg-gray-100 border border-gray-200 rounded py-1 px-3 block focus:ring-blue-500 focus:border-blue-500 text-gray-700 w-100"
-                style={{ fontSize: '16px', height: '30px', width: '150px' }}
               >
+                {/* Categories */}
+                <option value="">Select Category</option>
                 <option value="Technology">Technology</option>
                 <option value="Marketing">Marketing</option>
                 <option value="Finance">Finance</option>
                 <option value="Healthcare">Healthcare</option>
-                <option value="Retail">Retail</option>
-                <option value="Automotive">Automotive</option>
-                <option value="Energy">Energy</option>
-                <option value="Consumer Goods">Consumer Goods</option>
-                <option value="Aerospace and Defense">
-                  Aerospace and Defense
-                </option>
-                <option value="Entertainment">Entertainment</option>
-                <option value="Hospitality">Hospitality</option>
-                <option value="Telecommunications">Telecommunications</option>
-                <option value="Food and Beverage">Food and Beverage</option>
-                <option value="Pharmaceuticals">Pharmaceuticals</option>
-                <option value="Real Estate">Real Estate</option>
-                <option value="Manufacturing">Manufacturing</option>
-                <option value="Education">Education</option>
-                <option value="Transportation">Transportation</option>
-                <option value="Fashion and Apparel">Fashion and Apparel</option>
-                <option value="E-commerce">E-commerce</option>
-                <option value="Gaming">Gaming</option>
-                <option value="Software">Software</option>
-                <option value="Internet Services">Internet Services</option>
-                <option value="Artificial Intelligence">
-                  Artificial Intelligence
-                </option>
-                <option value="Biotechnology">Biotechnology</option>
-                <option value="Engineering">Engineering</option>
-                <option value="Construction">Construction</option>
-                <option value="Consulting">Consulting</option>
-                <option value="Non-profit Organizations">
-                  Non-profit Organizations
-                </option>
+                {/* Add other options */}
               </select>
+            </div>
+
+            {/* Date Founded */}
+            <div>
+              <label className="text-sm font-semibold text-gray-600 block">
+                Date Founded
+              </label>
+              <input
+                type="date"
+                className="w-full mt-1 p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-300 focus:outline-none transition duration-150"
+                value={companyDate}
+                onChange={(e) => setCompanyDate(e.target.value)}
+              />
             </div>
           </div>
 
-          <div>
-            <label className="text-sm text-gray-700 block mb-1 font-medium">
-              Today's Date
-            </label>
+          {/* Terms & Privacy */}
+          <div className="mt-8 flex items-center">
             <input
-              type="date"
-              className="bg-gray-100 border border-gray-200 rounded py-1 px-3 block focus:ring-blue-500 focus:border-blue-500 text-gray-700 w-full"
-              placeholder="(01/01/1993)"
-              value={companyDate}
-              onChange={(e) => setCompanyDate(e.target.value)}
+              id="terms-and-privacy"
+              name="terms-and-privacy"
+              type="checkbox"
+              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
             />
-          </div>
-        </div>
-        <div className="flex items-center">
-          <input
-            id="terms-and-privacy"
-            name="terms-and-privacy"
-            type="checkbox"
-            className=""
-          />
-          <label
-            htmlFor="terms-and-privacy"
-            className="ml-2 block text-sm text-gray-900"
-          >
-            I agree to the
-            <a href="#" className="text-indigo-600 hover:text-indigo-500">
-              Terms
-            </a>
-            and
-            <a href="#" className="text-indigo-600 hover:text-indigo-500">
-              Privacy Policy
-            </a>
-            .
-          </label>
-        </div>
-        <div className="space-x-8 mt-8">
-          <button
-            type="submit"
-            onClick={handleOnSubmitCompany}
-            className="py-2 px-4 bg-blue-500 text-white rounded hover:bg-blue-600 active:bg-blue-700 disabled:opacity-50"
-          >
-            Save
-          </button>
-
-          <button>
-            <a
-              href="/company"
-              className="py-2 px-4 bg-white border border-red-600 text-red-600 rounded  active:bg-gray-200 disabled:opacity-50"
+            <label
+              htmlFor="terms-and-privacy"
+              className="ml-2 block text-sm text-gray-900"
             >
-              Cancel
-            </a>
-          </button>
-        </div>
-      </form>
+              I agree to the{' '}
+              <a href="#" className="text-blue-600 hover:text-blue-500">
+                Terms
+              </a>{' '}
+              and{' '}
+              <a href="#" className="text-blue-600 hover:text-blue-500">
+                Privacy Policy
+              </a>
+              .
+            </label>
+          </div>
+
+          {/* Buttons */}
+          <div className="mt-8 flex space-x-4">
+            <button
+              type="submit"
+              className="w-full lg:w-auto py-3 px-6 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-400 transition duration-150"
+            >
+              Save
+            </button>
+            <button className="w-full lg:w-auto py-3 px-6 bg-gray-100 text-red-600 font-semibold rounded-lg shadow-md hover:bg-gray-200 focus:ring-2 focus:ring-red-400 transition duration-150">
+              <a href="/company">Cancel</a>
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   )
 }

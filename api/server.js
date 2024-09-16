@@ -21,9 +21,18 @@ app.use(bodyParser.urlencoded({ extended: true }))
 app.use(cookieParser())
 app.use(cors({ credentials: true, origin: 'http://localhost:3000' }))
 app.use(express.json())
+app.use(
+  cors({
+    origin: 'http://localhost:3000',
+    credentials: true,
+  }),
+)
 
 // Database connection
-mongoose.connect('mongodb://localhost:27017/EmployeeDB')
+mongoose
+  .connect('mongodb://localhost:27017/EmployeeDB')
+  .then(() => console.log('Database connected'))
+  .catch((err) => console.error('Database connection error:', err))
 
 // Test route
 app.get('/test', function (req, res) {
@@ -95,7 +104,7 @@ app.post('/logout', (req, res) => {
 })
 
 // Company routes
-app.post('/company', async (req, res) => {
+app.post('/companyshow', async (req, res) => {
   const {
     companyName,
     companyPhoto,
@@ -118,15 +127,21 @@ app.post('/company', async (req, res) => {
   console.log(CompanyDoc)
 })
 
-app.get('/company', async (req, res) => {
-  res.json(await CompanyModel.find())
+app.get('/companyshow', async (req, res) => {
+  try {
+    const companies = await CompanyModel.find()
+    res.json(companies)
+  } catch (err) {
+    console.error('Error fetching companies:', err)
+    res.status(500).json({ error: 'Internal Server Error' })
+  }
 })
 
-app.delete('/company', async (req, res) => {
+app.delete('/companyshow', async (req, res) => {
   const { companyId } = req.body
 
   try {
-    await CompanyModel.deleteOne({ id: companyId })
+    await CompanyModel.deleteOne({ _id: companyId }) // Change 'id' to '_id'
     res.status(200).json({ message: 'Company deleted successfully' })
   } catch (err) {
     console.log(err)

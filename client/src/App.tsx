@@ -9,11 +9,11 @@ import Employees from './components/Employee/Employees'
 
 import Chat from './components/Chat/Chat'
 import Setting from './components/Setting/Setting'
-import Company from './components/Company/Company'
 
 import LoginPage from './components/Authentication/LoginPage'
 import RegisterPage from './components/Authentication/RegisterPage'
 import EditCompany from './components/Company/EditCompany'
+import CompanyShow from './components/Company/CompanyShow'
 
 function App() {
   return (
@@ -23,7 +23,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />}></Route>
 
         <Route path="/shifts" element={<Shifts />}></Route>
-        <Route path="/company" element={<Company />}></Route>
+        <Route path="/companyshow" element={<CompanyShow />}></Route>
         <Route path="/form" element={<Form />}></Route>
         <Route path="/employee" element={<Employees />}></Route>
         <Route path="/edit/:id" element={<EditCompany />}></Route>
