@@ -1,85 +1,98 @@
-import { Button, Card, Image } from 'semantic-ui-react'
-import BadgeIcon from '@mui/icons-material/Badge'
-import WorkIcon from '@mui/icons-material/Work'
-import AlternateEmailIcon from '@mui/icons-material/AlternateEmail'
-import MaleIcon from '@mui/icons-material/Male'
-import QueryBuilderIcon from '@mui/icons-material/QueryBuilder'
+import React, { useState } from 'react'
+import { FaBriefcase, FaEnvelope, FaUserTie, FaUserClock } from 'react-icons/fa'
 import { IoBusinessOutline } from 'react-icons/io5'
+import Modal from './modalPopup/Modal' // Adjust the import path as needed
+
 function EmployeeShow(props: any) {
-  const deleteEmployee = (_id: any, name: any) => {
-    if (
-      window.confirm(`Are you sure you want to delete ${name} from Database?`)
-    ) {
-      fetch('http://localhost:4000/employees/', {
-        method: 'DELETE',
-        body: JSON.stringify({ employeeId: _id }),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
-        .then((response) => response.json().then())
-        .then((data) => {
-          console.log(data)
-        })
-        .catch((error) => {
-          console.error('Error:', error)
-        })
-    } else {
-      // Handle the case when the user cancels the deletion
-    }
+  const [isModalOpen, setIsModalOpen] = useState(false)
+
+  const openModal = () => {
+    setIsModalOpen(true)
   }
+
+  const closeModal = () => {
+    setIsModalOpen(false)
+  }
+
+  const handleConfirm = () => {
+    closeModal()
+    deleteEmployee(props.id, props.name)
+  }
+
+  const deleteEmployee = (_id: any, name: any) => {
+    fetch('http://localhost:4000/employees/', {
+      method: 'DELETE',
+      body: JSON.stringify({ employeeId: _id }),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
+      .then((response) => response.json().then())
+      .then((data) => {
+        console.log(data)
+      })
+      .catch((error) => {
+        console.error('Error:', error)
+      })
+  }
+
   return (
-    <div className="dark:bg-gray-800">
-      <Card fluid>
-        <Card.Content>
-          <Image
-            floated="right"
-            size="tiny"
-            circular
+    <div className="p-6 bg-gray-800 rounded-lg shadow-md">
+      <div className="flex items-center justify-between">
+        {/* Employee Image */}
+        <div className="flex items-center">
+          <img
             src="https://react.semantic-ui.com/images/avatar/large/steve.jpg"
+            alt="employee"
+            className="w-16 h-16 rounded-full mr-4"
           />
-
-          <Card.Header>
-            <BadgeIcon />
-            {props.name}
-          </Card.Header>
-
-          <div className="flex flex-col">
-            <div>
-              <WorkIcon />
-              {props.position}
-            </div>
-            <div>
-              <MaleIcon />
-              {props.gender}
-            </div>
-            <div>
-              <IoBusinessOutline />
-              {props.company}
-            </div>
-          </div>
-
           <div>
-            <AlternateEmailIcon />
-            {props.email}
+            <h2 className="text-xl font-bold text-white flex items-center">
+              <FaUserTie className="mr-2" /> {props.name}
+            </h2>
+            <div className="text-gray-400 flex items-center">
+              <FaBriefcase className="mr-2" /> {props.position}
+            </div>
           </div>
+        </div>
+      </div>
 
-          <div>
-            <QueryBuilderIcon />
-            70 hours worked
-          </div>
-        </Card.Content>
+      {/* Employee Details */}
+      <div className="mt-4 space-y-2 text-gray-300">
+        <div className="flex items-center">
+          <FaUserTie className="mr-2" /> {props.gender}
+        </div>
+        <div className="flex items-center">
+          <IoBusinessOutline className="mr-2" /> {props.company}
+        </div>
+        <div className="flex items-center">
+          <FaEnvelope className="mr-2" /> {props.email}
+        </div>
+        <div className="flex items-center">
+          <FaUserClock className="mr-2" /> 70 hours worked
+        </div>
+      </div>
 
-        <Card.Content extra>
-          <div className="ui two buttons">
-            <Button color="green">Edit</Button>
+      {/* Buttons */}
+      <div className="mt-6 flex space-x-4">
+        <button className="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition">
+          Edit
+        </button>
+        <button
+          className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition"
+          onClick={openModal}
+        >
+          Delete
+        </button>
+      </div>
 
-            <Button basic color="red" onClick={deleteEmployee}>
-              Delete
-            </Button>
-          </div>
-        </Card.Content>
-      </Card>
+      {/* Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={closeModal}
+        onConfirm={handleConfirm}
+        message={`Are you sure you want to delete ${props.name} from Database?`}
+      />
     </div>
   )
 }

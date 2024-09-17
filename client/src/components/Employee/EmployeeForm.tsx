@@ -1,34 +1,37 @@
 import React, { useState } from 'react'
+import { Box, Modal, Typography, Button } from '@mui/material'
+import { Add } from '@mui/icons-material'
+import { IoCloseCircleOutline } from 'react-icons/io5'
 
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
-import Modal from '@mui/material/Modal'
-import AddIcon from '@mui/icons-material/Add'
-const style = {
+const modalStyle = {
   position: 'absolute',
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  width: 1200,
-  height: 700,
+  width: '90%',
+  maxWidth: '800px',
   bgcolor: 'background.paper',
-  border: '2px solid #000',
+  borderRadius: '0.5rem',
   boxShadow: 24,
   p: 4,
 }
+
 function EmployeeForm() {
   const [name, setName] = useState('')
   const [position, setPosition] = useState('')
   const [company, setCompany] = useState('')
   const [gender, setGender] = useState('')
   const [email, setEmail] = useState('')
-  async function handleOnSubmit(event: any) {
+  const [open, setOpen] = useState(false)
+
+  const handleOpen = () => setOpen(true)
+  const handleClose = () => setOpen(false)
+
+  async function handleOnSubmit(event: React.FormEvent) {
     event.preventDefault()
 
     const response = await fetch('http://localhost:4000/employee', {
       method: 'POST',
-
       body: JSON.stringify({ name, position, company, gender, email }),
       headers: {
         'Content-Type': 'application/json',
@@ -36,167 +39,171 @@ function EmployeeForm() {
       },
     })
     if (response.status === 200) {
-      alert('Register Successfully')
+      alert('Registered Successfully')
+      handleClose()
     } else {
-      alert('Register Failed')
+      alert('Registration Failed')
     }
   }
-  function createEmployeeForm(e: { preventDefault: () => void }) {
-    e.preventDefault()
-  }
-  //
-  const [open, setOpen] = React.useState(false)
-  const handleOpen = () => setOpen(true)
-  const handleClose = () => setOpen(false)
 
   return (
     <div>
-      <Button onClick={handleOpen}>
-        <div className="flex justify-center text-center">
-          <div>Add employees</div>
-          <div>
-            <AddIcon />
-          </div>
-        </div>
+      <Button
+        onClick={handleOpen}
+        variant="contained"
+        color="primary"
+        startIcon={<Add />}
+        className="flex items-center"
+      >
+        Add Employee
       </Button>
 
       <Modal
         open={open}
         onClose={handleClose}
-        aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description"
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
       >
-        <Box sx={style}>
-          <Typography id="modal-modal-title" variant="h6" component="h2">
-            Text in a modal
+        <Box sx={modalStyle}>
+          <Typography
+            id="modal-title"
+            variant="h5"
+            component="h2"
+            className="mb-4 font-bold"
+          >
+            Add New Employee
           </Typography>
-          <Typography id="modal-modal-description">
-            <div className="flex justify-center">
-              <form className="w-full max-w-lg" onSubmit={handleOnSubmit}>
-                <div className="flex flex-wrap -mx-3 mb-6">
-                  <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-                    <label
-                      className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2"
-                      htmlFor="name"
-                    >
-                      Full name
-                    </label>
-                    <input
-                      className="appearance-none block w-full bg-gray-200 text-gray-700 border border-red-500 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
-                      id="name"
-                      type="text"
-                      placeholder="John Doe"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                    />
-                  </div>
-                  <div className="w-full md:w-1/2 px-3">
-                    <label
-                      className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2"
-                      htmlFor="Position"
-                    >
-                      Position
-                    </label>
-                    <input
-                      className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="Position"
-                      type="text"
-                      placeholder="e.g. Manager"
-                      value={position}
-                      onChange={(e) => setPosition(e.target.value)}
-                    />
-                  </div>
-                  <div className="w-full md:w-1/2 px-3">
-                    <label
-                      className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2"
-                      htmlFor="company"
-                    >
-                      Company Name
-                    </label>
-                    <input
-                      className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="Company"
-                      type="text"
-                      placeholder="e.g. Royal Mail"
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
-                    />
-                  </div>
-                  <div className="w-full md:w-1/2 px-3">
-                    <label
-                      className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2"
-                      htmlFor="gender"
-                    >
-                      Gender
-                    </label>
-                    <select
-                      value={gender}
-                      onChange={(e) => setGender(e.target.value)}
-                      className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                    >
-                      <option>Choose Gender</option>
 
-                      <option value="male">Male</option>
-                      <option value="female">Female</option>
-                    </select>
-                  </div>
-                </div>
-                <div className="flex flex-wrap -mx-3 mb-6">
-                  <div className="w-full px-3">
-                    <label
-                      className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2"
-                      htmlFor="email"
-                    >
-                      Email
-                    </label>
-                    <input
-                      className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="Email"
-                      type="email"
-                      placeholder="e.g. john@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                    <p className="text-gray-600 text-xs italic">
-                      Make sure email that you inserting active email
-                    </p>
-                  </div>
-                </div>
-                {/*  */}
-                <div className="flex flex-wrap -mx-3 mb-6">
-                  <div className="w-full px-3">
-                    <label
-                      className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2"
-                      htmlFor="file_input"
-                    >
-                      Upload File
-                    </label>
-                    <input
-                      className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="file_input"
-                      type="file"
-                    />
-                    <p className="text-gray-600 text-xs italic">
-                      SVG, PNG, JPG or GIF (MAX. 800x400px).
-                    </p>
-                  </div>
-                </div>
+          <form className="space-y-6" onSubmit={handleOnSubmit}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label
+                  className="block text-gray-700 text-sm font-semibold mb-2"
+                  htmlFor="name"
+                >
+                  Full Name
+                </label>
+                <input
+                  className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  id="name"
+                  type="text"
+                  placeholder="John Doe"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </div>
 
-                <div>
-                  <button
-                    onClick={handleOnSubmit}
-                    type="submit"
-                    className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded  "
-                  >
-                    Save
-                  </button>
-                  <button className="bg-red-600 hover:bg-red-800 text-white font-bold py-2 px-4 rounded inline-flex items-center ml-1">
-                    <span>Close</span>
-                  </button>
-                </div>
-              </form>
+              <div>
+                <label
+                  className="block text-gray-700 text-sm font-semibold mb-2"
+                  htmlFor="position"
+                >
+                  Position
+                </label>
+                <input
+                  className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  id="position"
+                  type="text"
+                  placeholder="e.g., Manager"
+                  value={position}
+                  onChange={(e) => setPosition(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label
+                  className="block text-gray-700 text-sm font-semibold mb-2"
+                  htmlFor="company"
+                >
+                  Company Name
+                </label>
+                <input
+                  className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  id="company"
+                  type="text"
+                  placeholder="e.g., Royal Mail"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label
+                  className="block text-gray-700 text-sm font-semibold mb-2"
+                  htmlFor="gender"
+                >
+                  Gender
+                </label>
+                <select
+                  id="gender"
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">Select Gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+              </div>
             </div>
-          </Typography>
+
+            <div>
+              <label
+                className="block text-gray-700 text-sm font-semibold mb-2"
+                htmlFor="email"
+              >
+                Email
+              </label>
+              <input
+                className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                id="email"
+                type="email"
+                placeholder="e.g., john@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <p className="text-gray-600 text-xs italic mt-2">
+                Please enter a valid email address.
+              </p>
+            </div>
+
+            <div>
+              <label
+                className="block text-gray-700 text-sm font-semibold mb-2"
+                htmlFor="file_input"
+              >
+                Upload File
+              </label>
+              <input
+                className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                id="file_input"
+                type="file"
+              />
+              <p className="text-gray-600 text-xs italic mt-2">
+                SVG, PNG, JPG, or GIF (MAX. 800x400px).
+              </p>
+            </div>
+
+            <div className="flex justify-end space-x-4">
+              <Button
+                type="submit"
+                variant="contained"
+                color="primary"
+                className="bg-blue-500 hover:bg-blue-600"
+              >
+                Save
+              </Button>
+              <Button
+                variant="outlined"
+                color="secondary"
+                onClick={handleClose}
+                className="border-red-600 text-red-600 hover:bg-red-100"
+                startIcon={<IoCloseCircleOutline />}
+              >
+                Close
+              </Button>
+            </div>
+          </form>
         </Box>
       </Modal>
     </div>
