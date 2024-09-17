@@ -23,21 +23,9 @@ function EmployeeForm() {
   const [gender, setGender] = useState('')
   const [email, setEmail] = useState('')
   const [open, setOpen] = useState(false)
-  const [popup, setPopup] = useState<{
-    open: boolean
-    message: string
-    success: boolean
-  }>({
-    open: false,
-    message: '',
-    success: true,
-  })
 
   const handleOpen = () => setOpen(true)
-  const handleClose = () => {
-    setOpen(false)
-    setPopup({ ...popup, open: false })
-  }
+  const handleClose = () => setOpen(false)
 
   async function handleOnSubmit(event: React.FormEvent) {
     event.preventDefault()
@@ -50,20 +38,11 @@ function EmployeeForm() {
         'Access-Control-Allow-Origin': 'http://localhost:4000',
       },
     })
-
     if (response.status === 200) {
-      setPopup({
-        open: true,
-        message: 'Registered Successfully!',
-        success: true,
-      })
+      alert('Registered Successfully')
       handleClose()
     } else {
-      setPopup({
-        open: true,
-        message: 'Registration Failed. Please try again.',
-        success: false,
-      })
+      alert('Registration Failed')
     }
   }
 
@@ -227,25 +206,6 @@ function EmployeeForm() {
           </form>
         </Box>
       </Modal>
-
-      {/* Popup Notification */}
-      {popup.open && (
-        <div
-          className={`fixed top-0 left-1/2 transform -translate-x-1/2 mt-8 px-4 py-2 rounded-lg shadow-lg text-white ${
-            popup.success ? 'bg-green-500' : 'bg-red-500'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <p>{popup.message}</p>
-            <button
-              onClick={() => setPopup({ ...popup, open: false })}
-              className="ml-4 text-xl"
-            >
-              &times;
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
