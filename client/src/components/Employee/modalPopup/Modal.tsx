@@ -1,4 +1,5 @@
 import React from 'react'
+import { Modal as MuiModal, Button, Typography } from '@mui/material'
 
 interface ModalProps {
   isOpen: boolean
@@ -13,28 +14,30 @@ const Modal: React.FC<ModalProps> = ({
   onConfirm,
   message,
 }) => {
-  if (!isOpen) return null
-
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-      <div className="bg-white rounded-lg shadow-lg p-6 max-w-sm w-full">
-        <h3 className="text-lg font-semibold mb-4">{message}</h3>
-        <div className="flex justify-end space-x-4">
-          <button
-            className="bg-gray-300 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-400 transition"
-            onClick={onClose}
-          >
-            Cancel
-          </button>
-          <button
-            className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition"
-            onClick={onConfirm}
-          >
+    <MuiModal
+      open={isOpen}
+      onClose={onClose}
+      aria-labelledby="modal-title"
+      aria-describedby="modal-description"
+    >
+      <div className="p-6 bg-white rounded-lg shadow-md max-w-sm mx-auto mt-20">
+        <Typography id="modal-title" variant="h6" component="h2">
+          Confirm Action
+        </Typography>
+        <Typography id="modal-description" sx={{ mt: 2 }}>
+          {message}
+        </Typography>
+        <div className="mt-4 flex justify-end space-x-4">
+          <Button variant="contained" color="primary" onClick={onConfirm}>
             Confirm
-          </button>
+          </Button>
+          <Button variant="outlined" color="secondary" onClick={onClose}>
+            Cancel
+          </Button>
         </div>
       </div>
-    </div>
+    </MuiModal>
   )
 }
 

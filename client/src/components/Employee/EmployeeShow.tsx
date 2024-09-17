@@ -3,36 +3,39 @@ import { FaBriefcase, FaEnvelope, FaUserTie, FaUserClock } from 'react-icons/fa'
 import { IoBusinessOutline } from 'react-icons/io5'
 import Modal from './modalPopup/Modal' // Adjust the import path as needed
 
-function EmployeeShow(props: any) {
+interface EmployeeProps {
+  id: string
+  name: string
+  position: string
+  company: string
+  gender: string
+  email: string
+}
+
+const EmployeeShow: React.FC<EmployeeProps> = (props) => {
   const [isModalOpen, setIsModalOpen] = useState(false)
 
-  const openModal = () => {
-    setIsModalOpen(true)
-  }
-
-  const closeModal = () => {
-    setIsModalOpen(false)
-  }
+  const openModal = () => setIsModalOpen(true)
+  const closeModal = () => setIsModalOpen(false)
 
   const handleConfirm = () => {
     closeModal()
-    deleteEmployee(props.id, props.name)
+    deleteEmployee(props.id)
   }
 
-  const deleteEmployee = (_id: any, name: any) => {
-    fetch('http://localhost:4000/employees/', {
+  const deleteEmployee = (employeeId: string) => {
+    fetch(`http://localhost:4000/employees/${employeeId}`, {
       method: 'DELETE',
-      body: JSON.stringify({ employeeId: _id }),
       headers: {
         'Content-Type': 'application/json',
       },
     })
-      .then((response) => response.json().then())
+      .then((response) => response.json())
       .then((data) => {
-        console.log(data)
+        console.log('Employee deleted:', data)
       })
       .catch((error) => {
-        console.error('Error:', error)
+        console.error('Error deleting employee:', error)
       })
   }
 
@@ -91,7 +94,7 @@ function EmployeeShow(props: any) {
         isOpen={isModalOpen}
         onClose={closeModal}
         onConfirm={handleConfirm}
-        message={`Are you sure you want to delete ${props.name} from Database?`}
+        message={`Are you sure you want to delete ${props.name} from the database?`}
       />
     </div>
   )
