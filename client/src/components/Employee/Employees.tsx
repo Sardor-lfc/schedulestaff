@@ -9,6 +9,7 @@ interface Employee {
   company: string
   gender: string
   email: string
+  pictureUrl: string
 }
 
 function Employees() {
@@ -39,15 +40,10 @@ function Employees() {
 
     if (params.toString()) url += `?${params.toString()}`
 
-    console.log('Request URL:', url) // Debugging
-
     try {
       const response = await fetch(url)
-      if (!response.ok) {
-        throw new Error('Network response was not ok')
-      }
+      if (!response.ok) throw new Error('Network response was not ok')
       const data: Employee[] = await response.json()
-      console.log('Fetched Data:', data) // Debugging
       setEmployees(data)
       setEmployeeCount(data.length)
       updateFilterOptions(data)
@@ -64,7 +60,7 @@ function Employees() {
     employees.forEach((employee) => {
       companies.add(employee.company)
       genders.add(employee.gender)
-      roles.add(employee.position) // Assuming position is used for roles
+      roles.add(employee.position)
     })
 
     setFilterOptions({
@@ -83,18 +79,19 @@ function Employees() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-900 text-gray-100">
-      <div className="container mx-auto p-6 bg-gray-800 rounded-lg shadow-lg">
-        <h2 className="text-3xl font-bold mb-6">Employee Details</h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 mb-6">
+    <div className="min-h-screen bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 text-gray-100">
+      <div className="container mx-auto p-6 bg-gray-800 rounded-lg shadow-xl">
+        <h2 className="text-4xl font-bold mb-8 text-center text-teal-400">
+          Employee Management
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
           <div className="flex flex-col">
-            <label className="font-semibold mb-2">Company</label>
+            <label className="font-semibold mb-2 text-teal-300">Company</label>
             <select
               name="company"
               value={filters.company}
               onChange={handleFilterChange}
-              className="border rounded-md px-4 py-2 bg-gray-700 text-gray-100"
+              className="border border-teal-400 rounded-md px-2 py-1 bg-gray-700 text-gray-100 focus:ring focus:ring-teal-500 transition"
             >
               {filterOptions.companies.map((company) => (
                 <option key={company} value={company}>
@@ -104,12 +101,12 @@ function Employees() {
             </select>
           </div>
           <div className="flex flex-col">
-            <label className="font-semibold mb-2">Gender</label>
+            <label className="font-semibold mb-2 text-teal-300">Gender</label>
             <select
               name="gender"
               value={filters.gender}
               onChange={handleFilterChange}
-              className="border rounded-md px-4 py-2 bg-gray-700 text-gray-100"
+              className="border border-teal-400 rounded-md px-2 py-1 bg-gray-700 text-gray-100 focus:ring focus:ring-teal-500 transition"
             >
               {filterOptions.genders.map((gender) => (
                 <option key={gender} value={gender}>
@@ -119,12 +116,12 @@ function Employees() {
             </select>
           </div>
           <div className="flex flex-col">
-            <label className="font-semibold mb-2">By Role</label>
+            <label className="font-semibold mb-2 text-teal-300">Role</label>
             <select
               name="role"
               value={filters.role}
               onChange={handleFilterChange}
-              className="border rounded-md px-4 py-2 bg-gray-700 text-gray-100"
+              className="border border-teal-400 rounded-md px-2 py-1 bg-gray-700 text-gray-100 focus:ring focus:ring-teal-500 transition"
             >
               {filterOptions.roles.map((role) => (
                 <option key={role} value={role}>
@@ -133,25 +130,36 @@ function Employees() {
               ))}
             </select>
           </div>
-          <div className="flex flex-col mt-4 md:mt-0">
-            <label className="font-semibold mb-2">Add New Employee</label>
-            <EmployeeForm />
+          <div className="flex flex-col">
+            <label className="font-semibold mb-2 text-teal-300">
+              Add New Employee
+            </label>
+            <div className="flex items-center justify-center">
+              <EmployeeForm />
+            </div>
           </div>
         </div>
-
-        <h4 className="text-xl font-semibold mb-4">
+        <h4 className="text-2xl font-semibold mb-4 text-teal-300">
           {employeeCount > 1
-            ? `Staffs (${employeeCount})`
-            : `Staff (${employeeCount})`}
+            ? `Staff Members (${employeeCount})`
+            : `Staff Member (${employeeCount})`}
         </h4>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {employees.length > 0 ? (
             employees.map((employee) => (
-              <EmployeeShow _id={0} key={employee.id} {...employee} />
+              <div
+                key={employee.id}
+                className="bg-gray-700 rounded-lg shadow-lg flex p-4 transition-transform transform hover:scale-105"
+              >
+                <div className="flex flex-col justify-center">
+                  <EmployeeShow _id={0} key={employee.id} {...employee} />
+                </div>
+              </div>
             ))
           ) : (
-            <p className="col-span-full text-center">No employees found</p>
+            <p className="col-span-full text-center text-gray-400">
+              No employees found
+            </p>
           )}
         </div>
       </div>

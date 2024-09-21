@@ -51,9 +51,9 @@ const EmployeeShow: React.FC<EmployeeProps> = (props) => {
       ) : (
         <>
           <img
-            src="https://react.semantic-ui.com/images/avatar/large/steve.jpg"
+            src={'https://react.semantic-ui.com/images/avatar/large/steve.jpg'}
             alt="employee"
-            className="w-24 h-24 rounded-full border-2 border-gray-600 mb-4"
+            className="w-16 h-16 rounded-full border-2 border-teal-400 mr-4"
           />
           <h2 className="text-2xl font-semibold text-white mb-2 flex items-center">
             <FaUserTie className="mr-2 text-xl" /> {props.name}
