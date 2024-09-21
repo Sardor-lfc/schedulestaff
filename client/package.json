@@ -14,7 +14,7 @@
     "@fullcalendar/react": "^6.1.8",
     "@fullcalendar/timegrid": "^6.1.8",
     "@heroicons/react": "^2.0.18",
-    "@mui/icons-material": "^5.11.16",
+    "@mui/icons-material": "^5.16.7",
     "@mui/joy": "^5.0.0-alpha.89",
     "@mui/lab": "^5.0.0-alpha.134",
     "@mui/material": "^5.13.3",

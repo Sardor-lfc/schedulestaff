@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { FaBriefcase, FaEnvelope, FaUserTie, FaUserClock } from 'react-icons/fa'
 import { IoBusinessOutline } from 'react-icons/io5'
+import DeleteIcon from '@mui/icons-material/Delete'
 import EmployeeEdit from './EmployeeEdit' // Import the edit component
 
 // Define the EmployeeProps interface
@@ -15,6 +16,7 @@ interface EmployeeProps {
 
 const EmployeeShow: React.FC<EmployeeProps> = (props) => {
   const [isEditing, setIsEditing] = useState(false)
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
   const deleteEmployee = (_id: number) => {
     fetch(`http://localhost:4000/employees/${_id}`, {
@@ -36,6 +38,9 @@ const EmployeeShow: React.FC<EmployeeProps> = (props) => {
       })
       .catch((error) => {
         console.error('Error deleting employee:', error)
+      })
+      .finally(() => {
+        setIsModalOpen(false) // Close modal after deletion
       })
   }
 
@@ -78,13 +83,41 @@ const EmployeeShow: React.FC<EmployeeProps> = (props) => {
               Edit
             </button>
             <button
-              className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 transition"
-              onClick={() => deleteEmployee(props._id)}
+              className="bg-red-600 text-white px-5 py-2 rounded-md flex items-center gap-2 hover:bg-red-700 transition"
+              onClick={() => setIsModalOpen(true)} // Open modal on delete
             >
-              Delete
+              <DeleteIcon /> Delete
             </button>
           </div>
         </>
+      )}
+
+      {/* Modal for delete confirmation */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-gray-800 bg-opacity-75 flex justify-center items-center">
+          <div className="bg-white rounded-lg shadow-lg p-6 w-80">
+            <h3 className="text-xl font-semibold text-gray-800 mb-4">
+              Confirm Delete
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Are you sure you want to delete {props.name}?
+            </p>
+            <div className="flex justify-end gap-4">
+              <button
+                className="bg-gray-300 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-400"
+                onClick={() => setIsModalOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700"
+                onClick={() => deleteEmployee(props._id)}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )
