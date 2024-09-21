@@ -23,9 +23,14 @@ function EmployeeForm() {
   const [gender, setGender] = useState('')
   const [email, setEmail] = useState('')
   const [open, setOpen] = useState(false)
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const [feedbackMessage, setFeedbackMessage] = useState('')
+  const [feedbackSuccess, setFeedbackSuccess] = useState(false)
 
   const handleOpen = () => setOpen(true)
   const handleClose = () => setOpen(false)
+
+  const handleFeedbackClose = () => setFeedbackOpen(false)
 
   async function handleOnSubmit(event: React.FormEvent) {
     event.preventDefault()
@@ -38,12 +43,16 @@ function EmployeeForm() {
         'Access-Control-Allow-Origin': 'http://localhost:4000',
       },
     })
+
     if (response.status === 200) {
-      alert('Registered Successfully')
+      setFeedbackMessage('Registered Successfully')
+      setFeedbackSuccess(true)
       handleClose()
     } else {
-      alert('Registration Failed')
+      setFeedbackMessage('Registration Failed')
+      setFeedbackSuccess(false)
     }
+    setFeedbackOpen(true)
   }
 
   return (
@@ -58,6 +67,7 @@ function EmployeeForm() {
         Add Employee
       </Button>
 
+      {/* Main Employee Form Modal */}
       <Modal
         open={open}
         onClose={handleClose}
@@ -204,6 +214,37 @@ function EmployeeForm() {
               </Button>
             </div>
           </form>
+        </Box>
+      </Modal>
+
+      {/* Feedback Modal */}
+      <Modal
+        open={feedbackOpen}
+        onClose={handleFeedbackClose}
+        aria-labelledby="feedback-title"
+        aria-describedby="feedback-description"
+      >
+        <Box sx={modalStyle}>
+          <Typography
+            id="feedback-title"
+            variant="h6"
+            className={`mb-4 font-bold ${
+              feedbackSuccess ? 'text-green-500' : 'text-red-500'
+            }`}
+          >
+            {feedbackSuccess ? 'Success' : 'Error'}
+          </Typography>
+          <Typography id="feedback-description">{feedbackMessage}</Typography>
+          <div className="flex justify-end mt-6">
+            <Button
+              variant="outlined"
+              onClick={handleFeedbackClose}
+              className="border-gray-600 text-gray-600 hover:bg-gray-100"
+              startIcon={<IoCloseCircleOutline />}
+            >
+              Close
+            </Button>
+          </div>
         </Box>
       </Modal>
     </div>
