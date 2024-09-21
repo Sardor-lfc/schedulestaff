@@ -169,14 +169,37 @@ app.get('/employees', async (req, res) => {
   res.json(await EmployeeModel.find())
 })
 
-app.delete('/employees', async (req, res) => {
-  const { employeeId } = req.params
+app.delete('/employees/:employeeId', async (req, res) => {
+  const { employeeId } = req.params // Use params to get the ID
 
   try {
-    await EmployeeModel.deleteOne({ id: employeeId })
+    await EmployeeModel.deleteOne({ _id: employeeId }) // Use _id for Mongoose
     res.status(200).json({ message: 'Employee deleted successfully' })
   } catch (err) {
     console.log(err)
+    res.status(500).json({ error: 'Internal Server Error' })
+  }
+})
+app.put('/employees/:employeeId', async (req, res) => {
+  const { employeeId } = req.params // Make sure this line correctly extracts employeeId
+
+  // Log the employeeId to see what is being received
+  console.log('Employee ID from request:', employeeId)
+
+  const { name, position, company, gender, email } = req.body
+
+  try {
+    const updatedEmployee = await EmployeeModel.findByIdAndUpdate(
+      employeeId,
+      { name, position, company, gender, email },
+      { new: true },
+    )
+    if (!updatedEmployee) {
+      return res.status(404).json({ error: 'Employee not found' })
+    }
+    res.status(200).json(updatedEmployee)
+  } catch (err) {
+    console.error('Update error:', err)
     res.status(500).json({ error: 'Internal Server Error' })
   }
 })
