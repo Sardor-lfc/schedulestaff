@@ -161,7 +161,7 @@ app.post('/employee', async (req, res) => {
   })
   res.json({ message: 'Sardor test is ok', employee: EmployeeDoc })
 
-  console.log(EmployeeDoc)
+  // console.log(EmployeeDoc) // Removed or commented out
 })
 
 app.get('/employees', async (req, res) => {

@@ -91,7 +91,7 @@ function Employees() {
               name="company"
               value={filters.company}
               onChange={handleFilterChange}
-              className="border border-teal-400 rounded-md px-2 py-1 bg-gray-700 text-gray-100 focus:ring focus:ring-teal-500 transition"
+              className="border border-teal-400 rounded-md px-2 py-3 h-12 bg-gray-700 text-gray-100 focus:ring focus:ring-teal-500 transition"
             >
               {filterOptions.companies.map((company) => (
                 <option key={company} value={company}>
@@ -106,7 +106,7 @@ function Employees() {
               name="gender"
               value={filters.gender}
               onChange={handleFilterChange}
-              className="border border-teal-400 rounded-md px-2 py-1 bg-gray-700 text-gray-100 focus:ring focus:ring-teal-500 transition"
+              className="border border-teal-400 rounded-md px-2 py-3 h-12 bg-gray-700 text-gray-100 focus:ring focus:ring-teal-500 transition"
             >
               {filterOptions.genders.map((gender) => (
                 <option key={gender} value={gender}>
@@ -121,7 +121,7 @@ function Employees() {
               name="role"
               value={filters.role}
               onChange={handleFilterChange}
-              className="border border-teal-400 rounded-md px-2 py-1 bg-gray-700 text-gray-100 focus:ring focus:ring-teal-500 transition"
+              className="border border-teal-400 rounded-md px-2 py-3 h-12 bg-gray-700 text-gray-100 focus:ring focus:ring-teal-500 transition"
             >
               {filterOptions.roles.map((role) => (
                 <option key={role} value={role}>
