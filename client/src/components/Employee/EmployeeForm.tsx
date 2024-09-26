@@ -26,33 +26,52 @@ function EmployeeForm() {
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [feedbackMessage, setFeedbackMessage] = useState('')
   const [feedbackSuccess, setFeedbackSuccess] = useState(false)
+  const [files, setFiles] = useState(null)
+
+  const handleFileChange = (ev: any) => {
+    setFiles(ev.target.files)
+  }
 
   const handleOpen = () => setOpen(true)
   const handleClose = () => setOpen(false)
-
   const handleFeedbackClose = () => setFeedbackOpen(false)
 
-  async function handleOnSubmit(event: React.FormEvent) {
+  async function handleOnSubmit(event: any) {
     event.preventDefault()
 
-    const response = await fetch('http://localhost:4000/employee', {
-      method: 'POST',
-      body: JSON.stringify({ name, position, company, gender, email }),
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': 'http://localhost:4000',
-      },
-    })
+    const data = new FormData()
+    data.append('name', name)
+    data.append('email', email)
+    data.append('position', position)
+    data.append('company', company) // Fixed typo from 'comapny' to 'company'
+    data.append('gender', gender)
 
-    if (response.status === 200) {
-      setFeedbackMessage('Registered Successfully')
-      setFeedbackSuccess(true)
-      handleClose()
-    } else {
-      setFeedbackMessage('Registration Failed')
-      setFeedbackSuccess(false)
+    if (files) {
+      data.append('file', files[0])
     }
-    setFeedbackOpen(true)
+
+    try {
+      const response = await fetch('http://localhost:4000/employee', {
+        method: 'POST',
+        body: data,
+        credentials: 'include',
+      })
+
+      if (response.status === 200) {
+        setFeedbackMessage('Registered Successfully')
+        setFeedbackSuccess(true)
+        handleClose()
+      } else {
+        setFeedbackMessage('Registration Failed')
+        setFeedbackSuccess(false)
+      }
+      setFeedbackOpen(true)
+    } catch (error) {
+      console.error('Error:', error)
+      setFeedbackMessage('An error occurred: ')
+      setFeedbackSuccess(false)
+      setFeedbackOpen(true)
+    }
   }
 
   return (
@@ -188,6 +207,7 @@ function EmployeeForm() {
                 className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 id="file_input"
                 type="file"
+                onChange={handleFileChange} // Added file handler
               />
               <p className="text-gray-600 text-xs italic mt-2">
                 SVG, PNG, JPG, or GIF (MAX. 800x400px).

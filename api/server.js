@@ -14,7 +14,9 @@ const cookieParser = require('cookie-parser')
 const User = require('./models/User')
 const jwt = require('jsonwebtoken')
 const dotenv = require('dotenv')
-
+const multer = require('multer')
+const uploadMiddleware = multer({ dest: 'uploads/' })
+const fs = require('fs')
 // Middlewares
 app.use(express.static('client'))
 app.set('view engine', 'ejs')
@@ -149,7 +151,12 @@ app.delete('/companyshow', async (req, res) => {
 })
 
 // Employee routes
-app.post('/employee', async (req, res) => {
+app.post('/employee', uploadMiddleware.single('file'), async (req, res) => {
+  const { originalname, path } = req.file
+  const parts = originalname.split('.')
+  const ext = parts[parts.length - 1]
+  const newPath = path + '.' + ext
+  fs.renameSync(path, newPath)
   const { name, position, company, gender, email } = req.body
 
   const EmployeeDoc = await EmployeeModel.create({
@@ -158,6 +165,7 @@ app.post('/employee', async (req, res) => {
     company,
     gender,
     email,
+    picture: newPath,
   })
   res.json({ message: 'Sardor test is ok', employee: EmployeeDoc })
 
