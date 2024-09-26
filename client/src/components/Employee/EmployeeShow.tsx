@@ -1,124 +1,84 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { FaBriefcase, FaEnvelope, FaUserTie, FaUserClock } from 'react-icons/fa'
 import { IoBusinessOutline } from 'react-icons/io5'
-import DeleteIcon from '@mui/icons-material/Delete'
-import EmployeeEdit from './EmployeeEdit' // Import the edit component
 
-// Define the EmployeeProps interface
 interface EmployeeProps {
-  _id: number
+  _id: string // Assuming _id is a string
   name: string
   position: string
   company: string
   gender: string
   email: string
+  picture: string
 }
 
 const EmployeeShow: React.FC<EmployeeProps> = (props) => {
-  const [isEditing, setIsEditing] = useState(false)
-  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [postInfo, setPostInfo] = useState<any>(null) // State for fetched employee info
+  const [loading, setLoading] = useState(true) // New loading state
 
-  const deleteEmployee = (_id: number) => {
-    fetch(`http://localhost:4000/employees/${_id}`, {
-      method: 'DELETE',
-      body: JSON.stringify({ employeeId: _id }),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    })
+  useEffect(() => {
+    setLoading(true) // Set loading to true when fetching starts
+    fetch(`http://localhost:4000/employees/${props._id}`) // Accessing _id from props
       .then((response) => {
         if (!response.ok) {
-          throw new Error('Network response was not ok')
+          throw new Error('Failed to fetch employee information')
         }
         return response.json()
       })
       .then((data) => {
-        console.log('Employee deleted:', data)
-        // Optionally, you might want to refresh the employee list here
+        setPostInfo(data) // Set post info correctly
       })
       .catch((error) => {
-        console.error('Error deleting employee:', error)
+        console.error('Error fetching employee information:', error)
       })
       .finally(() => {
-        setIsModalOpen(false) // Close modal after deletion
+        setLoading(false) // Set loading to false after fetching
       })
+  }, [props._id])
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="loader">Loading...</div>
+        {/* Add your loading indicator here */}
+      </div>
+    )
   }
 
   return (
-    <div className="bg-gray-800 text-gray-100 rounded-lg shadow-lg p-6 flex flex-col items-center font-sans">
-      {isEditing ? (
-        <EmployeeEdit employee={props} onSave={() => setIsEditing(false)} />
-      ) : (
-        <>
-          <img
-            src={'https://react.semantic-ui.com/images/avatar/large/steve.jpg'}
-            alt="employee"
-            className="w-16 h-16 rounded-full border-2 border-teal-400 mr-4"
-          />
-          <h2 className="text-2xl font-semibold text-white mb-2 flex items-center">
-            <FaUserTie className="mr-2 text-xl" /> {props.name}
+    <div className="max-w-md mx-auto p-5 bg-white shadow-lg rounded-lg">
+      <div className="flex items-center mb-5">
+        <img
+          src={`http://localhost:4000/${props.picture}`}
+          alt={props.name}
+          className="w-20 h-20 rounded-full border-2 border-teal-400"
+        />
+        <div className="ml-4">
+          <h2 className="text-2xl font-semibold text-gray-800 flex items-center">
+            <FaUserTie className="mr-2 text-xl text-teal-500" />
+            {props.name}
           </h2>
-          <p className="text-gray-300 mb-4 flex items-center text-lg">
-            <FaBriefcase className="mr-2 text-lg" /> {props.position}
+          <p className="text-gray-600 text-lg flex items-center">
+            <FaBriefcase className="mr-2 text-lg text-teal-500" />
+            {props.position}
           </p>
-          <div className="space-y-1 mb-4 text-gray-300 text-sm">
-            <div className="flex items-center">
-              <FaUserTie className="mr-2 text-lg" /> {props.gender}
-            </div>
-            <div className="flex items-center">
-              <IoBusinessOutline className="mr-2 text-lg" /> {props.company}
-            </div>
-            <div className="flex items-center">
-              <FaEnvelope className="mr-2 text-lg" /> {props.email}
-            </div>
-            <div className="flex items-center">
-              <FaUserClock className="mr-2 text-lg" /> 70 hours worked
-            </div>
-          </div>
-          <div className="flex gap-4">
-            <button
-              className="bg-green-600 text-white px-5 py-2 rounded-md hover:bg-green-700 transition"
-              onClick={() => setIsEditing(true)}
-            >
-              Edit
-            </button>
-            <button
-              className="bg-red-600 text-white px-5 py-2 rounded-md flex items-center gap-2 hover:bg-red-700 transition"
-              onClick={() => setIsModalOpen(true)} // Open modal on delete
-            >
-              <DeleteIcon /> Delete
-            </button>
-          </div>
-        </>
-      )}
-
-      {/* Modal for delete confirmation */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-gray-800 bg-opacity-75 flex justify-center items-center">
-          <div className="bg-white rounded-lg shadow-lg p-6 w-80">
-            <h3 className="text-xl font-semibold text-gray-800 mb-4">
-              Confirm Delete
-            </h3>
-            <p className="text-gray-600 mb-6">
-              Are you sure you want to delete {props.name}?
-            </p>
-            <div className="flex justify-end gap-4">
-              <button
-                className="bg-gray-300 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-400"
-                onClick={() => setIsModalOpen(false)}
-              >
-                Cancel
-              </button>
-              <button
-                className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700"
-                onClick={() => deleteEmployee(props._id)}
-              >
-                Delete
-              </button>
-            </div>
-          </div>
         </div>
-      )}
+      </div>
+      <div className="space-y-2 mb-4 text-gray-600 text-sm">
+        <div className="flex items-center">
+          <FaUserTie className="mr-2 text-lg text-teal-500" /> {props.gender}
+        </div>
+        <div className="flex items-center">
+          <IoBusinessOutline className="mr-2 text-lg text-teal-500" />{' '}
+          {props.company}
+        </div>
+        <div className="flex items-center">
+          <FaEnvelope className="mr-2 text-lg text-teal-500" /> {props.email}
+        </div>
+        <div className="flex items-center">
+          <FaUserClock className="mr-2 text-lg text-teal-500" /> 70 hours worked
+        </div>
+      </div>
     </div>
   )
 }
