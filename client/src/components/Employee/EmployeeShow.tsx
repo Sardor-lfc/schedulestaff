@@ -1,82 +1,116 @@
 import React, { useEffect, useState } from 'react'
 import { FaBriefcase, FaEnvelope, FaUserTie, FaUserClock } from 'react-icons/fa'
 import { IoBusinessOutline } from 'react-icons/io5'
+import Checkbox from '@mui/material/Checkbox'
+import FavoriteBorder from '@mui/icons-material/FavoriteBorder'
+import Favorite from '@mui/icons-material/Favorite'
+import Button from '@mui/material/Button'
 
 interface EmployeeProps {
-  _id: string // Assuming _id is a string
-  name: string
-  position: string
-  company: string
-  gender: string
-  email: string
-  picture: string
+  _id: string
+  name?: string
+  position?: string
+  company?: string
+  gender?: string
+  email?: string
+  picture?: string
 }
 
-const EmployeeShow: React.FC<EmployeeProps> = (props) => {
-  const [postInfo, setPostInfo] = useState<any>(null) // State for fetched employee info
-  const [loading, setLoading] = useState(true) // New loading state
+export function EmployeeShow({ _id, name, position, company, gender, email, picture }: EmployeeProps): JSX.Element {
+  const [postInfo, setPostInfo] = useState<EmployeeProps | null>({
+    _id,
+    name,
+    position,
+    company,
+    gender,
+    email,
+    picture,
+  })
 
-  useEffect(() => {
-    setLoading(true) // Set loading to true when fetching starts
-    fetch(`http://localhost:4000/employees/${props._id}`) // Accessing _id from props
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Failed to fetch employee information')
-        }
-        return response.json()
-      })
-      .then((data) => {
-        setPostInfo(data) // Set post info correctly
-      })
-      .catch((error) => {
-        console.error('Error fetching employee information:', error)
-      })
-      .finally(() => {
-        setLoading(false) // Set loading to false after fetching
-      })
-  }, [props._id])
+  const [loading, setLoading] = useState(true)
+  const [isLiked, setIsLiked] = useState(false)
+
+ useEffect(() => {
+  setLoading(true);
+  fetch(`http://localhost:4000/employees/${_id}`)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error('Failed to fetch employee information');
+      }
+      return response.json();
+    })
+    .then((data: EmployeeProps) => {
+      console.log(data);  // Log the data to check the picture field
+      setPostInfo(data);
+      setLoading(false);
+    })
+    .catch((error) => {
+      console.error('Error fetching employee information:', error);
+      setLoading(false);
+    });
+}, [_id]);
+
+  const handleLikeToggle = () => {
+    setIsLiked(!isLiked)
+  }
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <div className="loader">Loading...</div>
-        {/* Add your loading indicator here */}
-      </div>
-    )
+    return <div className="loader">Loading...</div>
+  }
+
+  if (!postInfo) {
+    return <div>Error: No employee data found.</div>
   }
 
   return (
-    <div className="max-w-md mx-auto p-5 bg-white shadow-lg rounded-lg">
-      <div className="flex items-center mb-5">
-        <img
-          src={`http://localhost:4000/${props.picture}`}
-          alt={props.name}
-          className="w-20 h-20 rounded-full border-2 border-teal-400"
+    <div className="max-w-md mx-auto p-5 bg-white shadow-lg rounded-lg dark:bg-gray-800">
+      <div className="flex justify-between items-center mb-5">
+        <Checkbox
+          icon={<FavoriteBorder className="text-red-500" />}
+          checkedIcon={<Favorite className="text-red-500" />}
+          checked={isLiked}
+          onChange={handleLikeToggle}
         />
+        <Button
+          variant="outlined"
+          color="primary"
+          onClick={() => alert(`Contact ${postInfo.name}`)}
+        >
+          Contact
+        </Button>
+      </div>
+
+      <div className="flex items-center mb-4">
+ <img src={picture ? `http://localhost:4000/uploads/${picture}` : '/default-profile.png'} />
+
+
+
         <div className="ml-4">
-          <h2 className="text-2xl font-semibold text-gray-800 flex items-center">
-            <FaUserTie className="mr-2 text-xl text-teal-500" />
-            {props.name}
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+            <FaUserTie className="mr-2 text-teal-500" /> {postInfo.name}
           </h2>
-          <p className="text-gray-600 text-lg flex items-center">
-            <FaBriefcase className="mr-2 text-lg text-teal-500" />
-            {props.position}
+          <p className="text-lg text-gray-700 dark:text-gray-300">
+            <FaBriefcase className="mr-2 text-teal-500" /> {postInfo.position}
           </p>
         </div>
       </div>
-      <div className="space-y-2 mb-4 text-gray-600 text-sm">
+
+      <div className="space-y-3 text-gray-700 dark:text-gray-300">
         <div className="flex items-center">
-          <FaUserTie className="mr-2 text-lg text-teal-500" /> {props.gender}
+          <IoBusinessOutline className="mr-2 text-teal-500" />
+          {postInfo.company}
         </div>
         <div className="flex items-center">
-          <IoBusinessOutline className="mr-2 text-lg text-teal-500" />{' '}
-          {props.company}
+          <FaUserTie className="mr-2 text-teal-500" />
+          {postInfo.gender}
         </div>
         <div className="flex items-center">
-          <FaEnvelope className="mr-2 text-lg text-teal-500" /> {props.email}
+          <FaEnvelope className="mr-2 text-teal-500" />
+          {postInfo.email}
         </div>
         <div className="flex items-center">
-          <FaUserClock className="mr-2 text-lg text-teal-500" /> 70 hours worked
+          <FaUserClock className="mr-2 text-teal-500" />
+          70 hours worked
         </div>
       </div>
     </div>

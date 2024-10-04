@@ -1,4 +1,5 @@
 const express = require('express')
+const path=require("path")
 const app = express()
 const port = 4000
 const bodyParser = require('body-parser')
@@ -8,7 +9,8 @@ const cors = require('cors')
 const mongoose = require('mongoose')
 const secret = 'dgdgdgrgdrgdrgddr'
 const { ApolloServer } = require('apollo-server-express')
-const PubSub = require('PubSub')
+const { PubSub } = require('graphql-subscriptions');
+
 const messages = []
 const cookieParser = require('cookie-parser')
 const User = require('./models/User')
@@ -17,13 +19,27 @@ const dotenv = require('dotenv')
 const multer = require('multer')
 const uploadMiddleware = multer({ dest: 'uploads/' })
 const fs = require('fs')
+ 
+ 
+
 // Middlewares
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  next();
+});
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  next();
+});
+
 app.use(express.static('client'))
 app.set('view engine', 'ejs')
 app.use(bodyParser.urlencoded({ extended: true }))
 app.use(cookieParser())
-app.use(cors({ credentials: true, origin: 'http://localhost:3000' }))
+app.use(cors({ credentials: true, origin: 'http://localhost:3000',
+    methods: 'GET,POST,PUT,DELETE', }))
 app.use(express.json())
+app.use('/uploads', express.static('uploads'));
 
 dotenv.config()
 // Database connection p: bMkRk4gv0GYNCN99
@@ -65,7 +81,8 @@ app.post('/login', async function (req, res) {
   const userDoc = await User.findOne({
     username,
   })
-  const passOk = (fullName, password, userDoc)
+  const passOk =  (password, userDoc.password)
+
 
   if (passOk) {
     jwt.sign(
@@ -95,14 +112,16 @@ app.get('/profile', (req, res) => {
     const fullName = decodedInfo.fullName
 
     res.json({ fullName })
+    res.json({ message: 'Logout successful' });
+
   })
 })
 
 // Logout
 app.post('/logout', (req, res) => {
-  res.cookie('token', '').json('ok')
-  res.send(fullName)
-})
+  res.clearCookie('token').json({ message: 'Logout successful' });
+});
+
 
 // Company routes
 app.post('/companyshow', async (req, res) => {
@@ -152,25 +171,30 @@ app.delete('/companyshow', async (req, res) => {
 
 // Employee routes
 app.post('/employee', uploadMiddleware.single('file'), async (req, res) => {
-  const { originalname, path } = req.file
-  const parts = originalname.split('.')
-  const ext = parts[parts.length - 1]
-  const newPath = path + '.' + ext
-  fs.renameSync(path, newPath)
-  const { name, position, company, gender, email } = req.body
+  const { originalname, path } = req.file;
+  const parts = originalname.split('.');
+  const ext = parts[parts.length - 1];
+  const newPath = `${path}.${ext}`;
+  fs.renameSync(path, newPath);
 
-  const EmployeeDoc = await EmployeeModel.create({
-    name,
-    position,
-    company,
-    gender,
-    email,
-    picture: newPath,
-  })
-  res.json({ message: 'Sardor test is ok', employee: EmployeeDoc })
+  const { name, position, company, gender, email } = req.body;
 
-  // console.log(EmployeeDoc) // Removed or commented out
-})
+  try {
+    const EmployeeDoc = await EmployeeModel.create({
+      name,
+      position,
+      company,
+      gender,
+      email,
+      picture: path.basename(newPath), // Save only the filename
+    });
+    res.json(EmployeeDoc);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to create Employee' });
+  }
+});
+
+
 
 app.get('/employees', async (req, res) => {
   res.json(await EmployeeModel.find())
