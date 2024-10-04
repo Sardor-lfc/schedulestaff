@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import EmployeeForm from './EmployeeForm';
-import EmployeeShow from './EmployeeShow';
-import { Modal, Button, TextField } from '@mui/material';
+import { EmployeeShow } from './EmployeeShow';
+import { Modal, Button, TextField, CircularProgress } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 
@@ -20,6 +20,7 @@ type FilterOptionsKeys = 'companies' | 'genders' | 'roles';
 function Employees() {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [employeeCount, setEmployeeCount] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
     company: 'All',
     gender: 'All',
@@ -45,6 +46,7 @@ function Employees() {
   }, [filters]);
 
   const getAllEmployees = async () => {
+    setLoading(true);
     let url = 'http://localhost:4000/employees';
     const params = new URLSearchParams();
 
@@ -63,6 +65,8 @@ function Employees() {
       updateFilterOptions(data);
     } catch (error) {
       console.error('Error fetching employees:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -86,12 +90,10 @@ function Employees() {
 
   const handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const { name, value } = e.target;
-    if (name in filters) {
-      setFilters((prevFilters) => ({
-        ...prevFilters,
-        [name]: value,
-      }));
-    }
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      [name]: value,
+    }));
   };
 
   const handleDeleteEmployee = async () => {
@@ -167,6 +169,7 @@ function Employees() {
       <div className="container mx-auto p-6 bg-gray-800 rounded-lg shadow-xl">
         <h2 className="text-4xl font-bold mb-8 text-center text-teal-400">Employee Management</h2>
 
+        {/* Filter Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
           {Object.keys(filters).map((filterKey) => (
             <div key={filterKey} className="flex flex-col">
@@ -177,15 +180,11 @@ function Employees() {
                 onChange={handleFilterChange}
                 className="border border-teal-400 rounded-md px-2 py-3 h-12 bg-gray-700 text-gray-100 focus:ring focus:ring-teal-500 transition"
               >
-                {Array.isArray(filterOptions[filterKey as FilterOptionsKeys]) ? (
-                  filterOptions[filterKey as FilterOptionsKeys].map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))
-                ) : (
-                  <option value="All">All</option> // Fallback if not defined
-                )}
+                {filterOptions[filterKey as FilterOptionsKeys]?.map((option) => (  // Check if options exist before mapping
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
               </select>
             </div>
           ))}
@@ -195,143 +194,125 @@ function Employees() {
           <EmployeeForm />
         </div>
 
-        <h4 className="text-2xl font-semibold mb-4 text-teal-300">
-          {employeeCount > 1
-            ? `Staff Members (${employeeCount})`
-            : `Staff Member (${employeeCount})`}
-        </h4>
+        {/* Employees List */}
+        {loading ? (
+          <div className="flex justify-center items-center">
+            <CircularProgress color="secondary" />
+          </div>
+        ) : (
+          <>
+            <h4 className="text-2xl font-semibold mb-4 text-teal-300">
+              {employeeCount > 1
+                ? `Staff Members (${employeeCount})`
+                : `Staff Member (${employeeCount})`}
+            </h4>
 
-        {/* Employee Cards Section */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-          {employees.length > 0 ? (
-            employees.map((employee) => (
-              <div key={employee._id} className="bg-gray-700 rounded-lg shadow-lg p-4 flex flex-col">
-                <EmployeeShow {...employee} />
-                <div className="mt-2 flex justify-between">
-                  <button
-                    onClick={() => handleOpenEditModal(employee)}
-                    className="text-yellow-500 hover:underline flex items-center"
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {employees.length > 0 ? (
+                employees.map((employee) => (
+                  <div
+                    key={employee._id}
+                    className="bg-gray-700 rounded-lg shadow-lg p-4 flex flex-col"
                   >
-                    <EditIcon className="mr-1" /> Edit
-                  </button>
-                  <button
-                    onClick={() => handleOpenDeleteModal(employee._id)}
-                    className="text-red-500 hover:underline flex items-center"
-                  >
-                    <DeleteIcon className="mr-1" /> Delete
-                  </button>
-                </div>
-              </div>
-            ))
-          ) : (
-            <p className="col-span-full text-center text-gray-400">No employees found</p>
-          )}
-        </div>
-      </div>
+                    <EmployeeShow {...employee} />
+                    <div className="mt-2 flex justify-between">
+                      <button
+                        onClick={() => handleOpenEditModal(employee)}
+                        className="text-yellow-500 hover:underline flex items-center"
+                      >
+                        <EditIcon className="mr-1" /> Edit
+                      </button>
+                      <button
+                        onClick={() => handleOpenDeleteModal(employee._id)}
+                        className="text-red-500 hover:underline flex items-center"
+                      >
+                        <DeleteIcon className="mr-1" /> Delete
+                      </button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p>No employees to display</p>
+              )}
+            </div>
+          </>
+        )}
 
-      {/* Delete Confirmation Modal */}
-      <Modal open={openDeleteModal} onClose={handleCloseDeleteModal}>
-        <div className="flex flex-col justify-center items-center h-full">
-          <div className="bg-gray-800 p-6 rounded-lg shadow-lg">
-            <h2 className="text-xl font-bold text-white mb-4">Confirm Deletion</h2>
-            <p className="text-gray-400 mb-4">Are you sure you want to delete this employee?</p>
-            <div className="flex justify-between">
-              <Button onClick={handleCloseDeleteModal} variant="outlined" color="primary">
+        {/* Delete Confirmation Modal */}
+        <Modal open={openDeleteModal} onClose={handleCloseDeleteModal}>
+          <div className="bg-gray-900 p-6 rounded-lg shadow-lg">
+            <h4 className="text-lg font-semibold text-red-500">Confirm Delete</h4>
+            <p>Are you sure you want to delete this employee?</p>
+            <div className="mt-4 flex justify-end">
+              <Button onClick={handleCloseDeleteModal} color="primary">
                 Cancel
               </Button>
-              <Button onClick={handleDeleteEmployee} variant="contained" color="secondary">
+              <Button onClick={handleDeleteEmployee} color="secondary" autoFocus>
                 Delete
               </Button>
             </div>
           </div>
-        </div>
-      </Modal>
+        </Modal>
 
-      {/* Edit Employee Modal */}
-      <Modal open={openEditModal} onClose={handleCloseEditModal}>
-        <div className="flex flex-col justify-center items-center h-full">
-          <div className="bg-gray-800 p-6 rounded-lg shadow-lg">
-            <h2 className="text-xl font-bold text-white mb-4">Edit Employee</h2>
+        {/* Edit Employee Modal */}
+        <Modal open={openEditModal} onClose={handleCloseEditModal}>
+          <div className="bg-gray-900 p-6 rounded-lg shadow-lg">
             {editedEmployee && (
-              <form>
-                <TextField
-                  label="Name"
-                  variant="outlined"
-                  fullWidth
-                  margin="normal"
-                  value={editedEmployee.name}
-                  onChange={(e) =>
-                    setEditedEmployee({
-                      ...editedEmployee,
-                      name: e.target.value,
-                    })
-                  }
-                />
-                <TextField
-                  label="Position"
-                  variant="outlined"
-                  fullWidth
-                  margin="normal"
-                  value={editedEmployee.position}
-                  onChange={(e) =>
-                    setEditedEmployee({
-                      ...editedEmployee,
-                      position: e.target.value,
-                    })
-                  }
-                />
-                <TextField
-                  label="Company"
-                  variant="outlined"
-                  fullWidth
-                  margin="normal"
-                  value={editedEmployee.company}
-                  onChange={(e) =>
-                    setEditedEmployee({
-                      ...editedEmployee,
-                      company: e.target.value,
-                    })
-                  }
-                />
-                <TextField
-                  label="Gender"
-                  variant="outlined"
-                  fullWidth
-                  margin="normal"
-                  value={editedEmployee.gender}
-                  onChange={(e) =>
-                    setEditedEmployee({
-                      ...editedEmployee,
-                      gender: e.target.value,
-                    })
-                  }
-                />
-                <TextField
-                  label="Email"
-                  variant="outlined"
-                  fullWidth
-                  margin="normal"
-                  value={editedEmployee.email}
-                  onChange={(e) =>
-                    setEditedEmployee({
-                      ...editedEmployee,
-                      email: e.target.value,
-                    })
-                  }
-                />
-                <div className="flex justify-between mt-4">
-                  <Button onClick={handleCloseEditModal} variant="outlined" color="primary">
-                    Cancel
-                  </Button>
-                  <Button onClick={handleEditEmployee} variant="contained" color="primary">
-                    Save Changes
-                  </Button>
-                </div>
-              </form>
+              <>
+                <h4 className="text-lg font-semibold text-teal-500">Edit Employee</h4>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleEditEmployee();
+                  }}
+                >
+                  <TextField
+                    fullWidth
+                    margin="normal"
+                    label="Name"
+                    variant="outlined"
+                    value={editedEmployee.name}
+                    onChange={(e) =>
+                      setEditedEmployee({ ...editedEmployee, name: e.target.value })
+                    }
+                    required
+                  />
+                  <TextField
+                    fullWidth
+                    margin="normal"
+                    label="Position"
+                    variant="outlined"
+                    value={editedEmployee.position}
+                    onChange={(e) =>
+                      setEditedEmployee({ ...editedEmployee, position: e.target.value })
+                    }
+                    required
+                  />
+                  <TextField
+                    fullWidth
+                    margin="normal"
+                    label="Company"
+                    variant="outlined"
+                    value={editedEmployee.company}
+                    onChange={(e) =>
+                      setEditedEmployee({ ...editedEmployee, company: e.target.value })
+                    }
+                    required
+                  />
+                  <div className="mt-4 flex justify-end">
+                    <Button onClick={handleCloseEditModal} color="primary">
+                      Cancel
+                    </Button>
+                    <Button type="submit" color="secondary">
+                      Save
+                    </Button>
+                  </div>
+                </form>
+              </>
             )}
           </div>
-        </div>
-      </Modal>
+        </Modal>
+      </div>
     </div>
   );
 }

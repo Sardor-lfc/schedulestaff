@@ -25,21 +25,24 @@ const fs = require('fs')
 // Middlewares
 app.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
   next();
 });
-app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", "*");
-  next();
-});
+
 
 app.use(express.static('client'))
 app.set('view engine', 'ejs')
 app.use(bodyParser.urlencoded({ extended: true }))
 app.use(cookieParser())
-app.use(cors({ credentials: true, origin: 'http://localhost:3000',
-    methods: 'GET,POST,PUT,DELETE', }))
+app.use(cors({
+  credentials: true,
+  origin: 'http://localhost:3000',
+  methods: 'GET,POST,PUT,DELETE',
+}));
+
 app.use(express.json())
-app.use('/uploads', express.static('uploads'));
+app.use('/uploads', express.static(__dirname + '/uploads'));
+
 
 dotenv.config()
 // Database connection p: bMkRk4gv0GYNCN99
@@ -186,7 +189,7 @@ app.post('/employee', uploadMiddleware.single('file'), async (req, res) => {
       company,
       gender,
       email,
-      picture: path.basename(newPath), // Save only the filename
+      picture: newPath, // Save only the filename
     });
     res.json(EmployeeDoc);
   } catch (error) {
