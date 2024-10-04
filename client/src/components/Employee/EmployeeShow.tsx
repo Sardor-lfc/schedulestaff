@@ -35,7 +35,7 @@ export function EmployeeShow({
     const fetchData = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`http://localhost:4000/employee/${_id}`);
+        const response = await fetch(`http://localhost:4000/employees`);
         if (!response.ok) {
           throw new Error('Failed to fetch employee information');
         }
@@ -84,7 +84,7 @@ export function EmployeeShow({
 
       <div className="flex items-center mb-4">
         <img
-        src={ picture ? `http://localhost:4000/uploads/${picture}` : '/default-profile.png' }
+        src={  "http://localhost:4000/"+picture} 
 
           alt={`${ name || 'Employee'}'s profile`} // Ensure name is safely accessed
           className="w-16 h-16 rounded-full object-cover"

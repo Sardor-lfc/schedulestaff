@@ -173,7 +173,7 @@ app.delete('/companyshow', async (req, res) => {
 })
 
 // Employee routes
-app.post('/employee', uploadMiddleware.single('file'), async (req, res) => {
+app.post('/employees', uploadMiddleware.single('file'), async (req, res) => {
   const { originalname, path } = req.file;
   const parts = originalname.split('.');
   const ext = parts[parts.length - 1];
