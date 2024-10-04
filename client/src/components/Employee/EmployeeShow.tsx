@@ -1,11 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { FaBriefcase, FaEnvelope, FaUserTie, FaUserClock } from 'react-icons/fa';
 import { IoBusinessOutline } from 'react-icons/io5';
-import Checkbox from '@mui/material/Checkbox';
-import FavoriteBorder from '@mui/icons-material/FavoriteBorder';
-import Favorite from '@mui/icons-material/Favorite';
 import Button from '@mui/material/Button';
-import { useNavigate } from 'react-router-dom'; // Import useNavigate
+import { useNavigate } from 'react-router-dom';
 
 interface EmployeeProps {
   _id: string;
@@ -26,10 +23,8 @@ export function EmployeeShow({
   email,
   picture,
 }: EmployeeProps): JSX.Element {
-  //const [postInfo, setPostInfo] = useState<EmployeeProps | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isLiked, setIsLiked] = useState(false);
-  const navigate = useNavigate(); // Initialize navigate
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -40,8 +35,7 @@ export function EmployeeShow({
           throw new Error('Failed to fetch employee information');
         }
         const data = await response.json();
-        console.log(data); // Log the data to check the picture field
-        //setPostInfo(data);
+        console.log(data);
       } catch (error) {
         console.error('Error fetching employee information:', error);
       } finally {
@@ -50,74 +44,58 @@ export function EmployeeShow({
     };
 
     fetchData();
-  }, [_id]); // Only _id is required here
-
-  const handleLikeToggle = () => {
-    setIsLiked(!isLiked);
-  };
+  }, [_id]);
 
   if (loading) {
-    return <div className="loader">Loading...</div>;
+    return <div className="text-center text-lg">Loading...</div>; // Reduced text size
   }
 
-  //if (!postInfo) {
-  //  return <div>Error: No employee data found.</div>;
-  //}
-
   return (
-    <div className="max-w-md mx-auto p-5 bg-white shadow-lg rounded-lg dark:bg-gray-800">
-      <div className="flex justify-between items-center mb-5">
-        <Checkbox
-          icon={<FavoriteBorder className="text-red-500" />}
-          checkedIcon={<Favorite className="text-red-500" />}
-          checked={isLiked}
-          onChange={handleLikeToggle}
-        />
-        <Button
-          variant="outlined"
-          color="primary"
-          onClick={() => alert(`Contact ${ name}`)}
-        >
-          Contact
-        </Button>
-      </div>
-
+    <div className="max-w-md mx-auto p-5 bg-gradient-to-r from-gray-800 to-gray-900 text-white shadow-lg rounded-lg  ">
       <div className="flex items-center mb-4">
         <img
-        src={  "http://localhost:4000/"+picture} 
-
-          alt={`${ name || 'Employee'}'s profile`} // Ensure name is safely accessed
-          className="w-16 h-16 rounded-full object-cover"
+          src={"http://localhost:4000/" + picture}
+          alt={`${name || 'Employee'}'s profile`}
+          className="w-24 h-24 rounded-full object-cover border-4 border-teal-500 shadow-lg" // Reduced image size
         />
-        <div className="ml-4">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
-            <FaUserTie className="mr-2 text-teal-500" /> { name || 'Unnamed Employee'}
-          </h2>
-          <p className="text-lg text-gray-700 dark:text-gray-300 flex items-center">
-            <FaBriefcase className="mr-2 text-teal-500" /> { position || 'Unknown Position'}
+        <div className="ml-4"> {/* Use flex to align items */}
+          <h1 className="text-xl font-semibold">{name || 'Unnamed Employee'}</h1> {/* Adjusted font size */}
+          <p className="text-md text-gray-300 flex items-center">
+            <FaBriefcase className="mr-1 text-teal-500" />
+            {position || 'Unknown Position'}
           </p>
         </div>
       </div>
 
-      <div className="space-y-3 text-gray-700 dark:text-gray-300">
+      <div className="grid grid-cols-1 gap-3 text-gray-400"> {/* Gap between items */}
         <div className="flex items-center">
           <IoBusinessOutline className="mr-2 text-teal-500" />
-          { company || 'Unknown Company'}
+          {company || 'Unknown Company'}
         </div>
         <div className="flex items-center">
           <FaUserTie className="mr-2 text-teal-500" />
-          { gender || 'Unknown Gender'}
+          {gender || 'Unknown Gender'}
         </div>
         <div className="flex items-center">
           <FaEnvelope className="mr-2 text-teal-500" />
-          { email || 'Unknown Email'}
+          {email || 'Unknown Email'}
         </div>
         <div className="flex items-center">
           <FaUserClock className="mr-2 text-teal-500" />
           70 hours worked
         </div>
       </div>
+
+      <div className="flex justify-center mt-4"> {/* Center the button */}
+        <Button
+          variant="outlined"
+          color="primary"
+          onClick={() => alert(`Contact ${name}`)}
+          className="bg-teal-500 text-white border-teal-500 hover:bg-teal-600 transition text-sm w-full"  
+        >
+          Contact
+        </Button>
+      </div>
     </div>
   );
 }
- 

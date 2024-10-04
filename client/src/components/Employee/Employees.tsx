@@ -165,7 +165,7 @@ function Employees() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 text-gray-100">
+    <div className="min-h-screen bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 text-white">
       <div className="container mx-auto p-6 bg-gray-800 rounded-lg shadow-xl">
         <h2 className="text-4xl font-bold mb-8 text-center text-teal-400">Employee Management</h2>
 
@@ -178,9 +178,9 @@ function Employees() {
                 name={filterKey}
                 value={filters[filterKey as keyof typeof filters]}
                 onChange={handleFilterChange}
-                className="border border-teal-400 rounded-md px-2 py-3 h-12 bg-gray-700 text-gray-100 focus:ring focus:ring-teal-500 transition"
+                className="border border-teal-400 rounded-md px-2 py-2 h-10 bg-gray-700 text-gray-100 focus:ring focus:ring-teal-500 transition"
               >
-                {filterOptions[filterKey as FilterOptionsKeys]?.map((option) => (  // Check if options exist before mapping
+                {filterOptions[filterKey as FilterOptionsKeys]?.map((option) => (
                   <option key={option} value={option}>
                     {option}
                   </option>
@@ -212,7 +212,7 @@ function Employees() {
                 employees.map((employee) => (
                   <div
                     key={employee._id}
-                    className="bg-gray-700 rounded-lg shadow-lg p-4 flex flex-col"
+                    className="bg-gray-700 rounded-lg shadow-lg p-4 w-64 flex flex-col"
                   >
                     <EmployeeShow {...employee} />
                     <div className="mt-2 flex justify-between">
@@ -232,7 +232,7 @@ function Employees() {
                   </div>
                 ))
               ) : (
-                <p>No employees to display</p>
+                <p className="text-center text-gray-400">No employees to display</p>
               )}
             </div>
           </>
@@ -240,7 +240,7 @@ function Employees() {
 
         {/* Delete Confirmation Modal */}
         <Modal open={openDeleteModal} onClose={handleCloseDeleteModal}>
-          <div className="bg-gray-900 p-6 rounded-lg shadow-lg">
+          <div className="bg-gray-900 p-6 rounded-lg shadow-lg mx-auto my-20 w-1/3">
             <h4 className="text-lg font-semibold text-red-500">Confirm Delete</h4>
             <p>Are you sure you want to delete this employee?</p>
             <div className="mt-4 flex justify-end">
@@ -256,7 +256,7 @@ function Employees() {
 
         {/* Edit Employee Modal */}
         <Modal open={openEditModal} onClose={handleCloseEditModal}>
-          <div className="bg-gray-900 p-6 rounded-lg shadow-lg">
+          <div className="bg-gray-900 p-6 rounded-lg shadow-lg mx-auto my-20 w-1/3">
             {editedEmployee && (
               <>
                 <h4 className="text-lg font-semibold text-teal-500">Edit Employee</h4>
