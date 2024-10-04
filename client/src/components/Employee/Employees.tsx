@@ -167,7 +167,6 @@ function Employees() {
       <div className="container mx-auto p-6 bg-gray-800 rounded-lg shadow-xl">
         <h2 className="text-4xl font-bold mb-8 text-center text-teal-400">Employee Management</h2>
 
-        {/* Filters Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
           {Object.keys(filters).map((filterKey) => (
             <div key={filterKey} className="flex flex-col">
@@ -190,12 +189,10 @@ function Employees() {
               </select>
             </div>
           ))}
-          <div className="flex flex-col">
-            <label className="font-semibold mb-2 text-teal-300">Add New Employee</label>
-            <div className="flex items-center justify-center">
-              <EmployeeForm />
-            </div>
-          </div>
+        </div>
+
+        <div className="flex justify-end mb-6">
+          <EmployeeForm />
         </div>
 
         <h4 className="text-2xl font-semibold mb-4 text-teal-300">

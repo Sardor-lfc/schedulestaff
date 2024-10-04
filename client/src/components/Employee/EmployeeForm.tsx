@@ -43,7 +43,7 @@ function EmployeeForm() {
     data.append('name', name)
     data.append('email', email)
     data.append('position', position)
-    data.append('company', company) // Fixed typo from 'comapny' to 'company'
+    data.append('company', company)
     data.append('gender', gender)
 
     if (files) {
@@ -81,9 +81,9 @@ function EmployeeForm() {
         variant="contained"
         color="primary"
         startIcon={<Add />}
-        className="flex items-center"
+        className=" "
       >
-        Add Employee
+        <span>Add  Employee</span>
       </Button>
 
       {/* Main Employee Form Modal */}
@@ -94,14 +94,7 @@ function EmployeeForm() {
         aria-describedby="modal-description"
       >
         <Box sx={modalStyle}>
-          <Typography
-            id="modal-title"
-            variant="h5"
-            component="h2"
-            className="mb-4 font-bold"
-          >
-            Add New Employee
-          </Typography>
+         
 
           <form className="space-y-6" onSubmit={handleOnSubmit}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
