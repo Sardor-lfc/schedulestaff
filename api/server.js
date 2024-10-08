@@ -165,17 +165,21 @@ app.get('/companyshow', async (req, res) => {
 });
 
 
-app.delete('/companyshow', async (req, res) => {
-  const { companyId } = req.body
+app.delete('/companyshow/:id', async (req, res) => {
+  const companyId = req.params.id; // Get the ID from the URL
 
   try {
-    await CompanyModel.deleteOne({ _id: companyId }) // Change 'id' to '_id'
-    res.status(200).json({ message: 'Company deleted successfully' })
+    const result = await CompanyModel.deleteOne({ _id: companyId });
+    if (result.deletedCount === 0) {
+      return res.status(404).json({ message: 'Company not found' });
+    }
+    res.status(200).json({ message: 'Company deleted successfully' });
   } catch (err) {
-    console.log(err)
-    res.status(500).json({ error: 'Internal Server Error' })
+    console.log(err);
+    res.status(500).json({ error: 'Internal Server Error' });
   }
-})
+});
+
 
 // Employee routes
 app.post('/employees', uploadMiddleware.single('file'), async (req, res) => {
