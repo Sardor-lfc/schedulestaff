@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom'; // Import useNavigate
 import { FaBuilding, FaCity, FaFlag, FaCalendarAlt, FaFileUpload } from 'react-icons/fa';
 
 function CompanyForm() {
@@ -8,6 +9,8 @@ function CompanyForm() {
   const [companyDate, setCompanyDate] = useState('');
   const [companyCategory, setCompanyCategory] = useState('');
   const [files, setFiles] = useState(null);
+
+  const navigate = useNavigate(); // Initialize useNavigate
 
   // Set today's date as default when component mounts
   useEffect(() => {
@@ -41,7 +44,7 @@ function CompanyForm() {
 
       if (response.status === 200) {
         alert('Company registered successfully!');
-        // Optionally, reset the form or redirect the user
+        navigate('/companyshow'); // Navigate to the CompanyShow page after successful submission
       } else {
         alert('Failed to register company.');
       }
@@ -140,7 +143,7 @@ function CompanyForm() {
 
             {/* Date Founded (Automatically Set to Today) */}
             <div className="relative">
-              <label className="text-sm font-semibold text-gray-600 block mb-2">Today`s day</label>
+              <label className="text-sm font-semibold text-gray-600 block mb-2">Today's date</label>
               <div className="flex items-center border border-gray-300 rounded-lg shadow-sm focus-within:ring focus-within:ring-blue-300">
                 <FaCalendarAlt className="text-gray-400 mx-3" />
                 <input
