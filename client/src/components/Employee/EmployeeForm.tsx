@@ -51,11 +51,12 @@ function EmployeeForm() {
     }
 
     try {
-      const response = await fetch('http://localhost:4000/employee', {
-        method: 'POST',
-        body: data,
-        credentials: 'include',
-      })
+    const response = await fetch('http://localhost:4000/employees', {
+  method: 'POST',
+  body: data,
+  credentials: 'include',
+});
+
 
       if (response.status === 200) {
         setFeedbackMessage('Registered Successfully')
@@ -83,7 +84,7 @@ function EmployeeForm() {
         startIcon={<Add />}
         className=" "
       >
-        <span>Add  Employee</span>
+        <span>Add Employee</span>
       </Button>
 
       {/* Main Employee Form Modal */}
@@ -94,8 +95,6 @@ function EmployeeForm() {
         aria-describedby="modal-description"
       >
         <Box sx={modalStyle}>
-         
-
           <form className="space-y-6" onSubmit={handleOnSubmit}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -108,10 +107,13 @@ function EmployeeForm() {
                 <input
                   className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   id="name"
+                  name="name" // Added name attribute
                   type="text"
                   placeholder="John Doe"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  autoComplete="name" // Added autoComplete attribute
+                  required // Add required for form validation
                 />
               </div>
 
@@ -125,10 +127,13 @@ function EmployeeForm() {
                 <input
                   className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   id="position"
+                  name="position" // Added name attribute
                   type="text"
                   placeholder="e.g., Manager"
                   value={position}
                   onChange={(e) => setPosition(e.target.value)}
+                  autoComplete="off" // Can also set to off if not needed
+                  required // Add required for form validation
                 />
               </div>
 
@@ -142,10 +147,13 @@ function EmployeeForm() {
                 <input
                   className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   id="company"
+                  name="company" // Added name attribute
                   type="text"
                   placeholder="e.g., Royal Mail"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
+                  autoComplete="organization" // Added autoComplete attribute
+                  required // Add required for form validation
                 />
               </div>
 
@@ -158,9 +166,11 @@ function EmployeeForm() {
                 </label>
                 <select
                   id="gender"
+                  name="gender" // Added name attribute
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
                   className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required // Add required for form validation
                 >
                   <option value="">Select Gender</option>
                   <option value="male">Male</option>
@@ -179,10 +189,13 @@ function EmployeeForm() {
               <input
                 className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 id="email"
+                name="email" // Added name attribute
                 type="email"
                 placeholder="e.g., john@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email" // Added autoComplete attribute
+                required // Add required for form validation
               />
               <p className="text-gray-600 text-xs italic mt-2">
                 Please enter a valid email address.
@@ -201,6 +214,7 @@ function EmployeeForm() {
                 id="file_input"
                 type="file"
                 onChange={handleFileChange} // Added file handler
+                required // Add required for form validation if needed
               />
               <p className="text-gray-600 text-xs italic mt-2">
                 SVG, PNG, JPG, or GIF (MAX. 800x400px).
@@ -241,9 +255,7 @@ function EmployeeForm() {
           <Typography
             id="feedback-title"
             variant="h6"
-            className={`mb-4 font-bold ${
-              feedbackSuccess ? 'text-green-500' : 'text-red-500'
-            }`}
+            className={`mb-4 font-bold ${feedbackSuccess ? 'text-green-500' : 'text-red-500'}`}
           >
             {feedbackSuccess ? 'Success' : 'Error'}
           </Typography>
