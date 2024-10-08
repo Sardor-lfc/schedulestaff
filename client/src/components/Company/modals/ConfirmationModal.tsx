@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Button, Typography } from '@mui/material';
+import { Modal, Button, Typography, Box } from '@mui/material';
 
 interface ConfirmationModalProps {
   open: boolean;
@@ -21,14 +21,16 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           <Typography variant="h6" id="confirmation-modal-title">
             Are you sure you want to delete {companyName}?
           </Typography>
-          <div className="flex justify-end mt-4">
-            <Button onClick={onClose} color="secondary">
+          <Box display="flex" justifyContent="flex-end" mt={2}>
+            <Button onClick={onClose} variant="outlined" color="error">
               Cancel
             </Button>
-            <Button onClick={onConfirm} color="primary" className="ml-2">
-              Confirm
-            </Button>
-          </div>
+            <Box ml={2}>
+              <Button onClick={onConfirm} variant="contained" color="success">
+                Confirm
+              </Button>
+            </Box>
+          </Box>
         </div>
       </div>
     </Modal>
