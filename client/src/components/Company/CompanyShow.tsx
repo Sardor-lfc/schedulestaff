@@ -1,6 +1,6 @@
-import Button from '@mui/material/Button'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Add, Delete, Edit } from '@mui/icons-material'
 
 interface Company {
   _id: string
@@ -20,7 +20,6 @@ function CompanyShow(props: CompanyShowProps) {
   const [company, setCompany] = useState<Company[]>([])
   const [companyCount, setCompanyCount] = useState<number>(0)
 
-  // Moved getAllCompany outside useEffect
   const getAllCompany = () => {
     fetch('http://localhost:4000/companyshow')
       .then((response) => response.json())
@@ -47,7 +46,7 @@ function CompanyShow(props: CompanyShowProps) {
       })
         .then((response) => response.json())
         .then(() => {
-          getAllCompany() // Refresh the list after deletion
+          getAllCompany()
         })
         .catch((error) => {
           console.error('Error:', error)
@@ -57,66 +56,72 @@ function CompanyShow(props: CompanyShowProps) {
 
   useEffect(() => {
     getAllCompany()
-  }, []) // Added empty dependency array to prevent re-rendering
+  }, [])
 
   return (
-    <div className="bg-white shadow-lg rounded-lg p-6 border border-gray-200">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-gray-800">
-          {companyCount > 1 ? `Companies (${companyCount})` : `Company (${companyCount})`}
-        </h1>
-        <Link to="/form">
-          <Button variant="contained" color="primary">
-            Add Company
-          </Button>
-        </Link>
+    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 min-h-screen p-8">
+      <div className="max-w-7xl mx-auto bg-white rounded-xl shadow-md overflow-hidden">
+        <div className="p-8">
+          <div className="flex items-center justify-between mb-6">
+            <h1 className="text-3xl font-extrabold text-gray-900">
+              {companyCount > 1 ? `Companies (${companyCount})` : `Company (${companyCount})`}
+            </h1>
+            <Link to="/form" className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full inline-flex items-center transition duration-300 ease-in-out transform hover:scale-105">
+              <Add className="mr-2" />
+              Add Company
+            </Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th scope="col" className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">Company</th>
+                  <th scope="col" className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">City</th>
+                  <th scope="col" className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">Registered Date</th>
+                  <th scope="col" className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                  <th scope="col" className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {company.map((comp) => (
+                  <tr key={comp._id} className="hover:bg-gray-50 transition-colors duration-200">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center">
+                        <div className="flex-shrink-0 h-10 w-10">
+                          <img className="h-10 w-10 rounded-full object-cover" src={`http://localhost:4000/${comp.companyPhoto}` || '/placeholder.png'} alt="" />
+                        </div>
+                        <div className="ml-4">
+                          <div className="text-lg font-medium text-gray-900">{comp.companyName}</div> {/* Increased font size */}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-base text-gray-500">{comp.companyCity}</td> {/* Increased font size */}
+                    <td className="px-6 py-4 whitespace-nowrap text-base text-gray-500">{comp.companyDate}</td> {/* Increased font size */}
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className="px-2 inline-flex text-sm leading-5 font-semibold rounded-full bg-green-100 text-green-800"> {/* Increased font size */}
+                        {comp.companyCategory}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-base font-medium"> {/* Increased font size */}
+                      <button onClick={() => deleteCompany(comp._id, comp.companyName)} className="text-red-600 hover:text-red-900 mr-4 transition duration-300 ease-in-out transform hover:scale-110">
+                        <Delete />
+                      </button>
+                      <Link to={`/edit/${comp._id}`} className="text-indigo-600 hover:text-indigo-900 transition duration-300 ease-in-out transform hover:scale-110">
+                        <Edit />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50 text-gray-600 text-left text-sm uppercase tracking-wide">
-          <tr>
-            <th className="py-3 px-6">Company Name</th>
-            <th className="py-3 px-6">City</th>
-            <th className="py-3 px-6">Registered Date</th>
-            <th className="py-3 px-6">Category</th>
-            <th className="py-3 px-6">Actions</th>
-          </tr>
-        </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
-          {company.map((comp) => (
-            <tr key={comp._id}>
-              <td className="py-4 px-6 flex items-center space-x-4">
-                <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200">
-                  <img
-                    className="w-full h-full object-cover"
-                    src={"http://localhost:4000/"+comp.companyPhoto || 'default_image_url'} // Handle missing photo
-                    alt="Company Logo"
-                  />
-                </div>
-                <span className="font-semibold text-gray-800">{comp.companyName}</span>
-              </td>
-              <td className="py-4 px-6 text-gray-600">{comp.companyCity}</td>
-              <td className="py-4 px-6 text-gray-600">{comp.companyDate}</td>
-              <td className="py-4 px-6 text-gray-600">{comp.companyCategory}</td>
-              <td className="py-4 px-6 flex space-x-2">
-                <Button variant="contained" color="error" onClick={() => deleteCompany(comp._id, comp.companyName)}>
-                  Delete
-                </Button>
-                <Link to={`/edit/${comp._id}`}>
-                  <Button variant="contained" color="primary">
-                    Edit
-                  </Button>
-                </Link>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
       {props._id && (
         <div className="mt-6 flex justify-end">
-          <Link to={`/edit/${props._id}`}>
-            <Button variant="contained" color="primary">
-              Edit Company
-            </Button>
+          <Link to={`/edit/${props._id}`} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-full inline-flex items-center transition duration-300 ease-in-out transform hover:scale-105">
+            <Edit className="mr-2" />
+            Edit Company
           </Link>
         </div>
       )}
