@@ -9,6 +9,7 @@ interface Company {
   companyRegisteredDate: string
   companyCategory: string
   companyPhoto?: string
+  companyDate?: string
 }
 
 interface CompanyShowProps {
@@ -87,14 +88,14 @@ function CompanyShow(props: CompanyShowProps) {
                 <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200">
                   <img
                     className="w-full h-full object-cover"
-                    src={"http://localhost:4000/" +comp.companyPhoto || 'default_image_url'} // Handle missing photo
+                    src={"http://localhost:4000/"+comp.companyPhoto || 'default_image_url'} // Handle missing photo
                     alt="Company Logo"
                   />
                 </div>
                 <span className="font-semibold text-gray-800">{comp.companyName}</span>
               </td>
               <td className="py-4 px-6 text-gray-600">{comp.companyCity}</td>
-              <td className="py-4 px-6 text-gray-600">{comp.companyRegisteredDate}</td>
+              <td className="py-4 px-6 text-gray-600">{comp.companyDate}</td>
               <td className="py-4 px-6 text-gray-600">{comp.companyCategory}</td>
               <td className="py-4 px-6 flex space-x-2">
                 <Button variant="contained" color="error" onClick={() => deleteCompany(comp._id, comp.companyName)}>

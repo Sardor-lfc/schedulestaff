@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FaBuilding, FaCity, FaFlag, FaCalendarAlt, FaFileUpload } from 'react-icons/fa';
 
 function CompanyForm() {
@@ -8,6 +8,13 @@ function CompanyForm() {
   const [companyDate, setCompanyDate] = useState('');
   const [companyCategory, setCompanyCategory] = useState('');
   const [files, setFiles] = useState(null);
+
+  // Set today's date as default when component mounts
+  useEffect(() => {
+    const today = new Date();
+    const formattedDate = today.toISOString().split('T')[0]; // YYYY-MM-DD format
+    setCompanyDate(formattedDate);
+  }, []);
 
   const handleFileChange = (ev: any) => {
     setFiles(ev.target.files);
@@ -34,6 +41,7 @@ function CompanyForm() {
 
       if (response.status === 200) {
         alert('Company registered successfully!');
+        // Optionally, reset the form or redirect the user
       } else {
         alert('Failed to register company.');
       }
@@ -130,9 +138,9 @@ function CompanyForm() {
               </select>
             </div>
 
-            {/* Date Founded */}
+            {/* Date Founded (Automatically Set to Today) */}
             <div className="relative">
-              <label className="text-sm font-semibold text-gray-600 block mb-2">Date Founded</label>
+              <label className="text-sm font-semibold text-gray-600 block mb-2">Today`s day</label>
               <div className="flex items-center border border-gray-300 rounded-lg shadow-sm focus-within:ring focus-within:ring-blue-300">
                 <FaCalendarAlt className="text-gray-400 mx-3" />
                 <input
