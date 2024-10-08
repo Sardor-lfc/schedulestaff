@@ -8,7 +8,7 @@ function CompanyForm() {
   const [companyCity, setCompanyCity] = useState('');
   const [companyCountry, setCompanyCountry] = useState('');
   const [companyDate, setCompanyDate] = useState('');
-  const [companyCategory, setCompanyCategory] = useState('');
+  const [companyCategory, setCompanyCategory] = useState(''); // Category as an input field
   const [files, setFiles] = useState(null);
   const [modalOpen, setModalOpen] = useState(false); // State for modal visibility
 
@@ -35,7 +35,7 @@ function CompanyForm() {
     companyData.append('companyCity', companyCity);
     companyData.append('companyCountry', companyCountry);
     companyData.append('companyDate', companyDate);
-    companyData.append('companyCategory', companyCategory);
+    companyData.append('companyCategory', companyCategory); // Append the category input
 
     try {
       const response = await fetch('http://localhost:4000/companyshow', {
@@ -130,21 +130,20 @@ function CompanyForm() {
               </div>
             </div>
 
-            {/* Category */}
+            {/* Category (changed to input field) */}
             <div className="relative">
               <label className="text-sm font-semibold text-gray-600 block mb-2">Category</label>
-              <select
-                className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring focus:ring-blue-300"
-                value={companyCategory}
-                onChange={(e) => setCompanyCategory(e.target.value)}
-                required
-              >
-                <option value="">Select Category</option>
-                <option value="Technology">Technology</option>
-                <option value="Marketing">Marketing</option>
-                <option value="Finance">Finance</option>
-                <option value="Healthcare">Healthcare</option>
-              </select>
+              <div className="flex items-center border border-gray-300 rounded-lg shadow-sm focus-within:ring focus-within:ring-blue-300">
+                <FaFileUpload className="text-gray-400 mx-3" />
+                <input
+                  type="text"
+                  className="w-full p-3 rounded-lg focus:outline-none"
+                  placeholder="Enter company category" // Updated placeholder
+                  value={companyCategory}
+                  onChange={(e) => setCompanyCategory(e.target.value)} // Update state
+                  required
+                />
+              </div>
             </div>
 
             {/* Date Founded (Automatically Set to Today) */}
