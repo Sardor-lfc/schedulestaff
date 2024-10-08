@@ -4,7 +4,7 @@ import Navbar from './components/Navbar/Navbar'
 import { Route, Routes } from 'react-router-dom'
 import Dashboard from './components/Dashboard/Dashboard'
 import Shifts from './components/Shifts/Shifts'
-import Form from './components/Company/Form'
+ 
 import Employees from './components/Employee/Employees'
 
 import Chat from './components/Chat/Chat'
@@ -14,6 +14,7 @@ import LoginPage from './components/Authentication/LoginPage'
 import RegisterPage from './components/Authentication/RegisterPage'
 import EditCompany from './components/Company/EditCompany'
 import CompanyShow from './components/Company/CompanyShow'
+import CompanyForm from './components/Company/CompanyForm'
 
 function App() {
   return (
@@ -24,7 +25,7 @@ function App() {
 
         <Route path="/shifts" element={<Shifts />}></Route>
         <Route path="/companyshow" element={<CompanyShow />}></Route>
-        <Route path="/form" element={<Form />}></Route>
+        <Route path="/form" element={<CompanyForm />}></Route>
         <Route path="/employee" element={<Employees />}></Route>
         <Route path="/edit/:id" element={<EditCompany />}></Route>
 

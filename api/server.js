@@ -127,38 +127,43 @@ app.post('/logout', (req, res) => {
 
 
 // Company routes
-app.post('/companyshow', async (req, res) => {
-  const {
-    companyName,
-    companyPhoto,
-    companyCity,
-    companyCountry,
-    companyDate,
-    companyCategory,
-  } = req.body
+app.post('/companyshow', uploadMiddleware.single('file'), async (req, res) => {
 
-  const CompanyDoc = await CompanyModel.create({
-    companyName,
-    companyPhoto,
-    companyCity,
-    companyCountry,
-    companyDate,
-    companyCategory,
-  })
-  res.json({ message: 'Sardor test is ok', companies: CompanyDoc })
+  const { originalname, path } = req.file;
+  const parts = originalname.split('.');
+  const ext = parts[parts.length - 1];
+  const newPath = `${path}.${ext}`;
+  fs.renameSync(path, newPath);
 
-  console.log(CompanyDoc)
-})
+  const { companyName, companyCity, companyCountry, companyDate, companyCategory } = req.body;
+ 
+  try {
+    const companyDoc = await CompanyModel.create({
+      companyName,
+      companyPhoto: newPath,
+      companyCity,
+      companyCountry,
+      companyDate,
+      companyCategory,
+    });
+    res.status(200).json({ message: 'Company created successfully', company: companyDoc });
+  } catch (err) {
+    console.error('Error creating company:', err);
+    res.status(500).json({ message: 'Failed to create company', error: err });
+  }
+});
 
+// Route to get companies (optional)
 app.get('/companyshow', async (req, res) => {
   try {
-    const companies = await CompanyModel.find()
-    res.json(companies)
+    const companies = await CompanyModel.find();
+    res.status(200).json(companies);
   } catch (err) {
-    console.error('Error fetching companies:', err)
-    res.status(500).json({ error: 'Internal Server Error' })
+    console.error('Error fetching companies:', err);
+    res.status(500).json({ message: 'Failed to fetch companies', error: err });
   }
-})
+});
+
 
 app.delete('/companyshow', async (req, res) => {
   const { companyId } = req.body
