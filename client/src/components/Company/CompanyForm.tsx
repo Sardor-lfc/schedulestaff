@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom'; // Import useNavigate
 import { FaBuilding, FaCity, FaFlag, FaCalendarAlt, FaFileUpload } from 'react-icons/fa';
+import SuccessModal from './modals/SuccessModal'; // Import the modal component
 
 function CompanyForm() {
   const [companyName, setCompanyName] = useState('');
@@ -9,6 +10,7 @@ function CompanyForm() {
   const [companyDate, setCompanyDate] = useState('');
   const [companyCategory, setCompanyCategory] = useState('');
   const [files, setFiles] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false); // State for modal visibility
 
   const navigate = useNavigate(); // Initialize useNavigate
 
@@ -43,8 +45,7 @@ function CompanyForm() {
       });
 
       if (response.status === 200) {
-        alert('Company registered successfully!');
-        navigate('/companyshow'); // Navigate to the CompanyShow page after successful submission
+        setModalOpen(true); // Open the modal on successful submission
       } else {
         alert('Failed to register company.');
       }
@@ -52,6 +53,11 @@ function CompanyForm() {
       console.error('Error submitting company:', error);
       alert('An error occurred while registering the company.');
     }
+  };
+
+  const handleCloseModal = () => {
+    setModalOpen(false); // Close the modal
+    navigate('/companyshow'); // Navigate to the CompanyShow page
   };
 
   return (
@@ -173,6 +179,7 @@ function CompanyForm() {
           </div>
         </form>
       </div>
+      <SuccessModal open={modalOpen} handleClose={handleCloseModal} /> {/* Modal Component */}
     </div>
   );
 }
