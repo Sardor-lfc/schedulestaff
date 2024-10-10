@@ -1,44 +1,42 @@
-import React, { useContext, useState } from 'react'
-import GlobalContext from '../context/GlobalContext'
-import CloseIcon from '@mui/icons-material/Close'
-import DeleteIcon from '@mui/icons-material/Delete'
-import SaveIcon from '@mui/icons-material/Save'
-import FilterTiltShiftIcon from '@mui/icons-material/FilterTiltShift'
+import { useContext, useState } from 'react';
+import GlobalContext from '../context/GlobalContext';
+import CloseIcon from '@mui/icons-material/Close';
+import DeleteIcon from '@mui/icons-material/Delete';
+import SaveIcon from '@mui/icons-material/Save';
+import FilterTiltShiftIcon from '@mui/icons-material/FilterTiltShift';
 
-export default function EventModal() {
+export default function EventModal({ employee }) {
   const {
     setShowEventModal,
     daySelected,
     dispatchCalEvent,
     selectedEvent,
-  } = useContext(GlobalContext)
+  } = useContext(GlobalContext);
 
-  const [title, setTitle] = useState(selectedEvent ? selectedEvent.title : '')
-  const [time, setTime] = useState(selectedEvent ? selectedEvent.time : '')
-  const [timeEnd, settimeEnd] = useState(
-    selectedEvent ? selectedEvent.timeEnd : '',
-  )
-  const [email, setEmail] = useState(selectedEvent ? selectedEvent.email : '')
+  const [title, setTitle] = useState(selectedEvent ? selectedEvent.title : (employee ? employee.name : ''));
+  const [time, setTime] = useState(selectedEvent ? selectedEvent.time : '');
+  const [timeEnd, settimeEnd] = useState(selectedEvent ? selectedEvent.timeEnd : '');
+  const [email, setEmail] = useState(selectedEvent ? selectedEvent.email : (employee ? employee.email : ''));
 
   function handleSubmit(e) {
-    e.preventDefault()
+    e.preventDefault();
     const calendarEvent = {
       title,
       time,
       email,
       timeEnd,
-
       day: daySelected.valueOf(),
       id: selectedEvent ? selectedEvent.id : Date.now(),
-    }
+    };
     if (selectedEvent) {
-      dispatchCalEvent({ type: 'update', payload: calendarEvent })
+      dispatchCalEvent({ type: 'update', payload: calendarEvent });
     } else {
-      dispatchCalEvent({ type: 'push', payload: calendarEvent })
+      dispatchCalEvent({ type: 'push', payload: calendarEvent });
     }
 
-    setShowEventModal(false)
+    setShowEventModal(false);
   }
+
   return (
     <div className="h-screen w-full fixed left-0 top-0 flex justify-center items-center">
       <form className="bg-white rounded-lg shadow-2xl w-1/4">
@@ -53,8 +51,8 @@ export default function EventModal() {
                   dispatchCalEvent({
                     type: 'delete',
                     payload: selectedEvent,
-                  })
-                  setShowEventModal(false)
+                  });
+                  setShowEventModal(false);
                 }}
                 className="material-icons-outlined text-gray-400 cursor-pointer"
               >
@@ -73,7 +71,7 @@ export default function EventModal() {
             <div>
               <p>{daySelected.format('dddd, MMMM DD')}</p>
             </div>
-            <label for="title">Choose a title:</label>
+            <label htmlFor="title">Choose a title:</label>
             <select
               id="title"
               name="title"
@@ -82,11 +80,8 @@ export default function EventModal() {
               className="custom-dropdown"
               onChange={(e) => setTitle(e.target.value)}
             >
-              <option value="" disabled selected>
-                Select a title
-              </option>
-              <option value="John - Supervisor">John - Supervisor</option>
-              <option value="John - Supervisor">John - Supervisor</option>
+              <option value="" disabled>Select a title</option>
+              <option value={employee ? employee.name : ''}>{employee ? employee.name : 'Select Employee'}</option>
             </select>
 
             <div>
@@ -126,10 +121,10 @@ export default function EventModal() {
             onClick={handleSubmit}
             className="bg-blue-500 hover:bg-blue-600 px-6 py-2 rounded text-white"
           >
-            <SaveIcon placeholder="Save" /> Save
+            <SaveIcon /> Save
           </button>
         </footer>
       </form>
     </div>
-  )
+  );
 }

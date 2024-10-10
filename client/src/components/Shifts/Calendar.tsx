@@ -16,7 +16,7 @@ function Calendar() {
 
 	return (
 		<React.Fragment>
-			{showEventModal && <EventModal />}
+			{showEventModal && <EventModal employee={undefined} />}
 
 			<div className="h-screen flex flex-col">
 				<CalendarHeader />
