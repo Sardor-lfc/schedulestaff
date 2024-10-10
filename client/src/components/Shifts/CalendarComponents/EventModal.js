@@ -1,5 +1,3 @@
-// EventModal.js
-
 import React, { useContext, useEffect, useState } from 'react';
 import GlobalContext from '../context/GlobalContext'; // Adjust path based on your folder structure
 import dayjs from 'dayjs';
@@ -51,15 +49,16 @@ export default function EventModal({ employee, company }) {
   }
 
   return (
-    <div className="h-screen w-full fixed left-0 top-0 flex justify-center items-center">
-      <form className="bg-white rounded-lg shadow-2xl w-1/4" onSubmit={handleSubmit}>
-        <header className="bg-gray-100 px-4 py-2 flex justify-between items-center">
-          <span className="material-icons-outlined text-gray-400">
-            <FilterTiltShiftIcon />
-          </span>
-          <div>
+    <div className="h-screen w-full fixed left-0 top-0 flex justify-center items-center bg-gray-900 bg-opacity-50">
+      <form className="bg-white rounded-lg shadow-lg w-96 p-6" onSubmit={handleSubmit}>
+        <header className="flex justify-between items-center border-b pb-3 mb-4">
+          <h2 className="text-xl font-semibold text-gray-800 flex items-center">
+            <FilterTiltShiftIcon className="mr-2" /> Event Details
+          </h2>
+          <div className="flex space-x-2">
             {selectedEvent && (
-              <span
+              <button
+                type="button"
                 onClick={() => {
                   dispatchCalEvent({
                     type: 'delete',
@@ -67,97 +66,109 @@ export default function EventModal({ employee, company }) {
                   });
                   setShowEventModal(false);
                 }}
-                className="material-icons-outlined text-gray-400 cursor-pointer"
+                className="text-gray-500 hover:text-red-600"
               >
                 <DeleteIcon />
-              </span>
+              </button>
             )}
             <button 
               type="button" 
               onClick={(e) => {
                 e.stopPropagation(); // Prevent event from bubbling up
+                console.log("Close button clicked"); // Debug log
                 setShowEventModal(false);
               }}
+              className="text-gray-500 hover:text-red-600"
             >
-              <span className="material-icons-outlined text-gray-400">
-                <CloseIcon />
-              </span>
+              <CloseIcon />
             </button>
           </div>
         </header>
-        <div className="p-3">
-          <div className="grid grid-cols-1/5 items-end gap-y-7">
-            <div>
-              <p>{daySelected.format('dddd, MMMM DD')}</p>
-            </div>
-            <label htmlFor="title">Employee Name:</label>
+        <div className="space-y-4">
+          <div>
+            <p className="text-sm text-gray-500">{daySelected.format('dddd, MMMM DD')}</p>
+          </div>
+          <div>
+            <label htmlFor="title" className="block text-sm font-medium text-gray-700">Employee Name:</label>
             <input
               type="text"
               id="title"
               name="title"
               value={title}
               required
-              className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500"
               onChange={(e) => setTitle(e.target.value)}
             />
+          </div>
 
-            {/* Show Company Information */}
-            {company && (
-              <div className="mt-4">
-                <label>Company:</label>
-                <p className="text-gray-600">{company}</p>
-              </div>
-            )}
+          {/* Show Company Information */}
+          {company && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Company:</label>
+              <p className="text-gray-600">{company}</p>
+            </div>
+          )}
 
-            {/* New Date Input */}
-            <label htmlFor="eventDate">Choose a date:</label>
+          {/* New Date Input */}
+          <div>
+            <label htmlFor="eventDate" className="block text-sm font-medium text-gray-700">Choose a date:</label>
             <input
               type="date"
               id="eventDate"
               name="eventDate"
               value={eventDate}
               required
-              className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500"
               onChange={(e) => setEventDate(e.target.value)}
             />
+          </div>
 
+          <div className="grid grid-cols-2 gap-4">
             <div>
+              <label htmlFor="time" className="block text-sm font-medium text-gray-700">Start Time:</label>
               <input
                 type="time"
                 name="time"
                 placeholder="Add hours"
                 value={time}
                 required
-                className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500"
                 onChange={(e) => setTime(e.target.value)}
               />
+            </div>
+            <div>
+              <label htmlFor="timeEnd" className="block text-sm font-medium text-gray-700">End Time:</label>
               <input
                 type="time"
                 name="timeEnd"
                 placeholder="Add End hours"
                 value={timeEnd}
                 required
-                className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500"
                 onChange={(e) => setTimeEnd(e.target.value)}
-              />
-              <input
-                type="email"
-                name="email"
-                placeholder="Add Email Address"
-                value={email}
-                required
-                className="pt-3 border-0 text-gray-600 pb-2 w-full border-b-2 border-gray-200 focus:outline-none focus:ring-0 focus:border-blue-500"
-                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
           </div>
+
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email Address:</label>
+            <input
+              type="email"
+              name="email"
+              placeholder="Add Email Address"
+              value={email}
+              required
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500"
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
         </div>
-        <footer className="flex justify-end border-t p-3 mt-5">
+        <footer className="flex justify-end border-t pt-4 mt-5">
           <button
             type="submit"
-            className="bg-blue-500 hover:bg-blue-600 px-6 py-2 rounded text-white"
+            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md flex items-center"
           >
-            <SaveIcon /> Save
+            <SaveIcon className="mr-1" /> Save
           </button>
         </footer>
       </form>
