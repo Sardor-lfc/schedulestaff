@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import EmployeeForm from './EmployeeForm';
 import { EmployeeShow } from './EmployeeShow';
 import { Modal, Button, CircularProgress } from '@mui/material';
@@ -7,7 +7,8 @@ import EditIcon from '@mui/icons-material/Edit';
 import EventModal from '../Shifts/CalendarComponents/EventModal'; // Import EventModal
 import FilterTiltShiftIcon from '@mui/icons-material/FilterTiltShift'; // Import the FilterTiltShiftIcon
 
-interface Employee {
+// Define the Employee interface
+export interface Employee {
   _id: string;
   name: string;
   position: string;
@@ -222,7 +223,7 @@ function Employees() {
 
       {/* Render EventModal */}
       <Modal open={showEventModal} onClose={() => setShowEventModal(false)}>
-        <EventModal employee={selectedEmployee} />
+        <EventModal employee={selectedEmployee} company={selectedEmployee?.company} />
       </Modal>
 
       {/* Delete Confirmation Modal */}
@@ -242,11 +243,10 @@ function Employees() {
       </Modal>
 
       {/* Edit Employee Modal */}
-      <EmployeeForm
-        open={openEditModal}
-        onClose={handleCloseEditModal}
-        employee={editedEmployee}
-      />
+      <EmployeeForm open={openEditModal} onClose={handleCloseEditModal} employee={editedEmployee} setEmployees={function (value: React.SetStateAction<Employee[]>): void {
+        throw new Error('Function not implemented.');
+      } } />
+
     </div>
   );
 }
