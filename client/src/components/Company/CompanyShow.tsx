@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Add, Delete, Edit } from '@mui/icons-material';
-import ConfirmationModal from './modals/ConfirmationModal'; // Import your modal component
+import ConfirmationModal from './modals/ConfirmationModal'; // Confirmation Modal for Delete
+import { Modal, Button, TextField } from '@mui/material'; // For Edit Modal
 
 interface Company {
   _id: string;
@@ -22,6 +23,9 @@ function CompanyShow(props: CompanyShowProps) {
   const [companyCount, setCompanyCount] = useState<number>(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
+  
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [companyToEdit, setCompanyToEdit] = useState<Company | null>(null); // State for edit modal
 
   const getAllCompany = () => {
     fetch('http://localhost:4000/companyshow')
@@ -66,6 +70,37 @@ function CompanyShow(props: CompanyShowProps) {
     setCompanyToDelete(null);
   };
 
+  // Edit Modal Handlers
+  const handleOpenEditModal = (company: Company) => {
+    setCompanyToEdit(company);
+    setEditModalOpen(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setEditModalOpen(false);
+    setCompanyToEdit(null);
+  };
+
+  const handleEditCompany = () => {
+    if (companyToEdit) {
+      fetch(`http://localhost:4000/companyshow/${companyToEdit._id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(companyToEdit),
+      })
+        .then((response) => response.json())
+        .then(() => {
+          getAllCompany();
+          handleCloseEditModal();
+        })
+        .catch((error) => {
+          console.error('Error updating company:', error);
+        });
+    }
+  };
+
   useEffect(() => {
     getAllCompany();
   }, []);
@@ -90,11 +125,11 @@ function CompanyShow(props: CompanyShowProps) {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">Company</th>
-                  <th scope="col" className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">City</th>
-                  <th scope="col" className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">Registered Date</th>
-                  <th scope="col" className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                  <th scope="col" className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">Company</th>
+                  <th className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">City</th>
+                  <th className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">Registered Date</th>
+                  <th className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                  <th className="px-6 py-3 text-left text-base font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
@@ -103,7 +138,7 @@ function CompanyShow(props: CompanyShowProps) {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <div className="flex-shrink-0 h-10 w-10">
-                          <img className="h-10 w-10 rounded-full object-cover" src={`http://localhost:4000/${comp.companyPhoto}` || '/placeholder.png'} alt="" />
+                          <img className="h-10 w-10 rounded-full object-cover" src={`http://localhost:4000/${comp.companyPhoto}`} alt="" />
                         </div>
                         <div className="ml-4">
                           <div className="text-lg font-medium text-gray-900">{comp.companyName}</div>
@@ -118,12 +153,12 @@ function CompanyShow(props: CompanyShowProps) {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-base font-medium">
-                      <button onClick={() => handleOpenModal(comp)} className="text-red-600 hover:text-red-900 mr-4 transition duration-300 ease-in-out transform hover:scale-110">
+                      <button onClick={() => handleOpenModal(comp)} className="text-red-600 hover:text-red-900 mr-4">
                         <Delete />
                       </button>
-                      <Link to={`/edit/${comp._id}`} className="text-indigo-600 hover:text-indigo-900 transition duration-300 ease-in-out transform hover:scale-110">
+                      <button onClick={() => handleOpenEditModal(comp)} className="text-indigo-600 hover:text-indigo-900">
                         <Edit />
-                      </Link>
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -132,15 +167,8 @@ function CompanyShow(props: CompanyShowProps) {
           </div>
         </div>
       </div>
-      {props._id && (
-        <div className="mt-6 flex justify-end">
-          <Link to={`/edit/${props._id}`} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-full inline-flex items-center transition duration-300 ease-in-out transform hover:scale-105">
-            <Edit className="mr-2" />
-            Edit Company
-          </Link>
-        </div>
-      )}
-      {/* Confirmation Modal */}
+
+      {/* Confirmation Modal for Delete */}
       <ConfirmationModal
         open={modalOpen}
         onClose={handleCloseModal}
@@ -151,6 +179,62 @@ function CompanyShow(props: CompanyShowProps) {
         }}
         companyName={companyToDelete?.companyName}
       />
+
+      {/* Edit Modal */}
+      <Modal open={editModalOpen} onClose={handleCloseEditModal}>
+        <div className="bg-white p-6 rounded-lg shadow-lg mx-auto my-20 w-1/3">
+          {companyToEdit && (
+            <>
+              <h4 className="text-lg font-semibold mb-4">Edit Company</h4>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleEditCompany();
+                }}
+              >
+                <TextField
+                  fullWidth
+                  margin="normal"
+                  label="Company Name"
+                  variant="outlined"
+                  value={companyToEdit.companyName}
+                  onChange={(e) =>
+                    setCompanyToEdit({ ...companyToEdit, companyName: e.target.value })
+                  }
+                  required
+                />
+                <TextField
+                  fullWidth
+                  margin="normal"
+                  label="City"
+                  variant="outlined"
+                  value={companyToEdit.companyCity}
+                  onChange={(e) =>
+                    setCompanyToEdit({ ...companyToEdit, companyCity: e.target.value })
+                  }
+                  required
+                />
+                <TextField
+                  fullWidth
+                  margin="normal"
+                  label="Category"
+                  variant="outlined"
+                  value={companyToEdit.companyCategory}
+                  onChange={(e) =>
+                    setCompanyToEdit({ ...companyToEdit, companyCategory: e.target.value })
+                  }
+                  required
+                />
+                <div className="flex justify-end mt-4">
+                  <Button variant="contained" color="primary" type="submit">
+                    Save Changes
+                  </Button>
+                </div>
+              </form>
+            </>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }

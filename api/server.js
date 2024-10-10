@@ -178,7 +178,44 @@ app.delete('/companyshow/:id', async (req, res) => {
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
+//
+app.put('/companyshow/:id', uploadMiddleware.single('file'), async (req, res) => {
+  const companyId = req.params.id;
+  const { companyName, companyCity, companyCountry, companyDate, companyCategory } = req.body;
+  let newPath = null;
 
+  if (req.file) {
+    const { originalname, path } = req.file;
+    const parts = originalname.split('.');
+    const ext = parts[parts.length - 1];
+    newPath = `${path}.${ext}`;
+    fs.renameSync(path, newPath);
+  }
+
+  try {
+    const updateFields = {
+      companyName,
+      companyCity,
+      companyCountry,
+      companyDate,
+      companyCategory,
+    };
+
+    if (newPath) {
+      updateFields.companyPhoto = newPath;
+    }
+
+    const updatedCompany = await CompanyModel.findByIdAndUpdate(companyId, updateFields, { new: true });
+    if (!updatedCompany) {
+      return res.status(404).json({ message: 'Company not found' });
+    }
+
+    res.status(200).json({ message: 'Company updated successfully', company: updatedCompany });
+  } catch (err) {
+    console.error('Error updating company:', err);
+    res.status(500).json({ message: 'Failed to update company', error: err });
+  }
+});
 
 // Employee routes
 app.post('/employees', uploadMiddleware.single('file'), async (req, res) => {
