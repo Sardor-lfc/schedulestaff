@@ -4,6 +4,7 @@ import DashboardPage from './DashboradPage'; // Corrected spelling
 import EmployeesPage from './EmployeesPage';
 import ReportsPage from './ReportsPage';
 import ShiftsPage from './ShiftsPage';
+import CompaniesPage from './CompaniesPage';
 
 export default function Dashboard() {
   const [activePage, setActivePage] = useState('Dashboard');
@@ -13,7 +14,9 @@ export default function Dashboard() {
       case 'Dashboard':
         return <DashboardPage />;
       case 'Employees':
-        return <EmployeesPage />;
+        return <EmployeesPage  />;
+            case 'Companies':
+        return <CompaniesPage />;
       case 'Shifts':
         return <ShiftsPage />;
       case 'Reports':
