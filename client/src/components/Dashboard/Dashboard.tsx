@@ -1,18 +1,31 @@
-import React from 'react';
-import AccountBalanceTwoToneIcon from '@mui/icons-material/AccountBalanceTwoTone';
-import AccessibilityNewOutlinedIcon from '@mui/icons-material/AccessibilityNewOutlined';
-import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
-import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
- 
+import React, { useState } from 'react';
+import DashboardLayout from './DashboardLayout';
+import DashboardPage from './DashboradPage'; // Corrected spelling
+import EmployeesPage from './EmployeesPage';
+import ReportsPage from './ReportsPage';
+import ShiftsPage from './ShiftsPage';
 
 export default function Dashboard() {
+  const [activePage, setActivePage] = useState('Dashboard');
+
+  const renderPage = () => {
+    switch (activePage) {
+      case 'Dashboard':
+        return <DashboardPage />;
+      case 'Employees':
+        return <EmployeesPage />;
+      case 'Shifts':
+        return <ShiftsPage />;
+      case 'Reports':
+        return <ReportsPage />;
+      default:
+        return <DashboardPage />;
+    }
+  };
+
   return (
-    <div className="p-6 bg-gray-50">
-      <h1 className="text-center text-3xl font-bold text-gray-800 mb-6">Dashboard</h1>
-
-     
-
-     
-    </div>
+    <DashboardLayout setActivePage={setActivePage}>
+      {renderPage()}
+    </DashboardLayout>
   );
 }
