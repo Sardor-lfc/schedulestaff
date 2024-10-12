@@ -1,10 +1,8 @@
-import { AiOutlineMessage, AiOutlineSetting } from 'react-icons/ai';
+import { ChatBubbleOutline, Settings, Dashboard, Schedule, Business, People } from '@mui/icons-material';
 import { Link, useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useUserContext } from '../../UserContext';
 import Button from '@mui/material/Button';
-import Avatar from '@mui/material/Avatar';
-import Stack from '@mui/material/Stack';
 
 function Navbar() {
   const { setUserInfo, userInfo } = useUserContext();
@@ -57,7 +55,7 @@ function Navbar() {
                   pathname.includes('/dashboard') ? activeLink : inactiveLink
                 }
               >
-                Dashboard
+                <Dashboard /> Dashboard
               </Link>
               <Link
                 to="/shifts"
@@ -65,7 +63,7 @@ function Navbar() {
                   pathname.includes('/shifts') ? activeLink : inactiveLink
                 }
               >
-                Shifts
+                <Schedule /> Shifts
               </Link>
               <Link
                 to="/companyshow"
@@ -73,7 +71,7 @@ function Navbar() {
                   pathname.includes('/companyshow') ? activeLink : inactiveLink
                 }
               >
-                Company
+                <Business /> Company
               </Link>
               <Link
                 to="/employee"
@@ -81,15 +79,15 @@ function Navbar() {
                   pathname.includes('/employee') ? activeLink : inactiveLink
                 }
               >
-                Employees
+                <People /> Employees
               </Link>
 
-              {/* Icons Section */}
+              {/* Icons Section with MUI Icons */}
               <Link to="/chat" className="text-gray-300 hover:text-white">
-                <AiOutlineMessage size={25} />
+                <ChatBubbleOutline fontSize="large" />
               </Link>
               <Link to="/setting" className="text-gray-300 hover:text-white">
-                <AiOutlineSetting size={25} />
+                <Settings fontSize="large" />
               </Link>
             </div>
 
@@ -98,7 +96,6 @@ function Navbar() {
               {username ? (
                 <div className="flex items-center space-x-2">
                   <span className="text-white">Hello {userInfo.fullName}</span>
-            
                   <Button variant="contained" color="secondary" onClick={logout}>
                     Log out
                   </Button>
@@ -117,7 +114,6 @@ function Navbar() {
           </div>
         </div>
       </nav>
- 
     </div>
   );
 }
