@@ -43,7 +43,7 @@ function Navbar() {
             {/* Logo Section */}
             <div className="text-white text-2xl font-bold">
               <Link to="/" className="hover:text-indigo-400">
-                My Website
+                Shiftify
               </Link>
             </div>
 
