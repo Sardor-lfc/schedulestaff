@@ -115,18 +115,18 @@ app.post('/login', async function (req, res) {
 // Profile route
 app.get('/profile', (req, res) => {
   const { token } = req.cookies;
-  jwt.verify(token, secret, {}, (err, decodedInfo) => {
+  if (!token) {
+    return res.status(401).json({ error: 'Unauthorized, no token provided' });
+  }
+
+  jwt.verify(token, secret, (err, decodedInfo) => {
     if (err) {
-      return res.status(401).json({ error: 'Unauthorized' });
+      return res.status(401).json({ error: 'Unauthorized, token invalid' });
     }
-
-    // You can access the full name from the decoded information
-    const fullName = decodedInfo.fullName;
-
-    // Combine the information into one response
-    res.json({ fullName, message: 'Profile fetched successfully' });
+    res.json({ fullName: decodedInfo.fullName, username: decodedInfo.username });
   });
 });
+
 
 
 // Logout
