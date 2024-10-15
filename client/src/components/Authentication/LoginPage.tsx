@@ -1,66 +1,91 @@
-import { useContext, useState } from 'react'
-import { Navigate } from 'react-router-dom'
-import { UserContext } from '../../UserContext'
+import React, { useState } from 'react';
+import { User, Mail, Lock, LogIn } from 'lucide-react';
 
-function LoginPage() {
-  const [fullName, setFullName] = useState('')
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [redirect, setRedirect] = useState(false)
-  const { setUserInfo } = useContext(UserContext)
+export default function LoginPage() {
+  const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
   async function login(event: any) {
-    event.preventDefault()
+    event.preventDefault();
 
-    const response = await fetch('http://localhost:4000/login', {
-      method: 'POST',
-      body: JSON.stringify({ username, password, fullName }), // Make sure username and password are defined
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': 'http://localhost:4000',
-      },
-      credentials: 'include',
-    })
-    if (response.ok) {
-      response.json().then((userInfo) => {
-        setUserInfo(userInfo)
-        setRedirect(true)
-      })
-    } else {
-      alert('Wrong credentials')
+    if (!fullName || !username || !password) {
+      alert('All fields are required');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // Simulating API call
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      console.log('Login successful', { fullName, username });
+      alert('Login successful!');
+    } catch (error) {
+      console.error('Login error:', error);
+      alert('Login Failed');
+    } finally {
+      setLoading(false);
     }
   }
-  if (redirect) {
-    return <Navigate to={'/dashboard'} />
-  }
-  return (
-    <form className="max-w-md mx-auto mt-10" onSubmit={login}>
-      <h1 className="">Login</h1>
-      <input
-        type="text"
-        className="block mb-5 w-full p-2 border rounded bg-white border-1 border-gray-300"
-        placeholder="Username"
-        value={fullName}
-        onChange={(event) => setFullName(event.target.value)}
-      />
-      <input
-        type="text"
-        className="block mb-5 w-full p-2 border rounded bg-white border-1 border-gray-300"
-        placeholder="User Email"
-        value={username}
-        onChange={(event) => setUsername(event.target.value)}
-      />
-      <input
-        type="password"
-        className="block mb-5 w-full p-2 border rounded bg-white border-1 border-gray-300"
-        placeholder="Password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-      />
-      <button className="w-full block bg-gray-700 border-0 text-white rounded p-4 mt-5">
-        Login
-      </button>
-    </form>
-  )
-}
 
-export default LoginPage
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-teal-400 to-blue-500">
+      <div className="bg-white p-8 rounded-lg shadow-2xl w-96 transform hover:scale-105 transition-transform duration-300">
+        <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">Login</h1>
+        <form onSubmit={login} className="space-y-4">
+          <div className="relative">
+            <User className="absolute top-3 left-3 text-gray-400" size={20} />
+            <input
+              type="text"
+              className="w-full pl-10 pr-3 py-2 rounded-lg border-2 border-gray-200 outline-none focus:border-blue-500"
+              placeholder="Full Name"
+              value={fullName}
+              onChange={(ev) => setFullName(ev.target.value)}
+            />
+          </div>
+          <div className="relative">
+            <Mail className="absolute top-3 left-3 text-gray-400" size={20} />
+            <input
+              type="text"
+              className="w-full pl-10 pr-3 py-2 rounded-lg border-2 border-gray-200 outline-none focus:border-blue-500"
+              placeholder="Username or Email"
+              value={username}
+              onChange={(ev) => setUsername(ev.target.value)}
+            />
+          </div>
+          <div className="relative">
+            <Lock className="absolute top-3 left-3 text-gray-400" size={20} />
+            <input
+              type="password"
+              className="w-full pl-10 pr-3 py-2 rounded-lg border-2 border-gray-200 outline-none focus:border-blue-500"
+              placeholder="Password"
+              value={password}
+              onChange={(ev) => setPassword(ev.target.value)}
+            />
+          </div>
+          <button
+            className="w-full bg-blue-600 text-white rounded-lg py-3 font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors duration-300"
+            disabled={loading}
+          >
+            {loading ? (
+              <span className="flex items-center justify-center">
+                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Logging in...
+              </span>
+            ) : (
+              <span className="flex items-center justify-center">
+                Login
+                <LogIn className="ml-2" size={20} />
+              </span>
+            )}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

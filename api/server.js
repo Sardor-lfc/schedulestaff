@@ -63,19 +63,29 @@ app.get('/test', function (req, res) {
 
 // Registration
 app.post('/register', async function (req, res) {
-  const { username, password, fullName } = req.body
+  const { username, password, fullName } = req.body;
+  
+  // Validate inputs
+  if (!username || !password || !fullName) {
+    return res.status(400).json({ message: 'All fields are required' });
+  }
+
   try {
+    // Hash the password
+    const hashedPassword = await bcrypt.hash(password, 10); // You can adjust the salt rounds
+
     const userDoc = await User.create({
       username,
-      password,
+      password: hashedPassword, // Store the hashed password
       fullName,
-      //bcrypt.hashSync(password, salt)
-    })
-    res.json(userDoc)
+    });
+
+    res.json(userDoc);
   } catch (err) {
-    res.status(400).json(err) // Use 'err' instead of 'e'
+    console.error(err);
+    res.status(400).json({ message: err.message });
   }
-})
+});
 
 // Login
 app.post('/login', async function (req, res) {
