@@ -1,6 +1,7 @@
-import dayjs from 'dayjs'
-import React, { useContext, useState, useEffect } from 'react'
-import GlobalContext from '../context/GlobalContext'
+import dayjs from 'dayjs';
+import React, { useContext, useState, useEffect } from 'react';
+import GlobalContext from '../context/GlobalContext';
+ 
 
 export default function Day({ day, rowIdx }) {
   const [dayEvents, setDayEvents] = useState([]);
@@ -12,8 +13,8 @@ export default function Day({ day, rowIdx }) {
   } = useContext(GlobalContext);
 
   useEffect(() => {
-    const events = filteredEvents.filter(
-      (evt) => dayjs(evt.day).isSame(day, 'day') // Using isSame for day comparison
+    const events = filteredEvents.filter((evt) =>
+      dayjs(evt.day).isSame(day, 'day') // Using isSame for day comparison
     );
     setDayEvents(events);
   }, [filteredEvents, day]);
@@ -51,6 +52,8 @@ export default function Day({ day, rowIdx }) {
           </div>
         ))}
       </div>
+      {/* Pass dayEvents to ShiftsPage as a prop */}
+       
     </div>
   );
 }

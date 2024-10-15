@@ -68,7 +68,7 @@ const DashboardLayout = ({ children, setActivePage }: DashboardLayoutProps) => {
                 Shifts
               </button>
             </li>
-            <li>
+            {/*<li>
               <button
                 onClick={() => handleTabChange('Reports')}
                 className={`flex items-center p-3 text-gray-700 hover:bg-blue-100 hover:text-blue-600 w-full ${
@@ -78,7 +78,7 @@ const DashboardLayout = ({ children, setActivePage }: DashboardLayoutProps) => {
                 <Report className="mr-3" />
                 Reports
               </button>
-            </li>
+            </li>*/}
           </ul>
         </nav>
       </aside>
