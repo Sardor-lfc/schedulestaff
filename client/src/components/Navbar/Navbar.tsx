@@ -9,34 +9,38 @@ function Navbar() {
   const location = useLocation();
   const { pathname } = location;
 
- useEffect(() => {
-  fetch('http://localhost:4000/profile', {
-    credentials: 'include',  // Important to include this so cookies (JWT) are sent
-  }).then((response) => {
-    if (response.ok) {
-      response.json().then((userInfo) => {
-        setUserInfo(userInfo);
+  useEffect(() => {
+    // Fetch user profile on component mount
+    fetch('http://localhost:4000/profile', {
+      credentials: 'include', // Important to include this so cookies (JWT) are sent
+    })
+      .then((response) => {
+        if (response.ok) {
+          response.json().then((data) => {
+            setUserInfo(data); // Update user info state
+          });
+        } else {
+          setUserInfo(null); // Handle unauthorized access
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching profile:', error);
       });
-    } else {
-      setUserInfo(null);  // Handle unauthorized access
-    }
-  }).catch((error) => {
-    console.error('Error fetching profile:', error);
-  });
-}, [setUserInfo]);
+  }, [setUserInfo]);
 
   const inactiveLink = 'flex gap-2 px-4 py-2 text-gray-300 hover:text-white transition duration-300 ease-in-out';
-  const activeLink = inactiveLink + ' bg-white text-gray-900 rounded-md shadow-md';
+  const activeLink = `${inactiveLink} bg-white text-gray-900 rounded-md shadow-md`;
 
   function logout() {
     fetch('http://localhost:4000/logout', {
       method: 'POST',
       credentials: 'include',
     }).then(() => {
-      setUserInfo(null);
+      setUserInfo(null); // Clear user info on logout
     });
   }
 
+  // Get username from userInfo
   const username = userInfo?.username;
 
   return (
@@ -70,7 +74,7 @@ function Navbar() {
             <div className="flex items-center space-x-4">
               {username ? (
                 <div className="flex items-center space-x-2">
-                  <span className="text-white">Hello {userInfo.fullName}</span>
+                  <span className="text-white">Hello, {userInfo.fullName}</span>
                   <Button variant="contained" color="secondary" onClick={logout}>Log out</Button>
                 </div>
               ) : (
