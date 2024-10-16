@@ -37,7 +37,7 @@ export default function EventModal({ employee, company }) {
       day: daySelected.valueOf(),
       date: eventDate,
       id: selectedEvent ? selectedEvent.id : Date.now(),
-      company, // Include the company in the event
+      company,  
     };
     if (selectedEvent) {
       dispatchCalEvent({ type: 'update', payload: calendarEvent });
