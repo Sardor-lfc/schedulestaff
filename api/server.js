@@ -19,7 +19,7 @@ const dotenv = require('dotenv')
 const multer = require('multer')
 const uploadMiddleware = multer({ dest: 'uploads/' })
 const fs = require('fs')
- 
+ const bcrypt = require('bcrypt')
  
 
 // Middlewares
@@ -89,28 +89,34 @@ app.post('/register', async function (req, res) {
 
 // Login
 app.post('/login', async function (req, res) {
-  const { username, password, fullName } = req.body
+  const { username, password } = req.body;
 
-  const userDoc = await User.findOne({
-    username,
-  })
-  const passOk =  (password, userDoc.password)
+  try {
+    const userDoc = await User.findOne({ username });
+    if (!userDoc) {
+      return res.status(404).json('User not found');
+    }
 
+    const passOk = await bcrypt.compare(password, userDoc.password); // Compare the plain password with the hashed one
 
-  if (passOk) {
-    jwt.sign(
-      { username, fullName, id: userDoc._id },
-      secret,
-      {},
-      (err, token) => {
-        if (err) throw err
-        res.cookie('token', token).json({ id: userDoc._id, username, fullName })
-      },
-    )
-  } else {
-    res.status(404).json('Wrong password')
+    if (passOk) {
+      jwt.sign(
+        { username, fullName: userDoc.fullName, id: userDoc._id },
+        secret,
+        {},
+        (err, token) => {
+          if (err) throw err;
+          res.cookie('token', token).json({ id: userDoc._id, username, fullName: userDoc.fullName });
+        },
+      );
+    } else {
+      res.status(401).json('Wrong password');
+    }
+  } catch (error) {
+    console.error('Login error:', error);
+    res.status(500).json('Login failed');
   }
-})
+});
 
 // Profile route
 app.get('/profile', (req, res) => {
