@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { User, Mail, Lock, ArrowRight } from 'lucide-react';
+import { User, Mail, Lock, ArrowRight, CheckCircle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const navigate = useNavigate(); // Use the useNavigate hook
 
   async function register(event: any) {
     event.preventDefault();
@@ -21,13 +24,22 @@ export default function RegisterPage() {
       // Simulating API call
       await new Promise(resolve => setTimeout(resolve, 2000));
       console.log('Registration successful', { fullName, username });
-      alert('Registration successful!');
+
+      // Open the success modal after successful registration
+      setIsModalOpen(true);
+
     } catch (error) {
       console.error('Registration error:', error);
       alert('Registration Failed');
     } finally {
       setLoading(false);
     }
+  }
+
+  // Handle closing the modal and navigating to login
+  function closeModalAndNavigate() {
+    setIsModalOpen(false);
+    navigate('/login'); // Redirect to login page
   }
 
   return (
@@ -86,6 +98,29 @@ export default function RegisterPage() {
           </button>
         </form>
       </div>
+
+      {/* Modal Popup for Successful Registration */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full">
+            <div className="flex justify-center">
+              <CheckCircle className="text-green-500" size={60} />
+            </div>
+            <h2 className="text-2xl font-bold text-center mt-4 text-gray-800">Registration Successful!</h2>
+            <p className="text-center text-lg mt-2 text-gray-600">
+              You have successfully registered. You will be redirected to the login page.
+            </p>
+            <div className="flex justify-center mt-6">
+              <button
+                onClick={closeModalAndNavigate}
+                className="bg-indigo-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-indigo-700 transition duration-300"
+              >
+                Go to Login
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
