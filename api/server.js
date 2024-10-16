@@ -35,9 +35,10 @@ app.set('view engine', 'ejs')
 app.use(bodyParser.urlencoded({ extended: true }))
 app.use(cookieParser())
 app.use(cors({
-  credentials: true,
+ 
   origin: 'http://localhost:3000',
   methods: 'GET,POST,PUT,DELETE',
+   credentials: true,
 }));
 
 app.use(express.json())
@@ -62,33 +63,29 @@ app.get('/test', function (req, res) {
 // Authentication
 
 // Registration
-app.post('/register', async function (req, res) {
+app.post('/register', async (req, res) => {
   const { username, password, fullName } = req.body;
   
-  // Validate inputs
   if (!username || !password || !fullName) {
     return res.status(400).json({ message: 'All fields are required' });
   }
 
   try {
-    // Hash the password
-    const hashedPassword = await bcrypt.hash(password, 10); // You can adjust the salt rounds
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-    const userDoc = await User.create({
-      username,
-      password: hashedPassword, // Store the hashed password
-      fullName,
-    });
+    const userDoc = await User.create({ username, password: hashedPassword, fullName });
 
-    res.json(userDoc);
+    const token = jwt.sign({ username, fullName: userDoc.fullName, id: userDoc._id }, secret);
+    res.cookie('token', token).json({ id: userDoc._id, username, fullName: userDoc.fullName });
   } catch (err) {
     console.error(err);
-    res.status(400).json({ message: err.message });
+    res.status(400).json({ message: 'User registration failed', error: err.message });
   }
 });
 
+
 // Login
-app.post('/login', async function (req, res) {
+app.post('/login', async (req, res) => {
   const { username, password } = req.body;
 
   try {
@@ -97,18 +94,11 @@ app.post('/login', async function (req, res) {
       return res.status(404).json('User not found');
     }
 
-    const passOk = await bcrypt.compare(password, userDoc.password); // Compare the plain password with the hashed one
+    const passOk = await bcrypt.compare(password, userDoc.password);
 
     if (passOk) {
-      jwt.sign(
-        { username, fullName: userDoc.fullName, id: userDoc._id },
-        secret,
-        {},
-        (err, token) => {
-          if (err) throw err;
-          res.cookie('token', token).json({ id: userDoc._id, username, fullName: userDoc.fullName });
-        },
-      );
+      const token = jwt.sign({ username, fullName: userDoc.fullName, id: userDoc._id }, secret);
+      res.cookie('token', token, { httpOnly: true, secure: false }).json({ id: userDoc._id, username, fullName: userDoc.fullName });
     } else {
       res.status(401).json('Wrong password');
     }
@@ -118,10 +108,10 @@ app.post('/login', async function (req, res) {
   }
 });
 
+
 // Profile route
 app.get('/profile', (req, res) => {
   const { token } = req.cookies;
-  console.log('Token received:', token); // Log the token
 
   if (!token) {
     return res.status(401).json({ error: 'Unauthorized, no token provided' });
@@ -129,7 +119,6 @@ app.get('/profile', (req, res) => {
 
   jwt.verify(token, secret, (err, decodedInfo) => {
     if (err) {
-      console.error('JWT verification error:', err); // Log the error
       return res.status(401).json({ error: 'Unauthorized, token invalid' });
     }
     res.json({ fullName: decodedInfo.fullName, username: decodedInfo.username });
@@ -139,10 +128,12 @@ app.get('/profile', (req, res) => {
 
 
 
+
 // Logout
 app.post('/logout', (req, res) => {
   res.clearCookie('token').json({ message: 'Logout successful' });
 });
+
 
 
 // Company routes
@@ -185,19 +176,27 @@ app.get('/companyshow', async (req, res) => {
 
 
 app.delete('/companyshow/:id', async (req, res) => {
-  const companyId = req.params.id; // Get the ID from the URL
+  const companyId = req.params.id;
 
   try {
-    const result = await CompanyModel.deleteOne({ _id: companyId });
-    if (result.deletedCount === 0) {
+    const company = await CompanyModel.findById(companyId);
+    if (!company) {
       return res.status(404).json({ message: 'Company not found' });
     }
+
+    // Delete the file if it exists
+    if (company.companyPhoto && fs.existsSync(company.companyPhoto)) {
+      fs.unlinkSync(company.companyPhoto); // Delete the associated file
+    }
+
+    await CompanyModel.deleteOne({ _id: companyId });
     res.status(200).json({ message: 'Company deleted successfully' });
   } catch (err) {
-    console.log(err);
+    console.error(err);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
+
 //
 app.put('/companyshow/:id', uploadMiddleware.single('file'), async (req, res) => {
   const companyId = req.params.id;
