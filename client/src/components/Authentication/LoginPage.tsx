@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { User, Mail, Lock, LogIn } from 'lucide-react';
+import { User, Mail, Lock, LogIn, CheckCircle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export default function LoginPage() {
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false); // State to control modal visibility
+  const navigate = useNavigate(); // Use the useNavigate hook
 
   async function login(event: any) {
     event.preventDefault();
@@ -21,7 +24,15 @@ export default function LoginPage() {
       // Simulating API call
       await new Promise(resolve => setTimeout(resolve, 2000));
       console.log('Login successful', { fullName, username });
-      alert('Login successful!');
+      
+      // Show the success modal
+      setIsModalOpen(true);
+      
+      // Navigate to the dashboard after a slight delay (e.g., 2 seconds)
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 2000);
+
     } catch (error) {
       console.error('Login error:', error);
       alert('Login Failed');
@@ -86,6 +97,20 @@ export default function LoginPage() {
           </button>
         </form>
       </div>
+
+      {/* Modal Component */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg w-80">
+            <div className="flex flex-col items-center">
+              <CheckCircle className="text-green-500 mb-3" size={48} />
+              <h2 className="text-lg font-semibold text-gray-800">Login Successful!</h2>
+              <p className="text-gray-600 mt-2">Redirecting to the dashboard...</p>
+             
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
