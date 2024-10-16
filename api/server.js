@@ -121,17 +121,21 @@ app.post('/login', async function (req, res) {
 // Profile route
 app.get('/profile', (req, res) => {
   const { token } = req.cookies;
+  console.log('Token received:', token); // Log the token
+
   if (!token) {
     return res.status(401).json({ error: 'Unauthorized, no token provided' });
   }
 
   jwt.verify(token, secret, (err, decodedInfo) => {
     if (err) {
+      console.error('JWT verification error:', err); // Log the error
       return res.status(401).json({ error: 'Unauthorized, token invalid' });
     }
     res.json({ fullName: decodedInfo.fullName, username: decodedInfo.username });
   });
 });
+
 
 
 
