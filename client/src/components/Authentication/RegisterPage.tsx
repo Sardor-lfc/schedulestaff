@@ -8,7 +8,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const navigate = useNavigate(); // Use the useNavigate hook
+  const navigate = useNavigate(); 
 
   async function register(event: any) {
     event.preventDefault();
@@ -21,13 +21,24 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      // Simulating API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      console.log('Registration successful', { fullName, username });
+      const response = await fetch('http://localhost:4000/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ fullName, username, password }),
+      });
 
-      // Open the success modal after successful registration
-      setIsModalOpen(true);
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Registration successful', data);
 
+        // Open the success modal after successful registration
+        setIsModalOpen(true);
+      } else {
+        const errorData = await response.json();
+        alert('Registration Failed: ' + errorData.message);
+      }
     } catch (error) {
       console.error('Registration error:', error);
       alert('Registration Failed');
@@ -39,7 +50,7 @@ export default function RegisterPage() {
   // Handle closing the modal and navigating to login
   function closeModalAndNavigate() {
     setIsModalOpen(false);
-    navigate('/login'); // Redirect to login page
+    navigate('/login'); 
   }
 
   return (
