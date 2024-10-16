@@ -91,7 +91,7 @@ app.post('/login', async (req, res) => {
   try {
     const userDoc = await User.findOne({ username });
     if (!userDoc) {
-      return res.status(404).json('User not found');
+      return res.status(404).json('User not found or Wrong password');
     }
 
     const passOk = await bcrypt.compare(password, userDoc.password);
@@ -100,7 +100,7 @@ app.post('/login', async (req, res) => {
       const token = jwt.sign({ username, fullName: userDoc.fullName, id: userDoc._id }, secret);
       res.cookie('token', token, { httpOnly: true, secure: false }).json({ id: userDoc._id, username, fullName: userDoc.fullName });
     } else {
-      res.status(401).json('Wrong password');
+      res.status(401).json('User not found or Wrong password');
     }
   } catch (error) {
     console.error('Login error:', error);
