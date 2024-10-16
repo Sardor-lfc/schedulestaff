@@ -19,8 +19,11 @@ function Navbar() {
           response.json().then((data) => {
             setUserInfo(data); // Update user info state
           });
-        } else {
+        } else if (response.status === 401) {
+          console.error('Unauthorized access - maybe the session expired?');
           setUserInfo(null); // Handle unauthorized access
+        } else {
+          console.error(`Error: ${response.status}`);
         }
       })
       .catch((error) => {
@@ -37,6 +40,8 @@ function Navbar() {
       credentials: 'include',
     }).then(() => {
       setUserInfo(null); // Clear user info on logout
+    }).catch((error) => {
+      console.error('Error logging out:', error);
     });
   }
 
