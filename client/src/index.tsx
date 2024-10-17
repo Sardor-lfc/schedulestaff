@@ -5,7 +5,7 @@ import App from './App';
 import { BrowserRouter } from 'react-router-dom';
 import ContextWrapper from './components/Shifts/context/ContextWrapper';
 import 'semantic-ui-css/semantic.min.css';
-import { UserContextProvider } from './UserContext';
+import { UserProvider } from './UserContext'; // Correct import name
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 
@@ -15,11 +15,11 @@ root.render(
   <BrowserRouter>
     <React.StrictMode>
       <ContextWrapper>
-        <UserContextProvider>
+        <UserProvider> {/* Corrected to UserProvider */}
           <Suspense fallback={<Loading />}>
             <App />
           </Suspense>
-        </UserContextProvider>
+        </UserProvider>
       </ContextWrapper>
     </React.StrictMode>
   </BrowserRouter>

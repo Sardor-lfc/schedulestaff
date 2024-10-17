@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
 import { Mail, Lock, LogIn, CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useUserContext } from '../../UserContext'; // Import useUserContext
 
 export default function LoginPage() {
+  const { setUserInfo } = useUserContext(); // Get setUserInfo from context
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [loginError, setLoginError] = useState(''); // State for tracking login error
+  const [loginError, setLoginError] = useState('');
   const navigate = useNavigate();
 
   async function login(event: any) {
     event.preventDefault();
-    setLoginError(''); // Clear previous error message
+    setLoginError('');
 
     if (!username || !password) {
       setLoginError('Username and password are required');
@@ -27,22 +29,20 @@ export default function LoginPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ username, password }), // Send username and password
+        body: JSON.stringify({ username, password }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        // Show success modal
-        setIsModalOpen(true);
+        setUserInfo(data); // Set user info after successful login
 
-        // Navigate to the dashboard after a delay
+        setIsModalOpen(true); // Show success modal
         setTimeout(() => {
-          navigate('/dashboard');
+          navigate('/dashboard'); // Redirect to dashboard
         }, 2000);
       } else {
-        // Set login error from the server response (e.g., 'Wrong password')
-        setLoginError(data);
+        setLoginError(data); // Display server error
       }
     } catch (error) {
       console.error('Login error:', error);
@@ -113,14 +113,12 @@ export default function LoginPage() {
             )}
           </button>
 
-          {/* Error message */}
           {loginError && (
             <p className="text-red-500 text-sm mt-2 text-center">{loginError}</p>
           )}
         </form>
       </div>
 
-      {/* Modal Component */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-lg shadow-lg w-80">
