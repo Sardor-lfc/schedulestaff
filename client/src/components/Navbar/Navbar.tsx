@@ -31,8 +31,8 @@ function Navbar() {
       });
   }, [setUserInfo]);
 
-  const inactiveLink = 'flex gap-2 px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-300 ease-in-out';
-const activeLink = 'flex gap-2 px-4 py-2 bg-gray-200 text-gray-900 rounded-md shadow-md hover:bg-gray-300 transition duration-300 ease-in-out';
+const inactiveLink = 'flex gap-2 px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-300 ease-in-out';
+const activeLink = 'flex gap-2 px-4 py-2 bg-white text-gray-900 rounded-md shadow-md'; // No hover effect for active link
 
 
   function logout() {
