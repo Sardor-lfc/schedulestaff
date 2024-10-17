@@ -24,7 +24,7 @@ function App() {
         
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/shifts" element={<Shifts />} />
-        <Route path="/companyshow" element={<CompanyShow />} />
+        <Route path="/companyshow" element={<CompanyShow theme={''} />} />
         <Route path="/form" element={<CompanyForm />} />
         <Route path="/employee" element={<Employees />} />
         <Route path="/edit/:id" element={<EditCompany />} />

@@ -6,7 +6,7 @@ function Appearance() {
     <div className="dark:bg-gray-800">
       <PrimaryColor />
       <SecondaryColor />
-      <DarkMode />
+      <DarkMode  />
     </div>
   )
 }
