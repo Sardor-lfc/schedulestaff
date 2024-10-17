@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { Mail, Lock, LogIn, CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useUserContext } from '../../UserContext'; // Import useUserContext
+import { useUserContext } from '../../UserContext';
 
 export default function LoginPage() {
-  const { setUserInfo } = useUserContext(); // Get setUserInfo from context
+  const { setUserInfo } = useUserContext();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [loginError, setLoginError] = useState('');
   const navigate = useNavigate();
 
@@ -36,13 +35,9 @@ export default function LoginPage() {
 
       if (response.ok) {
         setUserInfo(data); // Set user info after successful login
-
-        setIsModalOpen(true); // Show success modal
-        setTimeout(() => {
-          navigate('/dashboard'); // Redirect to dashboard
-        }, 2000);
+        navigate('/dashboard'); // Redirect to dashboard after login
       } else {
-        setLoginError(data); // Display server error
+        setLoginError(data.message); // Display server error message
       }
     } catch (error) {
       console.error('Login error:', error);
@@ -54,7 +49,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-teal-400 to-blue-500">
-      <div className="bg-white p-8 rounded-lg shadow-2xl w-96 transform hover:scale-105 transition-transform duration-300">
+      <div className="bg-white p-8 rounded-lg shadow-2xl w-96">
         <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">Login</h1>
         <form onSubmit={login} className="space-y-4">
           <div className="relative">
@@ -78,62 +73,16 @@ export default function LoginPage() {
             />
           </div>
           <button
-            className="w-full bg-blue-600 text-white rounded-lg py-3 font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors duration-300"
+            className="w-full bg-blue-600 text-white rounded-lg py-3 font-semibold hover:bg-blue-700"
             disabled={loading}
           >
-            {loading ? (
-              <span className="flex items-center justify-center">
-                <svg
-                  className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-                Logging in...
-              </span>
-            ) : (
-              <span className="flex items-center justify-center">
-                Login
-                <LogIn className="ml-2" size={20} />
-              </span>
-            )}
+            {loading ? 'Logging in...' : 'Login'}
           </button>
-
           {loginError && (
             <p className="text-red-500 text-sm mt-2 text-center">{loginError}</p>
           )}
         </form>
       </div>
-
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-80">
-            <div className="flex flex-col items-center">
-              <CheckCircle className="text-green-500 mb-3" size={48} />
-              <h2 className="text-lg font-semibold text-gray-800">
-                Login Successful!
-              </h2>
-              <p className="text-gray-600 mt-2">
-                Redirecting to the dashboard...
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
