@@ -1,21 +1,83 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import GlobalContext from '../Shifts/context/GlobalContext'; // Adjust the path based on your folder structure
 import dayjs from 'dayjs';
+interface Company {
+  _id: string;
+  companyName: string;
+  companyCity: string;
+  companyRegisteredDate: string;
+  companyCategory: string;
+  companyPhoto?: string;
+  companyDate?: string;
+}
+ interface Employee {
+  _id: string;
+  name: string;
+  position: string;
+  company: string;
+  gender: string;
+  email: string;
+  picture: string;
+}
 
 const DashboardPage = () => {
-  const { savedEvents } = useContext(GlobalContext); // Get saved events from GlobalContext
-  
-  // Count unique employees
-  const totalEmployees = useMemo(() => {
-    const employeeSet = new Set(savedEvents.map((event: { title: any; }) => event.title));
-    return employeeSet.size;
-  }, [savedEvents]);
+  const [company, setCompany] = useState<Company[]>([]);
+  const [companyCount, setCompanyCount] = useState<number>(0);
+  const getAllCompany = () => {
+    fetch('http://localhost:4000/companyshow')
+      .then((response) => response.json())
+      .then((data: Company[]) => {
+        if (Array.isArray(data)) {
+          setCompany(data);
+          setCompanyCount(data.length);
+        } else {
+          console.warn('Unexpected response format:', data);
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+      });
+  };
 
-  // Count unique companies
-  const totalCompanies = useMemo(() => {
-    const companySet = new Set(savedEvents.map((event: { company: any; }) => event.company));
-    return companySet.size;
-  }, [savedEvents]);
+    useEffect(() => {
+    getAllCompany();
+    }, []);
+  
+  //
+    const [employees, setEmployees] = useState<Employee[]>([]);
+  const [employeeCount, setEmployeeCount] = useState(0);
+   const getAllEmployees = async () => {
+    
+    let url = 'http://localhost:4000/employees';
+    const params = new URLSearchParams();
+ 
+
+    if (params.toString()) url += `?${params.toString()}`;
+
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Network response was not ok');
+      const data: Employee[] = await response.json();
+      setEmployees(data);
+      setEmployeeCount(data.length);
+       
+    } catch (error) {
+      console.error('Error fetching employees:', error);
+    } finally {
+     
+    }
+  };
+    useEffect(() => {
+    getAllEmployees();
+  }, []);
+
+  const { savedEvents } = useContext(GlobalContext); // Get saved events from GlobalContext
+   
+   // Total Employees: Directly use employee count from the fetched data
+  const totalEmployees = useMemo(() => employeeCount, [employeeCount]);
+
+  // Total Companies: Directly use company count from the fetched data
+  const totalCompanies = useMemo(() => companyCount, [companyCount]);
 
   // Count shifts for today
   const shiftsToday = useMemo(() => {
@@ -88,3 +150,7 @@ const DashboardPage = () => {
 };
 
 export default DashboardPage;
+function setLoading(arg0: boolean) {
+  throw new Error('Function not implemented.');
+}
+
