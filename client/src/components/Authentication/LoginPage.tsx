@@ -50,7 +50,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-teal-400 to-blue-500">
       <div className="bg-white p-8 rounded-lg shadow-2xl w-96">
-        <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">Login</h1>
+        <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">Logins</h1>
         <form onSubmit={login} className="space-y-4">
           <div className="relative">
             <Mail className="absolute top-3 left-3 text-gray-400" size={20} />
