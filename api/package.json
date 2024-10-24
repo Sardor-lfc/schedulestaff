@@ -6,7 +6,7 @@
   "scripts": {
     "devStart": "nodemon server.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-     "build": "npm install --legacy-peer-deps && npm run your-other-build-command"
+    "build": "npm install --legacy-peer-deps && npm run build:your-custom-task"
   },
   "author": "",
   "license": "ISC",
