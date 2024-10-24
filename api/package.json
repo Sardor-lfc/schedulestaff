@@ -1,12 +1,13 @@
 {
   "name": "api",
   "version": "1.0.0",
-  "description": "",
+  "description": "A backend API using Express and Apollo Server.",
   "main": "server.js",
   "scripts": {
     "devStart": "nodemon server.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "npm install --legacy-peer-deps && npm run build:your-custom-task"
+    "build": "npm install --legacy-peer-deps && echo 'No additional build steps defined'",
+    "start": "node server.js" 
   },
   "author": "",
   "license": "ISC",
