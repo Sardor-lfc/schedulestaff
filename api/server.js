@@ -369,3 +369,7 @@ startServer()
 app.get('/rest', function (req, res) {
   res.json({ data: 'API working' })
 })
+ 
+export default function handler(req, res) {
+    res.status(200).json({ message: "Hello from the users API!" });
+}
