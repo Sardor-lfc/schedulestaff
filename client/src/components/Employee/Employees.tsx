@@ -10,6 +10,7 @@ import FilterListIcon from '@mui/icons-material/FilterList';
 import BusinessIcon from '@mui/icons-material/Business';
 import WcIcon from '@mui/icons-material/Wc';
 import WorkIcon from '@mui/icons-material/Work';
+import SmartToyIcon from '@mui/icons-material/SmartToy';
 import { Employee } from '../../types/employee';
 import { EmployeeShow } from './EmployeeShow';
 
@@ -39,6 +40,7 @@ function Employees() {
     genders: ['All'],
     roles: ['All'],
   });
+  const [aiInput, setAiInput] = useState('');
 
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
@@ -178,6 +180,11 @@ function Employees() {
     setSelectedEmployee(null);
   };
 
+  const handleAskAi = () => {
+    console.log('AI clicked');
+    setAiInput('');
+  };
+
   return (
     <div className="min-h-screen bg-[#000000] bg-opacity-95 text-white p-5">
       <div className="max-w-7xl mx-auto">
@@ -232,6 +239,39 @@ function Employees() {
                 </select>
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* AI Input Section */}
+        <div className="bg-[#1C1C1E] rounded-lg p-4 mb-6 shadow-xl">
+          <div className="flex items-center mb-4 bg-[#2C2C2E] p-4 rounded-xl shadow-lg border border-[#3A3A3C] hover:border-[#147CE5] transition-all duration-300">
+            <div className="flex-shrink-0 w-10 h-10 bg-[#147CE5] rounded-full flex items-center justify-center mr-4">
+              <SmartToyIcon className="text-white animate-pulse" />
+            </div>
+            <div className="flex-grow">
+              <h2 className="text-lg font-bold tracking-wide">
+                <span className="text-[#147CE5]">AI</span>
+                <span className="text-white ml-2">Assistant</span>
+              </h2>
+              <p className="text-xs text-gray-400 ">Enhance your workflow with AI-powered insights</p>
+            </div>
+          </div>
+          <div className="flex gap-4">
+            <input
+              type="text"
+              value={aiInput}
+              onChange={(e) => setAiInput(e.target.value)}
+              placeholder="Ask anything about employees..."
+              className="flex-1 bg-[#2C2C2E] text-white rounded-lg px-4 py-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] outline-none"
+            />
+            <Button
+              variant="contained"
+              onClick={handleAskAi}
+              className="bg-[#147CE5] hover:bg-[#0B69D2] transform hover:scale-105 transition-all text-sm text-white"
+              startIcon={<SmartToyIcon />}
+            >
+              Ask AI
+            </Button>
           </div>
         </div>
 
