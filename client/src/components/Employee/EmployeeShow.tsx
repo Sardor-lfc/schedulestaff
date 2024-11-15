@@ -1,101 +1,135 @@
-import React, { useEffect, useState } from 'react';
-import { FaBriefcase, FaEnvelope, FaUserTie, FaUserClock } from 'react-icons/fa';
-import { IoBusinessOutline } from 'react-icons/io5';
-import Button from '@mui/material/Button';
-import { useNavigate } from 'react-router-dom';
+import React from 'react';
+import { FaBriefcase, FaEnvelope, FaUserTie, FaUserClock, FaBuilding } from 'react-icons/fa';
+import { BsPersonCheckFill, BsPersonXFill } from 'react-icons/bs';
+import { Employee } from '../../types/employee';
+import { Tooltip, IconButton } from '@mui/material';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+import FilterTiltShiftIcon from '@mui/icons-material/FilterTiltShift';
 
-interface EmployeeProps {
+interface EmployeeShowProps extends Partial<Employee> {
   _id: string;
-  name?: string;
-  position?: string;
-  company?: string;
-  gender?: string;
-  email?: string;
-  picture?: string;
+  hoursWorked?: number;
+  isAvailable?: boolean;
+  onEdit: () => void;
+  onDelete: () => void;
+  onSchedule: () => void;
 }
 
 export function EmployeeShow({
   _id,
   name,
   position,
-  company,
   gender,
   email,
   picture,
-}: EmployeeProps): JSX.Element {
-  const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
-
-  // Fetch employee data when the component mounts
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const response = await fetch(`http://localhost:4000/employees/${_id}`); // Fetching specific employee data using ID
-        if (!response.ok) {
-          throw new Error('Failed to fetch employee information');
-        }
-        const data = await response.json();
-        console.log(data); // Logging the data for debugging
-      } catch (error) {
-        console.error('Error fetching employee information:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [_id]);
-
-  // Loader while fetching data
-  if (loading) {
-    return <div className="text-center text-lg">Loading...</div>;
-  }
-
+  company,
+  hoursWorked = 0,
+  isAvailable = true,
+  onEdit,
+  onDelete,
+  onSchedule
+}: EmployeeShowProps): JSX.Element {
   return (
-    <div className="max-w-md mx-auto p-5 bg-[#1C1C1E] text-white shadow-lg rounded-lg   border border-[#2C2C2E] transition-none">
-      <div className="flex items-center mb-4">
-        <img
-          src={"http://localhost:4000/" + picture}
-          alt={`${name || 'Employee'}'s profile`}
-          className="w-24 h-24 rounded-full object-cover border-4 border-[#147CE5] shadow-lg"
-        />
-        <div className="ml-4">
-          <h1 className="text-xl font-semibold text-[#FFFFFF]">{name || 'Unnamed Employee'}</h1>
-          <p className="text-md text-[#86868B] flex items-center">
-            <FaBriefcase className="mr-1 text-[#147CE5]" />
-            {position || 'Unknown Position'}
-          </p>
+    <div className="p-4 hover:bg-[#2C2C2E] transition-colors">
+      <div className="grid grid-cols-7 gap-4 items-center">
+        {/* Employee Column */}
+        <div className="col-span-1 flex items-center gap-3">
+          <div className="relative">
+            <img
+              src={picture ? `http://localhost:4000/${picture}` : '/default-avatar.png'}
+              alt={name || 'Employee'}
+              className="w-12 h-12 rounded-full object-cover border-2 border-[#147CE5]"
+              onError={(e) => {
+                e.currentTarget.src = '/default-avatar.png';
+              }}
+            />
+            <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full ${
+              isAvailable ? 'bg-green-500' : 'bg-red-500'
+            } border-2 border-[#1C1C1E]`} />
+          </div>
+          <div className="flex flex-col">
+            <span className="font-medium">{name || 'Unnamed Employee'}</span>
+            <span className="text-sm text-gray-400">{_id.slice(0, 8)}</span>
+          </div>
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 gap-3 text-[#86868B]">
-        <div className="flex items-center">
-          <IoBusinessOutline className="mr-2 text-[#147CE5]" />
-          {company || 'Unknown Company'}
+        {/* Details Column */}
+        <div className="col-span-2">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2 text-base">
+              <FaBriefcase className="text-[#147CE5]" />
+              <span>{position || 'No Position'}</span>
+            </div>
+            <div className="flex items-center gap-2 text-base">
+              <FaBuilding className="text-[#147CE5]" />
+              <span>{company || 'No Company'}</span>
+            </div>
+          </div>
         </div>
-        <div className="flex items-center">
-          <FaUserTie className="mr-2 text-[#147CE5]" />
-          {gender || 'Unknown Gender'}
-        </div>
-        <div className="flex items-center">
-          <FaEnvelope className="mr-2 text-[#147CE5]" />
-          {email || 'Unknown Email'}
-        </div>
-        <div className="flex items-center">
-          <FaUserClock className="mr-2 text-[#147CE5]" />
-          70 hours worked
-        </div>
-      </div>
 
-      <div className="flex justify-center mt-4">
-        <Button
-          variant="contained"
-          onClick={() => alert(`Contact ${name}`)}
-          className="bg-[#147CE5] text-white text-sm w-full shadow-lg"
-        >
-          Contact
-        </Button>
+        {/* Contact Column */}
+        <div className="col-span-2">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2 text-base">
+              <FaEnvelope className="text-[#147CE5]" />
+              <span>{email || 'No Email'}</span>
+            </div>
+            <div className="flex items-center gap-2 text-base">
+              <FaUserTie className="text-[#147CE5]" />
+              <span>{gender || 'Not Specified'}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Status Column */}
+        <div className="col-span-1">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2 text-base">
+              <FaUserClock className="text-[#147CE5]" />
+              <span>{hoursWorked} hrs</span>
+            </div>
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              isAvailable 
+                ? 'bg-green-100 text-green-800' 
+                : 'bg-red-100 text-red-800'
+            }`}>
+              {isAvailable ? 'Available' : 'Unavailable'}
+            </span>
+          </div>
+        </div>
+
+        {/* Actions Column */}
+        <div className="col-span-1">
+          <div className="flex items-center gap-2">
+            <Tooltip title="Schedule">
+              <IconButton
+                onClick={onSchedule}
+                className="text-white bg-[#147CE5] hover:bg-[#0B69D2] p-2 rounded-full"
+              >
+                <FilterTiltShiftIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            
+            <Tooltip title="Edit">
+              <IconButton
+                onClick={onEdit}
+                className="text-white bg-[#FFB340] hover:bg-[#FFA726] p-2 rounded-full"
+              >
+                <EditIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            
+            <Tooltip title="Delete">
+              <IconButton
+                onClick={onDelete}
+                className="text-white bg-[#FF453A] hover:bg-[#FF3B30] p-2 rounded-full"
+              >
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import EmployeeForm from './EmployeeForm';
-import { EmployeeShow } from './EmployeeShow';
-import { Modal, Button, CircularProgress } from '@mui/material';
+import { Modal, Button, CircularProgress, IconButton, Tooltip } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import EventModal from '../Shifts/CalendarComponents/EventModal';
@@ -11,24 +10,22 @@ import FilterListIcon from '@mui/icons-material/FilterList';
 import BusinessIcon from '@mui/icons-material/Business';
 import WcIcon from '@mui/icons-material/Wc';
 import WorkIcon from '@mui/icons-material/Work';
-
-export interface Employee {
-  _id: string;
-  name: string;
-  position: string;
-  company: string;
-  gender: string;
-  email: string;
-  picture: string;
-}
+import { Employee } from '../../types/employee';
+import { EmployeeShow } from './EmployeeShow';
 
 type FilterOptionsKeys = 'companies' | 'genders' | 'roles';
+
+interface FilterState {
+  company: string;
+  gender: string;
+  role: string;
+}
 
 function Employees() {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [employeeCount, setEmployeeCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<FilterState>({
     company: 'All',
     gender: 'All', 
     role: 'All',
@@ -49,51 +46,72 @@ function Employees() {
   const [editedEmployee, setEditedEmployee] = useState<Employee | null>(null);
   const [showEventModal, setShowEventModal] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   useEffect(() => {
     getAllEmployees();
   }, [filters]);
 
+  useEffect(() => {
+    return () => {
+      setOpenDeleteModal(false);
+      setOpenEditModal(false);
+      setShowEventModal(false);
+    };
+  }, []);
+
   const getAllEmployees = async () => {
+    const controller = new AbortController();
     setLoading(true);
-    let url = 'http://localhost:4000/employees';
-    const params = new URLSearchParams();
-
-    if (filters.company !== 'All') params.append('company', filters.company);
-    if (filters.gender !== 'All') params.append('gender', filters.gender);
-    if (filters.role !== 'All') params.append('role', filters.role);
-
-    if (params.toString()) url += `?${params.toString()}`;
-
     try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('Network response was not ok');
+      let url = 'http://localhost:4000/employees';
+      const params = new URLSearchParams();
+
+      if (filters.company !== 'All') params.append('company', filters.company);
+      if (filters.gender !== 'All') params.append('gender', filters.gender);
+      if (filters.role !== 'All') params.append('position', filters.role);
+
+      if (params.toString()) url += `?${params.toString()}`;
+
+      const response = await fetch(url, {
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const data: Employee[] = await response.json();
       setEmployees(data);
       setEmployeeCount(data.length);
       updateFilterOptions(data);
-    } catch (error) {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'AbortError') return;
       console.error('Error fetching employees:', error);
+      setEmployees([]);
+      setEmployeeCount(0);
     } finally {
       setLoading(false);
     }
+    
+    return () => controller.abort();
   };
 
   const updateFilterOptions = (employees: Employee[]) => {
-    const companies = new Set(['All']);
-    const genders = new Set(['All']);
-    const roles = new Set(['All']);
-
-    employees.forEach((employee) => {
-      companies.add(employee.company);
-      genders.add(employee.gender);
-      roles.add(employee.position);
-    });
+    const newFilterOptions = employees.reduce(
+      (acc, employee) => {
+        acc.companies.add(employee.company || 'Unknown');
+        acc.genders.add(employee.gender || 'Unknown');
+        acc.roles.add(employee.position || 'Unknown');
+        return acc;
+      },
+      {
+        companies: new Set(['All']),
+        genders: new Set(['All']),
+        roles: new Set(['All']),
+      }
+    );
 
     setFilterOptions({
-      companies: Array.from(companies),
-      genders: Array.from(genders),
-      roles: Array.from(roles),
+      companies: Array.from(newFilterOptions.companies),
+      genders: Array.from(newFilterOptions.genders),
+      roles: Array.from(newFilterOptions.roles),
     });
   };
 
@@ -103,10 +121,12 @@ function Employees() {
       ...prevFilters,
       [name]: value,
     }));
+    getAllEmployees();
   };
 
   const handleDeleteEmployee = async () => {
     if (selectedEmployeeId) {
+      setActionLoading(selectedEmployeeId);
       try {
         const response = await fetch(`http://localhost:4000/employees/${selectedEmployeeId}`, {
           method: 'DELETE',
@@ -122,6 +142,8 @@ function Employees() {
         }
       } catch (error) {
         console.error('Error deleting employee:', error);
+      } finally {
+        setActionLoading(null);
       }
     }
   };
@@ -136,7 +158,7 @@ function Employees() {
     setSelectedEmployeeId(null);
   };
 
-  const handleOpenEditModal = (employee: Employee) => {
+  const handleOpenEditModal = (employee: Employee | null = null) => {
     setEditedEmployee(employee);
     setOpenEditModal(true);
   };
@@ -151,134 +173,141 @@ function Employees() {
     setShowEventModal(true);
   };
 
+  const handleCloseEventModal = () => {
+    setShowEventModal(false);
+    setSelectedEmployee(null);
+  };
+
   return (
-    <div className="min-h-screen bg-[#000000] bg-opacity-95 text-white p-8">
+    <div className="min-h-screen bg-[#000000] bg-opacity-95 text-white p-5">
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-12">
-          <h1 className="text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#A3A5AE] to-[#D3D3D3]">
-            Employee Management
-          </h1>
+        {/* Header Section */}
+        <div className="flex items-center justify-between mb-6 bg-[#1C1C1E] p-4 rounded-lg">
+          <div className="flex items-center gap-4">
+            <h1 className="text-3xl font-bold text-white">
+              Employee Management
+            </h1>
+            <span className="bg-[#147CE5] px-3 py-1 rounded-full text-sm">
+              {employeeCount} Employees
+            </span>
+          </div>
           <Button
             variant="contained"
-            onClick={() => setOpenEditModal(true)}
-            className="bg-[#147CE5] hover:bg-[#0B69D2] transform hover:scale-105 transition-all"
+            onClick={() => handleOpenEditModal()}
+            className="bg-[#147CE5] hover:bg-[#0B69D2] transform hover:scale-105 transition-all text-sm text-white"
             startIcon={<PersonAddIcon />}
           >
             Add Employee
           </Button>
         </div>
 
-        <div className="bg-[#1C1C1E] rounded-xl p-6 mb-8 shadow-xl backdrop-blur-lg">
-          <div className="flex items-center gap-4 flex-wrap">
+        {/* Filters Section */}
+        <div className="bg-[#1C1C1E] rounded-lg p-4 mb-6 shadow-xl">
+          <div className="flex items-center gap-4 mb-4">
             <FilterListIcon className="text-[#147CE5]" />
-            <div className="flex gap-4 flex-1 flex-wrap">
-              <div className="flex items-center gap-2 min-w-[200px]">
-                <BusinessIcon className="text-[#147CE5]" />
-                <select 
-                  name="company" 
-                  onChange={handleFilterChange}
-                  className="w-full bg-[#2C2C2E] text-white rounded-lg p-2.5 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5]"
-                >
-                  {filterOptions.companies.map((company) => (
-                    <option key={company} value={company}>{company}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex items-center gap-2 min-w-[200px]">
-                <WcIcon className="text-[#147CE5]" />
-                <select 
-                  name="gender" 
-                  onChange={handleFilterChange}
-                  className="w-full bg-[#2C2C2E] text-white rounded-lg p-2.5 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5]"
-                >
-                  {filterOptions.genders.map((gender) => (
-                    <option key={gender} value={gender}>{gender}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex items-center gap-2 min-w-[200px]">
-                <WorkIcon className="text-[#147CE5]" />
-                <select 
-                  name="role" 
-                  onChange={handleFilterChange}
-                  className="w-full bg-[#2C2C2E] text-white rounded-lg p-2.5 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5]"
-                >
-                  {filterOptions.roles.map((role) => (
-                    <option key={role} value={role}>{role}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
+            <h2 className="text-lg font-semibold">Filters</h2>
           </div>
-        </div>
-
-        {loading ? (
-          <div className="flex justify-center items-center h-64">
-            <CircularProgress className="text-[#147CE5]" />
-          </div>
-        ) : employeeCount > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {employees.map((employee) => (
-              <div key={employee._id} className="bg-[#1C1C1E] rounded-xl overflow-hidden shadow-xl transform hover:scale-[1.02] transition-all duration-300">
-                <div className="p-6">
-                  <EmployeeShow {...employee} />
-                  <div className="mt-4 flex justify-between items-center pt-4 border-t border-[#3A3A3C]">
-                    <Button
-                      onClick={() => handleOpenEventModal(employee)}
-                      startIcon={<FilterTiltShiftIcon />}
-                      className="text-[#147CE5] hover:text-[#0B69D2]"
-                    >
-                      Schedule
-                    </Button>
-                    <Button
-                      onClick={() => handleOpenEditModal(employee)}
-                      startIcon={<EditIcon />}
-                      className="text-[#FFB340] hover:text-[#FFA726]"
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      onClick={() => handleOpenDeleteModal(employee._id)}
-                      startIcon={<DeleteIcon />}
-                      className="text-[#FF453A] hover:text-[#FF3B30]"
-                    >
-                      Delete
-                    </Button>
-                  </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              { icon: <BusinessIcon />, name: 'company', label: 'Company', options: filterOptions.companies },
+              { icon: <WcIcon />, name: 'gender', label: 'Gender', options: filterOptions.genders },
+              { icon: <WorkIcon />, name: 'role', label: 'Role', options: filterOptions.roles }
+            ].map(({ icon, name, label, options }) => (
+              <div key={name} className="relative">
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#147CE5]">
+                  {icon}
                 </div>
+                <select 
+                  name={name}
+                  onChange={handleFilterChange}
+                  value={filters[name as keyof typeof filters]}
+                  className="w-full bg-[#2C2C2E] text-white rounded-lg pl-10 pr-4 py-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] appearance-none"
+                  aria-label={label}
+                >
+                  {options.map((option) => (
+                    <option key={option} value={option}>
+                      {option === 'All' ? `All ${label}s` : option}
+                    </option>
+                  ))}
+                </select>
               </div>
             ))}
           </div>
-        ) : (
-          <div className="text-center py-12 bg-[#1C1C1E] rounded-xl">
-            <p className="text-xl text-[#98989F]">No employees to display</p>
-          </div>
+        </div>
+
+        {/* Employees List Section */}
+        <ErrorBoundary fallback={<div className="text-red-500">Something went wrong loading employees.</div>}>
+          {loading ? (
+            <div className="flex justify-center items-center h-48">
+              <CircularProgress className="text-[#147CE5]" />
+            </div>
+          ) : employeeCount > 0 ? (
+            <div className="bg-[#1C1C1E] rounded-lg overflow-hidden">
+              {/* Table Header */}
+              <div className="grid grid-cols-7 gap-4 p-4 border-b border-[#3A3A3C] font-medium">
+                <div className="col-span-1">Employee</div>
+                <div className="col-span-2">Details</div>
+                <div className="col-span-2">Contact</div>
+                <div className="col-span-1">Status</div>
+                <div className="col-span-1">Actions</div>
+              </div>
+              
+              {/* Table Body */}
+              <div className="divide-y divide-[#3A3A3C]">
+                {employees.map((employee) => (
+                  <EmployeeShow 
+                    key={employee._id} 
+                    {...employee} 
+                    hoursWorked={70}
+                    onEdit={() => handleOpenEditModal(employee)}
+                    onDelete={() => handleOpenDeleteModal(employee._id)}
+                    onSchedule={() => handleOpenEventModal(employee)}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-12 bg-[#1C1C1E] rounded-lg">
+              <p className="text-lg text-gray-400">No employees found</p>
+            </div>
+          )}
+        </ErrorBoundary>
+
+        {showEventModal && selectedEmployee && (
+          <Modal 
+            open={showEventModal} 
+            onClose={handleCloseEventModal}
+            className="overflow-y-auto"
+          >
+            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-xl">
+              <ErrorBoundary fallback={<div className="text-red-500">Error loading schedule modal</div>}>
+                <EventModal 
+                  employee={selectedEmployee} 
+                  company={selectedEmployee?.company} 
+                />
+              </ErrorBoundary>
+            </div>
+          </Modal>
         )}
 
-        <Modal open={showEventModal} onClose={() => setShowEventModal(false)}>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl">
-            <EventModal employee={selectedEmployee} company={selectedEmployee?.company} />
-          </div>
-        </Modal>
-
         <Modal open={openDeleteModal} onClose={handleCloseDeleteModal}>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#1C1C1E] text-white p-8 rounded-xl shadow-2xl w-full max-w-md">
-            <h2 className="text-2xl font-bold mb-4">Confirm Deletion</h2>
-            <p className="text-[#98989F] mb-6">Are you sure you want to delete this employee? This action cannot be undone.</p>
-            <div className="flex justify-end gap-4">
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#1C1C1E] text-white p-6 rounded-lg shadow-2xl w-full max-w-sm">
+            <h2 className="text-xl font-bold mb-3">Confirm Deletion</h2>
+            <p className="text-white text-sm mb-4">Are you sure you want to delete this employee? This action cannot be undone.</p>
+            <div className="flex justify-end gap-3">
               <Button 
                 onClick={handleCloseDeleteModal}
                 variant="outlined"
-                className="text-[#98989F] border-[#3A3A3C] hover:bg-[#2C2C2E]"
+                size="small"
+                className="text-white border-[#3A3A3C] hover:bg-[#2C2C2E]"
               >
                 Cancel
               </Button>
               <Button 
                 onClick={handleDeleteEmployee}
                 variant="contained"
-                className="bg-[#FF453A] hover:bg-[#FF3B30]"
+                size="small"
+                className="bg-[#FF453A] hover:bg-[#FF3B30] text-white"
                 startIcon={<DeleteIcon />}
               >
                 Delete
@@ -296,6 +325,27 @@ function Employees() {
       </div>
     </div>
   );
+}
+
+class ErrorBoundary extends React.Component<
+  { children: React.ReactNode; fallback: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode; fallback: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
 }
 
 export default Employees;

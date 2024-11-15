@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Modal } from '@mui/material';
-import { Employee } from './Employees';
+import { Employee } from '../../types/employee';
 
 interface EmployeeFormProps {
   open: boolean;
@@ -46,29 +46,34 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ open, onClose, employee, se
 
     try {
       const formDataToSend = new FormData();
+      
+      // Add all form fields
       Object.keys(formData).forEach((key) => {
-        if (key !== 'picture') {
+        if (key !== '_id' && formData[key as keyof Employee]) { // Skip _id and empty values
           formDataToSend.append(key, formData[key as keyof Employee] as string);
         }
       });
 
+      // Add file if selected
       if (selectedFile) {
         formDataToSend.append('file', selectedFile);
       }
 
-      const response = employee
-        ? await fetch(`http://localhost:4000/employees/${employee._id}`, {
-            method: 'PUT',
-            body: formDataToSend,
-          })
-        : await fetch('http://localhost:4000/employees', {
-            method: 'POST',
-            body: formDataToSend,
-          });
+      const url = employee 
+        ? `http://localhost:4000/employees/${employee._id}`
+        : 'http://localhost:4000/employees';
 
-      if (!response.ok) throw new Error('Network response was not ok');
+      const response = await fetch(url, {
+        method: employee ? 'PUT' : 'POST',
+        body: formDataToSend, // Don't set Content-Type header - browser will set it with boundary
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
 
       const newEmployee: Employee = await response.json();
+      
       setEmployees((prev) => {
         if (employee) {
           return prev.map((emp) => (emp._id === newEmployee._id ? newEmployee : emp));
@@ -79,6 +84,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ open, onClose, employee, se
       onClose();
     } catch (error) {
       console.error('Error saving employee:', error);
+      // Add user feedback here
     }
   };
 

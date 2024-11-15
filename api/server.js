@@ -258,27 +258,44 @@ app.delete('/employees/:employeeId', async (req, res) => {
   }
 })
 
-app.put('/employees/:employeeId', async (req, res) => {
-  const { employeeId } = req.params
-  console.log('Employee ID from request:', employeeId)
-
-  const { name, position, company, gender, email } = req.body
-
+app.put('/employees/:employeeId', uploadMiddleware.single('file'), async (req, res) => {
+  const { employeeId } = req.params;
+  const { name, position, company, gender, email } = req.body;
+  
   try {
+    let updateData = { name, position, company, gender, email };
+
+    // Handle file upload if present
+    if (req.file) {
+      const { originalname, path } = req.file;
+      const parts = originalname.split('.');
+      const ext = parts[parts.length - 1];
+      const newPath = `${path}.${ext}`;
+      fs.renameSync(path, newPath);
+      updateData.picture = newPath;
+
+      // Delete old picture if exists
+      const oldEmployee = await EmployeeModel.findById(employeeId);
+      if (oldEmployee?.picture && fs.existsSync(oldEmployee.picture)) {
+        fs.unlinkSync(oldEmployee.picture);
+      }
+    }
+
     const updatedEmployee = await EmployeeModel.findByIdAndUpdate(
       employeeId,
-      { name, position, company, gender, email },
-      { new: true },
-    )
+      updateData,
+      { new: true }
+    );
+
     if (!updatedEmployee) {
-      return res.status(404).json({ error: 'Employee not found' })
+      return res.status(404).json({ error: 'Employee not found' });
     }
-    res.status(200).json(updatedEmployee)
+    res.status(200).json(updatedEmployee);
   } catch (err) {
-    console.error('Update error:', err)
-    res.status(500).json({ error: 'Internal Server Error' })
+    console.error('Update error:', err);
+    res.status(500).json({ error: 'Internal Server Error' });
   }
-})
+});
 
 // GraphQL
 const typeDefs = `
