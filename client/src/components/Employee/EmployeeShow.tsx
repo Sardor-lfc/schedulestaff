@@ -53,47 +53,46 @@ export function EmployeeShow({
   }
 
   return (
-    <div className="max-w-md mx-auto p-5 bg-gradient-to-r from-gray-800 to-gray-900 text-white shadow-lg rounded-lg">
+    <div className="max-w-md mx-auto p-5 bg-[#1C1C1E] text-white shadow-lg rounded-lg   border border-[#2C2C2E] transition-none">
       <div className="flex items-center mb-4">
         <img
           src={"http://localhost:4000/" + picture}
           alt={`${name || 'Employee'}'s profile`}
-          className="w-24 h-24 rounded-full object-cover border-4 border-teal-500 shadow-lg"
+          className="w-24 h-24 rounded-full object-cover border-4 border-[#147CE5] shadow-lg"
         />
         <div className="ml-4">
-          <h1 className="text-xl font-semibold">{name || 'Unnamed Employee'}</h1>
-          <p className="text-md text-gray-300 flex items-center">
-            <FaBriefcase className="mr-1 text-teal-500" />
+          <h1 className="text-xl font-semibold text-[#FFFFFF]">{name || 'Unnamed Employee'}</h1>
+          <p className="text-md text-[#86868B] flex items-center">
+            <FaBriefcase className="mr-1 text-[#147CE5]" />
             {position || 'Unknown Position'}
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 text-gray-400">
+      <div className="grid grid-cols-1 gap-3 text-[#86868B]">
         <div className="flex items-center">
-          <IoBusinessOutline className="mr-2 text-teal-500" />
+          <IoBusinessOutline className="mr-2 text-[#147CE5]" />
           {company || 'Unknown Company'}
         </div>
         <div className="flex items-center">
-          <FaUserTie className="mr-2 text-teal-500" />
+          <FaUserTie className="mr-2 text-[#147CE5]" />
           {gender || 'Unknown Gender'}
         </div>
         <div className="flex items-center">
-          <FaEnvelope className="mr-2 text-teal-500" />
+          <FaEnvelope className="mr-2 text-[#147CE5]" />
           {email || 'Unknown Email'}
         </div>
         <div className="flex items-center">
-          <FaUserClock className="mr-2 text-teal-500" />
+          <FaUserClock className="mr-2 text-[#147CE5]" />
           70 hours worked
         </div>
       </div>
 
       <div className="flex justify-center mt-4">
         <Button
-          variant="outlined"
-          color="primary"
+          variant="contained"
           onClick={() => alert(`Contact ${name}`)}
-          className="bg-teal-500 text-white border-teal-500 hover:bg-teal-600 transition text-sm w-full"
+          className="bg-[#147CE5] text-white text-sm w-full shadow-lg"
         >
           Contact
         </Button>

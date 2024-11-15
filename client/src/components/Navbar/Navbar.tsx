@@ -1,90 +1,175 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
-import Button from '@mui/material/Button';
-import { Dashboard, Schedule, Business, People, ChatBubbleOutline, Settings } from '@mui/icons-material';
+import { 
+  Dashboard,
+  Schedule, 
+  Business,
+  People,
+  ChatBubbleOutline,
+  Settings,
+  AccountCircle,
+  Menu as MenuIcon
+} from '@mui/icons-material';
+import { Button, IconButton, Menu, MenuItem, Drawer, List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
 
 function Navbar() {
   const { setUserInfo, userInfo } = useUserContext();
   const location = useLocation();
   const { pathname } = location;
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
   useEffect(() => {
-    // Fetch user profile on component mount
     fetch('http://localhost:4000/profile', {
-      credentials: 'include', // Include credentials (JWT, cookies)
+      credentials: 'include',
     })
-      .then((response) => {
+      .then(async (response) => {
         if (response.ok) {
-          response.json().then((data) => {
-            setUserInfo(data); // Update user info state
-          });
+          const data = await response.json();
+          setUserInfo(data);
         } else if (response.status === 401) {
-          setUserInfo(null); // Handle unauthorized access
+          setUserInfo(null);
         }
       })
       .catch((error) => {
         console.error('Error fetching profile:', error);
+        setUserInfo(null);
       });
   }, [setUserInfo]);
 
-  const inactiveLink = 'flex gap-2 px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-800 transition duration-300 ease-in-out';
-  const activeLink = 'flex gap-2 px-4 py-2 bg-white text-gray-900 rounded-md shadow-md';
+  const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
 
-  function logout() {
-    fetch('http://localhost:4000/logout', {
-      method: 'POST',
-      credentials: 'include',
-    })
-      .then(() => {
-        setUserInfo(null); // Clear user info on logout
-      })
-      .catch((error) => {
-        console.error('Error logging out:', error);
+  const handleProfileMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  const logout = async () => {
+    try {
+      await fetch('http://localhost:4000/logout', {
+        method: 'POST',
+        credentials: 'include',
       });
-  }
+      setUserInfo(null);
+      handleProfileMenuClose();
+    } catch (error) {
+      console.error('Error logging out:', error);
+    }
+  };
+
+  const navLinks = [
+    { path: '/dashboard', icon: <Dashboard className="text-white" />, text: 'Dashboard' },
+    { path: '/shifts', icon: <Schedule className="text-white" />, text: 'Shifts' },
+    { path: '/companyshow', icon: <Business className="text-white" />, text: 'Company' },
+    { path: '/employee', icon: <People className="text-white" />, text: 'Employees' },
+  ];
+
+  const isActiveLink = (path: string) => pathname.includes(path);
+
+  const renderNavLinks = () => (
+    <>
+      {navLinks.map((link) => (
+        <Link
+          key={link.path}
+          to={link.path}
+          className={`hidden md:flex items-center px-4 py-2 rounded-lg transition duration-200 text-white ${
+            isActiveLink(link.path)
+              ? 'bg-indigo-600'
+              : 'hover:bg-gray-700'
+          }`}
+        >
+          {link.icon}
+          <span className="ml-2">{link.text}</span>
+        </Link>
+      ))}
+    </>
+  );
 
   return (
     <div className="font-sans">
-      <nav className="bg-gray-900 shadow-lg">
+      <nav className="bg-gray-800 shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-20 items-center">
-            <div className="text-white text-2xl font-bold">
-              <Link to="/" className="hover:text-indigo-400">Shiftify</Link>
+          <div className="flex justify-between h-16">
+            <div className="flex items-center">
+              <Link to="/" className="text-2xl font-bold text-white hover:text-indigo-400">
+                Shiftify
+              </Link>
+              <IconButton
+                color="inherit"
+                className="md:hidden text-white ml-2"
+                onClick={() => setMobileMenuOpen(true)}
+              >
+                <MenuIcon className="text-white" />
+              </IconButton>
             </div>
+
             {userInfo ? (
               <>
-                <div className="hidden md:flex space-x-8">
-                  <Link to="/dashboard" className={pathname.includes('/dashboard') ? activeLink : inactiveLink}>
-                    <Dashboard /> Dashboard
-                  </Link>
-                  <Link to="/shifts" className={pathname.includes('/shifts') ? activeLink : inactiveLink}>
-                    <Schedule /> Shifts
-                  </Link>
-                  <Link to="/companyshow" className={pathname.includes('/companyshow') ? activeLink : inactiveLink}>
-                    <Business /> Company
-                  </Link>
-                  <Link to="/employee" className={pathname.includes('/employee') ? activeLink : inactiveLink}>
-                    <People /> Employees
-                  </Link>
-                  <Link to="/chat" className="text-gray-300 hover:text-white">
-                    <ChatBubbleOutline fontSize="large" />
-                  </Link>
-                  <Link to="/setting" className="text-gray-300 hover:text-white">
-                    <Settings fontSize="large" />
-                  </Link>
+                <div className="hidden md:flex items-center space-x-4">
+                  {renderNavLinks()}
+                  <IconButton color="inherit" className="text-white hover:text-gray-200">
+                    <ChatBubbleOutline className="text-white" />
+                  </IconButton>
+                  <IconButton color="inherit" className="text-white hover:text-gray-200">
+                    <Settings className="text-white" />
+                  </IconButton>
+                  <IconButton
+                    onClick={handleProfileMenuOpen}
+                    color="inherit"
+                    className="text-white hover:text-gray-200"
+                  >
+                    <AccountCircle className="text-white" />
+                  </IconButton>
                 </div>
-                <div className="flex items-center space-x-4">
-                  <span className="text-white">Hello, {userInfo.fullName}</span>
-                  <Button variant="contained" color="secondary" onClick={logout}>Logout</Button>
-                </div>
+
+                <Menu
+                  anchorEl={anchorEl}
+                  open={Boolean(anchorEl)}
+                  onClose={handleProfileMenuClose}
+                  className="mt-2"
+                >
+                  <MenuItem className="text-gray-800" disabled>{userInfo.fullName}</MenuItem>
+                  <MenuItem className="text-gray-800" onClick={logout}>Logout</MenuItem>
+                </Menu>
+
+                <Drawer
+                  anchor="left"
+                  open={mobileMenuOpen}
+                  onClose={() => setMobileMenuOpen(false)}
+                >
+                  <List className="w-64 bg-gray-800 h-full">
+                    {navLinks.map((link) => (
+                      <ListItem
+                        key={link.path}
+                        component={Link}
+                        to={link.path}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={`text-white ${isActiveLink(link.path) ? 'bg-indigo-600' : 'hover:bg-gray-700'}`}
+                      >
+                        <ListItemIcon>{link.icon}</ListItemIcon>
+                        <ListItemText primary={link.text} className="text-white" />
+                      </ListItem>
+                    ))}
+                  </List>
+                </Drawer>
               </>
             ) : (
-              <div className="flex space-x-4">
-                <Link to="/login" className="text-white hover:text-indigo-400">Login</Link>
-                 <Link to="/register" className="text-white hover:text-indigo-400">Register</Link>
+              <div className="flex items-center space-x-4">
+                <Link
+                  to="/login"
+                  className="text-white hover:text-gray-200 px-3 py-2 rounded-md text-sm font-medium"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  className="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700"
+                >
+                  Register
+                </Link>
               </div>
-              
             )}
           </div>
         </div>

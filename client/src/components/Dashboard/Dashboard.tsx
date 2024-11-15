@@ -1,33 +1,44 @@
 import React, { useState } from 'react';
 import DashboardLayout from './DashboardLayout';
-import DashboardPage from './DashboradPage'; // Corrected spelling
+import DashboardPage from './DashboradPage';
 import EmployeesPage from './EmployeesPage';
-//import ReportsPage from './ReportsPage';
 import ShiftsPage from './ShiftsPage';
 import CompaniesPage from './CompaniesPage';
+import AnalyticsPage from './AnalyticsPage';
+import SettingsPage from './SettingsPage';
 
 export default function Dashboard() {
-  const [activePage, setActivePage] = useState('Dashboard');
+  const [activePage, setActivePage] = useState<string>('Dashboard');
 
   const renderPage = () => {
-    switch (activePage) {
-      case 'Dashboard':
+    switch (activePage.toLowerCase()) {
+      case 'dashboard':
         return <DashboardPage />;
-      case 'Employees':
-        return <EmployeesPage  />;
-            case 'Companies':
+      case 'employees':
+        return <EmployeesPage />;
+      case 'companies':
         return <CompaniesPage />;
-      case 'Shifts':
-        return <ShiftsPage    />;
-      //case 'Reports':
-      //  return <ReportsPage />;
-   
+      case 'shifts':
+        return <ShiftsPage />;
+      case 'analytics':
+        return <AnalyticsPage />;
+      case 'settings':
+        return <SettingsPage />;
+      default:
+        return <DashboardPage />;
     }
   };
 
   return (
-    <DashboardLayout setActivePage={setActivePage}>
-      {renderPage()}
-    </DashboardLayout>
+    <div className="min-h-screen bg-gray-100">
+      <DashboardLayout 
+        setActivePage={setActivePage} 
+        activePage={activePage}
+      >
+        <div className="p-6">
+          {renderPage()}
+        </div>
+      </DashboardLayout>
+    </div>
   );
 }

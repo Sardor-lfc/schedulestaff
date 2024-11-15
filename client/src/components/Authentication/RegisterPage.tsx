@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
-import { User, Mail, Lock, ArrowRight, CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import PersonIcon from '@mui/icons-material/Person';
+import EmailIcon from '@mui/icons-material/Email';
+import LockIcon from '@mui/icons-material/Lock';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CircularProgress from '@mui/material/CircularProgress';
+import HowToRegIcon from '@mui/icons-material/HowToReg';
 
 export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
@@ -8,9 +14,9 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
 
-  async function register(event: any) {
+  async function register(event: React.FormEvent) {
     event.preventDefault();
 
     if (!fullName || !username || !password) {
@@ -27,13 +33,12 @@ export default function RegisterPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ fullName, username, password }),
+        credentials: 'include',
       });
 
       if (response.ok) {
         const data = await response.json();
         console.log('Registration successful', data);
-
-        // Open the success modal after successful registration
         setIsModalOpen(true);
       } else {
         const errorData = await response.json();
@@ -47,86 +52,100 @@ export default function RegisterPage() {
     }
   }
 
-  // Handle closing the modal and navigating to login
   function closeModalAndNavigate() {
     setIsModalOpen(false);
-    navigate('/login'); 
+    navigate('/login');
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-purple-500 to-indigo-600">
-      <div className="bg-white p-8 rounded-lg shadow-2xl w-96 transform hover:scale-105 transition-transform duration-300">
-        <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">Register</h1>
-        <form onSubmit={register} className="space-y-4">
-          <div className="relative">
-            <User className="absolute top-3 left-3 text-gray-400" size={20} />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 via-blue-400 to-blue-300">
+      <div className="bg-white p-10 rounded-xl shadow-2xl w-[420px] transform transition-all hover:scale-[1.02]">
+        <div className="flex flex-col items-center mb-8">
+          <HowToRegIcon className="text-blue-600 mb-4" sx={{ fontSize: 40 }} />
+          <h1 className="text-3xl font-bold text-gray-800">Create Account</h1>
+          <p className="text-gray-500 mt-2">Please fill in your details</p>
+        </div>
+
+        <form onSubmit={register} className="space-y-6">
+          <div className="relative group">
+            <PersonIcon className="absolute top-3 left-3 text-gray-400 group-focus-within:text-blue-600 transition-colors" />
             <input
               type="text"
-              className="w-full pl-10 pr-3 py-2 rounded-lg border-2 border-gray-200 outline-none focus:border-indigo-500"
+              className="w-full pl-11 pr-4 py-3 rounded-lg border-2 border-gray-200 outline-none focus:border-blue-600 transition-colors"
               placeholder="Full Name"
               value={fullName}
               onChange={(ev) => setFullName(ev.target.value)}
             />
           </div>
-          <div className="relative">
-            <Mail className="absolute top-3 left-3 text-gray-400" size={20} />
+
+          <div className="relative group">
+            <EmailIcon className="absolute top-3 left-3 text-gray-400 group-focus-within:text-blue-600 transition-colors" />
             <input
               type="text"
-              className="w-full pl-10 pr-3 py-2 rounded-lg border-2 border-gray-200 outline-none focus:border-indigo-500"
+              className="w-full pl-11 pr-4 py-3 rounded-lg border-2 border-gray-200 outline-none focus:border-blue-600 transition-colors"
               placeholder="Username or Email"
               value={username}
               onChange={(ev) => setUsername(ev.target.value)}
+              autoComplete="username"
             />
           </div>
-          <div className="relative">
-            <Lock className="absolute top-3 left-3 text-gray-400" size={20} />
+
+          <div className="relative group">
+            <LockIcon className="absolute top-3 left-3 text-gray-400 group-focus-within:text-blue-600 transition-colors" />
             <input
               type="password"
-              className="w-full pl-10 pr-3 py-2 rounded-lg border-2 border-gray-200 outline-none focus:border-indigo-500"
+              className="w-full pl-11 pr-4 py-3 rounded-lg border-2 border-gray-200 outline-none focus:border-blue-600 transition-colors"
               placeholder="Password"
               value={password}
               onChange={(ev) => setPassword(ev.target.value)}
+              autoComplete="new-password"
             />
           </div>
+
           <button
-            className="w-full bg-indigo-600 text-white rounded-lg py-3 font-semibold hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors duration-300"
+            className="w-full bg-blue-600 text-white rounded-lg py-3 font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors duration-300 flex items-center justify-center"
             disabled={loading}
           >
             {loading ? (
-              <span className="flex items-center justify-center">
-                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                Registering...
-              </span>
+              <CircularProgress size={24} className="text-white" />
             ) : (
-              <span className="flex items-center justify-center">
+              <>
                 Register
-                <ArrowRight className="ml-2" size={20} />
-              </span>
+                <ArrowForwardIcon className="ml-2" />
+              </>
             )}
           </button>
+
+          <div className="text-center text-gray-600">
+            Already have an account?{' '}
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="text-blue-600 hover:text-blue-700 font-semibold"
+            >
+              Login here
+            </button>
+          </div>
         </form>
       </div>
 
-      {/* Modal Popup for Successful Registration */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full">
+          <div className="bg-white rounded-xl p-8 max-w-md w-full mx-4 transform transition-all hover:scale-[1.02]">
             <div className="flex justify-center">
-              <CheckCircle className="text-green-500" size={60} />
+              <CheckCircleIcon className="text-green-500" sx={{ fontSize: 60 }} />
             </div>
             <h2 className="text-2xl font-bold text-center mt-4 text-gray-800">Registration Successful!</h2>
-            <p className="text-center text-lg mt-2 text-gray-600">
-              You have successfully registered. You will be redirected to the login page.
+            <p className="text-center text-gray-600 mt-2">
+              Your account has been created successfully. Please login to continue.
             </p>
             <div className="flex justify-center mt-6">
               <button
                 onClick={closeModalAndNavigate}
-                className="bg-indigo-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-indigo-700 transition duration-300"
+                className="bg-blue-600 text-white py-3 px-8 rounded-lg font-semibold hover:bg-blue-700 transition duration-300 flex items-center"
               >
                 Go to Login
+                <ArrowForwardIcon className="ml-2" />
               </button>
             </div>
           </div>

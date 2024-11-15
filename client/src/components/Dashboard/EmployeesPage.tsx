@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
+import PersonIcon from '@mui/icons-material/Person';
+import EmailIcon from '@mui/icons-material/Email';
+import BusinessIcon from '@mui/icons-material/Business';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
 
-// Define the Employee interface
 export interface Employee {
   _id: string;
   name: string;
   company: string;
   email: string;
-  hoursWorked: number; // Assuming you have hours worked data
+  hoursWorked: number;
 }
 
 const EmployeesPage = () => {
@@ -17,7 +20,7 @@ const EmployeesPage = () => {
     const fetchEmployees = async () => {
       setLoading(true);
       try {
-        const response = await fetch('http://localhost:4000/employees'); // Adjust the URL if needed
+        const response = await fetch('http://localhost:4000/employees');
         if (!response.ok) throw new Error('Network response was not ok');
         const data: Employee[] = await response.json();
         setEmployees(data);
@@ -31,35 +34,76 @@ const EmployeesPage = () => {
     fetchEmployees();
   }, []);
 
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md">
-      <h2 className="text-lg font-semibold text-gray-700">Employees List</h2>
-      {loading ? (
-        <div className="flex justify-center">
-          <p>Loading...</p>
+    <div className="bg-white rounded-xl shadow-lg">
+      <div className="p-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-800 flex items-center">
+              <PersonIcon className="mr-2 text-blue-500" />
+              Employees List
+            </h2>
+            <p className="text-gray-600 mt-1">
+              {employees.length} {employees.length === 1 ? 'Employee' : 'Employees'} registered
+            </p>
+          </div>
         </div>
-      ) : (
-        <table className="w-full mt-4">
-          <thead>
-            <tr>
-              <th className="text-left">Employee</th>
-              <th className="text-left">Company</th>
-              <th className="text-left">Email</th>
-              <th className="text-left">Hours Worked</th>
-            </tr>
-          </thead>
-          <tbody>
-            {employees.map((employee) => (
-              <tr key={employee._id} className="border-t">
-                <td>{employee.name}</td>
-                <td>{employee.company}</td>
-                <td>{employee.email}</td>
-                <td>{employee.hoursWorked}</td> {/* Use appropriate property for hours worked */}
+
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="bg-gray-50">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <div className="flex items-center">
+                    <PersonIcon className="mr-2" fontSize="small" />
+                    Employee
+                  </div>
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <div className="flex items-center">
+                    <BusinessIcon className="mr-2" fontSize="small" />
+                    Company
+                  </div>
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <div className="flex items-center">
+                    <EmailIcon className="mr-2" fontSize="small" />
+                    Email
+                  </div>
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <div className="flex items-center">
+                    <AccessTimeIcon className="mr-2" fontSize="small" />
+                    Hours Worked
+                  </div>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {employees.map((employee) => (
+                <tr key={employee._id} className="hover:bg-gray-50 transition-colors">
+                  <td className="px-6 py-4 font-medium text-gray-900">{employee.name}</td>
+                  <td className="px-6 py-4 text-gray-700">{employee.company}</td>
+                  <td className="px-6 py-4 text-gray-700">{employee.email}</td>
+                  <td className="px-6 py-4">
+                    <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                      {employee.hoursWorked} hrs
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 };

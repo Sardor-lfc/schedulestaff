@@ -1,17 +1,18 @@
-import { Dashboard, People, Business, CalendarToday, Report } from '@mui/icons-material';
+import { Dashboard, People, Business, CalendarToday, Analytics, Settings } from '@mui/icons-material';
 import { useState } from 'react';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
-  setActivePage: React.Dispatch<React.SetStateAction<string>>;
+  setActivePage: (page: string) => void;
+  activePage: string;
 }
 
-const DashboardLayout = ({ children, setActivePage }: DashboardLayoutProps) => {
+const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePage, activePage }) => {
   const [activeTab, setActiveTab] = useState('Dashboard');
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
-    setActivePage(tab); // Update the active page here
+    setActivePage(tab);
   };
 
   return (
@@ -68,17 +69,28 @@ const DashboardLayout = ({ children, setActivePage }: DashboardLayoutProps) => {
                 Shifts
               </button>
             </li>
-            {/*<li>
+            <li>
               <button
-                onClick={() => handleTabChange('Reports')}
+                onClick={() => handleTabChange('Analytics')}
                 className={`flex items-center p-3 text-gray-700 hover:bg-blue-100 hover:text-blue-600 w-full ${
-                  activeTab === 'Reports' ? 'bg-blue-100 text-blue-600' : ''
+                  activeTab === 'Analytics' ? 'bg-blue-100 text-blue-600' : ''
                 }`}
               >
-                <Report className="mr-3" />
-                Reports
+                <Analytics className="mr-3" />
+                Analytics
               </button>
-            </li>*/}
+            </li>
+            <li>
+              <button
+                onClick={() => handleTabChange('Settings')}
+                className={`flex items-center p-3 text-gray-700 hover:bg-blue-100 hover:text-blue-600 w-full ${
+                  activeTab === 'Settings' ? 'bg-blue-100 text-blue-600' : ''
+                }`}
+              >
+                <Settings className="mr-3" />
+                Settings
+              </button>
+            </li>
           </ul>
         </nav>
       </aside>

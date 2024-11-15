@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Add, Delete, Edit } from '@mui/icons-material';
-import ConfirmationModal from './modals/ConfirmationModal'; // Confirmation Modal for Delete
-import { Modal, Button, TextField } from '@mui/material'; // For Edit Modal
+import { Add, Delete, Edit, Business, LocationCity, Category, CalendarToday } from '@mui/icons-material';
+import ConfirmationModal from './modals/ConfirmationModal';
+import { Modal, Button, TextField, CircularProgress } from '@mui/material';
 
 interface Company {
   _id: string;
@@ -19,45 +19,43 @@ interface CompanyShowProps {
 }
 
 function CompanyShow({ theme }: CompanyShowProps) {
-  const [company, setCompany] = useState<Company[]>([]);
+  const [companies, setCompanies] = useState<Company[]>([]);
   const [companyCount, setCompanyCount] = useState<number>(0);
+  const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
-
   const [editModalOpen, setEditModalOpen] = useState(false);
-  const [companyToEdit, setCompanyToEdit] = useState<Company | null>(null); // State for edit modal
+  const [companyToEdit, setCompanyToEdit] = useState<Company | null>(null);
 
-  const getAllCompany = () => {
-    fetch('http://localhost:4000/companyshow')
-      .then((response) => response.json())
-      .then((data: Company[]) => {
-        if (Array.isArray(data)) {
-          setCompany(data);
-          setCompanyCount(data.length);
-        } else {
-          console.warn('Unexpected response format:', data);
-        }
-      })
-      .catch((error) => {
-        console.error('Error fetching companies:', error);
-      });
+  const getAllCompanies = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('http://localhost:4000/companyshow');
+      const data = await response.json();
+      if (Array.isArray(data)) {
+        setCompanies(data);
+        setCompanyCount(data.length);
+      }
+    } catch (error) {
+      console.error('Error fetching companies:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const deleteCompany = (_id: string) => {
-    fetch(`http://localhost:4000/companyshow/${_id}`, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    })
-      .then((response) => response.json())
-      .then(() => {
-        setModalOpen(false);
-        getAllCompany();
-      })
-      .catch((error) => {
-        console.error('Error:', error);
+  const deleteCompany = async (_id: string) => {
+    try {
+      await fetch(`http://localhost:4000/companyshow/${_id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
       });
+      setModalOpen(false);
+      getAllCompanies();
+    } catch (error) {
+      console.error('Error:', error);
+    }
   };
 
   const handleOpenModal = (company: Company) => {
@@ -70,7 +68,6 @@ function CompanyShow({ theme }: CompanyShowProps) {
     setCompanyToDelete(null);
   };
 
-  // Edit Modal Handlers
   const handleOpenEditModal = (company: Company) => {
     setCompanyToEdit(company);
     setEditModalOpen(true);
@@ -81,164 +78,195 @@ function CompanyShow({ theme }: CompanyShowProps) {
     setCompanyToEdit(null);
   };
 
-  const handleEditCompany = () => {
-    if (companyToEdit) {
-      fetch(`http://localhost:4000/companyshow/${companyToEdit._id}`, {
+  const handleEditCompany = async () => {
+    if (!companyToEdit) return;
+
+    try {
+      await fetch(`http://localhost:4000/companyshow/${companyToEdit._id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(companyToEdit),
-      })
-        .then((response) => response.json())
-        .then(() => {
-          getAllCompany();
-          handleCloseEditModal();
-        })
-        .catch((error) => {
-          console.error('Error updating company:', error);
-        });
+      });
+      getAllCompanies();
+      handleCloseEditModal();
+    } catch (error) {
+      console.error('Error updating company:', error);
     }
   };
 
   useEffect(() => {
-    getAllCompany();
+    getAllCompanies();
   }, []);
 
   return (
-    <div className={`min-h-screen p-8 transition-colors duration-300 ${theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-gradient-to-r from-blue-50 to-indigo-50 text-black'}`}>
-      {/* Main Container */}
-      <div className={`max-w-7xl mx-auto rounded-xl shadow-md overflow-hidden ${theme === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-black'}`}>
-        <div className="p-8">
-          {/* Header Section */}
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-extrabold">
-              {companyCount > 1 ? `Companies (${companyCount})` : `Company (${companyCount})`}
-            </h1>
-            <Link
-              to="/form"
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full inline-flex items-center transition duration-300 ease-in-out transform hover:scale-105"
-            >
-              <Add className="mr-2" />
-              Add Company
-            </Link>
-          </div>
-
-          {/* Table Section */}
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-700">
-                <tr>
-                  <th className="px-6 py-3 text-left text-base font-medium uppercase tracking-wider">Company</th>
-                  <th className="px-6 py-3 text-left text-base font-medium uppercase tracking-wider">City</th>
-                  <th className="px-6 py-3 text-left text-base font-medium uppercase tracking-wider">Registered Date</th>
-                  <th className="px-6 py-3 text-left text-base font-medium uppercase tracking-wider">Category</th>
-                  <th className="px-6 py-3 text-left text-base font-medium uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700">
-                {company.map((comp) => (
-                  <tr key={comp._id} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 h-10 w-10">
-                          <img className="h-10 w-10 rounded-full object-cover" src={`http://localhost:4000/${comp.companyPhoto}`} alt="" />
-                        </div>
-                        <div className="ml-4">
-                          <div className="text-lg font-medium">{comp.companyName}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-base">{comp.companyCity}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-base">{comp.companyDate}</td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="px-2 inline-flex text-sm leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-700 text-green-800 dark:text-green-300">
-                        {comp.companyCategory}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-base font-medium">
-                      <button onClick={() => handleOpenModal(comp)} className="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-600 mr-4">
-                        <Delete />
-                      </button>
-                      <button onClick={() => handleOpenEditModal(comp)} className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-600">
-                        <Edit />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+    <div className="min-h-screen bg-[#000000] bg-opacity-95 text-white p-8">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex items-center justify-between mb-12">
+          <h1 className="text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#A3A5AE] to-[#D3D3D3]">
+            Companies {companyCount > 0 && `(${companyCount})`}
+          </h1>
+          <Link
+            to="/form"
+            className="flex items-center px-6 py-3 bg-[#147CE5] text-white rounded-xl hover:bg-[#0B69D2] transform hover:scale-105 transition-all"
+          >
+            <Add className="mr-2" />
+            Add Company
+          </Link>
         </div>
-      </div>
 
-      {/* Confirmation Modal for Delete */}
-      <ConfirmationModal
-        open={modalOpen}
-        onClose={handleCloseModal}
-        onConfirm={() => {
-          if (companyToDelete) {
-            deleteCompany(companyToDelete._id);
-          }
-        }}
-        companyName={companyToDelete?.companyName}
-      />
+        {loading ? (
+          <div className="flex justify-center items-center h-64">
+            <CircularProgress className="text-[#147CE5]" />
+          </div>
+        ) : (
+          <div className="bg-[#1C1C1E] rounded-xl overflow-hidden shadow-xl">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-[#2C2C2E] text-[#86868B]">
+                  <tr>
+                    <th className="px-6 py-4 text-left"><Business className="mr-2" />Company</th>
+                    <th className="px-6 py-4 text-left"><LocationCity className="mr-2" />City</th>
+                    <th className="px-6 py-4 text-left"><CalendarToday className="mr-2" />Registered Date</th>
+                    <th className="px-6 py-4 text-left"><Category className="mr-2" />Category</th>
+                    <th className="px-6 py-4 text-left">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#2C2C2E]">
+                  {companies.map((company) => (
+                    <tr key={company._id} className="hover:bg-[#2C2C2E] transition-colors">
+                      <td className="px-6 py-4">
+                        <div className="flex items-center">
+                          <img 
+                            src={`http://localhost:4000/${company.companyPhoto}`}
+                            alt=""
+                            className="h-12 w-12 rounded-xl object-cover border border-[#3A3A3C]"
+                          />
+                          <span className="ml-4 font-medium">{company.companyName}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">{company.companyCity}</td>
+                      <td className="px-6 py-4">{company.companyDate}</td>
+                      <td className="px-6 py-4">
+                        <span className="px-3 py-1 rounded-full text-sm bg-[#147CE5] bg-opacity-20 text-[#147CE5]">
+                          {company.companyCategory}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <button 
+                          onClick={() => handleOpenEditModal(company)}
+                          className="p-2 text-[#147CE5] hover:bg-[#147CE5] hover:bg-opacity-20 rounded-lg transition-colors mr-2"
+                        >
+                          <Edit />
+                        </button>
+                        <button 
+                          onClick={() => handleOpenModal(company)}
+                          className="p-2 text-[#FF453A] hover:bg-[#FF453A] hover:bg-opacity-20 rounded-lg transition-colors"
+                        >
+                          <Delete />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
-      {/* Edit Modal */}
-      <Modal open={editModalOpen} onClose={handleCloseEditModal}>
-        <div className={`bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg mx-auto my-20 w-1/3`}>
-          {companyToEdit && (
-            <>
-              <h4 className="text-lg font-semibold mb-4">Edit Company</h4>
-              <form
-                onSubmit={(e) => {
+        <ConfirmationModal
+          open={modalOpen}
+          onClose={handleCloseModal}
+          onConfirm={() => companyToDelete && deleteCompany(companyToDelete._id)}
+          companyName={companyToDelete?.companyName}
+        />
+
+        <Modal 
+          open={editModalOpen} 
+          onClose={handleCloseEditModal}
+          className="flex items-center justify-center"
+        >
+          <div className="bg-[#1C1C1E] p-8 rounded-xl w-full max-w-md mx-4">
+            {companyToEdit && (
+              <>
+                <h4 className="text-2xl font-bold mb-6 text-white">Edit Company</h4>
+                <form onSubmit={(e) => {
                   e.preventDefault();
                   handleEditCompany();
-                }}
-              >
-                <TextField
-                  fullWidth
-                  margin="normal"
-                  label="Company Name"
-                  variant="outlined"
-                  value={companyToEdit.companyName}
-                  onChange={(e) =>
-                    setCompanyToEdit({ ...companyToEdit, companyName: e.target.value })
-                  }
-                  required
-                />
-                <TextField
-                  fullWidth
-                  margin="normal"
-                  label="City"
-                  variant="outlined"
-                  value={companyToEdit.companyCity}
-                  onChange={(e) =>
-                    setCompanyToEdit({ ...companyToEdit, companyCity: e.target.value })
-                  }
-                  required
-                />
-                <TextField
-                  fullWidth
-                  margin="normal"
-                  label="Category"
-                  variant="outlined"
-                  value={companyToEdit.companyCategory}
-                  onChange={(e) =>
-                    setCompanyToEdit({ ...companyToEdit, companyCategory: e.target.value })
-                  }
-                  required
-                />
-                <div className="flex justify-end mt-4">
-                  <Button variant="contained" color="primary" type="submit">
-                    Save Changes
-                  </Button>
-                </div>
-              </form>
-            </>
-          )}
-        </div>
-      </Modal>
+                }}>
+                  <TextField
+                    fullWidth
+                    margin="normal"
+                    label="Company Name"
+                    variant="outlined"
+                    value={companyToEdit.companyName}
+                    onChange={(e) => setCompanyToEdit({ ...companyToEdit, companyName: e.target.value })}
+                    required
+                    className="mb-4"
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': { borderColor: '#3A3A3C' },
+                        '&:hover fieldset': { borderColor: '#147CE5' },
+                        '&.Mui-focused fieldset': { borderColor: '#147CE5' },
+                      },
+                      '& .MuiInputLabel-root': { color: '#86868B' },
+                      '& .MuiOutlinedInput-input': { color: 'white' },
+                    }}
+                  />
+                  <TextField
+                    fullWidth
+                    margin="normal"
+                    label="City"
+                    variant="outlined"
+                    value={companyToEdit.companyCity}
+                    onChange={(e) => setCompanyToEdit({ ...companyToEdit, companyCity: e.target.value })}
+                    required
+                    className="mb-4"
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': { borderColor: '#3A3A3C' },
+                        '&:hover fieldset': { borderColor: '#147CE5' },
+                        '&.Mui-focused fieldset': { borderColor: '#147CE5' },
+                      },
+                      '& .MuiInputLabel-root': { color: '#86868B' },
+                      '& .MuiOutlinedInput-input': { color: 'white' },
+                    }}
+                  />
+                  <TextField
+                    fullWidth
+                    margin="normal"
+                    label="Category"
+                    variant="outlined"
+                    value={companyToEdit.companyCategory}
+                    onChange={(e) => setCompanyToEdit({ ...companyToEdit, companyCategory: e.target.value })}
+                    required
+                    className="mb-6"
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': { borderColor: '#3A3A3C' },
+                        '&:hover fieldset': { borderColor: '#147CE5' },
+                        '&.Mui-focused fieldset': { borderColor: '#147CE5' },
+                      },
+                      '& .MuiInputLabel-root': { color: '#86868B' },
+                      '& .MuiOutlinedInput-input': { color: 'white' },
+                    }}
+                  />
+                  <div className="flex justify-end">
+                    <Button
+                      variant="contained"
+                      type="submit"
+                      className="bg-[#147CE5] hover:bg-[#0B69D2] text-white px-6 py-2 rounded-xl"
+                    >
+                      Save Changes
+                    </Button>
+                  </div>
+                </form>
+              </>
+            )}
+          </div>
+        </Modal>
+      </div>
     </div>
   );
 }

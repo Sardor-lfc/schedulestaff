@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Button, TextField } from '@mui/material';
-import { Employee } from './Employees'; // Importing the Employee interface
+import { Modal } from '@mui/material';
+import { Employee } from './Employees';
 
 interface EmployeeFormProps {
   open: boolean;
@@ -20,6 +20,8 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ open, onClose, employee, se
     picture: '',
   });
 
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
   useEffect(() => {
     if (employee) {
       setFormData(employee);
@@ -33,24 +35,35 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ open, onClose, employee, se
     setFormData({ ...formData, [name]: value });
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setSelectedFile(e.target.files[0]);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
+      const formDataToSend = new FormData();
+      Object.keys(formData).forEach((key) => {
+        if (key !== 'picture') {
+          formDataToSend.append(key, formData[key as keyof Employee] as string);
+        }
+      });
+
+      if (selectedFile) {
+        formDataToSend.append('file', selectedFile);
+      }
+
       const response = employee
         ? await fetch(`http://localhost:4000/employees/${employee._id}`, {
             method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(formData),
+            body: formDataToSend,
           })
         : await fetch('http://localhost:4000/employees', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(formData),
+            body: formDataToSend,
           });
 
       if (!response.ok) throw new Error('Network response was not ok');
@@ -63,7 +76,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ open, onClose, employee, se
         return [...prev, newEmployee];
       });
 
-      onClose(); // Close the modal after successful submission
+      onClose();
     } catch (error) {
       console.error('Error saving employee:', error);
     }
@@ -71,71 +84,92 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ open, onClose, employee, se
 
   return (
     <Modal open={open} onClose={onClose}>
-      <div className="bg-white p-6 rounded-lg shadow-lg">
-        <h2 className="text-lg font-semibold">{employee ? 'Edit Employee' : 'Add Employee'}</h2>
-        <form onSubmit={handleSubmit}>
-          <TextField
-            label="Name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-            fullWidth
-            margin="normal"
-          />
-          <TextField
-            label="Position"
-            name="position"
-            value={formData.position}
-            onChange={handleChange}
-            required
-            fullWidth
-            margin="normal"
-          />
-          <TextField
-            label="Company"
-            name="company"
-            value={formData.company}
-            onChange={handleChange}
-            required
-            fullWidth
-            margin="normal"
-          />
-          <TextField
-            label="Gender"
-            name="gender"
-            value={formData.gender}
-            onChange={handleChange}
-            required
-            fullWidth
-            margin="normal"
-          />
-          <TextField
-            label="Email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-            fullWidth
-            margin="normal"
-          />
-          <TextField
-            label="Picture URL"
-            name="picture"
-            value={formData.picture}
-            onChange={handleChange}
-            fullWidth
-            margin="normal"
-          />
-          <div className="flex justify-end mt-4">
-            <Button onClick={onClose} color="secondary">
-              Cancel
-            </Button>
-            <Button type="submit" color="primary">
-              {employee ? 'Update' : 'Add'}
-            </Button>
-          </div>
-        </form>
+      <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+        <div className="bg-[#1C1C1E] text-white p-8 rounded-xl shadow-2xl w-full max-w-md transform transition-all">
+          <h2 className="text-2xl font-bold mb-6 text-center bg-clip-text text-transparent bg-gradient-to-r from-[#A3A5AE] to-[#D3D3D3]">
+            {employee ? 'Edit Employee' : 'Add Employee'}
+          </h2>
+          
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-4">
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="Name"
+                required
+                className="w-full bg-[#2C2C2E] text-white rounded-lg p-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] transition-all"
+              />
+
+              <input
+                type="text"
+                name="position"
+                value={formData.position}
+                onChange={handleChange}
+                placeholder="Position"
+                required
+                className="w-full bg-[#2C2C2E] text-white rounded-lg p-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] transition-all"
+              />
+
+              <input
+                type="text"
+                name="company"
+                value={formData.company}
+                onChange={handleChange}
+                placeholder="Company"
+                required
+                className="w-full bg-[#2C2C2E] text-white rounded-lg p-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] transition-all"
+              />
+
+              <select
+                name="gender"
+                value={formData.gender}
+                onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+                required
+                className="w-full bg-[#2C2C2E] text-white rounded-lg p-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] transition-all"
+              >
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Email"
+                required
+                className="w-full bg-[#2C2C2E] text-white rounded-lg p-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] transition-all"
+              />
+
+              <input
+                type="file"
+                onChange={handleFileChange}
+                accept="image/*"
+                className="w-full bg-[#2C2C2E] text-white rounded-lg p-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] transition-all file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#147CE5] file:text-white hover:file:bg-[#0B69D2]"
+              />
+            </div>
+
+            <div className="flex justify-end gap-4 mt-6">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-6 py-2 rounded-lg bg-[#3A3A3C] hover:bg-[#2C2C2E] transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-6 py-2 rounded-lg bg-[#147CE5] hover:bg-[#0B69D2] transition-colors"
+              >
+                {employee ? 'Update' : 'Add'}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </Modal>
   );
