@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { Mail, Lock, LogIn, CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
+import EmailIcon from '@mui/icons-material/Email';
+import LockIcon from '@mui/icons-material/Lock';
+import LoginIcon from '@mui/icons-material/Login';
+import CircularProgress from '@mui/material/CircularProgress';
 
 export default function LoginPage() {
   const { setUserInfo } = useUserContext();
@@ -11,7 +14,7 @@ export default function LoginPage() {
   const [loginError, setLoginError] = useState('');
   const navigate = useNavigate();
 
-  async function login(event: any) {
+  async function login(event: React.FormEvent) {
     event.preventDefault();
     setLoginError('');
 
@@ -29,59 +32,89 @@ export default function LoginPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ username, password }),
+        credentials: 'include', // Add this to handle cookies properly
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        setUserInfo(data); // Set user info after successful login
-        navigate('/dashboard'); // Redirect to dashboard after login
+        setUserInfo(data);
+        navigate('/dashboard');
       } else {
-        setLoginError(data.message); // Display server error message
+        setLoginError(data.message || 'Login failed');
       }
     } catch (error) {
       console.error('Login error:', error);
-      setLoginError('Login failed. Please try again.');
+      setLoginError('Network error. Please check your connection.');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-teal-400 to-blue-500">
-      <div className="bg-white p-8 rounded-lg shadow-2xl w-96">
-        <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">Logins</h1>
-        <form onSubmit={login} className="space-y-4">
-          <div className="relative">
-            <Mail className="absolute top-3 left-3 text-gray-400" size={20} />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 via-blue-400 to-blue-300">
+      <div className="bg-white p-10 rounded-xl shadow-2xl w-[420px] transform transition-all hover:scale-[1.02]">
+        <div className="flex flex-col items-center mb-8">
+          <LoginIcon className="text-blue-600 mb-4" sx={{ fontSize: 40 }} />
+          <h1 className="text-3xl font-bold text-gray-800">Welcome Back</h1>
+          <p className="text-gray-500 mt-2">Please sign in to continue</p>
+        </div>
+
+        <form onSubmit={login} className="space-y-6">
+          <div className="relative group">
+            <EmailIcon className="absolute top-3 left-3 text-gray-400 group-focus-within:text-blue-600 transition-colors" />
             <input
               type="text"
-              className="w-full pl-10 pr-3 py-2 rounded-lg border-2 border-gray-200 outline-none focus:border-blue-500"
+              className="w-full pl-11 pr-4 py-3 rounded-lg border-2 border-gray-200 outline-none focus:border-blue-600 transition-colors"
               placeholder="Username or Email"
               value={username}
               onChange={(ev) => setUsername(ev.target.value)}
+              autoComplete="username"
             />
           </div>
-          <div className="relative">
-            <Lock className="absolute top-3 left-3 text-gray-400" size={20} />
+
+          <div className="relative group">
+            <LockIcon className="absolute top-3 left-3 text-gray-400 group-focus-within:text-blue-600 transition-colors" />
             <input
               type="password"
-              className="w-full pl-10 pr-3 py-2 rounded-lg border-2 border-gray-200 outline-none focus:border-blue-500"
+              className="w-full pl-11 pr-4 py-3 rounded-lg border-2 border-gray-200 outline-none focus:border-blue-600 transition-colors"
               placeholder="Password"
               value={password}
               onChange={(ev) => setPassword(ev.target.value)}
+              autoComplete="current-password"
             />
           </div>
+
           <button
-            className="w-full bg-blue-600 text-white rounded-lg py-3 font-semibold hover:bg-blue-700"
+            type="submit"
+            className="w-full bg-blue-600 text-white rounded-lg py-3.5 font-semibold hover:bg-blue-700 focus:ring-4 focus:ring-blue-200 transition-all flex items-center justify-center space-x-2 disabled:opacity-70 disabled:cursor-not-allowed"
             disabled={loading}
           >
-            {loading ? 'Logging in...' : 'Login'}
+            {loading ? (
+              <CircularProgress size={24} className="text-white" />
+            ) : (
+              <>
+                <span>Sign In</span>
+                <LoginIcon className="w-5 h-5" />
+              </>
+            )}
           </button>
+
           {loginError && (
-            <p className="text-red-500 text-sm mt-2 text-center">{loginError}</p>
+            <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center">
+              {loginError}
+            </div>
           )}
         </form>
+
+        <div className="mt-6 text-center">
+          <p className="text-gray-600">
+            Don't have an account?{' '}
+            <a href="/register" className="text-blue-600 hover:underline font-medium">
+              Sign up
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   );

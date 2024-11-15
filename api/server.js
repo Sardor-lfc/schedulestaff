@@ -1,7 +1,7 @@
 const express = require('express')
-const path=require("path")
+const path = require("path")
 const app = express()
-const port = 4000
+const port = process.env.PORT || 4000
 const bodyParser = require('body-parser')
 const EmployeeModel = require('./models/employee')
 const CompanyModel = require('./models/company')
@@ -19,8 +19,7 @@ const dotenv = require('dotenv')
 const multer = require('multer')
 const uploadMiddleware = multer({ dest: 'uploads/' })
 const fs = require('fs')
- const bcrypt = require('bcrypt')
- 
+const bcrypt = require('bcrypt')
 
 // Middlewares
 app.use((req, res, next) => {
@@ -29,31 +28,25 @@ app.use((req, res, next) => {
   next();
 });
 
-
 app.use(express.static('client'))
 app.set('view engine', 'ejs')
 app.use(bodyParser.urlencoded({ extended: true }))
 app.use(cookieParser())
 app.use(cors({
- 
-  origin: 'https://schedulestaff-t3bi.vercel.app',
+  origin: 'http://localhost:3000',
   methods: 'GET,POST,PUT,DELETE',
-   credentials: true,
+  credentials: true,
 }));
 
 app.use(express.json())
 app.use('/uploads', express.static(__dirname + '/uploads'));
 
-
 dotenv.config()
-// Database connection p: bMkRk4gv0GYNCN99
+
 mongoose
-  .connect(process.env.MONGODB_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  })
+  .connect("mongodb+srv://ScheduleShift:bMkRk4gv0GYNCN99@scheduleshift.ij1kb.mongodb.net/?retryWrites=true&w=majority&appName=ScheduleShift")
   .then(() => console.log('Database connected'))
-  .catch((err) => console.error('Database connection error:', err))
+  .catch((err) => console.error('Database connection error:', err));
 
 // Test route
 app.get('/test', function (req, res) {
@@ -83,7 +76,6 @@ app.post('/register', async (req, res) => {
   }
 });
 
-
 // Login
 app.post('/login', async (req, res) => {
   const { username, password } = req.body;
@@ -108,7 +100,6 @@ app.post('/login', async (req, res) => {
   }
 });
 
-
 // Profile route
 app.get('/profile', (req, res) => {
   const { token } = req.cookies;
@@ -125,20 +116,13 @@ app.get('/profile', (req, res) => {
   });
 });
 
-
-
-
-
 // Logout
 app.post('/logout', (req, res) => {
   res.clearCookie('token').json({ message: 'Logout successful' });
 });
 
-
-
 // Company routes
 app.post('/companyshow', uploadMiddleware.single('file'), async (req, res) => {
-
   const { originalname, path } = req.file;
   const parts = originalname.split('.');
   const ext = parts[parts.length - 1];
@@ -163,7 +147,7 @@ app.post('/companyshow', uploadMiddleware.single('file'), async (req, res) => {
   }
 });
 
-// Route to get companies (optional)
+// Route to get companies
 app.get('/companyshow', async (req, res) => {
   try {
     const companies = await CompanyModel.find();
@@ -174,7 +158,6 @@ app.get('/companyshow', async (req, res) => {
   }
 });
 
-
 app.delete('/companyshow/:id', async (req, res) => {
   const companyId = req.params.id;
 
@@ -184,9 +167,8 @@ app.delete('/companyshow/:id', async (req, res) => {
       return res.status(404).json({ message: 'Company not found' });
     }
 
-    // Delete the file if it exists
     if (company.companyPhoto && fs.existsSync(company.companyPhoto)) {
-      fs.unlinkSync(company.companyPhoto); // Delete the associated file
+      fs.unlinkSync(company.companyPhoto);
     }
 
     await CompanyModel.deleteOne({ _id: companyId });
@@ -197,7 +179,6 @@ app.delete('/companyshow/:id', async (req, res) => {
   }
 });
 
-//
 app.put('/companyshow/:id', uploadMiddleware.single('file'), async (req, res) => {
   const companyId = req.params.id;
   const { companyName, companyCity, companyCountry, companyDate, companyCategory } = req.body;
@@ -253,7 +234,7 @@ app.post('/employees', uploadMiddleware.single('file'), async (req, res) => {
       company,
       gender,
       email,
-      picture: newPath, // Save only the filename
+      picture: newPath,
     });
     res.json(EmployeeDoc);
   } catch (error) {
@@ -261,27 +242,24 @@ app.post('/employees', uploadMiddleware.single('file'), async (req, res) => {
   }
 });
 
-
-
 app.get('/employees', async (req, res) => {
   res.json(await EmployeeModel.find())
 })
 
 app.delete('/employees/:employeeId', async (req, res) => {
-  const { employeeId } = req.params // Use params to get the ID
+  const { employeeId } = req.params
 
   try {
-    await EmployeeModel.deleteOne({ _id: employeeId }) // Use _id for Mongoose
+    await EmployeeModel.deleteOne({ _id: employeeId })
     res.status(200).json({ message: 'Employee deleted successfully' })
   } catch (err) {
     console.log(err)
     res.status(500).json({ error: 'Internal Server Error' })
   }
 })
-app.put('/employees/:employeeId', async (req, res) => {
-  const { employeeId } = req.params // Make sure this line correctly extracts employeeId
 
-  // Log the employeeId to see what is being received
+app.put('/employees/:employeeId', async (req, res) => {
+  const { employeeId } = req.params
   console.log('Employee ID from request:', employeeId)
 
   const { name, position, company, gender, email } = req.body
@@ -350,26 +328,29 @@ const resolvers = {
     },
   },
 }
+
 const pubsub = new PubSub()
 
 async function startServer() {
-  server = new ApolloServer({ typeDefs, resolvers, context: { pubsub } })
+  const server = new ApolloServer({ typeDefs, resolvers, context: { pubsub } })
   await server.start()
   server.applyMiddleware({ app })
+  
   app.listen(port, () => {
     console.log(`Server is running on http://localhost:${port}`)
-    console.log(
-      `GraphQL server is running at http://localhost:${port}${server.graphqlPath}`,
-    )
+    console.log(`GraphQL server is running at http://localhost:${port}${server.graphqlPath}`)
   })
 }
 
-startServer()
+startServer().catch(err => {
+  console.error('Failed to start server:', err)
+})
 
 app.get('/rest', function (req, res) {
   res.json({ data: 'API working' })
 })
- 
-export default function handler(req, res) {
-    res.status(200).json({ message: "Hello from the users API!" });
-}
+
+// Remove this as it's not needed for an Express server
+// export default function handler(req, res) {
+//     res.status(200).json({ message: "Hello from the users API!" });
+// }
