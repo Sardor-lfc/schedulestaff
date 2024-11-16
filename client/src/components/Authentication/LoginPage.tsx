@@ -5,14 +5,19 @@ import EmailIcon from '@mui/icons-material/Email';
 import LockIcon from '@mui/icons-material/Lock';
 import LoginIcon from '@mui/icons-material/Login';
 import CircularProgress from '@mui/material/CircularProgress';
+import GoogleIcon from '@mui/icons-material/Google';
+import AppleIcon from '@mui/icons-material/Apple';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 
 export default function LoginPage() {
-  const { setUserInfo } = useUserContext();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [loginError, setLoginError] = useState('');
   const navigate = useNavigate();
+  const userContext = useUserContext();
+  if (!userContext) return null;
+  const { setUserInfo } = userContext;
 
   async function login(event: React.FormEvent) {
     event.preventDefault();
@@ -32,7 +37,7 @@ export default function LoginPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ username, password }),
-        credentials: 'include', // Add this to handle cookies properly
+        credentials: 'include',
       });
 
       const data = await response.json();
@@ -50,6 +55,34 @@ export default function LoginPage() {
       setLoading(false);
     }
   }
+
+  const handleGoogleLogin = () => {
+    window.location.href = 'http://localhost:4000/auth/google';
+  };
+
+  const handleAppleLogin = () => {
+    window.location.href = 'http://localhost:4000/auth/apple';
+  };
+
+  const handleGuestLogin = async () => {
+    try {
+      const response = await fetch('http://localhost:4000/auth/guest', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        // Handle successful guest login
+        window.location.href = '/dashboard';
+      }
+    } catch (error) {
+      console.error('Guest login failed:', error);
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 via-blue-400 to-blue-300">
@@ -99,6 +132,41 @@ export default function LoginPage() {
               </>
             )}
           </button>
+
+          <div className="relative flex items-center justify-center">
+            <div className="border-t w-full border-gray-300"></div>
+            <span className="bg-white px-4 text-sm text-gray-500">Or continue with</span>
+            <div className="border-t w-full border-gray-300"></div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4">
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              className="flex items-center justify-center space-x-2 bg-white border-2 border-gray-200 rounded-lg py-2.5 hover:bg-gray-50 transition-colors"
+              disabled={loading}
+            >
+              <GoogleIcon className="text-red-500" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleAppleLogin}
+              className="flex items-center justify-center space-x-2 bg-white border-2 border-gray-200 rounded-lg py-2.5 hover:bg-gray-50 transition-colors"
+              disabled={loading}
+            >
+              <AppleIcon className="text-gray-800" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGuestLogin}
+              className="flex items-center justify-center space-x-2 bg-white border-2 border-gray-200 rounded-lg py-2.5 hover:bg-gray-50 transition-colors"
+              disabled={loading}
+            >
+              <PersonOutlineIcon className="text-gray-600" />
+            </button>
+          </div>
 
           {loginError && (
             <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center">

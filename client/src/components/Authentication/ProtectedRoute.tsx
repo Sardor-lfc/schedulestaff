@@ -4,14 +4,14 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
 
 const ProtectedRoute = () => {
-  const { userInfo } = useUserContext();
-
-  // If userInfo is null, the user is not authenticated, so redirect to login
-  if (!userInfo) {
+  const context = useUserContext();
+  
+  // If no context or no userInfo, redirect to login
+  if (!context || !context.userInfo) {
     return <Navigate to="/login" replace />;
   }
 
-  // If user is authenticated, render the requested route
+  // If user is authenticated, render the child routes
   return <Outlet />;
 };
 

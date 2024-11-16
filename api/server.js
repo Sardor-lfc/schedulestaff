@@ -10,6 +10,10 @@ const mongoose = require('mongoose')
 const secret = 'dgdgdgrgdrgdrgddr'
 const { ApolloServer } = require('apollo-server-express')
 const { PubSub } = require('graphql-subscriptions');
+const passport = require('passport');
+const authRoutes = require('./routes/auth');
+const session = require('express-session');
+const MongoStore = require('connect-mongo');
 
 const messages = []
 const cookieParser = require('cookie-parser')
@@ -22,20 +26,15 @@ const fs = require('fs')
 const bcrypt = require('bcrypt')
 
 // Middlewares
-app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", "*");
-  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
-  next();
-});
-
 app.use(express.static('client'))
 app.set('view engine', 'ejs')
 app.use(bodyParser.urlencoded({ extended: true }))
 app.use(cookieParser())
 app.use(cors({
   origin: 'http://localhost:3000',
-  methods: 'GET,POST,PUT,DELETE',
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
 app.use(express.json())
@@ -69,7 +68,14 @@ app.post('/register', async (req, res) => {
     const userDoc = await User.create({ username, password: hashedPassword, fullName });
 
     const token = jwt.sign({ username, fullName: userDoc.fullName, id: userDoc._id }, secret);
-    res.cookie('token', token).json({ id: userDoc._id, username, fullName: userDoc.fullName });
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      domain: 'localhost',
+      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    }).json({ id: userDoc._id, username, fullName: userDoc.fullName });
   } catch (err) {
     console.error(err);
     res.status(400).json({ message: 'User registration failed', error: err.message });
@@ -90,7 +96,14 @@ app.post('/login', async (req, res) => {
 
     if (passOk) {
       const token = jwt.sign({ username, fullName: userDoc.fullName, id: userDoc._id }, secret);
-      res.cookie('token', token, { httpOnly: true, secure: false }).json({ id: userDoc._id, username, fullName: userDoc.fullName });
+      res.cookie('token', token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        domain: 'localhost',
+        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      }).json({ id: userDoc._id, username, fullName: userDoc.fullName });
     } else {
       res.status(401).json('User not found or Wrong password');
     }
@@ -103,17 +116,24 @@ app.post('/login', async (req, res) => {
 // Profile route
 app.get('/profile', (req, res) => {
   const { token } = req.cookies;
-
+  
   if (!token) {
-    return res.status(401).json({ error: 'Unauthorized, no token provided' });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  jwt.verify(token, secret, (err, decodedInfo) => {
-    if (err) {
-      return res.status(401).json({ error: 'Unauthorized, token invalid' });
-    }
-    res.json({ fullName: decodedInfo.fullName, username: decodedInfo.username });
-  });
+  try {
+    const decoded = jwt.verify(token, secret);
+    res.json({
+      id: decoded.id,
+      username: decoded.username,
+      fullName: decoded.fullName,
+      email: decoded.email,
+      profilePicture: decoded.profilePicture
+    });
+  } catch (err) {
+    res.clearCookie('token');
+    return res.status(401).json({ error: 'Invalid token' });
+  }
 });
 
 // Logout
@@ -371,3 +391,46 @@ app.get('/rest', function (req, res) {
 // export default function handler(req, res) {
 //     res.status(200).json({ message: "Hello from the users API!" });
 // }
+
+app.use(session({
+  secret: process.env.JWT_SECRET || 'your-secret-key',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: process.env.NODE_ENV === 'production',
+    httpOnly: true,
+    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+    sameSite: 'lax'
+  },
+  store: MongoStore.create({
+    mongoUrl: "mongodb+srv://ScheduleShift:bMkRk4gv0GYNCN99@scheduleshift.ij1kb.mongodb.net/?retryWrites=true&w=majority&appName=ScheduleShift",
+    ttl: 30 * 24 * 60 * 60 // 30 days
+  })
+}));
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+passport.serializeUser((user, done) => {
+  done(null, user.id);
+});
+
+passport.deserializeUser(async (id, done) => {
+  try {
+    const user = await User.findById(id);
+    done(null, user);
+  } catch (err) {
+    done(err, null);
+  }
+});
+
+app.use(passport.initialize());
+app.use('/auth', authRoutes);
+
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({
+    message: 'Something broke!',
+    error: process.env.NODE_ENV === 'development' ? err.message : undefined
+  });
+});

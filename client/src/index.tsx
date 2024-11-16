@@ -5,21 +5,22 @@ import App from './App';
 import { BrowserRouter } from 'react-router-dom';
 import ContextWrapper from './components/Shifts/context/ContextWrapper';
 import 'semantic-ui-css/semantic.min.css';
-import { UserProvider } from './UserContext'; // Correct import name
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 
-const Loading = () => <div>Loading...</div>; // Fallback loading component
+const Loading = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>
+  </div>
+);
 
 root.render(
   <BrowserRouter>
     <React.StrictMode>
       <ContextWrapper>
-        <UserProvider> {/* Corrected to UserProvider */}
-          <Suspense fallback={<Loading />}>
-            <App />
-          </Suspense>
-        </UserProvider>
+        <Suspense fallback={<Loading />}>
+          <App />
+        </Suspense>
       </ContextWrapper>
     </React.StrictMode>
   </BrowserRouter>

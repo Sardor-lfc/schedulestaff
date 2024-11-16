@@ -12,38 +12,54 @@ import EditCompany from './components/Company/EditCompany';
 import CompanyShow from './components/Company/CompanyShow';
 import CompanyForm from './components/Company/CompanyForm';
 import NotFound from './components/NotFound';
-import ProtectedRoute from './components/Authentication/ProtectedRoute'; // Import ProtectedRoute
-import { UserProvider } from './UserContext'; // Import UserProvider
-
+import ProtectedRoute from './components/Authentication/ProtectedRoute';
+import { UserContextProvider, useUserContext } from './UserContext';
+import AuthCallback from './components/Authentication/AuthCallback';
 function App() {
   return (
     <div className="dark:bg-gray-800">
-      <UserProvider>
-        <Navbar />
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-
-          {/* Protected Routes */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/shifts" element={<Shifts />} />
-            <Route path="/companyshow" element={<CompanyShow theme={''} />} />
-            <Route path="/form" element={<CompanyForm />} />
-            <Route path="/employee" element={<Employees />} />
-            <Route path="/edit/:id" element={<EditCompany />} />
-            <Route path="/chat" element={<Chat />} />
-            <Route path="/setting" element={<Setting />} />
-          </Route>
-
-          {/* Catch-all route for undefined paths */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </UserProvider>
+      <UserContextProvider>
+        <AppContent />
+      </UserContextProvider>
     </div>
   );
 }
+function AppContent() {
+  const context = useUserContext();
+  if (!context) return null;
+
+ 
+
+   
+
+  return (
+    <>
+      <Navbar />
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/auth/success" element={<AuthCallback />} />
+
+        {/* Protected Routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/shifts" element={<Shifts />} />
+          <Route path="/companyshow" element={<CompanyShow theme={''} />} />
+          <Route path="/form" element={<CompanyForm />} />
+          <Route path="/employee" element={<Employees />} />
+          <Route path="/edit/:id" element={<EditCompany />} />
+          <Route path="/chat" element={<Chat />} />
+          <Route path="/setting" element={<Setting />} />
+        </Route>
+
+        {/* Catch-all route for undefined paths */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
+  );
+}
+
 
 export default App;

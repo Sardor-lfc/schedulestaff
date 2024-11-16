@@ -1,10 +1,21 @@
 const mongoose = require('mongoose')
-const { Schema, model } = mongoose
-const UserSchema = new Schema({
+const UserSchema = new mongoose.Schema({
+  username: { type: String, required: true, unique: true },
+  password: { type: String },
   fullName: { type: String, required: true },
-  username: { type: String, required: true },
-  password: { type: String, required: true },
+  googleId: { type: String },
+  appleId: { type: String },
+  authProvider: { type: String, enum: ['local', 'google', 'apple', 'guest'] },
+  isGuest: { type: Boolean, default: false },
+  email: { type: String },
+  profilePicture: { type: String },
+  createdAt: { type: Date, default: Date.now }
 })
 
-const UserModel = model('User', UserSchema)
-module.exports = UserModel
+UserSchema.methods.toJSON = function() {
+  const obj = this.toObject();
+  delete obj.password;
+  return obj;
+};
+
+module.exports = mongoose.model('User', UserSchema)
