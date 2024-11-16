@@ -5,7 +5,6 @@ import EmployeesPage from './EmployeesPage';
 import ShiftsPage from './ShiftsPage';
 import CompaniesPage from './CompaniesPage';
 import AnalyticsPage from './AnalyticsPage';
-import SettingsPage from './SettingsPage';
 
 export default function Dashboard() {
   const [activePage, setActivePage] = useState<string>('Dashboard');
@@ -22,20 +21,18 @@ export default function Dashboard() {
         return <ShiftsPage />;
       case 'analytics':
         return <AnalyticsPage />;
-      case 'settings':
-        return <SettingsPage />;
       default:
         return <DashboardPage />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="">
       <DashboardLayout 
         setActivePage={setActivePage} 
         activePage={activePage}
       >
-        <div className="p-6">
+        <div className="">
           {renderPage()}
         </div>
       </DashboardLayout>

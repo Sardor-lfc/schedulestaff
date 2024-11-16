@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
 import { 
@@ -9,16 +9,28 @@ import {
   ChatBubbleOutline,
   Settings,
   AccountCircle,
-  Menu as MenuIcon
+  Menu as MenuIcon,
+  Close as CloseIcon
 } from '@mui/icons-material';
-import { Button, IconButton, Menu, MenuItem, Drawer, List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
+import { Button, IconButton, Menu, MenuItem, Drawer, List, ListItem, ListItemIcon, ListItemText, Avatar } from '@mui/material';
 
 function Navbar() {
   const { setUserInfo, userInfo } = useUserContext();
   const location = useLocation();
   const { pathname } = location;
-  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const isScrolled = window.scrollY > 20;
+      setScrolled(isScrolled);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     fetch('http://localhost:4000/profile', {
@@ -60,10 +72,12 @@ function Navbar() {
   };
 
   const navLinks = [
-    { path: '/dashboard', icon: <Dashboard className="text-white" />, text: 'Dashboard' },
-    { path: '/shifts', icon: <Schedule className="text-white" />, text: 'Shifts' },
-    { path: '/companyshow', icon: <Business className="text-white" />, text: 'Company' },
-    { path: '/employee', icon: <People className="text-white" />, text: 'Employees' },
+    { path: '/dashboard', icon: <Dashboard />, text: 'Dashboard' },
+    { path: '/shifts', icon: <Schedule />, text: 'Shifts' },
+    { path: '/companyshow', icon: <Business />, text: 'Company' },
+    { path: '/employee', icon: <People />, text: 'Employees' },
+    { path: '/chat', icon: <ChatBubbleOutline />, text: 'Chat' },
+    { path: '/setting', icon: <Settings />, text: 'Settings' },
   ];
 
   const isActiveLink = (path: string) => pathname.includes(path);
@@ -74,14 +88,16 @@ function Navbar() {
         <Link
           key={link.path}
           to={link.path}
-          className={`hidden md:flex items-center px-4 py-2 rounded-lg transition duration-200 text-white ${
+          className={`flex items-center px-4 py-2 rounded-lg transition-all duration-300 ${
             isActiveLink(link.path)
-              ? 'bg-indigo-600'
-              : 'hover:bg-gray-700'
+              ? 'bg-indigo-600 text-white'
+              : 'text-gray-300 hover:bg-gray-700 hover:text-white'
           }`}
         >
-          {link.icon}
-          <span className="ml-2">{link.text}</span>
+          <span className={`${isActiveLink(link.path) ? 'text-white' : 'text-gray-300'}`}>
+            {link.icon}
+          </span>
+          <span className="ml-2 font-medium">{link.text}</span>
         </Link>
       ))}
     </>
@@ -89,39 +105,48 @@ function Navbar() {
 
   return (
     <div className="font-sans">
-      <nav className="bg-gray-800 shadow-lg">
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${
+        scrolled ? 'bg-gray-900/95 backdrop-blur-sm' : 'bg-gray-900'
+      }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center">
-              <Link to="/" className="text-2xl font-bold text-white hover:text-indigo-400">
-                Shiftify
-              </Link>
-              <IconButton
-                color="inherit"
-                className="md:hidden text-white ml-2"
-                onClick={() => setMobileMenuOpen(true)}
+              <Link 
+                to="/" 
+                className="flex items-center space-x-3"
               >
-                <MenuIcon className="text-white" />
-              </IconButton>
+                <img 
+                  src="/logo.png" 
+                  alt="Shiftify" 
+                  className="h-8 w-auto"
+                  onError={(e) => {
+                    e.currentTarget.src = 'https://via.placeholder.com/32';
+                  }}
+                />
+                <span className="text-2xl font-bold bg-gradient-to-r from-indigo-500 to-purple-500 text-transparent bg-clip-text hover:from-indigo-400 hover:to-purple-400 transition-all duration-300">
+                  Shiftify
+                </span>
+              </Link>
             </div>
 
             {userInfo ? (
               <>
                 <div className="hidden md:flex items-center space-x-4">
                   {renderNavLinks()}
-                  <IconButton color="inherit" className="text-white hover:text-gray-200">
-                    <ChatBubbleOutline className="text-white" />
-                  </IconButton>
-                  <IconButton color="inherit" className="text-white hover:text-gray-200">
-                    <Settings className="text-white" />
-                  </IconButton>
-                  <IconButton
-                    onClick={handleProfileMenuOpen}
-                    color="inherit"
-                    className="text-white hover:text-gray-200"
-                  >
-                    <AccountCircle className="text-white" />
-                  </IconButton>
+                  <div className="relative ml-3">
+                    <IconButton
+                      onClick={handleProfileMenuOpen}
+                      className="flex text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-white"
+                    >
+                      <Avatar 
+                        className="h-8 w-8"
+                        src={userInfo.avatar || undefined}
+                        alt={userInfo.fullName}
+                      >
+                        {userInfo.fullName?.charAt(0)}
+                      </Avatar>
+                    </IconButton>
+                  </div>
                 </div>
 
                 <Menu
@@ -129,43 +154,109 @@ function Navbar() {
                   open={Boolean(anchorEl)}
                   onClose={handleProfileMenuClose}
                   className="mt-2"
+                  transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+                  anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
                 >
-                  <MenuItem className="text-gray-800" disabled>{userInfo.fullName}</MenuItem>
-                  <MenuItem className="text-gray-800" onClick={logout}>Logout</MenuItem>
+                  <div className="px-4 py-2">
+                    <p className="text-sm font-medium text-gray-900">{userInfo.fullName}</p>
+                    <p className="text-sm font-medium text-gray-500">{userInfo.email}</p>
+                  </div>
+                  <MenuItem onClick={handleProfileMenuClose}>Profile</MenuItem>
+                  <MenuItem onClick={handleProfileMenuClose}>Settings</MenuItem>
+                  <div className="border-t border-gray-200">
+                    <MenuItem onClick={logout} className="text-red-500 hover:bg-red-50">
+                      Sign out
+                    </MenuItem>
+                  </div>
                 </Menu>
 
+                {/* Mobile menu button */}
+                <div className="md:hidden flex items-center">
+                  <IconButton
+                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                    className="text-gray-300 hover:text-white"
+                  >
+                    {mobileMenuOpen ? (
+                      <CloseIcon className="h-6 w-6" />
+                    ) : (
+                      <MenuIcon className="h-6 w-6" />
+                    )}
+                  </IconButton>
+                </div>
+
+                {/* Mobile menu */}
                 <Drawer
-                  anchor="left"
+                  anchor="right"
                   open={mobileMenuOpen}
                   onClose={() => setMobileMenuOpen(false)}
+                  className="md:hidden"
                 >
-                  <List className="w-64 bg-gray-800 h-full">
-                    {navLinks.map((link) => (
-                      <ListItem
-                        key={link.path}
-                        component={Link}
-                        to={link.path}
+                  <div className="w-72 bg-gray-900 h-full">
+                    <div className="flex items-center justify-between p-4 border-b border-gray-700">
+                      <div className="flex items-center space-x-3">
+                        <Avatar 
+                          className="h-8 w-8"
+                          src={userInfo.avatar || undefined}
+                          alt={userInfo.fullName}
+                        >
+                          {userInfo.fullName?.charAt(0)}
+                        </Avatar>
+                        <div>
+                          <p className="text-sm font-medium text-white">{userInfo.fullName}</p>
+                          <p className="text-xs text-gray-400">{userInfo.email}</p>
+                        </div>
+                      </div>
+                      <IconButton
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`text-white ${isActiveLink(link.path) ? 'bg-indigo-600' : 'hover:bg-gray-700'}`}
+                        className="text-gray-400 hover:text-white"
                       >
-                        <ListItemIcon>{link.icon}</ListItemIcon>
-                        <ListItemText primary={link.text} className="text-white" />
+                        <CloseIcon />
+                      </IconButton>
+                    </div>
+                    <List className="p-2">
+                      {navLinks.map((link) => (
+                        <ListItem
+                          key={link.path}
+                          component={Link}
+                          to={link.path}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className={`rounded-lg my-1 ${
+                            isActiveLink(link.path)
+                              ? 'bg-indigo-600 text-white'
+                              : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                          }`}
+                        >
+                          <ListItemIcon className={isActiveLink(link.path) ? 'text-white' : 'text-gray-400'}>
+                            {link.icon}
+                          </ListItemIcon>
+                          <ListItemText primary={link.text} />
+                        </ListItem>
+                      ))}
+                      <ListItem
+                        button
+                        onClick={logout}
+                        className="text-red-500 hover:bg-red-500/10 rounded-lg mt-2"
+                      >
+                        <ListItemIcon className="text-red-500">
+                          <Settings />
+                        </ListItemIcon>
+                        <ListItemText primary="Sign out" />
                       </ListItem>
-                    ))}
-                  </List>
+                    </List>
+                  </div>
                 </Drawer>
               </>
             ) : (
               <div className="flex items-center space-x-4">
                 <Link
                   to="/login"
-                  className="text-white hover:text-gray-200 px-3 py-2 rounded-md text-sm font-medium"
+                  className="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200"
                 >
                   Login
                 </Link>
                 <Link
                   to="/register"
-                  className="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700"
+                  className="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Register
                 </Link>
@@ -174,6 +265,8 @@ function Navbar() {
           </div>
         </div>
       </nav>
+      {/* Add padding to prevent content from hiding under fixed navbar */}
+      <div className="h-16"></div>
     </div>
   );
 }

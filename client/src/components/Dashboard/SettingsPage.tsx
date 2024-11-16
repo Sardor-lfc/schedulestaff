@@ -3,9 +3,12 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import SecurityIcon from '@mui/icons-material/Security';
 import LanguageIcon from '@mui/icons-material/Language';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
+import EmailIcon from '@mui/icons-material/Email';
+import SaveIcon from '@mui/icons-material/Save';
+import { Button, Tooltip } from '@mui/material';
 
 const SettingsPage = () => {
-  // Load settings from localStorage on component mount
   const [notifications, setNotifications] = useState(() => {
     return localStorage.getItem('notifications') === 'true';
   });
@@ -22,115 +25,158 @@ const SettingsPage = () => {
     return localStorage.getItem('theme') || 'light';
   });
 
-  // Save settings to localStorage whenever they change
   useEffect(() => {
     localStorage.setItem('notifications', notifications.toString());
     localStorage.setItem('emailAlerts', emailAlerts.toString());
     localStorage.setItem('language', language);
     localStorage.setItem('theme', theme);
 
-    // Apply theme to document
     document.documentElement.classList.remove('light', 'dark');
     document.documentElement.classList.add(theme);
   }, [notifications, emailAlerts, language, theme]);
 
   const handleSave = () => {
-    // You can add API calls here to save settings to backend
     alert('Settings saved successfully!');
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-lg">
-      <div className="p-6">
-        <div className="flex items-center mb-6">
-          <SettingsIcon className="text-blue-500 mr-2" />
-          <h2 className="text-2xl font-bold text-gray-800">Settings</h2>
-        </div>
-
-        {/* Notifications Section */}
-        <div className="mb-8">
-          <div className="flex items-center mb-4">
-            <NotificationsIcon className="text-gray-500 mr-2" />
-            <h3 className="text-lg font-semibold text-gray-700">Notifications</h3>
-          </div>
-          <div className="space-y-4 ml-8">
-            <div className="flex items-center justify-between">
-              <span className="text-gray-600">Push Notifications</span>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={notifications}
-                  onChange={() => setNotifications(!notifications)}
-                  className="sr-only peer"
-                />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-              </label>
+    <div className="w-full h-screen bg-[#000000] bg-opacity-95 text-white">
+      <div className="w-full h-full p-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8 bg-[#1C1C1E] p-6 rounded-xl shadow-lg w-full">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-[#147CE5] rounded-lg">
+              <SettingsIcon className="text-white text-2xl" />
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-gray-600">Email Alerts</span>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={emailAlerts}
-                  onChange={() => setEmailAlerts(!emailAlerts)}
-                  className="sr-only peer"
-                />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-              </label>
+            <div>
+              <h1 className="text-2xl font-bold">Settings</h1>
+              <p className="text-gray-400 text-sm">Manage your preferences</p>
             </div>
           </div>
         </div>
 
-        {/* Language Section */}
-        <div className="mb-8">
-          <div className="flex items-center mb-4">
-            <LanguageIcon className="text-gray-500 mr-2" />
-            <h3 className="text-lg font-semibold text-gray-700">Language & Region</h3>
+        {/* Settings Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+          {/* Notifications Section */}
+          <div className="bg-[#1C1C1E] rounded-xl p-6 shadow-lg h-full">
+            <div className="flex items-center gap-3 mb-6">
+              <NotificationsIcon className="text-[#147CE5]" />
+              <h2 className="text-xl font-semibold">Notifications</h2>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="flex items-center justify-between p-4 bg-[#2C2C2E] rounded-lg">
+                <div className="flex items-center gap-3">
+                  <NotificationsIcon className="text-[#147CE5]" />
+                  <div>
+                    <p className="font-medium">Push Notifications</p>
+                    <p className="text-sm text-gray-400">Get notified about important updates</p>
+                  </div>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={notifications}
+                    onChange={() => setNotifications(!notifications)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-14 h-7 bg-[#3A3A3C] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-[#147CE5]"></div>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-between p-4 bg-[#2C2C2E] rounded-lg">
+                <div className="flex items-center gap-3">
+                  <EmailIcon className="text-[#147CE5]" />
+                  <div>
+                    <p className="font-medium">Email Alerts</p>
+                    <p className="text-sm text-gray-400">Receive email notifications</p>
+                  </div>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={emailAlerts}
+                    onChange={() => setEmailAlerts(!emailAlerts)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-14 h-7 bg-[#3A3A3C] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-[#147CE5]"></div>
+                </label>
+              </div>
+            </div>
           </div>
-          <div className="ml-8">
+
+          {/* Language Section */}
+          <div className="bg-[#1C1C1E] rounded-xl p-6 shadow-lg h-full">
+            <div className="flex items-center gap-3 mb-6">
+              <LanguageIcon className="text-[#147CE5]" />
+              <h2 className="text-xl font-semibold">Language & Region</h2>
+            </div>
+            
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+              className="w-full bg-[#2C2C2E] text-white rounded-lg px-4 py-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] outline-none"
             >
-              <option value="english">English</option>
-              <option value="spanish">Spanish</option>
-              <option value="french">French</option>
+              <option value="english">English (US)</option>
+              <option value="spanish">Español</option>
+              <option value="french">Français</option>
             </select>
           </div>
-        </div>
 
-        {/* Theme Section */}
-        <div className="mb-8">
-          <div className="flex items-center mb-4">
-            <SecurityIcon className="text-gray-500 mr-2" />
-            <h3 className="text-lg font-semibold text-gray-700">Appearance</h3>
-          </div>
-          <div className="ml-8">
+          {/* Theme Section */}
+          <div className="bg-[#1C1C1E] rounded-xl p-6 shadow-lg h-full">
+            <div className="flex items-center gap-3 mb-6">
+              <DarkModeIcon className="text-[#147CE5]" />
+              <h2 className="text-xl font-semibold">Appearance</h2>
+            </div>
+            
             <select
               value={theme}
               onChange={(e) => setTheme(e.target.value)}
-              className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+              className="w-full bg-[#2C2C2E] text-white rounded-lg px-4 py-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] outline-none"
             >
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-              <option value="system">System</option>
+              <option value="light">Light Mode</option>
+              <option value="dark">Dark Mode</option>
+              <option value="system">System Default</option>
             </select>
+          </div>
+
+          {/* Security Section */}
+          <div className="bg-[#1C1C1E] rounded-xl p-6 shadow-lg h-full">
+            <div className="flex items-center gap-3 mb-6">
+              <SecurityIcon className="text-[#147CE5]" />
+              <h2 className="text-xl font-semibold">Security</h2>
+            </div>
+            
+            <div className="space-y-4">
+              <button className="w-full bg-[#2C2C2E] text-white rounded-lg px-4 py-3 text-left hover:bg-[#3A3A3C] transition-colors">
+                Change Password
+              </button>
+              <button className="w-full bg-[#2C2C2E] text-white rounded-lg px-4 py-3 text-left hover:bg-[#3A3A3C] transition-colors">
+                Two-Factor Authentication
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Save Button */}
-        <div className="mt-6">
-          <button 
-            onClick={handleSave}
-            className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors"
-          >
-            Save Changes
-          </button>
+        {/* Save Button - Fixed at bottom */}
+        <div className="fixed bottom-0 left-0 right-0 bg-[#1C1C1E] p-4 border-t border-[#3A3A3C]">
+          <div className="max-w-7xl mx-auto flex justify-end">
+            <Tooltip title="Save Changes">
+              <Button
+                variant="contained"
+                onClick={handleSave}
+                className="bg-[#147CE5] hover:bg-[#0B69D2] transform hover:scale-105 transition-all text-white px-8 py-3"
+                startIcon={<SaveIcon />}
+              >
+                Save Changes
+              </Button>
+            </Tooltip>
+          </div>
         </div>
       </div>
     </div>
   );
 };
 
-export default SettingsPage; 
+export default SettingsPage;

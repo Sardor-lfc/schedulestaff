@@ -1,16 +1,12 @@
-import Sheet from '@mui/joy/Sheet'
-import DeleteAccount from './DeleteAccount'
-import Appearance from './Appearance'
+import React from 'react';
+import SettingsPage from '../Dashboard/SettingsPage';
 
-function Setting() {
+const Setting = () => {
   return (
-    <div className="dark:bg-gray-800  h-screen w-screen  ">
-      <Sheet color="neutral" sx={{ p: 4 }} className="dark:bg-gray-800">
-        <DeleteAccount />
-        <Appearance />
-      </Sheet>
+    <div className="min-h-screen bg-gray-100 p-6">
+      <SettingsPage />
     </div>
-  )
-}
+  );
+};
 
-export default Setting
+export default Setting;
