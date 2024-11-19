@@ -38,14 +38,21 @@ function Navbar() {
 
     const fetchProfile = async () => {
       try {
-        const response = await fetch('http://localhost:4000/profile', {
+        const response = await fetch('http://localhost:4000/auth/check', {
           credentials: 'include',
+          headers: {
+            'Accept': 'application/json',
+          }
         });
         
         if (response.ok) {
           const data = await response.json();
-          context.setUserInfo(data);
-        } else if (response.status === 401) {
+          if (data.isAuthenticated) {
+            context.setUserInfo(data.user);
+          } else {
+            context.setUserInfo(null);
+          }
+        } else {
           context.setUserInfo(null);
         }
       } catch (error) {
@@ -70,11 +77,18 @@ function Navbar() {
 
   const logout = async () => {
     try {
-      await fetch('http://localhost:4000/logout', {
+      const response = await fetch('http://localhost:4000/auth/logout', {
         method: 'POST',
         credentials: 'include',
+        headers: {
+          'Accept': 'application/json',
+        }
       });
-      setUserInfo(null);
+
+      if (response.ok) {
+        setUserInfo(null);
+        window.location.href = '/login';
+      }
       handleProfileMenuClose();
     } catch (error) {
       console.error('Error logging out:', error);

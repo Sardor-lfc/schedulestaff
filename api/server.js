@@ -98,7 +98,7 @@ app.post('/login', async (req, res) => {
       const token = jwt.sign({ username, fullName: userDoc.fullName, id: userDoc._id }, secret);
       res.cookie('token', token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: false,
         sameSite: 'lax',
         path: '/',
         domain: 'localhost',
@@ -393,18 +393,18 @@ app.get('/rest', function (req, res) {
 // }
 
 app.use(session({
-  secret: process.env.JWT_SECRET || 'your-secret-key',
+  secret: process.env.SESSION_SECRET || 'your-secret-key',
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: process.env.NODE_ENV === 'production',
+    secure: false,
     httpOnly: true,
-    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+    maxAge: 30 * 24 * 60 * 60 * 1000,
     sameSite: 'lax'
   },
   store: MongoStore.create({
-    mongoUrl: "mongodb+srv://ScheduleShift:bMkRk4gv0GYNCN99@scheduleshift.ij1kb.mongodb.net/?retryWrites=true&w=majority&appName=ScheduleShift",
-    ttl: 30 * 24 * 60 * 60 // 30 days
+    mongoUrl: process.env.MONGODB_URI,
+    ttl: 30 * 24 * 60 * 60
   })
 }));
 

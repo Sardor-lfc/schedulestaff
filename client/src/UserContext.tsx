@@ -19,9 +19,8 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
   const [lastCheck, setLastCheck] = useState(0);
 
   const checkAuth = useCallback(async () => {
-    // Prevent checking more often than every 5 seconds
     const now = Date.now();
-    if (now - lastCheck < 5000) {
+    if (now - lastCheck < 500000) {
       return;
     }
     setLastCheck(now);
@@ -30,27 +29,28 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-      const response = await fetch('http://localhost:4000/profile', {
+      const response = await fetch('http://localhost:4000/auth/check', {
         credentials: 'include',
-        signal: controller.signal
+        signal: controller.signal,
+        headers: {
+          'Accept': 'application/json',
+        }
       });
       
       clearTimeout(timeoutId);
       
       if (response.ok) {
         const data = await response.json();
-        setUserInfo(data);
+        if (data.isAuthenticated) {
+          setUserInfo(data.user);
+        } else {
+          setUserInfo(null);
+        }
       } else {
         setUserInfo(null);
       }
     } catch (error: unknown) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        console.log('Request timed out');
-      } else {
-        console.error('Error checking auth:', error);
-      }
-      // Don't clear userInfo on network errors
-      // Only clear on actual auth failures
+      console.error('Error checking auth:', error);
     } finally {
       setIsLoading(false);
     }

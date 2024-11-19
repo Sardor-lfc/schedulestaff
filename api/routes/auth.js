@@ -198,4 +198,38 @@ router.get('/protected', isAuthenticated, (req, res) => {
   res.json({ user: req.user });
 });
 
+// Add auth check endpoint
+router.get('/check', (req, res) => {
+  if (req.user) {
+    res.json({
+      isAuthenticated: true,
+      user: {
+        id: req.user._id,
+        username: req.user.username,
+        fullName: req.user.fullName,
+        email: req.user.email,
+        profilePicture: req.user.profilePicture
+      }
+    });
+  } else {
+    res.json({ isAuthenticated: false });
+  }
+});
+
+// Add logout endpoint
+router.post('/logout', (req, res) => {
+  req.logout((err) => {
+    if (err) {
+      return res.status(500).json({ error: 'Error logging out' });
+    }
+    res.clearCookie('token');
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ error: 'Error destroying session' });
+      }
+      res.json({ success: true });
+    });
+  });
+});
+
 module.exports = router; 
