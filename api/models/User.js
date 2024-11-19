@@ -2,14 +2,17 @@ const mongoose = require('mongoose')
 const UserSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String },
-  fullName: { type: String, required: true },
-  googleId: { type: String },
-  appleId: { type: String },
-  authProvider: { type: String, enum: ['local', 'google', 'apple', 'guest'] },
-  isGuest: { type: Boolean, default: false },
+  fullName: { type: String },
   email: { type: String },
+  googleId: { type: String },
+  githubId: { type: String },
   profilePicture: { type: String },
-  createdAt: { type: Date, default: Date.now }
+  authProvider: { type: String, enum: ['local', 'google', 'github'] },
+  githubUsername: String,
+  githubProfile: String,
+  githubAccessToken: String
+}, {
+  timestamps: true
 })
 
 UserSchema.methods.toJSON = function() {

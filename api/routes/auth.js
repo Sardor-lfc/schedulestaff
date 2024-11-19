@@ -2,14 +2,14 @@ const express = require('express');
 const router = express.Router();
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
-const AppleStrategy = require('passport-apple');
+const GitHubStrategy = require('passport-github2').Strategy;
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const { 
   GOOGLE_CLIENT_ID, 
   GOOGLE_CLIENT_SECRET,
-  APPLE_CLIENT_ID,
-  APPLE_CLIENT_SECRET 
+  GITHUB_CLIENT_ID,
+  GITHUB_CLIENT_SECRET 
 } = require('../config/oauth');
 
 const CLIENT_URL = 'http://localhost:3000';
@@ -44,29 +44,46 @@ passport.use(new GoogleStrategy({
   }
 ));
 
-// Apple Strategy
-passport.use(new AppleStrategy({
-    clientID: APPLE_CLIENT_ID,
-    teamID: 'YOUR_TEAM_ID',
-    callbackURL: "http://localhost:4000/auth/apple/callback",
-    keyID: 'YOUR_KEY_ID',
-    privateKeyLocation: 'path/to/AuthKey.p8'
+// GitHub Strategy
+passport.use(new GitHubStrategy({
+    clientID: GITHUB_CLIENT_ID,
+    clientSecret: GITHUB_CLIENT_SECRET,
+    callbackURL: "http://localhost:4000/auth/github/callback",
+    scope: ['user:email']
   },
-  async (accessToken, refreshToken, profile, done) => {
+  async function(accessToken, refreshToken, profile, done) {
     try {
-      let user = await User.findOne({ appleId: profile.id });
+      // First try to find existing user
+      let user = await User.findOne({ githubId: profile.id });
       
       if (!user) {
+        // Create new user if doesn't exist
+        const email = profile.emails?.[0]?.value;
+        const username = email || profile.username; // Use email as username if available
+
         user = await User.create({
-          username: profile.email,
-          appleId: profile.id,
-          fullName: profile.name.firstName + ' ' + profile.name.lastName,
-          authProvider: 'apple'
+          username: username,
+          githubId: profile.id,
+          fullName: profile.displayName || profile.username,
+          email: email,
+          profilePicture: profile.photos?.[0]?.value,
+          authProvider: 'github',
+          githubUsername: profile.username,
+          githubProfile: profile.profileUrl,
+          githubAccessToken: accessToken
         });
+      } else {
+        // Update existing user's information
+        user.fullName = profile.displayName || profile.username;
+        user.email = profile.emails?.[0]?.value || user.email;
+        user.profilePicture = profile.photos?.[0]?.value || user.profilePicture;
+        user.githubAccessToken = accessToken;
+        await user.save();
       }
       
       return done(null, user);
     } catch (error) {
+      console.error('GitHub Strategy Error:', error);
       return done(error, null);
     }
   }
@@ -154,19 +171,60 @@ router.get('/google/callback',
   }
 );
 
-// Apple Auth Routes
-router.get('/apple',
-  passport.authenticate('apple', { scope: ['email', 'name'] })
+// GitHub Auth Routes
+router.get('/github',
+  passport.authenticate('github', { scope: ['user:email'] })
 );
 
-router.get('/apple/callback',
-  passport.authenticate('apple', { failureRedirect: '/login' }),
-  (req, res) => {
-    const token = jwt.sign(
-      { id: req.user._id, username: req.user.username, fullName: req.user.fullName },
-      process.env.JWT_SECRET
-    );
-    res.cookie('token', token, { httpOnly: true }).redirect('/dashboard');
+router.get('/github/callback',
+  passport.authenticate('github', { 
+    failureRedirect: 'http://localhost:3000/login',
+    failureMessage: true
+  }),
+  async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.redirect('http://localhost:3000/login');
+      }
+
+      // Create JWT token
+      const token = jwt.sign(
+        { 
+          id: req.user._id,
+          username: req.user.username,
+          fullName: req.user.fullName,
+          email: req.user.email,
+          profilePicture: req.user.profilePicture,
+          provider: 'github'
+        }, 
+        process.env.JWT_SECRET || 'your-secret-key',
+        { expiresIn: '30d' }
+      );
+
+      // Set session
+      req.session.user = req.user;
+      
+      // Set cookie
+      res.cookie('token', token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
+      });
+
+      // Log the successful authentication
+      console.log('GitHub authentication successful:', {
+        userId: req.user._id,
+        username: req.user.username,
+        provider: 'github'
+      });
+
+      // Redirect to dashboard
+      res.redirect('http://localhost:3000/dashboard');
+    } catch (error) {
+      console.error('GitHub Callback Error:', error);
+      res.redirect('http://localhost:3000/login');
+    }
   }
 );
 
@@ -208,7 +266,8 @@ router.get('/check', (req, res) => {
         username: req.user.username,
         fullName: req.user.fullName,
         email: req.user.email,
-        profilePicture: req.user.profilePicture
+        profilePicture: req.user.profilePicture,
+        provider: req.user.authProvider
       }
     });
   } else {

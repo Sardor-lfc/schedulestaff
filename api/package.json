@@ -31,6 +31,7 @@
     "nodemon": "^2.0.22",
     "passport": "^0.7.0",
     "passport-apple": "^2.0.2",
+    "passport-github2": "^0.1.12",
     "passport-google-oauth20": "^2.0.0",
     "PubSub": "^4.0.0"
   }

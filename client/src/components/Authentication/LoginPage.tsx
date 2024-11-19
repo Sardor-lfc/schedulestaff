@@ -8,6 +8,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import GoogleIcon from '@mui/icons-material/Google';
 import AppleIcon from '@mui/icons-material/Apple';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import GitHubIcon from '@mui/icons-material/GitHub';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -84,6 +85,10 @@ export default function LoginPage() {
     }
   };
 
+  const handleGithubLogin = () => {
+    window.location.href = 'http://localhost:4000/auth/github';
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 via-blue-400 to-blue-300">
       <div className="bg-white p-10 rounded-xl shadow-2xl w-[420px] transform transition-all hover:scale-[1.02]">
@@ -151,7 +156,7 @@ export default function LoginPage() {
 
             <button
               type="button"
-              onClick={handleAppleLogin}
+              onClick={handleGithubLogin}
               className="flex items-center justify-center space-x-2 bg-white border-2 border-gray-200 rounded-lg py-2.5 hover:bg-gray-50 transition-colors"
               disabled={loading}
             >
@@ -166,6 +171,7 @@ export default function LoginPage() {
             >
               <PersonOutlineIcon className="text-gray-600" />
             </button>
+ 
           </div>
 
           {loginError && (
