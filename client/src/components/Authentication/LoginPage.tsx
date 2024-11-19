@@ -100,20 +100,40 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 via-blue-400 to-blue-300">
-      <div className="bg-white p-10 rounded-xl shadow-2xl w-[420px] transform transition-all hover:scale-[1.02]">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-600 via-purple-500 to-pink-400">
+      <div className="bg-white/95 backdrop-blur-sm p-8 md:p-10 rounded-2xl shadow-2xl w-[90%] max-w-[420px] transform transition-all duration-300 hover:shadow-3xl border border-white/20">
+        {/* Header Section */}
         <div className="flex flex-col items-center mb-8">
-          <LoginIcon className="text-blue-600 mb-4" sx={{ fontSize: 40 }} />
-          <h1 className="text-3xl font-bold text-gray-800">Welcome Back</h1>
-          <p className="text-gray-500 mt-2">Please sign in to continue</p>
+          <div className="bg-indigo-100 p-4 rounded-full mb-4">
+            <LoginIcon className="text-indigo-600" sx={{ fontSize: 40 }} />
+          </div>
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome Back</h1>
+          <p className="text-gray-500 text-center">Sign in to continue or try as a guest(Your data will be deleted after 24 hours)</p>
         </div>
 
-        <form onSubmit={login} className="space-y-6">
+        {/* Guest Login Button - Moved to top for visibility */}
+        <button
+          type="button"
+          onClick={handleGuestLogin}
+          className="w-full mb-6 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-lg py-3.5 font-semibold hover:from-indigo-600 hover:to-purple-600 transition-all flex items-center justify-center space-x-2 disabled:opacity-70"
+          disabled={loading}
+        >
+          <PersonOutlineIcon className="mr-2" />
+          <span>Continue as Guest</span>
+        </button>
+
+        <div className="relative flex items-center justify-center mb-6 w-full">
+          <div className="border-t w-full border-gray-300"></div>
+          <span className="bg-white px-5 text-sm text-gray-500 whitespace-nowrap">or sign in with</span>
+          <div className="border-t w-full border-gray-300"></div>
+        </div>
+
+        <form onSubmit={login} className="space-y-5">
           <div className="relative group">
-            <EmailIcon className="absolute top-3 left-3 text-gray-400 group-focus-within:text-blue-600 transition-colors" />
+            <EmailIcon className="absolute top-3 left-3 text-gray-400 group-focus-within:text-indigo-600 transition-colors" />
             <input
               type="text"
-              className="w-full pl-11 pr-4 py-3 rounded-lg border-2 border-gray-200 outline-none focus:border-blue-600 transition-colors"
+              className="w-full pl-11 pr-4 py-3 rounded-lg border-2 border-gray-200 outline-none focus:border-indigo-600 transition-colors bg-white/50"
               placeholder="Username or Email"
               value={username}
               onChange={(ev) => setUsername(ev.target.value)}
@@ -122,10 +142,10 @@ export default function LoginPage() {
           </div>
 
           <div className="relative group">
-            <LockIcon className="absolute top-3 left-3 text-gray-400 group-focus-within:text-blue-600 transition-colors" />
+            <LockIcon className="absolute top-3 left-3 text-gray-400 group-focus-within:text-indigo-600 transition-colors" />
             <input
               type="password"
-              className="w-full pl-11 pr-4 py-3 rounded-lg border-2 border-gray-200 outline-none focus:border-blue-600 transition-colors"
+              className="w-full pl-11 pr-4 py-3 rounded-lg border-2 border-gray-200 outline-none focus:border-indigo-600 transition-colors bg-white/50"
               placeholder="Password"
               value={password}
               onChange={(ev) => setPassword(ev.target.value)}
@@ -135,7 +155,7 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white rounded-lg py-3.5 font-semibold hover:bg-blue-700 focus:ring-4 focus:ring-blue-200 transition-all flex items-center justify-center space-x-2 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full bg-indigo-600 text-white rounded-lg py-3.5 font-semibold hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 transition-all flex items-center justify-center space-x-2 disabled:opacity-70"
             disabled={loading}
           >
             {loading ? (
@@ -148,44 +168,31 @@ export default function LoginPage() {
             )}
           </button>
 
-          <div className="relative flex items-center justify-center">
-            <div className="border-t w-full border-gray-300"></div>
-            <span className="bg-white px-4 text-sm text-gray-500">Or continue with</span>
-            <div className="border-t w-full border-gray-300"></div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-4">
+          {/* Social Login Buttons */}
+          <div className="grid grid-cols-2 gap-4 mt-4">
             <button
               type="button"
               onClick={handleGoogleLogin}
-              className="flex items-center justify-center space-x-2 bg-white border-2 border-gray-200 rounded-lg py-2.5 hover:bg-gray-50 transition-colors"
+              className="flex items-center justify-center space-x-2 bg-white border-2 border-gray-200 rounded-lg py-2.5 hover:bg-gray-50 transition-colors group"
               disabled={loading}
             >
-              <GoogleIcon className="text-red-500" />
+              <GoogleIcon className="text-red-500 group-hover:scale-110 transition-transform" />
+              <span className="text-sm text-gray-600">Google</span>
             </button>
 
             <button
               type="button"
               onClick={handleGithubLogin}
-              className="flex items-center justify-center space-x-2 bg-white border-2 border-gray-200 rounded-lg py-2.5 hover:bg-gray-50 transition-colors"
+              className="flex items-center justify-center space-x-2 bg-white border-2 border-gray-200 rounded-lg py-2.5 hover:bg-gray-50 transition-colors group"
               disabled={loading}
             >
-              <AppleIcon className="text-gray-800" />
+              <GitHubIcon className="text-gray-800 group-hover:scale-110 transition-transform" />
+              <span className="text-sm text-gray-600">GitHub</span>
             </button>
-
-            <button
-              type="button"
-              onClick={handleGuestLogin}
-              className="flex items-center justify-center space-x-2 bg-white border-2 border-gray-200 rounded-lg py-2.5 hover:bg-gray-50 transition-colors"
-              disabled={loading}
-            >
-              <PersonOutlineIcon className="text-gray-600" />
-            </button>
- 
           </div>
 
           {loginError && (
-            <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center">
+            <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center animate-shake">
               {loginError}
             </div>
           )}
@@ -194,7 +201,7 @@ export default function LoginPage() {
         <div className="mt-6 text-center">
           <p className="text-gray-600">
             Don't have an account?{' '}
-            <a href="/register" className="text-blue-600 hover:underline font-medium">
+            <a href="/register" className="text-indigo-600 hover:underline font-medium">
               Sign up
             </a>
           </p>
