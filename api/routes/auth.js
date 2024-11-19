@@ -92,25 +92,55 @@ passport.use(new GitHubStrategy({
 // Guest Authentication
 router.post('/guest', async (req, res) => {
   try {
-    const guestUser = await User.create({
-      username: `guest_${Date.now()}`,
-      fullName: 'Guest User',
+    // Generate random guest username
+    const guestId = Math.random().toString(36).substring(2, 8);
+    const username = `guest_${guestId}`;
+    const fullName = `Guest User ${guestId}`;
+
+    // Create or find guest user
+    let guestUser = await User.create({
+      username: username,
+      fullName: fullName,
       authProvider: 'guest',
-      isGuest: true
+      email: `${username}@guest.com`,
+      // Optional: Add a default guest avatar
+      profilePicture: 'https://ui-avatars.com/api/?name=Guest+User'
     });
 
+    // Create JWT token
     const token = jwt.sign(
-      { id: guestUser._id, username: guestUser.username, fullName: guestUser.fullName },
-      process.env.JWT_SECRET
+      {
+        id: guestUser._id,
+        username: guestUser.username,
+        fullName: guestUser.fullName,
+        email: guestUser.email,
+        profilePicture: guestUser.profilePicture,
+        provider: 'guest'
+      },
+      process.env.JWT_SECRET || 'your-secret-key',
+      { expiresIn: '24h' } // Guest sessions last 24 hours
     );
 
-    res.cookie('token', token, { httpOnly: true }).json({
+    // Set session
+    req.session.user = guestUser;
+
+    // Send response with cookie
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    }).json({
       id: guestUser._id,
       username: guestUser.username,
-      fullName: guestUser.fullName
+      fullName: guestUser.fullName,
+      email: guestUser.email,
+      profilePicture: guestUser.profilePicture
     });
+
   } catch (error) {
-    res.status(500).json({ message: 'Guest login failed', error: error.message });
+    console.error('Guest login error:', error);
+    res.status(500).json({ error: 'Failed to create guest account' });
   }
 });
 

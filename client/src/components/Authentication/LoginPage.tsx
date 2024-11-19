@@ -67,21 +67,31 @@ export default function LoginPage() {
 
   const handleGuestLogin = async () => {
     try {
+      setLoading(true);
+      setLoginError('');
+
       const response = await fetch('http://localhost:4000/auth/guest', {
         method: 'POST',
         credentials: 'include',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
         }
       });
-      
+
+      const data = await response.json();
+
       if (response.ok) {
-        const data = await response.json();
-        // Handle successful guest login
-        window.location.href = '/dashboard';
+        setUserInfo(data);
+        navigate('/dashboard');
+      } else {
+        setLoginError(data.error || 'Guest login failed');
       }
     } catch (error) {
-      console.error('Guest login failed:', error);
+      console.error('Guest login error:', error);
+      setLoginError('Failed to login as guest. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 

@@ -7,10 +7,24 @@ const UserSchema = new mongoose.Schema({
   googleId: { type: String },
   githubId: { type: String },
   profilePicture: { type: String },
-  authProvider: { type: String, enum: ['local', 'google', 'github'] },
-  githubUsername: String,
-  githubProfile: String,
-  githubAccessToken: String
+  authProvider: { 
+    type: String, 
+    enum: ['local', 'google', 'github', 'guest'],
+    required: true 
+  },
+  isGuest: { 
+    type: Boolean, 
+    default: false 
+  },
+  guestExpiresAt: { 
+    type: Date,
+    default: function() {
+      if (this.authProvider === 'guest') {
+        return new Date(Date.now() + 24 * 60 * 60 * 1000);
+      }
+      return null;
+    }
+  }
 }, {
   timestamps: true
 })
@@ -20,5 +34,7 @@ UserSchema.methods.toJSON = function() {
   delete obj.password;
   return obj;
 };
+
+UserSchema.index({ guestExpiresAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model('User', UserSchema)
