@@ -56,16 +56,16 @@ app.get('/test', function (req, res) {
 
 // Registration
 app.post('/register', async (req, res) => {
-  const { username, password, fullName } = req.body;
+  const { username, password, fullName, authProvider } = req.body;
   
-  if (!username || !password || !fullName) {
+  if (!username || !password || !fullName || !authProvider) {
     return res.status(400).json({ message: 'All fields are required' });
   }
 
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const userDoc = await User.create({ username, password: hashedPassword, fullName });
+    const userDoc = await User.create({ username, password: hashedPassword, fullName, authProvider });
 
     const token = jwt.sign({ username, fullName: userDoc.fullName, id: userDoc._id }, secret);
     res.cookie('token', token, {

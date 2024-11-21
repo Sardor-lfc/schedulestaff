@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "types": ["cypress"],
     "target": "es5",
     "lib": [
       "dom",
@@ -22,7 +23,8 @@
   },
   
   "include": [
-    "src"
+    "src",
+    "cypress/**/*.ts"
   ],
   "exclude" : ["node_modules"]
 }

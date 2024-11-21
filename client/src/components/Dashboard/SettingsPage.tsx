@@ -7,6 +7,9 @@ import DarkModeIcon from '@mui/icons-material/DarkMode';
 import EmailIcon from '@mui/icons-material/Email';
 import SaveIcon from '@mui/icons-material/Save';
 import { Button, Tooltip } from '@mui/material';
+import { motion } from 'framer-motion';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import KeyIcon from '@mui/icons-material/Key';
 
 const SettingsPage = () => {
   const [notifications, setNotifications] = useState(() => {
@@ -39,35 +42,50 @@ const SettingsPage = () => {
     alert('Settings saved successfully!');
   };
 
+  const fadeIn = {
+    initial: { opacity: 0, y: 20 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.5 }
+  };
+
   return (
-    <div className="w-full h-screen bg-[#000000] bg-opacity-95 text-white">
-      <div className="w-full h-full p-8">
+    <div className="w-full min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 text-white">
+      <div className="max-w-7xl mx-auto p-6 lg:p-8">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8 bg-[#1C1C1E] p-6 rounded-xl shadow-lg w-full">
+        <motion.div 
+          {...fadeIn}
+          className="flex items-center justify-between mb-8 bg-gray-800/50 p-6 rounded-2xl backdrop-blur-sm border border-gray-700/50 shadow-xl"
+        >
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-[#147CE5] rounded-lg">
+            <div className="p-3 bg-blue-600 rounded-xl shadow-lg shadow-blue-500/30">
               <SettingsIcon className="text-white text-2xl" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold">Settings</h1>
-              <p className="text-gray-400 text-sm">Manage your preferences</p>
+              <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+                Settings
+              </h1>
+              <p className="text-gray-400">Customize your experience</p>
             </div>
           </div>
-        </div>
+          <AccountCircleIcon className="text-4xl text-gray-400 hover:text-white transition-colors" />
+        </motion.div>
 
         {/* Settings Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {/* Notifications Section */}
-          <div className="bg-[#1C1C1E] rounded-xl p-6 shadow-lg h-full">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Notifications Panel */}
+          <motion.div 
+            {...fadeIn}
+            className="bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl"
+          >
             <div className="flex items-center gap-3 mb-6">
-              <NotificationsIcon className="text-[#147CE5]" />
+              <NotificationsIcon className="text-blue-500" />
               <h2 className="text-xl font-semibold">Notifications</h2>
             </div>
             
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-[#2C2C2E] rounded-lg">
+              <div className="flex items-center justify-between p-4 bg-gray-700/50 rounded-lg">
                 <div className="flex items-center gap-3">
-                  <NotificationsIcon className="text-[#147CE5]" />
+                  <NotificationsIcon className="text-blue-500" />
                   <div>
                     <p className="font-medium">Push Notifications</p>
                     <p className="text-sm text-gray-400">Get notified about important updates</p>
@@ -80,13 +98,13 @@ const SettingsPage = () => {
                     onChange={() => setNotifications(!notifications)}
                     className="sr-only peer"
                   />
-                  <div className="w-14 h-7 bg-[#3A3A3C] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-[#147CE5]"></div>
+                  <div className="w-14 h-7 bg-gray-600 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-blue-500"></div>
                 </label>
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-[#2C2C2E] rounded-lg">
+              <div className="flex items-center justify-between p-4 bg-gray-700/50 rounded-lg">
                 <div className="flex items-center gap-3">
-                  <EmailIcon className="text-[#147CE5]" />
+                  <EmailIcon className="text-blue-500" />
                   <div>
                     <p className="font-medium">Email Alerts</p>
                     <p className="text-sm text-gray-400">Receive email notifications</p>
@@ -99,81 +117,101 @@ const SettingsPage = () => {
                     onChange={() => setEmailAlerts(!emailAlerts)}
                     className="sr-only peer"
                   />
-                  <div className="w-14 h-7 bg-[#3A3A3C] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-[#147CE5]"></div>
+                  <div className="w-14 h-7 bg-gray-600 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-blue-500"></div>
                 </label>
               </div>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Language Section */}
-          <div className="bg-[#1C1C1E] rounded-xl p-6 shadow-lg h-full">
+          {/* Language Panel */}
+          <motion.div 
+            {...fadeIn}
+            className="bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl"
+          >
             <div className="flex items-center gap-3 mb-6">
-              <LanguageIcon className="text-[#147CE5]" />
+              <LanguageIcon className="text-blue-500" />
               <h2 className="text-xl font-semibold">Language & Region</h2>
             </div>
             
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="w-full bg-[#2C2C2E] text-white rounded-lg px-4 py-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] outline-none"
+              className="w-full bg-gray-700/50 text-white rounded-lg px-4 py-3 border border-gray-600/50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
             >
               <option value="english">English (US)</option>
               <option value="spanish">Español</option>
               <option value="french">Français</option>
             </select>
-          </div>
+          </motion.div>
 
-          {/* Theme Section */}
-          <div className="bg-[#1C1C1E] rounded-xl p-6 shadow-lg h-full">
+          {/* Theme Panel */}
+          <motion.div 
+            {...fadeIn}
+            className="bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl"
+          >
             <div className="flex items-center gap-3 mb-6">
-              <DarkModeIcon className="text-[#147CE5]" />
+              <DarkModeIcon className="text-blue-500" />
               <h2 className="text-xl font-semibold">Appearance</h2>
             </div>
             
             <select
               value={theme}
               onChange={(e) => setTheme(e.target.value)}
-              className="w-full bg-[#2C2C2E] text-white rounded-lg px-4 py-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] outline-none"
+              className="w-full bg-gray-700/50 text-white rounded-lg px-4 py-3 border border-gray-600/50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
             >
               <option value="light">Light Mode</option>
               <option value="dark">Dark Mode</option>
               <option value="system">System Default</option>
             </select>
-          </div>
+          </motion.div>
 
-          {/* Security Section */}
-          <div className="bg-[#1C1C1E] rounded-xl p-6 shadow-lg h-full">
+          {/* Security Panel */}
+          <motion.div 
+            {...fadeIn}
+            className="bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl"
+          >
             <div className="flex items-center gap-3 mb-6">
-              <SecurityIcon className="text-[#147CE5]" />
+              <SecurityIcon className="text-blue-500" />
               <h2 className="text-xl font-semibold">Security</h2>
             </div>
             
             <div className="space-y-4">
-              <button className="w-full bg-[#2C2C2E] text-white rounded-lg px-4 py-3 text-left hover:bg-[#3A3A3C] transition-colors">
-                Change Password
+              <button className="w-full group flex items-center justify-between bg-gray-700/50 rounded-xl px-4 py-3 hover:bg-gray-600/50 transition-all">
+                <div className="flex items-center gap-3">
+                  <KeyIcon className="text-blue-500" />
+                  <span>Change Password</span>
+                </div>
+                <span className="text-gray-400 group-hover:translate-x-2 transition-transform">→</span>
               </button>
-              <button className="w-full bg-[#2C2C2E] text-white rounded-lg px-4 py-3 text-left hover:bg-[#3A3A3C] transition-colors">
-                Two-Factor Authentication
+              
+              <button className="w-full group flex items-center justify-between bg-gray-700/50 rounded-xl px-4 py-3 hover:bg-gray-600/50 transition-all">
+                <div className="flex items-center gap-3">
+                  <SecurityIcon className="text-blue-500" />
+                  <span>Two-Factor Authentication</span>
+                </div>
+                <span className="text-gray-400 group-hover:translate-x-2 transition-transform">→</span>
               </button>
             </div>
-          </div>
+          </motion.div>
         </div>
 
-        {/* Save Button - Fixed at bottom */}
-        <div className="fixed bottom-0 left-0 right-0 bg-[#1C1C1E] p-4 border-t border-[#3A3A3C]">
-          <div className="max-w-7xl mx-auto flex justify-end">
-            <Tooltip title="Save Changes">
-              <Button
-                variant="contained"
-                onClick={handleSave}
-                className="bg-[#147CE5] hover:bg-[#0B69D2] transform hover:scale-105 transition-all text-white px-8 py-3"
-                startIcon={<SaveIcon />}
-              >
-                Save Changes
-              </Button>
-            </Tooltip>
+        {/* Save Button */}
+        <motion.div 
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="fixed bottom-0 left-0 right-0 bg-gray-800/90 backdrop-blur-md border-t border-gray-700/50"
+        >
+          <div className="max-w-7xl mx-auto p-4 flex justify-end">
+            <Button
+              variant="contained"
+              onClick={handleSave}
+              className="bg-blue-600 hover:bg-blue-700 transform hover:scale-105 transition-all text-white px-8 py-3 rounded-xl shadow-lg shadow-blue-500/30"
+              startIcon={<SaveIcon />}
+            >
+              Save Changes
+            </Button>
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

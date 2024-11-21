@@ -61,61 +61,65 @@ function DarkMode() {
   }
 
   return (
-    <div className="dark-mode-container dark:bg-gray-800">
-      <div className="flex items-center h-20 p-4 bg-white dark:bg-gray-800">
-        <div className="flex items-center space-x-2">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-8 h-8 text-yellow-400 dark:text-yellow-200"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="12" cy="12" r="5" />
-            <line x1="12" y1="1" x2="12" y2="3" />
-            <line x1="12" y1="21" x2="12" y2="23" />
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-            <line x1="1" y1="12" x2="3" y2="12" />
-            <line x1="21" y1="12" x2="23" y2="12" />
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-          </svg>
-          <div className="text-xl text-gray-700 dark:text-gray-300">Dark mode</div>
+    <div className="dark:bg-gray-800 rounded-2xl overflow-hidden shadow-xl">
+      <div className="flex items-center justify-between p-6 bg-gray-800/50 backdrop-blur-sm border border-gray-700/50">
+        <div className="flex items-center space-x-4">
+          <div className="p-3 bg-yellow-500/20 rounded-xl">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-6 h-6 text-yellow-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+          </div>
+          <div>
+            <h3 className="text-xl font-semibold text-white">Dark Mode</h3>
+            <p className="text-gray-400 text-sm">Adjust appearance</p>
+          </div>
         </div>
-        <div className="ml-4 text-gray-500 dark:text-gray-400">Turn on dark theme</div>
         <FormGroup>
           <MaterialUISwitch checked={theme === 'light'} onChange={handleThemeSwitch} />
         </FormGroup>
       </div>
 
-      <Divider variant="middle" />
+      <Divider className="border-gray-700" />
 
-      <div className="flex items-center justify-center pt-4">
-        <div className="bg-red-300 p-4 rounded-lg shadow-lg text-center">
-          <div className="flex items-center">
+      <div className="p-6 bg-gray-800/30">
+        <div className="bg-gray-700/50 p-6 rounded-xl backdrop-blur-sm border border-gray-600/50">
+          <div className="flex items-center justify-center gap-3 mb-4">
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="w-6 h-6 text-blue-500"
+              className="w-5 h-5 text-blue-400"
               viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
+              fill="currentColor"
             >
               <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M7 11V6a2 2 0 012-2h6a2 2 0 012 2v5m0 0l-3 3m3-3l3 3m-3-3a2 2 0 01-2 2a2 2 0 01-2-2a2 2 0 012-2a2 2 0 012 2z"
+                fillRule="evenodd"
+                d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+                clipRule="evenodd"
               />
             </svg>
-            <div className="ml-2 text-xl font-semibold text-gray-800">Reset theme</div>
+            <span className="text-lg font-semibold text-white">Reset Theme</span>
           </div>
-          <div className="text-gray-600 mt-2">Reset all colors and themes (data will not be affected)</div>
-          <button className="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 focus:outline-none">
-            Reset
+          <p className="text-gray-400 text-center mb-4">
+            Reset all colors and themes to default settings
+          </p>
+          <button className="w-full py-2 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/30">
+            Reset to Default
           </button>
         </div>
       </div>
