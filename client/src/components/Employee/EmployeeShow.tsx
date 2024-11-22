@@ -105,27 +105,27 @@ export function EmployeeShow({
             <Tooltip title="Schedule">
               <IconButton
                 onClick={onSchedule}
-                className="text-white bg-[#147CE5] hover:bg-[#0B69D2] p-2 rounded-full"
+                className="text-white bg-[#147CE5] hover:bg-[#0B69D2] p-2.5 rounded-full"
               >
-                <FilterTiltShiftIcon fontSize="small" />
+                <FilterTiltShiftIcon fontSize="medium" className="text-white text-xl" />
               </IconButton>
             </Tooltip>
             
             <Tooltip title="Edit">
               <IconButton
                 onClick={onEdit}
-                className="text-white bg-[#FFB340] hover:bg-[#FFA726] p-2 rounded-full"
+                className="text-white bg-[#FFB340] hover:bg-[#FFA726] p-2.5 rounded-full"
               >
-                <EditIcon fontSize="small" />
+                <EditIcon fontSize="medium" className="text-white text-xl" />
               </IconButton>
             </Tooltip>
             
             <Tooltip title="Delete">
               <IconButton
                 onClick={onDelete}
-                className="text-white bg-[#FF453A] hover:bg-[#FF3B30] p-2 rounded-full"
+                className="text-white bg-[#FF453A] hover:bg-[#FF3B30] p-2.5 rounded-full"
               >
-                <DeleteIcon fontSize="small" />
+                <DeleteIcon fontSize="medium" className="text-white text-xl" />
               </IconButton>
             </Tooltip>
           </div>
