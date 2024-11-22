@@ -6,7 +6,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import FilterTiltShiftIcon from '@mui/icons-material/FilterTiltShift';
 
-export default function EventModal({ employee, company }) {
+export default function EventModal({ employee, company, onClose }) {
   const {
     setShowEventModal,
     daySelected,
@@ -45,7 +45,8 @@ export default function EventModal({ employee, company }) {
       dispatchCalEvent({ type: 'push', payload: calendarEvent });
     }
 
-    setShowEventModal(false); // Close the modal after submission
+    setShowEventModal(false);
+    onClose();
   }
 
   return (
@@ -65,6 +66,7 @@ export default function EventModal({ employee, company }) {
                     payload: selectedEvent,
                   });
                   setShowEventModal(false);
+                  onClose();
                 }}
                 className="text-gray-500 hover:text-red-600"
               >
@@ -73,10 +75,9 @@ export default function EventModal({ employee, company }) {
             )}
             <button 
               type="button" 
-              onClick={(e) => {
-                e.stopPropagation(); // Prevent event from bubbling up
-                console.log("Close button clicked"); // Debug log
+              onClick={() => {
                 setShowEventModal(false);
+                onClose();
               }}
               className="text-gray-500 hover:text-red-600"
             >
