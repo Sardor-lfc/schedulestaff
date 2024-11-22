@@ -38,7 +38,7 @@ export function EmployeeShow({
     : 0;
 
   return (
-    <div className="p-4 hover:bg-[#2C2C2E] transition-colors">
+    <div className="p-4 hover:bg-[#2C2C2E] transition-colors ">
       <div className="grid grid-cols-7 gap-4 items-center">
         {/* Employee Column */}
         <div className="col-span-1 flex items-center gap-3">

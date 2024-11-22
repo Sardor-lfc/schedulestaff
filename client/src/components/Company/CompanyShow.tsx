@@ -101,7 +101,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#000000] bg-opacity-95 text-white p-8">
+    <div className="min-h-screen bg-[#000000] bg-opacity-95 text-white p-8 pt-20">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-12">
           <h1 className="text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#A3A5AE] to-[#D3D3D3]">

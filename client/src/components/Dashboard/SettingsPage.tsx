@@ -49,7 +49,7 @@ const SettingsPage = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 text-white">
+    <div className="w-full min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 text-white pt-20">
       <div className="max-w-7xl mx-auto p-6 lg:p-8">
         {/* Header */}
         <motion.div 
@@ -199,18 +199,16 @@ const SettingsPage = () => {
         <motion.div 
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
-          className="fixed bottom-0 left-0 right-0 bg-gray-800/90 backdrop-blur-md border-t border-gray-700/50"
+          className="mt-6 flex justify-end"
         >
-          <div className="max-w-7xl mx-auto p-4 flex justify-end">
-            <Button
-              variant="contained"
-              onClick={handleSave}
-              className="bg-blue-600 hover:bg-blue-700 transform hover:scale-105 transition-all text-white px-8 py-3 rounded-xl shadow-lg shadow-blue-500/30"
-              startIcon={<SaveIcon />}
-            >
-              Save Changes
-            </Button>
-          </div>
+          <Button
+            variant="contained"
+            onClick={handleSave}
+            className="bg-blue-600 hover:bg-blue-700 transform hover:scale-105 transition-all text-white px-8 py-3 rounded-xl shadow-lg shadow-blue-500/30"
+            startIcon={<SaveIcon />}
+          >
+            Save Changes
+          </Button>
         </motion.div>
       </div>
     </div>

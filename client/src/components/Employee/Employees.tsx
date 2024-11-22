@@ -207,7 +207,7 @@ function Employees() {
   };
 
   return (
-    <div className="min-h-screen bg-[#000000] bg-opacity-95 text-white p-5">
+    <div className="min-h-screen bg-[#000000] bg-opacity-95 text-white p-5 pt-20">
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="flex items-center justify-between mb-6 bg-[#1C1C1E] p-4 rounded-lg">
@@ -265,18 +265,7 @@ function Employees() {
 
         {/* AI Input Section */}
         <div className="bg-[#1C1C1E] rounded-lg p-4 mb-6 shadow-xl">
-          <div className="flex items-center mb-4 bg-[#2C2C2E] p-4 rounded-xl shadow-lg border border-[#3A3A3C] hover:border-[#147CE5] transition-all duration-300">
-            <div className="flex-shrink-0 w-10 h-10 bg-[#147CE5] rounded-full flex items-center justify-center mr-4">
-              <SmartToyIcon className="text-white animate-pulse" />
-            </div>
-            <div className="flex-grow">
-              <h2 className="text-lg font-bold tracking-wide">
-                <span className="text-[#147CE5]">AI</span>
-                <span className="text-white ml-2">Assistant</span>
-              </h2>
-              <p className="text-xs text-gray-400 ">Enhance your workflow with AI-powered insights</p>
-            </div>
-          </div>
+         
           <div className="flex gap-4">
             <input
               type="text"
