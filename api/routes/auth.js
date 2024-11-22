@@ -97,13 +97,13 @@ router.post('/guest', async (req, res) => {
     const username = `guest_${guestId}`;
     const fullName = `Guest User ${guestId}`;
 
-    // Create or find guest user
-    let guestUser = await User.create({
-      username: username,
-      fullName: fullName,
+    // Create guest user
+    const guestUser = await User.create({
+      username,
+      fullName,
       authProvider: 'guest',
+      isGuest: true,
       email: `${username}@guest.com`,
-      // Optional: Add a default guest avatar
       profilePicture: 'https://ui-avatars.com/api/?name=Guest+User'
     });
 
@@ -115,14 +115,11 @@ router.post('/guest', async (req, res) => {
         fullName: guestUser.fullName,
         email: guestUser.email,
         profilePicture: guestUser.profilePicture,
-        provider: 'guest'
+        isGuest: true
       },
       process.env.JWT_SECRET || 'your-secret-key',
-      { expiresIn: '24h' } // Guest sessions last 24 hours
+      { expiresIn: '24h' }
     );
-
-    // Set session
-    req.session.user = guestUser;
 
     // Send response with cookie
     res.cookie('token', token, {
@@ -135,7 +132,8 @@ router.post('/guest', async (req, res) => {
       username: guestUser.username,
       fullName: guestUser.fullName,
       email: guestUser.email,
-      profilePicture: guestUser.profilePicture
+      profilePicture: guestUser.profilePicture,
+      isGuest: true
     });
 
   } catch (error) {

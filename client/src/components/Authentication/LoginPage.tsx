@@ -75,18 +75,17 @@ export default function LoginPage() {
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json'
         }
       });
 
-      const data = await response.json();
-
-      if (response.ok) {
-        setUserInfo(data);
-        navigate('/dashboard');
-      } else {
-        setLoginError(data.error || 'Guest login failed');
+      if (!response.ok) {
+        throw new Error('Guest login failed');
       }
+
+      const data = await response.json();
+      setUserInfo(data);
+      navigate('/dashboard');
+      
     } catch (error) {
       console.error('Guest login error:', error);
       setLoginError('Failed to login as guest. Please try again.');
