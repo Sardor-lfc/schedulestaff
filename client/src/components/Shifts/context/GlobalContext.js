@@ -17,6 +17,7 @@ const GlobalContext = React.createContext({
   labels: [],
   updateLabel: () => {},
   filteredEvents: [],
+  employeeHours: {},
 });
 
 export default GlobalContext;

@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import PersonIcon from '@mui/icons-material/Person';
 import EmailIcon from '@mui/icons-material/Email';
 import BusinessIcon from '@mui/icons-material/Business';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import GlobalContext from '../Shifts/context/GlobalContext';
 
 export interface Employee {
   _id: string;
@@ -15,6 +16,7 @@ export interface Employee {
 const EmployeesPage = () => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
+  const { employeeHours } = useContext(GlobalContext);
 
   useEffect(() => {
     const fetchEmployees = async () => {
@@ -95,7 +97,7 @@ const EmployeesPage = () => {
                   <td className="px-6 py-4 text-gray-700">{employee.email}</td>
                   <td className="px-6 py-4">
                     <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                      {employee.hoursWorked} hrs
+                      {employeeHours[employee.name as keyof typeof employeeHours] || 0} hrs
                     </span>
                   </td>
                 </tr>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { FaBriefcase, FaEnvelope, FaUserTie, FaUserClock, FaBuilding } from 'react-icons/fa';
 import { BsPersonCheckFill, BsPersonXFill } from 'react-icons/bs';
 import { Employee } from '../../types/employee';
@@ -6,6 +6,7 @@ import { Tooltip, IconButton } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import FilterTiltShiftIcon from '@mui/icons-material/FilterTiltShift';
+import GlobalContext from '../Shifts/context/GlobalContext';
 
 interface EmployeeShowProps extends Partial<Employee> {
   _id: string;
@@ -30,6 +31,12 @@ export function EmployeeShow({
   onDelete,
   onSchedule
 }: EmployeeShowProps): JSX.Element {
+  const { employeeHours } = useContext(GlobalContext);
+  // Get the total hours for this specific employee
+  const totalHours = name && typeof employeeHours === 'object' && employeeHours.hasOwnProperty(name) 
+    ? employeeHours[name as keyof typeof employeeHours] 
+    : 0;
+
   return (
     <div className="p-4 hover:bg-[#2C2C2E] transition-colors">
       <div className="grid grid-cols-7 gap-4 items-center">
@@ -87,7 +94,8 @@ export function EmployeeShow({
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2 text-base">
               <FaUserClock className="text-[#147CE5]" />
-              <span>{hoursWorked} hrs</span>
+              <span>Total Hours:</span>
+              <span>{totalHours} hrs</span>
             </div>
             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
               isAvailable 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useReducer, useMemo } from 'react'
 import GlobalContext from './GlobalContext'
 import dayjs from 'dayjs'
+import { calculateHoursBetweenTimes } from '../../../utils/timeCalculations'
 
 function savedEventsReducer(state, { type, payload }) {
   switch (type) {
@@ -32,6 +33,7 @@ export default function ContextWrapper(props) {
     [],
     initEvents,
   )
+  const [employeeHours, setEmployeeHours] = useState({})
 
   const filteredEvents = useMemo(() => {
     return savedEvents.filter((evt) =>
@@ -70,6 +72,19 @@ export default function ContextWrapper(props) {
     }
   }, [showEventModal])
 
+  useEffect(() => {
+    const calculateEmployeeHours = () => {
+      const hours = savedEvents.reduce((acc, event) => {
+        const hoursWorked = calculateHoursBetweenTimes(event.time, event.timeEnd)
+        acc[event.title] = (acc[event.title] || 0) + hoursWorked
+        return acc
+      }, {})
+      setEmployeeHours(hours)
+    }
+
+    calculateEmployeeHours()
+  }, [savedEvents])
+
   function updateLabel(label) {
     setLabels(labels.map((lbl) => (lbl.label === label.label ? label : lbl)))
   }
@@ -93,6 +108,7 @@ export default function ContextWrapper(props) {
         labels,
         updateLabel,
         filteredEvents,
+        employeeHours,
       }}
     >
       {props.children}
