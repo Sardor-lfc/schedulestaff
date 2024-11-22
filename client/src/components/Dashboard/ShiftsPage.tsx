@@ -1,8 +1,8 @@
 import React, { useContext } from 'react';
-import GlobalContext from '../Shifts/context/GlobalContext'; // Adjust the path based on your folder structure
+import GlobalContext from '../Shifts/context/GlobalContext';
 
 const ShiftsPage = () => {
-  const { savedEvents } = useContext(GlobalContext); // Get saved events from GlobalContext
+  const { savedEvents } = useContext(GlobalContext);
 
   return (
     <div>
@@ -20,18 +20,25 @@ const ShiftsPage = () => {
           </thead>
           <tbody>
             {savedEvents.length > 0 ? (
-              savedEvents.map((event: { id: React.Key | null | undefined; title: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | React.ReactFragment | React.ReactPortal | null | undefined; company: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | React.ReactFragment | React.ReactPortal | null | undefined; time: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | React.ReactFragment | React.ReactPortal | null | undefined; timeEnd: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | React.ReactFragment | React.ReactPortal | null | undefined; date: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | React.ReactFragment | React.ReactPortal | null | undefined; }) => (
+              savedEvents.map((event: {
+                id: string;
+                title: string;
+                company: string;
+                time: string;
+                timeEnd: string;
+                date: string;
+              }) => (
                 <tr key={event.id} className="border-t">
-                  <td>{event.title}</td>
-                  <td>{event.company}</td>
-                  <td>{event.time}</td>
-                  <td>{event.timeEnd}</td>
-                  <td>{event.date}</td> {/* Date saved for the event */}
+                  <td className="py-2">{event.title}</td>
+                  <td className="py-2">{event.company}</td>
+                  <td className="py-2">{event.time}</td>
+                  <td className="py-2">{event.timeEnd}</td>
+                  <td className="py-2">{event.date}</td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td   className="text-center text-gray-500">
+                <td colSpan={5} className="text-center text-gray-500 py-4">
                   No shifts available
                 </td>
               </tr>

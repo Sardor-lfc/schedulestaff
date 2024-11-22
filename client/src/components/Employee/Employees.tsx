@@ -320,13 +320,11 @@ function Employees() {
             className="overflow-y-auto"
           >
             <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-xl">
-              <ErrorBoundary fallback={<div className="text-red-500">Error loading schedule modal</div>}>
-                <EventModal 
-                  employee={selectedEmployee} 
-                  company={selectedEmployee?.company}
-                  onClose={handleCloseEventModal}
-                />
-              </ErrorBoundary>
+              <EventModal 
+                employee={selectedEmployee}
+                company={selectedEmployee.company}
+                onClose={handleCloseEventModal}
+              />
             </div>
           </Modal>
         )}

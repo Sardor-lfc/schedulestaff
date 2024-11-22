@@ -20,6 +20,10 @@ export default function EventModal({ employee, company, onClose }) {
   const [email, setEmail] = useState(selectedEvent ? selectedEvent.email : (employee ? employee.email : ''));
   const [eventDate, setEventDate] = useState(selectedEvent ? dayjs(selectedEvent.date).format('YYYY-MM-DD') : daySelected.format('YYYY-MM-DD'));
 
+  const [employeeCompany, setEmployeeCompany] = useState(
+    selectedEvent ? selectedEvent.company : (employee?.company || company || 'No Company')
+  );
+
   useEffect(() => {
     if (employee) {
       setTitle(employee.name);
@@ -29,25 +33,35 @@ export default function EventModal({ employee, company, onClose }) {
 
   function handleSubmit(e) {
     e.preventDefault();
+    
+    const selectedDate = dayjs(eventDate);
+    
     const calendarEvent = {
       title,
       time,
       email,
       timeEnd,
-      day: daySelected.valueOf(),
+      day: selectedDate.valueOf(),
       date: eventDate,
       id: selectedEvent ? selectedEvent.id : Date.now(),
-      company,  
+      company: employeeCompany,
     };
+
     if (selectedEvent) {
       dispatchCalEvent({ type: 'update', payload: calendarEvent });
     } else {
       dispatchCalEvent({ type: 'push', payload: calendarEvent });
     }
 
-    setShowEventModal(false);
-    onClose();
+    handleClose();
   }
+
+  const handleClose = () => {
+    setShowEventModal(false);
+    if (typeof onClose === 'function') {
+      onClose();
+    }
+  };
 
   return (
     <div className="h-screen w-full fixed left-0 top-0 flex justify-center items-center bg-gray-900 bg-opacity-50">
@@ -65,8 +79,7 @@ export default function EventModal({ employee, company, onClose }) {
                     type: 'delete',
                     payload: selectedEvent,
                   });
-                  setShowEventModal(false);
-                  onClose();
+                  handleClose();
                 }}
                 className="text-gray-500 hover:text-red-600"
               >
@@ -75,10 +88,7 @@ export default function EventModal({ employee, company, onClose }) {
             )}
             <button 
               type="button" 
-              onClick={() => {
-                setShowEventModal(false);
-                onClose();
-              }}
+              onClick={handleClose}
               className="text-gray-500 hover:text-red-600"
             >
               <CloseIcon />
@@ -162,6 +172,14 @@ export default function EventModal({ employee, company, onClose }) {
               className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-500 focus:border-blue-500"
               onChange={(e) => setEmail(e.target.value)}
             />
+          </div>
+
+          {/* Company Display - Updated styling */}
+          <div className="mb-4">
+            <label htmlFor="company" className="block text-sm font-medium text-gray-700">Company:</label>
+            <div className="mt-1 p-2 bg-gray-50 border border-gray-300 rounded-md text-gray-700">
+              {employeeCompany}
+            </div>
           </div>
         </div>
         <footer className="flex justify-end border-t pt-4 mt-5">
