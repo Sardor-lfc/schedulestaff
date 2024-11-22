@@ -25,38 +25,30 @@ interface Employee {
 const DashboardPage = () => {
   const [company, setCompany] = useState<Company[]>([]);
   const [companyCount, setCompanyCount] = useState<number>(0);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [employeeCount, setEmployeeCount] = useState(0);
+  const { savedEvents } = useContext(GlobalContext);
   
-  const getAllCompany = () => {
-    fetch('http://localhost:4000/companyshow')
-      .then((response) => response.json())
-      .then((data: Company[]) => {
-        if (Array.isArray(data)) {
-          setCompany(data);
-          setCompanyCount(data.length);
-        } else {
-          console.warn('Unexpected response format:', data);
-        }
-      })
-      .catch((error) => {
-        console.error('Error fetching companies:', error);
-      });
+  const getAllCompany = async () => {
+    try {
+      const response = await fetch('http://localhost:4000/companyshow');
+      const data = await response.json();
+      if (Array.isArray(data)) {
+        setCompany(data);
+        setCompanyCount(data.length);
+      }
+    } catch (error) {
+      console.error('Error fetching companies:', error);
+    }
   };
 
   useEffect(() => {
     getAllCompany();
   }, []);
-  
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [employeeCount, setEmployeeCount] = useState(0);
 
   const getAllEmployees = async () => {
-    let url = 'http://localhost:4000/employees';
-    const params = new URLSearchParams();
-
-    if (params.toString()) url += `?${params.toString()}`;
-
     try {
-      const response = await fetch(url);
+      const response = await fetch('http://localhost:4000/employees');
       if (!response.ok) throw new Error('Network response was not ok');
       const data: Employee[] = await response.json();
       setEmployees(data);
@@ -70,21 +62,41 @@ const DashboardPage = () => {
     getAllEmployees();
   }, []);
 
-  const { savedEvents } = useContext(GlobalContext); // Get saved events from GlobalContext
-   
-  // Total Employees: Directly use employee count from the fetched data
   const totalEmployees = useMemo(() => employeeCount, [employeeCount]);
-
-  // Total Companies: Directly use company count from the fetched data
   const totalCompanies = useMemo(() => companyCount, [companyCount]);
 
-  // Get recent shifts (limit to the 5 most recent)
   const recentShifts = useMemo(() => {
-    return savedEvents.slice(-5).reverse();
+    if (!savedEvents || !Array.isArray(savedEvents)) return [];
+    
+    return [...savedEvents]
+      .sort((a: any, b: any) => {
+        const dateA = dayjs(a.date);
+        const dateB = dayjs(b.date);
+        return dateB.valueOf() - dateA.valueOf();
+      })
+      .slice(0, 5);
   }, [savedEvents]);
 
-  // Count shifts for today
-  const shiftsToday = useMemo(() => recentShifts.length, [recentShifts]);
+  const shiftsToday = useMemo(() => {
+    if (!savedEvents || !Array.isArray(savedEvents)) return 0;
+    const today = dayjs().format('YYYY-MM-DD');
+    
+    return savedEvents.filter((event: any) => {
+      const eventDate = dayjs(event.date).format('YYYY-MM-DD');
+      return eventDate === today;
+    }).length;
+  }, [savedEvents]);
+
+  const formatDate = (date: string) => {
+    if (!date) return 'No date';
+    try {
+      const formattedDate = dayjs(date).format('MMM DD, YYYY');
+      return formattedDate !== 'Invalid Date' ? formattedDate : 'Invalid Date';
+    } catch (error) {
+      console.error('Error formatting date:', error);
+      return 'Invalid Date';
+    }
+  };
 
   return (
     <div>
@@ -105,34 +117,37 @@ const DashboardPage = () => {
         </div>
       </div>
 
-      {/* Recent Shifts */}
       <div className="mt-8">
         <h2 className="text-lg font-semibold text-gray-700">Recent Shifts</h2>
         <div className="bg-white p-6 rounded-lg shadow-md mt-4">
           <table className="w-full">
             <thead>
-              <tr>
-                <th className="text-left">Employee</th>
-                <th className="text-left">Company</th>
-                <th className="text-left">Start Time</th>
-                <th className="text-left">End Time</th>
-                <th className="text-left">Date</th>
+              <tr className="text-left border-b-2 border-gray-200">
+                <th className="pb-3">Employee</th>
+                <th className="pb-3">Company</th>
+                <th className="pb-3">Start Time</th>
+                <th className="pb-3">End Time</th>
+                <th className="pb-3">Work Date</th>
               </tr>
             </thead>
             <tbody>
               {recentShifts.length > 0 ? (
-                recentShifts.map((event: { id: React.Key | null | undefined; title: string; company: string; time: string; timeEnd: string; date: string; }) => (
-                  <tr key={event.id} className="border-t">
-                    <td>{event.title}</td>
-                    <td>{event.company}</td>
-                    <td>{event.time}</td>
-                    <td>{event.timeEnd}</td>
-                    <td>{event.date}</td> {/* Display event date */}
+                recentShifts.map((event: any) => (
+                  <tr key={event.id} className="border-t hover:bg-gray-50">
+                    <td className="py-3">{event.title}</td>
+                    <td className="py-3">{event.company}</td>
+                    <td className="py-3">{event.time}</td>
+                    <td className="py-3">{event.timeEnd}</td>
+                    <td className="py-3">
+                      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+                        {formatDate(event.date)}
+                      </span>
+                    </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="text-center text-gray-500">
+                  <td colSpan={5} className="text-center text-gray-500 py-4">
                     No recent shifts available
                   </td>
                 </tr>
@@ -144,5 +159,4 @@ const DashboardPage = () => {
     </div>
   );
 };
-
 export default DashboardPage;
