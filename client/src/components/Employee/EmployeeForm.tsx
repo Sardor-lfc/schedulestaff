@@ -21,6 +21,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ open, onClose, employee, se
   });
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [availableCompanies, setAvailableCompanies] = useState<string[]>([]);
 
   useEffect(() => {
     if (employee) {
@@ -29,6 +30,23 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ open, onClose, employee, se
       setFormData({ _id: '', name: '', position: '', company: '', gender: '', email: '', picture: '' });
     }
   }, [employee]);
+
+  useEffect(() => {
+    const fetchCompanies = async () => {
+      try {
+        const response = await fetch('http://localhost:4000/companyshow');
+        const data = await response.json();
+        if (Array.isArray(data)) {
+          const companyNames = data.map(company => company.companyName);
+          setAvailableCompanies(companyNames);
+        }
+      } catch (error) {
+        console.error('Error fetching companies:', error);
+      }
+    };
+
+    fetchCompanies();
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -118,15 +136,19 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ open, onClose, employee, se
                 className="w-full bg-[#2C2C2E] text-white rounded-lg p-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] transition-all"
               />
 
-              <input
-                type="text"
+              <select
                 name="company"
                 value={formData.company}
-                onChange={handleChange}
-                placeholder="Company"
-                required
-                className="w-full bg-[#2C2C2E] text-white rounded-lg p-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] transition-all"
-              />
+                onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                className="w-full bg-[#2C2C2E] text-white rounded-lg px-4 py-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5]"
+              >
+                <option value="">Select Company</option>
+                {availableCompanies.map((company) => (
+                  <option key={company} value={company}>
+                    {company}
+                  </option>
+                ))}
+              </select>
 
               <select
                 name="gender"

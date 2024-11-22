@@ -41,6 +41,7 @@ function Employees() {
     roles: ['All'],
   });
   const [aiInput, setAiInput] = useState('');
+  const [availableCompanies, setAvailableCompanies] = useState<string[]>([]);
 
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
@@ -60,6 +61,27 @@ function Employees() {
       setOpenEditModal(false);
       setShowEventModal(false);
     };
+  }, []);
+
+  useEffect(() => {
+    const fetchCompanies = async () => {
+      try {
+        const response = await fetch('http://localhost:4000/companyshow');
+        const data = await response.json();
+        if (Array.isArray(data)) {
+          const companyNames = data.map(company => company.companyName);
+          setAvailableCompanies(['All', ...companyNames]);
+          setFilterOptions(prev => ({
+            ...prev,
+            companies: ['All', ...companyNames]
+          }));
+        }
+      } catch (error) {
+        console.error('Error fetching companies:', error);
+      }
+    };
+
+    fetchCompanies();
   }, []);
 
   const getAllEmployees = async () => {
@@ -98,13 +120,12 @@ function Employees() {
   const updateFilterOptions = (employees: Employee[]) => {
     const newFilterOptions = employees.reduce(
       (acc, employee) => {
-        acc.companies.add(employee.company || 'Unknown');
         acc.genders.add(employee.gender || 'Unknown');
         acc.roles.add(employee.position || 'Unknown');
         return acc;
       },
       {
-        companies: new Set(['All']),
+        companies: new Set(availableCompanies),
         genders: new Set(['All']),
         roles: new Set(['All']),
       }
