@@ -32,7 +32,7 @@ export default function RegisterPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ fullName, username, password }),
+        body: JSON.stringify({ fullName, username, password, authProvider: 'local' }),
         credentials: 'include',
       });
 
