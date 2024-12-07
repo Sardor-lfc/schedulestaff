@@ -37,6 +37,25 @@ export function EmployeeShow({
     ? employeeHours[name as keyof typeof employeeHours] 
     : 0;
 
+  const saveColorsToDatabase = async (primaryColor: string, secondaryColor: string) => {
+    try {
+      await fetch('/user/colors', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          primaryColor,
+          secondaryColor,
+        }),
+      });
+      alert('Colors saved successfully!');
+    } catch (error) {
+      console.error('Error saving colors:', error);
+      alert('Failed to save colors.');
+    }
+  };
+
   return (
     <div className="p-4 hover:bg-[#2C2C2E] transition-colors ">
       <div className="grid grid-cols-7 gap-4 items-center">

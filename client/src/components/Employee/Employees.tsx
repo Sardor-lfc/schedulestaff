@@ -13,6 +13,8 @@ import WorkIcon from '@mui/icons-material/Work';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 import { Employee } from '../../types/employee';
 import { EmployeeShow } from './EmployeeShow';
+  const primaryColor = localStorage.getItem('primaryColor') || '#'; // Default color
+  const secondaryColor = localStorage.getItem('secondaryColor') || '#'; // Default color
 
 type FilterOptionsKeys = 'companies' | 'genders' | 'roles';
 
@@ -207,10 +209,10 @@ function Employees() {
   };
 
   return (
-    <div className="min-h-screen bg-[#000000] bg-opacity-95 text-white p-5 pt-20">
+    <div className="min-h-screen   bg-opacity-95   p-5 pt-20" style={{ backgroundColor: 'var(--secondary-color)', color: 'var(--primary-color)' }}>
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
-        <div className="flex items-center justify-between mb-6 bg-[#1C1C1E] p-4 rounded-lg">
+        <div className="flex items-center justify-between mb-6   p-4 rounded-lg border-solid border-2 border-sky-500" style={{ backgroundColor: secondaryColor, color: primaryColor }}>
           <div className="flex items-center gap-4">
             <h1 className="text-3xl font-bold text-white">
               Employee Management
@@ -230,7 +232,7 @@ function Employees() {
         </div>
 
         {/* Filters Section */}
-        <div className="bg-[#1C1C1E] rounded-lg p-4 mb-6 shadow-xl">
+        <div className="  rounded-lg p-4 mb-6 shadow-xl border-solid border-2 border-sky-500" style={{ backgroundColor: secondaryColor, color: primaryColor }} >
           <div className="flex items-center gap-4 mb-4">
             <FilterListIcon className="text-[#147CE5]" />
             <h2 className="text-lg font-semibold">Filters</h2>
@@ -292,7 +294,7 @@ function Employees() {
               <CircularProgress className="text-[#147CE5]" />
             </div>
           ) : employeeCount > 0 ? (
-            <div className="bg-[#1C1C1E] rounded-lg overflow-hidden">
+            <div className="  rounded-lg overflow-hidden border-solid border-2 border-sky-500" style={{ backgroundColor: secondaryColor, color: primaryColor }}>
               {/* Table Header */}
               <div className="grid grid-cols-7 gap-4 p-4 border-b border-[#3A3A3C] font-medium">
                 <div className="col-span-1">Employee</div>

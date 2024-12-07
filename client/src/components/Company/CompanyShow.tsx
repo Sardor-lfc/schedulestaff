@@ -27,6 +27,9 @@ function CompanyShow({ theme }: CompanyShowProps) {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [companyToEdit, setCompanyToEdit] = useState<Company | null>(null);
 
+  const primaryColor = localStorage.getItem('primaryColor') || '#147CE5'; // Default color
+  const secondaryColor = localStorage.getItem('secondaryColor') || '#1C1C1E'; // Default color
+
   const getAllCompanies = async () => {
     try {
       setLoading(true);
@@ -101,7 +104,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#000000] bg-opacity-95 text-white p-8 pt-20">
+    <div className="min-h-screen" style={{ backgroundColor: secondaryColor, color: primaryColor }}>
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-12">
           <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#A3A5AE] to-[#D3D3D3]">
@@ -122,9 +125,9 @@ function CompanyShow({ theme }: CompanyShowProps) {
           </div>
         ) : (
           <div className="bg-[#1C1C1E] rounded-xl overflow-hidden shadow-xl">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" style={{ backgroundColor: secondaryColor, color: primaryColor }}>
               <table className="w-full">
-                <thead className="bg-[#2C2C2E] text-[#86868B]">
+                <thead style={{ backgroundColor: secondaryColor, color: primaryColor }}>
                   <tr>
                     <th className="px-6 py-4 text-left"><Business className="mr-2" />Company</th>
                     <th className="px-6 py-4 text-left"><LocationCity className="mr-2" />City</th>

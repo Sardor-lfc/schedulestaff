@@ -6,34 +6,24 @@ import LanguageIcon from '@mui/icons-material/Language';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import EmailIcon from '@mui/icons-material/Email';
 import SaveIcon from '@mui/icons-material/Save';
-import { Button, Tooltip } from '@mui/material';
+import { Button, Tooltip, TextField } from '@mui/material';
 import { motion } from 'framer-motion';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import KeyIcon from '@mui/icons-material/Key';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 const SettingsPage = () => {
-  const [notifications, setNotifications] = useState(() => {
-    return localStorage.getItem('notifications') === 'true';
-  });
-  
-  const [emailAlerts, setEmailAlerts] = useState(() => {
-    return localStorage.getItem('emailAlerts') === 'true';
-  });
-  
-  const [language, setLanguage] = useState(() => {
-    return localStorage.getItem('language') || 'english';
-  });
-  
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('theme') || 'light';
-  });
+  const [notifications, setNotifications] = useState(() => localStorage.getItem('notifications') === 'true');
+  const [emailAlerts, setEmailAlerts] = useState(() => localStorage.getItem('emailAlerts') === 'true');
+  const [language, setLanguage] = useState(() => localStorage.getItem('language') || 'english');
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
+  const [primaryColor, setPrimaryColor] = useState('#3b82f6');
+  const [secondaryColor, setSecondaryColor] = useState('#1e3a8a');
 
   useEffect(() => {
     localStorage.setItem('notifications', notifications.toString());
     localStorage.setItem('emailAlerts', emailAlerts.toString());
     localStorage.setItem('language', language);
     localStorage.setItem('theme', theme);
-
     document.documentElement.classList.remove('light', 'dark');
     document.documentElement.classList.add(theme);
   }, [notifications, emailAlerts, language, theme]);
@@ -42,10 +32,10 @@ const SettingsPage = () => {
     alert('Settings saved successfully!');
   };
 
-  const fadeIn = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.5 }
+  const handleResetThemes = () => {
+    setTheme('light');
+    setPrimaryColor('#3b82f6');
+    setSecondaryColor('#1e3a8a');
   };
 
   return (
@@ -53,7 +43,8 @@ const SettingsPage = () => {
       <div className="max-w-7xl mx-auto p-6 lg:p-8">
         {/* Header */}
         <motion.div 
-          {...fadeIn}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
           className="flex items-center justify-between mb-8 bg-gray-800/50 p-6 rounded-2xl backdrop-blur-sm border border-gray-700/50 shadow-xl"
         >
           <div className="flex items-center gap-4">
@@ -74,14 +65,14 @@ const SettingsPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Notifications Panel */}
           <motion.div 
-            {...fadeIn}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
             className="bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl"
           >
             <div className="flex items-center gap-3 mb-6">
               <NotificationsIcon className="text-blue-500" />
               <h2 className="text-xl font-semibold">Notifications</h2>
             </div>
-            
             <div className="space-y-4">
               <div className="flex items-center justify-between p-4 bg-gray-700/50 rounded-lg">
                 <div className="flex items-center gap-3">
@@ -123,75 +114,76 @@ const SettingsPage = () => {
             </div>
           </motion.div>
 
-          {/* Language Panel */}
+          {/* Appearance Panel */}
           <motion.div 
-            {...fadeIn}
-            className="bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl"
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <LanguageIcon className="text-blue-500" />
-              <h2 className="text-xl font-semibold">Language & Region</h2>
-            </div>
-            
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="w-full bg-gray-700/50 text-white rounded-lg px-4 py-3 border border-gray-600/50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-            >
-              <option value="english">English (US)</option>
-              <option value="spanish">Español</option>
-              <option value="french">Français</option>
-            </select>
-          </motion.div>
-
-          {/* Theme Panel */}
-          <motion.div 
-            {...fadeIn}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
             className="bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl"
           >
             <div className="flex items-center gap-3 mb-6">
               <DarkModeIcon className="text-blue-500" />
               <h2 className="text-xl font-semibold">Appearance</h2>
             </div>
-            
-            <select
-              value={theme}
-              onChange={(e) => setTheme(e.target.value)}
-              className="w-full bg-gray-700/50 text-white rounded-lg px-4 py-3 border border-gray-600/50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-            >
-              <option value="light">Light Mode</option>
-              <option value="dark">Dark Mode</option>
-              <option value="system">System Default</option>
-            </select>
+            <div className="space-y-4">
+              <div className="flex flex-col gap-2">
+                <label className="text-gray-400">Primary Color</label>
+                <input
+                  type="color"
+                  value={primaryColor}
+                  onChange={(e) => setPrimaryColor(e.target.value)}
+                  className="w-full h-14 rounded-md border border-gray-300 p-2 text-gray-900"
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label className="text-gray-400">Secondary Color</label>
+                <input
+                  type="color"
+                  value={secondaryColor}
+                  onChange={(e) => setSecondaryColor(e.target.value)}
+                  className="w-full h-14 rounded-md border border-gray-300 p-2 text-gray-900"
+                />
+              </div>
+              <div className="flex items-center gap-3">
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={theme === 'dark'}
+                    onChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                    className="sr-only peer"
+                  />
+                  <div className="w-14 h-7 bg-gray-600 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-blue-500"></div>
+                </label>
+                <span className="text-gray-400">Toggle Dark Mode</span>
+              </div>
+              <Button
+                variant="outlined"
+                onClick={handleResetThemes}
+                className="mt-4 text-white border-white hover:bg-white hover:text-gray-800"
+              >
+                Reset Themes
+              </Button>
+            </div>
           </motion.div>
 
-          {/* Security Panel */}
+          {/* Delete Account Section */}
           <motion.div 
-            {...fadeIn}
-            className="bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-red-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl mt-6"
           >
             <div className="flex items-center gap-3 mb-6">
-              <SecurityIcon className="text-blue-500" />
-              <h2 className="text-xl font-semibold">Security</h2>
+              <DeleteIcon className="text-red-500" />
+              <h2 className="text-xl font-semibold">Delete Account</h2>
             </div>
-            
-            <div className="space-y-4">
-              <button className="w-full group flex items-center justify-between bg-gray-700/50 rounded-xl px-4 py-3 hover:bg-gray-600/50 transition-all">
-                <div className="flex items-center gap-3">
-                  <KeyIcon className="text-blue-500" />
-                  <span>Change Password</span>
-                </div>
-                <span className="text-gray-400 group-hover:translate-x-2 transition-transform">→</span>
-              </button>
-              
-              <button className="w-full group flex items-center justify-between bg-gray-700/50 rounded-xl px-4 py-3 hover:bg-gray-600/50 transition-all">
-                <div className="flex items-center gap-3">
-                  <SecurityIcon className="text-blue-500" />
-                  <span>Two-Factor Authentication</span>
-                </div>
-                <span className="text-gray-400 group-hover:translate-x-2 transition-transform">→</span>
-              </button>
-            </div>
+            <p className="text-gray-400">Accounts can't be recovered</p>
+            <Button
+              variant="contained"
+              color="error"
+              className="mt-4"
+              onClick={() => alert('Account deleted!')}
+            >
+              Delete Account
+            </Button>
           </motion.div>
         </div>
 
