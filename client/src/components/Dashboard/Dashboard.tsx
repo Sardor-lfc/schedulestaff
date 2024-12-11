@@ -27,12 +27,12 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="">
+    <div style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       <DashboardLayout 
         setActivePage={setActivePage} 
         activePage={activePage}
       >
-        <div className="">
+        <div>
           {renderPage()}
         </div>
       </DashboardLayout>

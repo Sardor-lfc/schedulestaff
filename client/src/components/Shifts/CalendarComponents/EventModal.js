@@ -64,7 +64,7 @@ export default function EventModal({ employee, company, onClose }) {
   };
 
   return (
-    <div className="h-screen w-full fixed left-0 top-0 flex justify-center items-center bg-gray-900 bg-opacity-50">
+    <div className="h-screen w-full fixed left-0 top-0 flex justify-center items-center bg-opacity-50" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       <form className="bg-white rounded-lg shadow-lg w-96 p-6" onSubmit={handleSubmit}>
         <header className="flex justify-between items-center border-b pb-3 mb-4">
           <h2 className="text-xl font-semibold text-gray-800 flex items-center">

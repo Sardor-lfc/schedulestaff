@@ -5,9 +5,9 @@ const ShiftsPage = () => {
   const { savedEvents } = useContext(GlobalContext);
 
   return (
-    <div>
-      <div className="bg-white p-6 rounded-lg shadow-md">
-        <h2 className="text-lg font-semibold text-gray-700">Shifts</h2>
+    <div style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
+      <div className="  p-6 rounded-lg shadow-md">
+        <h2 className="text-lg font-semibold">Shifts</h2>
         <table className="w-full mt-4">
           <thead>
             <tr>
@@ -38,7 +38,7 @@ const ShiftsPage = () => {
               ))
             ) : (
               <tr>
-                <td colSpan={5} className="text-center text-gray-500 py-4">
+                <td colSpan={5} className="text-center   py-4">
                   No shifts available
                 </td>
               </tr>

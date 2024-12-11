@@ -19,22 +19,22 @@ export default function CalendarHeader() {
     )
   }
   return (
-    <header className="px-4 py-2 flex items-center">
-      <h1 className="mr-10 text-xl text-gray-500 fond-bold">Book Shifts</h1>
+    <header className="px-4 py-2 flex items-center" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
+      <h1 className="mr-10 text-xl font-bold">Book Shifts</h1>
       <button onClick={handleReset} className="border rounded py-2 px-4 mr-5">
         Today
       </button>
       <button onClick={handlePrevMonth}>
-        <span className="material-icons-outlined cursor-pointer text-gray-600 mx-2">
+        <span className="cursor-pointer text-gray-600 mx-2">
           <ArrowBackIcon />
         </span>
       </button>
       <button onClick={handleNextMonth}>
-        <span className="material-icons-outlined cursor-pointer text-gray-600 mx-2">
+        <span className="cursor-pointer text-gray-600 mx-2">
           <ArrowForwardIcon />
         </span>
       </button>
-      <h2 className="ml-4 text-xl text-gray-500 font-bold">
+      <h2 className="ml-4 text-xl font-bold">
         {dayjs(new Date(dayjs().year(), monthIndex)).format('MMMM YYYY')}
       </h2>
     </header>

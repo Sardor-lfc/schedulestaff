@@ -37,6 +37,7 @@ export default function Day({ day, rowIdx }) {
       </header>
       <div
         className="flex-1 cursor-pointer"
+        style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}
         onClick={() => {
           setDaySelected(day); // Set the selected day here
           setShowEventModal(true); // Show the modal

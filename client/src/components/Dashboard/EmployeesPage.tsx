@@ -62,26 +62,26 @@ const EmployeesPage = () => {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-gray-50">
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <tr style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
+                <th className="px-6 py-3 text-left text-xs font-medium style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }} uppercase tracking-wider">
                   <div className="flex items-center">
                     <PersonIcon className="mr-2" fontSize="small" />
                     Employee
                   </div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium  uppercase tracking-wider">
                   <div className="flex items-center">
                     <BusinessIcon className="mr-2" fontSize="small" />
                     Company
                   </div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium  uppercase tracking-wider">
                   <div className="flex items-center">
                     <EmailIcon className="mr-2" fontSize="small" />
                     Email
                   </div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium   uppercase tracking-wider">
                   <div className="flex items-center">
                     <AccessTimeIcon className="mr-2" fontSize="small" />
                     Hours Worked
@@ -89,12 +89,12 @@ const EmployeesPage = () => {
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="  divide-y divide-gray-200">
               {employees.map((employee) => (
-                <tr key={employee._id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-4 font-medium text-gray-900">{employee.name}</td>
-                  <td className="px-6 py-4 text-gray-700">{employee.company}</td>
-                  <td className="px-6 py-4 text-gray-700">{employee.email}</td>
+                <tr key={employee._id} className="  transition-colors">
+                  <td className="px-6 py-4 font-medium  ">{employee.name}</td>
+                  <td className="px-6 py-4  ">{employee.company}</td>
+                  <td className="px-6 py-4  ">{employee.email}</td>
                   <td className="px-6 py-4">
                     <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
                       {employeeHours[employee.name as keyof typeof employeeHours] || 0} hrs

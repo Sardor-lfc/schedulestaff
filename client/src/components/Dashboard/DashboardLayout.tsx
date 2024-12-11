@@ -16,9 +16,9 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
   };
 
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex h-screen" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       {/* Sidebar */}
-      <aside className="w-64 bg-white shadow-md">
+      <aside className="w-64  shadow-md">
         <div className="p-6">
           <h1 className="text-2xl font-bold text-blue-500">Shift Manager</h1>
         </div>
@@ -98,10 +98,10 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
       {/* Main content */}
       <div className="flex-1 flex flex-col">
         <header className="bg-white shadow-sm p-4">
-          <h2 className="text-2xl font-semibold text-gray-700">{activeTab}</h2>
+          <h2 className="text-2xl font-semibold">{activeTab}</h2>
         </header>
 
-        <main className="flex-1 p-6 bg-gray-100 overflow-y-auto">{children}</main>
+        <main className="flex-1 p-6 overflow-y-auto">{children}</main>
       </div>
     </div>
   );

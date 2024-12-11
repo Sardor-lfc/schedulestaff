@@ -42,19 +42,19 @@ export default function SmallCalendar() {
     }
   }
   return (
-    <div className="mt-9">
+    <div className="mt-9" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       <header className="flex justify-between">
-        <p className="text-gray-500 font-bold">
+        <p className="font-bold">
           {dayjs(new Date(dayjs().year(), currentMonthIdx)).format('MMMM YYYY')}
         </p>
         <div>
           <button onClick={handlePrevMonth}>
-            <span className="material-icons-outlined cursor-pointer text-gray-600 mx-2">
+            <span className="cursor-pointer text-gray-600 mx-2">
               <ArrowBackIcon />
             </span>
           </button>
           <button onClick={handleNextMonth}>
-            <span className="material-icons-outlined cursor-pointer text-gray-600 mx-2">
+            <span className="cursor-pointer text-gray-600 mx-2">
               <ArrowForwardIcon />
             </span>
           </button>

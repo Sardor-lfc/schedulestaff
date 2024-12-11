@@ -99,27 +99,27 @@ const DashboardPage = () => {
   };
 
   return (
-    <div>
+    <div style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-4 rounded-lg shadow-md">
-          <h3 className="text-xl font-bold text-gray-700">Total Employees</h3>
-          <p className="text-2xl mt-2 font-semibold text-blue-500">{totalEmployees}</p>
+        <div className="  p-4 rounded-lg shadow-md">
+          <h3 className="text-xl font-bold  ">Total Employees</h3>
+          <p className="text-2xl mt-2 font-semibold  ">{totalEmployees}</p>
         </div>
 
-        <div className="bg-white p-4 rounded-lg shadow-md">
-          <h3 className="text-xl font-bold text-gray-700">Total Companies</h3>
-          <p className="text-2xl mt-2 font-semibold text-blue-500">{totalCompanies}</p>
+        <div className=" p-4 rounded-lg shadow-md">
+          <h3 className="text-xl font-bold  ">Total Companies</h3>
+          <p className="text-2xl mt-2 font-semibold  ">{totalCompanies}</p>
         </div>
 
-        <div className="bg-white p-4 rounded-lg shadow-md">
-          <h3 className="text-xl font-bold text-gray-700">Shifts Today</h3>
-          <p className="text-2xl mt-2 font-semibold text-blue-500">{shiftsToday}</p>
+        <div className="  p-4 rounded-lg shadow-md">
+          <h3 className="text-xl font-bold  ">Shifts Today</h3>
+          <p className="text-2xl mt-2 font-semibold  ">{shiftsToday}</p>
         </div>
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold text-gray-700">Recent Shifts</h2>
-        <div className="bg-white p-6 rounded-lg shadow-md mt-4">
+        <h2 className="text-lg font-semibold  ">Recent Shifts</h2>
+        <div className="  p-6 rounded-lg shadow-md mt-4">
           <table className="w-full">
             <thead>
               <tr className="text-left border-b-2 border-gray-200">
