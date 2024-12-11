@@ -125,7 +125,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
           </div>
         ) : (
           <div className="bg-[#1C1C1E] rounded-xl overflow-hidden shadow-xl">
-            <div className="overflow-x-auto" style={{ backgroundColor: secondaryColor, color: primaryColor }}>
+            <div className="overflow-x-auto" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
               <table className="w-full">
                 <thead style={{ backgroundColor: secondaryColor, color: primaryColor }}>
                   <tr>
