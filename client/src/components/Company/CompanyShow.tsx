@@ -104,7 +104,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
   }, []);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: secondaryColor, color: primaryColor }}>
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-12">
           <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#A3A5AE] to-[#D3D3D3]">

@@ -209,7 +209,7 @@ function Employees() {
   };
 
   return (
-    <div className="min-h-screen   bg-opacity-95   p-5 pt-20" style={{ backgroundColor: 'var(--secondary-color)', color: 'var(--primary-color)' }}>
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="flex items-center justify-between mb-6   p-4 rounded-lg border-solid border-2 border-sky-500" style={{ backgroundColor: secondaryColor, color: primaryColor }}>

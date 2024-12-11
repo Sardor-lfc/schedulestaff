@@ -45,7 +45,7 @@ const EmployeesPage = () => {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-lg">
+    <div className="bg-white rounded-xl shadow-lg" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       <div className="p-6">
         <div className="flex items-center justify-between mb-6">
           <div>

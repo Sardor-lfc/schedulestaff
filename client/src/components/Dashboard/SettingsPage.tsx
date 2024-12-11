@@ -10,6 +10,8 @@ import { Button, Tooltip, TextField } from '@mui/material';
 import { motion } from 'framer-motion';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { useContext } from 'react';
+import GlobalContext from '../Shifts/context/GlobalContext';
 
 const SettingsPage = () => {
   const [notifications, setNotifications] = useState(() => localStorage.getItem('notifications') === 'true');
@@ -18,15 +20,21 @@ const SettingsPage = () => {
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   const [primaryColor, setPrimaryColor] = useState('#3b82f6');
   const [secondaryColor, setSecondaryColor] = useState('#1e3a8a');
+  const [textColor, setTextColor] = useState(() => localStorage.getItem('textColor') || '#FFFFFF');
+  const [bgColor, setBgColor] = useState(() => localStorage.getItem('bgColor') || '#1e3a8a');
 
   useEffect(() => {
     localStorage.setItem('notifications', notifications.toString());
     localStorage.setItem('emailAlerts', emailAlerts.toString());
     localStorage.setItem('language', language);
     localStorage.setItem('theme', theme);
+    localStorage.setItem('textColor', textColor);
+    localStorage.setItem('bgColor', bgColor);
     document.documentElement.classList.remove('light', 'dark');
     document.documentElement.classList.add(theme);
-  }, [notifications, emailAlerts, language, theme]);
+    document.documentElement.style.setProperty('--text-color', textColor);
+    document.documentElement.style.setProperty('--bg-color', bgColor);
+  }, [notifications, emailAlerts, language, theme, textColor, bgColor]);
 
   const handleSave = () => {
     alert('Settings saved successfully!');
@@ -39,7 +47,7 @@ const SettingsPage = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 text-white pt-20">
+    <div className="w-full min-h-screen" style={{ backgroundColor: bgColor, color: textColor }}>
       <div className="max-w-7xl mx-auto p-6 lg:p-8">
         {/* Header */}
         <motion.div 
@@ -125,24 +133,7 @@ const SettingsPage = () => {
               <h2 className="text-xl font-semibold">Appearance</h2>
             </div>
             <div className="space-y-4">
-              <div className="flex flex-col gap-2">
-                <label className="text-gray-400">Primary Color</label>
-                <input
-                  type="color"
-                  value={primaryColor}
-                  onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="w-full h-14 rounded-md border border-gray-300 p-2 text-gray-900"
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <label className="text-gray-400">Secondary Color</label>
-                <input
-                  type="color"
-                  value={secondaryColor}
-                  onChange={(e) => setSecondaryColor(e.target.value)}
-                  className="w-full h-14 rounded-md border border-gray-300 p-2 text-gray-900"
-                />
-              </div>
+            
               <div className="flex items-center gap-3">
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
@@ -162,6 +153,24 @@ const SettingsPage = () => {
               >
                 Reset Themes
               </Button>
+              <div className="flex flex-col gap-2">
+                <label className="text-gray-400">Text Color</label>
+                <input
+                  type="color"
+                  value={textColor}
+                  onChange={(e) => setTextColor(e.target.value)}
+                  className="w-full h-14 rounded-md border border-gray-300 p-2"
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label className="text-gray-400">Background Color</label>
+                <input
+                  type="color"
+                  value={bgColor}
+                  onChange={(e) => setBgColor(e.target.value)}
+                  className="w-full h-14 rounded-md border border-gray-300 p-2"
+                />
+              </div>
             </div>
           </motion.div>
 
