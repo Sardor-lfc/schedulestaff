@@ -209,25 +209,7 @@ const Appearance = () => {
           </motion.div>
 
           {/* Delete Account Section */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-red-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl mt-6"
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <DeleteIcon className="text-red-500" />
-              <h2 className="text-xl font-semibold">Delete Account</h2>
-            </div>
-            <p className="text-gray-400">Accounts can't be recovered</p>
-            <Button
-              variant="contained"
-              color="error"
-              className="mt-4"
-              onClick={() => alert('Account deleted!')}
-            >
-              Delete Account
-            </Button>
-          </motion.div>
+          
         </div>
 
         {/* Save Button */}
