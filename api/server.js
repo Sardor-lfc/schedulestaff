@@ -14,6 +14,7 @@ const passport = require('passport');
 const authRoutes = require('./routes/auth');
 const session = require('express-session');
 const MongoStore = require('connect-mongo');
+const LeaveModel = require('./models/leave');
 
 const messages = []
 const cookieParser = require('cookie-parser')
@@ -433,4 +434,53 @@ app.use((err, req, res, next) => {
     message: 'Something broke!',
     error: process.env.NODE_ENV === 'development' ? err.message : undefined
   });
+});
+
+app.get('/leave', async (req, res) => {
+  try {
+    const leaves = await LeaveModel.find();
+    res.json(leaves);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch leave records' });
+  }
+});
+
+app.post('/leave', async (req, res) => {
+  try {
+    const { employeeId, startDate, endDate, type, description } = req.body;
+    const leave = await LeaveModel.create({
+      employeeId,
+      startDate,
+      endDate,
+      type,
+      description,
+    });
+    res.json(leave);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to create leave request' });
+  }
+});
+
+app.put('/leave/allowance/:employeeId', async (req, res) => {
+  try {
+    const { employeeId } = req.params;
+    const { annualAllowance } = req.body;
+    
+    let leave = await LeaveModel.findOne({ employeeId });
+    
+    if (leave) {
+      leave.annualAllowance = annualAllowance;
+      await leave.save();
+    } else {
+      leave = await LeaveModel.create({
+        employeeId,
+        annualAllowance,
+        usedDays: 0
+      });
+    }
+    
+    res.json(leave);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to update allowance' });
+  }
 });

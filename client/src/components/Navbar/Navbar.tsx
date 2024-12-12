@@ -10,7 +10,8 @@ import {
   Settings,
   AccountCircle,
   Menu as MenuIcon,
-  Close as CloseIcon
+  Close as CloseIcon,
+  EventNote
 } from '@mui/icons-material';
 import { Button, IconButton, Menu, MenuItem, Drawer, List, ListItem, ListItemIcon, ListItemText, Avatar } from '@mui/material';
 
@@ -102,6 +103,7 @@ function Navbar() {
     { path: '/employee', icon: <People />, text: 'Employees' },
     { path: '/chat', icon: <ChatBubbleOutline />, text: 'Chat' },
     { path: '/setting', icon: <Settings />, text: 'Settings' },
+    { path: '/leave', icon: <EventNote />, text: 'Leave' },
   ];
 
   const isActiveLink = (path: string) => pathname.includes(path);

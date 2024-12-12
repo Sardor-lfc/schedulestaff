@@ -15,13 +15,19 @@ import NotFound from './components/NotFound';
 import ProtectedRoute from './components/Authentication/ProtectedRoute';
 import { UserContextProvider, useUserContext } from './UserContext';
 import AuthCallback from './components/Authentication/AuthCallback';
+import LeavePage from './components/Leave/LeavePage';
+import { LocalizationProvider } from '@mui/x-date-pickers';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+
 function App() {
   return (
-    <div className="dark:bg-gray-800">
-      <UserContextProvider>
-        <AppContent />
-      </UserContextProvider>
-    </div>
+    <LocalizationProvider dateAdapter={AdapterDateFns}>
+      <div className="dark:bg-gray-800">
+        <UserContextProvider>
+          <AppContent />
+        </UserContextProvider>
+      </div>
+    </LocalizationProvider>
   );
 }
 function AppContent() {
@@ -52,6 +58,7 @@ function AppContent() {
           <Route path="/edit/:id" element={<EditCompany />} />
           <Route path="/chat" element={<Chat />} />
           <Route path="/setting" element={<Setting />} />
+          <Route path="/leave" element={<LeavePage />} />
         </Route>
 
         {/* Catch-all route for undefined paths */}
