@@ -124,10 +124,11 @@ function CompanyShow({ theme }: CompanyShowProps) {
             <CircularProgress className="text-[#147CE5]" />
           </div>
         ) : (
-          <div className="bg-[#1C1C1E] rounded-xl overflow-hidden shadow-xl">
-            <div className="overflow-x-auto" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
+          <div className="bg-[#1C1C1E] rounded-xl overflow-hidden shadow-xl" 
+            style={{ borderColor: 'var(--border-color)', borderWidth: '1px', borderStyle: 'solid' }}>
+            <div className="overflow-x-auto" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' , borderColor: 'var(--border-color)' }}>
               <table className="w-full">
-                <thead style={{ backgroundColor: secondaryColor, color: primaryColor }}>
+                <thead className='border-2' style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', borderColor: 'var(--border-color)'  }}>
                   <tr>
                     <th className="px-6 py-4 text-left"><Business className="mr-2" />Company</th>
                     <th className="px-6 py-4 text-left"><LocationCity className="mr-2" />City</th>
@@ -136,7 +137,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
                     <th className="px-6 py-4 text-left">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#2C2C2E]">
+                <tbody className="divide-y" style={{ borderColor: 'var(--border-color)' }}>
                   {companies.map((company) => (
                     <tr key={company._id} className="hover:bg-[#2C2C2E] transition-colors">
                       <td className="px-6 py-4">
@@ -144,7 +145,8 @@ function CompanyShow({ theme }: CompanyShowProps) {
                           <img 
                             src={`http://localhost:4000/${company.companyPhoto}`}
                             alt=""
-                            className="h-12 w-12 rounded-xl object-cover border border-[#3A3A3C]"
+                            className="h-12 w-12 rounded-xl object-cover"
+                            
                           />
                           <span className="ml-4 font-medium">{company.companyName}</span>
                         </div>
@@ -209,7 +211,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
                     className="mb-4"
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        '& fieldset': { borderColor: '#3A3A3C' },
+                        '& fieldset': { borderColor: 'var(--border-color)' },
                         '&:hover fieldset': { borderColor: '#147CE5' },
                         '&.Mui-focused fieldset': { borderColor: '#147CE5' },
                       },
@@ -228,7 +230,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
                     className="mb-4"
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        '& fieldset': { borderColor: '#3A3A3C' },
+                        '& fieldset': { borderColor: 'var(--border-color)' },
                         '&:hover fieldset': { borderColor: '#147CE5' },
                         '&.Mui-focused fieldset': { borderColor: '#147CE5' },
                       },
@@ -247,7 +249,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
                     className="mb-6"
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        '& fieldset': { borderColor: '#3A3A3C' },
+                        '& fieldset': { borderColor: 'var(--border-color)' },
                         '&:hover fieldset': { borderColor: '#147CE5' },
                         '&.Mui-focused fieldset': { borderColor: '#147CE5' },
                       },

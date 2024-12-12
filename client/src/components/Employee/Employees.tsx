@@ -209,10 +209,10 @@ function Employees() {
   };
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', borderColor: 'var(--border-color)' }}>
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
-        <div className="flex items-center justify-between mb-6   p-4 rounded-lg border-solid border-2 border-sky-500" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
+        <div className="flex items-center justify-between mb-6   p-4 rounded-lg border-solid border-2 " style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)'  }}>
           <div className="flex items-center gap-4">
             <h1 className="text-3xl font-bold text-white">
               Employee Management
@@ -232,7 +232,7 @@ function Employees() {
         </div>
 
         {/* Filters Section */}
-        <div className="  rounded-lg p-4 mb-6 shadow-xl border-solid border-2 border-sky-500" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }} >
+        <div className="  rounded-lg p-4 mb-6 shadow-xl border-solid border-2 border-sky-500" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)' }} >
           <div className="flex items-center gap-4 mb-4">
             <FilterListIcon className="text-[#147CE5]" />
             <h2 className="text-lg font-semibold">Filters</h2>
@@ -294,7 +294,7 @@ function Employees() {
               <CircularProgress className="text-[#147CE5]" />
             </div>
           ) : employeeCount > 0 ? (
-            <div className="  rounded-lg overflow-hidden border-solid border-2 border-sky-500" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
+            <div className="  rounded-lg overflow-hidden border-solid border-2 border-sky-500" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)' }}>
               {/* Table Header */}
               <div className="grid grid-cols-7 gap-4 p-4 border-b border-[#3A3A3C] font-medium">
                 <div className="col-span-1">Employee</div>

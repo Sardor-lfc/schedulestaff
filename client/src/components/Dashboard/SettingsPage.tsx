@@ -22,6 +22,7 @@ const SettingsPage = () => {
   const [secondaryColor, setSecondaryColor] = useState('#1e3a8a');
   const [textColor, setTextColor] = useState(() => localStorage.getItem('textColor') || '#FFFFFF');
   const [bgColor, setBgColor] = useState(() => localStorage.getItem('bgColor') || '#1e3a8a');
+  const [borderColor, setBorderColor] = useState(() => localStorage.getItem('borderColor') || '#3A3A3C');
 
   useEffect(() => {
     localStorage.setItem('notifications', notifications.toString());
@@ -30,11 +31,13 @@ const SettingsPage = () => {
     localStorage.setItem('theme', theme);
     localStorage.setItem('textColor', textColor);
     localStorage.setItem('bgColor', bgColor);
+    localStorage.setItem('borderColor', borderColor);
     document.documentElement.classList.remove('light', 'dark');
     document.documentElement.classList.add(theme);
     document.documentElement.style.setProperty('--text-color', textColor);
     document.documentElement.style.setProperty('--bg-color', bgColor);
-  }, [notifications, emailAlerts, language, theme, textColor, bgColor]);
+    document.documentElement.style.setProperty('--border-color', borderColor);
+  }, [notifications, emailAlerts, language, theme, textColor, bgColor, borderColor]);
 
   const handleSave = () => {
     alert('Settings saved successfully!');
@@ -153,50 +156,39 @@ const SettingsPage = () => {
               >
                 Reset Themes
               </Button>
-              <div className="space-y-6">
-                <div className="flex flex-col space-y-4">
-                  <div className="p-6 bg-gray-700/20 rounded-2xl hover:bg-gray-700/30 transition-all">
-                    <label className="block text-gray-300 font-medium mb-3">Text Color</label>
-                    <div className="flex items-center gap-4">
-                      <div className="flex-1">
-                        <input
-                          type="color"
-                          value={textColor}
-                          onChange={(e) => setTextColor(e.target.value)}
-                          className="w-full h-12 rounded-lg cursor-pointer bg-transparent border-2 border-gray-600 focus:border-blue-500 transition-all"
-                        />
-                      </div>
-                      <div className="bg-gray-800 px-4 py-2 rounded-lg">
-                        <span className="font-mono text-sm text-gray-300">{textColor}</span>
-                      </div>
-                    </div>
+              <div className="flex flex-col gap-2">
+                <label className="text-gray-400">Text Color</label>
+                <input
+                  type="color"
+                  value={textColor}
+                  onChange={(e) => setTextColor(e.target.value)}
+                  className="w-full h-14 rounded-md border border-gray-300 p-2"
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label className="text-gray-400">Background Color</label>
+                <input
+                  type="color"
+                  value={bgColor}
+                  onChange={(e) => setBgColor(e.target.value)}
+                  className="w-full h-14 rounded-md border border-gray-300 p-2"
+                />
+              </div>
+              <div className="p-6 bg-gray-700/20 rounded-2xl hover:bg-gray-700/30 transition-all">
+                <label className="block text-gray-300 font-medium mb-3">Border Color</label>
+                <div className="flex items-center gap-4">
+                  <div className="flex-1">
+                    <input
+                      type="color"
+                      value={borderColor}
+                      onChange={(e) => setBorderColor(e.target.value)}
+                      className="w-full h-12 rounded-lg cursor-pointer bg-transparent border-2 border-gray-600 focus:border-blue-500 transition-all"
+                    />
                   </div>
-
-                  <div className="p-6 bg-gray-700/20 rounded-2xl hover:bg-gray-700/30 transition-all">
-                    <label className="block text-gray-300 font-medium mb-3">Background Color</label>
-                    <div className="flex items-center gap-4">
-                      <div className="flex-1">
-                        <input
-                          type="color"
-                          value={bgColor}
-                          onChange={(e) => setBgColor(e.target.value)}
-                          className="w-full h-12 rounded-lg cursor-pointer bg-transparent border-2 border-gray-600 focus:border-blue-500 transition-all"
-                        />
-                      </div>
-                      <div className="bg-gray-800 px-4 py-2 rounded-lg">
-                        <span className="font-mono text-sm text-gray-300">{bgColor}</span>
-                      </div>
-                    </div>
+                  <div className="bg-gray-800 px-4 py-2 rounded-lg">
+                    <span className="font-mono text-sm text-gray-300">{borderColor}</span>
                   </div>
                 </div>
-
-                <Button
-                  variant="outlined"
-                  onClick={handleResetThemes}
-                  className="w-full py-3 mt-4 text-gray-300 border-gray-600 hover:bg-gray-700/50 rounded-xl transition-all"
-                >
-                  Reset to Default Theme
-                </Button>
               </div>
             </div>
           </motion.div>
