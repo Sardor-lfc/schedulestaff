@@ -156,38 +156,53 @@ const SettingsPage = () => {
               >
                 Reset Themes
               </Button>
-              <div className="flex flex-col gap-2">
-                <label className="text-gray-400">Text Color</label>
-                <input
-                  type="color"
-                  value={textColor}
-                  onChange={(e) => setTextColor(e.target.value)}
-                  className="w-full h-14 rounded-md border border-gray-300 p-2"
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <label className="text-gray-400">Background Color</label>
-                <input
-                  type="color"
-                  value={bgColor}
-                  onChange={(e) => setBgColor(e.target.value)}
-                  className="w-full h-14 rounded-md border border-gray-300 p-2"
-                />
-              </div>
-              <div className="p-6 bg-gray-700/20 rounded-2xl hover:bg-gray-700/30 transition-all">
-                <label className="block text-gray-300 font-medium mb-3">Border Color</label>
-                <div className="flex items-center gap-4">
-                  <div className="flex-1">
-                    <input
-                      type="color"
-                      value={borderColor}
-                      onChange={(e) => setBorderColor(e.target.value)}
-                      className="w-full h-12 rounded-lg cursor-pointer bg-transparent border-2 border-gray-600 focus:border-blue-500 transition-all"
-                    />
+              <div className="space-y-6">
+                {/* Text Color Picker */}
+                <div className="bg-gray-700/20 rounded-2xl p-6 hover:bg-gray-700/30 transition-all">
+                  <div className="flex items-center justify-between mb-3">
+                    <label className="text-gray-300 font-medium">Text Color</label>
+                    <div className="bg-gray-800 px-3 py-1.5 rounded-lg">
+                      <span className="font-mono text-sm text-gray-300">{textColor}</span>
+                    </div>
                   </div>
-                  <div className="bg-gray-800 px-4 py-2 rounded-lg">
-                    <span className="font-mono text-sm text-gray-300">{borderColor}</span>
+                  <input
+                    type="color"
+                    value={textColor}
+                    onChange={(e) => setTextColor(e.target.value)}
+                    className="w-full h-12 rounded-lg cursor-pointer bg-transparent border-2 border-gray-600 focus:border-blue-500 transition-all"
+                  />
+                </div>
+
+                {/* Background Color Picker */}
+                <div className="bg-gray-700/20 rounded-2xl p-6 hover:bg-gray-700/30 transition-all">
+                  <div className="flex items-center justify-between mb-3">
+                    <label className="text-gray-300 font-medium">Background Color</label>
+                    <div className="bg-gray-800 px-3 py-1.5 rounded-lg">
+                      <span className="font-mono text-sm text-gray-300">{bgColor}</span>
+                    </div>
                   </div>
+                  <input
+                    type="color"
+                    value={bgColor}
+                    onChange={(e) => setBgColor(e.target.value)}
+                    className="w-full h-12 rounded-lg cursor-pointer bg-transparent border-2 border-gray-600 focus:border-blue-500 transition-all"
+                  />
+                </div>
+
+                {/* Border Color Picker */}
+                <div className="bg-gray-700/20 rounded-2xl p-6 hover:bg-gray-700/30 transition-all">
+                  <div className="flex items-center justify-between mb-3">
+                    <label className="text-gray-300 font-medium">Border Color</label>
+                    <div className="bg-gray-800 px-3 py-1.5 rounded-lg">
+                      <span className="font-mono text-sm text-gray-300">{borderColor}</span>
+                    </div>
+                  </div>
+                  <input
+                    type="color"
+                    value={borderColor}
+                    onChange={(e) => setBorderColor(e.target.value)}
+                    className="w-full h-12 rounded-lg cursor-pointer bg-transparent border-2 border-gray-600 focus:border-blue-500 transition-all"
+                  />
                 </div>
               </div>
             </div>
