@@ -75,8 +75,8 @@ export function EmployeeShow({
             } border-2 border-[#1C1C1E]`} />
           </div>
           <div className="flex flex-col">
-            <span className="font-medium">{name || 'Unnamed Employee'}</span>
-            <span className="text-sm text-gray-400">{_id.slice(0, 8)}</span>
+            <span className="font-medium font-inter">{name || 'Unnamed Employee'}</span>
+            <span className="text-sm text-gray-400 font-inter">{_id.slice(0, 8)}</span>
           </div>
         </div>
 

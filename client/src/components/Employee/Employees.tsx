@@ -13,8 +13,10 @@ import WorkIcon from '@mui/icons-material/Work';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 import { Employee } from '../../types/employee';
 import { EmployeeShow } from './EmployeeShow';
-  const primaryColor = localStorage.getItem('primaryColor') || '#'; // Default color
-  const secondaryColor = localStorage.getItem('secondaryColor') || '#'; // Default color
+//import '@fontsource/inter';
+//
+//const primaryColor = localStorage.getItem('primaryColor') || '#'; // Default color
+//const secondaryColor = localStorage.getItem('secondaryColor') || '#'; // Default color
 
 type FilterOptionsKeys = 'companies' | 'genders' | 'roles';
 
@@ -209,7 +211,12 @@ function Employees() {
   };
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', borderColor: 'var(--border-color)' }}>
+    <div className="min-h-screen font-inter" style={{ 
+      backgroundColor: 'var(--bg-color)', 
+      color: 'var(--text-color)', 
+      borderColor: 'var(--border-color)',
+      fontFamily: 'Inter, sans-serif'
+    }}>
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="flex items-center justify-between mb-6   p-4 rounded-lg border-solid border-2 " style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)'  }}>

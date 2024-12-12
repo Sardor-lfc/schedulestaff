@@ -6,6 +6,7 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: ['Poppins', 'sans-serif'],
+        inter: ['Inter', 'sans-serif'],
       },
       keyframes: {
         shake: {
