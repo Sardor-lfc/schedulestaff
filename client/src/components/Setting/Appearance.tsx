@@ -73,57 +73,11 @@ const Appearance = () => {
         </motion.div>
 
         {/* Settings Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Notifications Panel */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl"
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <NotificationsIcon className="text-blue-500" />
-              <h2 className="text-xl font-semibold">Notifications</h2>
-            </div>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-gray-700/50 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <NotificationsIcon className="text-blue-500" />
-                  <div>
-                    <p className="font-medium">Push Notifications</p>
-                    <p className="text-sm text-gray-400">Get notified about important updates</p>
-                  </div>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={notifications}
-                    onChange={() => setNotifications(!notifications)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-14 h-7 bg-gray-600 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-blue-500"></div>
-                </label>
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-gray-700/50 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <EmailIcon className="text-blue-500" />
-                  <div>
-                    <p className="font-medium">Email Alerts</p>
-                    <p className="text-sm text-gray-400">Receive email notifications</p>
-                  </div>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={emailAlerts}
-                    onChange={() => setEmailAlerts(!emailAlerts)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-14 h-7 bg-gray-600 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-blue-500"></div>
-                </label>
-              </div>
-            </div>
-          </motion.div>
+        <div className="grid grid-cols-1 lg:grid-cols-1">
+          
+          
+           
+          
 
           {/* Appearance Panel */}
           <motion.div 
