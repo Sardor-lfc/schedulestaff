@@ -484,3 +484,40 @@ app.put('/leave/allowance/:employeeId', async (req, res) => {
     res.status(500).json({ error: 'Failed to update allowance' });
   }
 });
+
+app.put('/profile', async (req, res) => {
+  const { fullName, email, currentPassword, newPassword } = req.body;
+  const userId = req.user.id; // Assuming you have user ID from the authentication middleware
+
+  try {
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Verify the current password
+    const isPasswordValid = await bcrypt.compare(currentPassword, user.password);
+
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: 'Invalid current password' });
+    }
+
+    // Update the user's profile details
+    user.fullName = fullName;
+    user.email = email;
+
+    // Update the password if a new password is provided
+    if (newPassword) {
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      user.password = hashedPassword;
+    }
+
+    await user.save();
+
+    res.json({ message: 'Profile updated successfully' });
+  } catch (error) {
+    console.error('Error updating profile:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});

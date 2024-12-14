@@ -18,6 +18,7 @@ import AuthCallback from './components/Authentication/AuthCallback';
 import LeavePage from './components/Leave/LeavePage';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import Profile from './components/Profile/Profile';
 
 function App() {
   return (
@@ -33,10 +34,6 @@ function App() {
 function AppContent() {
   const context = useUserContext();
   if (!context) return null;
-
- 
-
-   
 
   return (
     <>
@@ -59,6 +56,7 @@ function AppContent() {
           <Route path="/chat" element={<Chat />} />
           <Route path="/setting" element={<Setting />} />
           <Route path="/leave" element={<LeavePage />} />
+          <Route path="/profile" element={<Profile />} />
         </Route>
 
         {/* Catch-all route for undefined paths */}

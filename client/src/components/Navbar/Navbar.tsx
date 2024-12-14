@@ -168,8 +168,10 @@ function Navbar() {
                     <p className="text-sm font-medium text-gray-900">{userInfo.fullName}</p>
                     <p className="text-sm font-medium text-gray-500">{userInfo.email}</p>
                   </div>
-                  <MenuItem onClick={handleProfileMenuClose}>Profile</MenuItem>
-                  <MenuItem onClick={handleProfileMenuClose}>Settings</MenuItem>
+                  <MenuItem onClick={handleProfileMenuClose}>
+                    <Link to="/profile" className="text-gray-900 hover:text-gray-900">Profile</Link>
+                  </MenuItem>
+                  
                   <div className="border-t border-gray-200">
                     <MenuItem onClick={logout} className="text-red-500 hover:bg-red-50">
                       Sign out
