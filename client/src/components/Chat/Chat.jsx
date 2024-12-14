@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   ApolloClient,
   InMemoryCache,
@@ -10,7 +10,7 @@ import {
 import { WebSocketLink } from "@apollo/client/link/ws"
 import SendIcon from '@mui/icons-material/Send';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { IconButton } from '@mui/material';
+import { IconButton, TextField } from '@mui/material';
 import PersonIcon from '@mui/icons-material/Person';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
@@ -33,8 +33,10 @@ const GET_MESSAGES = gql`
 `
 
 const POST_MESSAGES = gql`
-  mutation ($user:String!, $content:String!) {
-    postMessage(user: $user, content: $content)
+  mutation PostMessage($user: String!, $content: String!) {
+    postMessage(user: $user, content: $content) {
+      id
+    }
   }
 `
 
@@ -77,74 +79,126 @@ const Messages = ({ user }) => {
 }
 
 const Chat = () => {
-  const [state, setState] = React.useState({
+  const [state, setState] = useState({
     user: 'Sardor',
     content: '',
-  })
-  const [postMessage] = useMutation(POST_MESSAGES)
+  });
+  const [postMessage] = useMutation(POST_MESSAGES);
+  const [files, setFiles] = useState([]);
+  const [employees, setEmployees] = useState([]);
+  const [selectedEmployees, setSelectedEmployees] = useState({});
+
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        const response = await fetch('http://localhost:4000/employees');
+        const data = await response.json();
+        setEmployees(data);
+      } catch (error) {
+        console.error('Error fetching employees:', error);
+      }
+    };
+
+    fetchEmployees();
+  }, []);
+
+  const handleCheckboxChange = (id) => {
+    setSelectedEmployees(prev => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
+  const handleFileChange = (event, index) => {
+    const newFiles = [...files];
+    newFiles[index] = event.target.files[0];
+    setFiles(newFiles);
+  };
+
+  const addFileInput = () => {
+    setFiles([...files, null]);
+  };
 
   const onSend = () => {
     if (state.content.length > 0) {
-      postMessage({ variables: state });
-      setState({ ...state, content: '' }); 
+      const recipientIds = Object.keys(selectedEmployees).filter(id => selectedEmployees[id]);
+      postMessage({ variables: { ...state, recipientIds } });
+      setState({ ...state, content: '' });
+      setFiles([]);
     }
   };
 
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && state.content.length > 0) {
+  const handleKeyPress = (event) => {
+    if (event.key === 'Enter') {
       onSend();
     }
+  };
+
+  const handleNameChange = (event) => {
+    setState({ ...state, user: event.target.value });
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-50 to-gray-50 p-4">
       <div className="w-full max-w-4xl">
         <div className="bg-white shadow-xl rounded-2xl flex flex-col overflow-hidden h-[600px]">
-          {/* Header */}
-          <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-4 py-2">
+          <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-4 py-2 flex justify-between items-center">
             <h1 className="text-xl font-semibold">Chat Room</h1>
+            <div className="flex items-center">
+              <strong className="text-sm">Writing as: {state.user}</strong>
+              <TextField
+               
+                variant="outlined"
+                size="small"
+                value={state.user}
+                onChange={handleNameChange}
+                className="bg-white mr-2"
+              />
+               
+            </div>
           </div>
-
-          {/* Messages */}
+          <div className="p-4 overflow-y-auto" style={{ maxHeight: '100px' }}>
+            {employees.map(employee => (
+              <div key={employee._id} className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={!!selectedEmployees[employee._id]}
+                  onChange={() => handleCheckboxChange(employee._id)}
+                  className="mr-2"
+                />
+                {employee.name}
+              </div>
+            ))}
+          </div>
           <div className="flex-1 overflow-y-auto">
             <Messages user={state.user} />
           </div>
-
-          {/* Input Section */}
           <div className="border-t p-3 bg-white">
             <div className="flex items-center space-x-4">
-              <div className="flex-shrink-0">
-                <div className="flex items-center space-x-2 bg-gray-100 rounded-full px-4 py-2">
-                  <AccountCircleIcon className="text-gray-500" />
-                  <input
-                    type="text"
-                    id="user"
-                    className="bg-transparent border-none focus:outline-none w-24"
-                    value={state.user}
-                    onChange={(e) => setState({ ...state, user: e.target.value })}
-                    placeholder="Username"
-                  />
-                </div>
-              </div>
-              
-              <div className="flex-1 flex items-center bg-gray-100 rounded-full px-4 py-2">
+              <input
+                type="text"
+                className="flex-1 bg-transparent border-none focus:outline-none"
+                value={state.content}
+                onChange={(e) => setState({ ...state, content: e.target.value })}
+                onKeyPress={handleKeyPress}
+                placeholder="Type a message..."
+              />
+              <IconButton onClick={onSend} disabled={state.content.length === 0}>
+                <SendIcon />
+              </IconButton>
+            </div>
+            <div className="flex items-center">
+              {files.map((file, index) => (
                 <input
-                  type="text"
-                  id="content"
-                  className="flex-1 bg-transparent border-none focus:outline-none"
-                  value={state.content}
-                  onChange={(e) => setState({ ...state, content: e.target.value })}
-                  onKeyPress={handleKeyPress}
-                  placeholder="Type a message..."
+                  key={index}
+                  type="file"
+                  onChange={(e) => handleFileChange(e, index)}
+                  className="mb-2"
                 />
-                <IconButton 
-                  onClick={onSend}
-                  className="text-blue-500 hover:text-blue-600"
-                  disabled={state.content.length === 0}
-                >
-                  <SendIcon />
-                </IconButton>
-              </div>
+              ))}
+              <button onClick={addFileInput} className=" mt-3 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                Add File
+              </button>
             </div>
           </div>
         </div>
