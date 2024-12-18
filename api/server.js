@@ -15,11 +15,11 @@ const authRoutes = require('./routes/auth');
 const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const LeaveModel = require('./models/leave');
-
-const messages = []
-const cookieParser = require('cookie-parser')
-const User = require('./models/User')
-const jwt = require('jsonwebtoken')
+require('dotenv').config();
+const messages = [];
+const cookieParser = require('cookie-parser');
+const User = require('./models/User');
+const jwt = require('jsonwebtoken');
 const dotenv = require('dotenv')
 const multer = require('multer')
 const uploadMiddleware = multer({ dest: 'uploads/' })
@@ -44,7 +44,7 @@ app.use('/uploads', express.static(__dirname + '/uploads'));
 dotenv.config()
 
 mongoose
-  .connect("mongodb+srv://ScheduleShift:bMkRk4gv0GYNCN99@scheduleshift.ij1kb.mongodb.net/?retryWrites=true&w=majority&appName=ScheduleShift")
+ .connect(process.env.MONGODB_URI)
   .then(() => console.log('Database connected'))
   .catch((err) => console.error('Database connection error:', err));
 
