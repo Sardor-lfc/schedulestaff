@@ -1,0 +1,5 @@
+rsync -avz --exclude 'node_modules' --exclude '.git' --exclude '.env' \
+-e "ssh -i ~/.ssh/Stockholm-SardorJust-Windows.pem" \
+. ubuntu@ec2-13-60-33-135.eu-north-1.compute.amazonaws.com:~/app
+ 
+ 
