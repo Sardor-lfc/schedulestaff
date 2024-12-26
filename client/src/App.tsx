@@ -19,7 +19,7 @@ import LeavePage from './components/Leave/LeavePage';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import Profile from './components/Profile/Profile';
-
+ 
 function App() {
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>

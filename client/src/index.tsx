@@ -5,7 +5,7 @@ import App from './App';
 import { BrowserRouter } from 'react-router-dom';
 import ContextWrapper from './components/Shifts/context/ContextWrapper';
 import 'semantic-ui-css/semantic.min.css';
-
+ 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 
 const Loading = () => (

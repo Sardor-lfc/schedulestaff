@@ -32,7 +32,8 @@ app.set('view engine', 'ejs')
 app.use(bodyParser.urlencoded({ extended: true }))
 app.use(cookieParser())
 app.use(cors({
-  origin: 'http://localhost:3000',
+  origin: (process.env.SERVER_CORS_ORIGIN),
+  //origin: ("http://localhost:3000"),
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
@@ -44,7 +45,8 @@ app.use('/uploads', express.static(__dirname + '/uploads'));
 dotenv.config()
 
 mongoose
- .connect(process.env.MONGODB_URI)
+  .connect(process.env.MONGODB_URI)
+  //.connect("mongodb+srv://ScheduleShift:bMkRk4gv0GYNCN99@scheduleshift.ij1kb.mongodb.net/?retryWrites=true&w=majority&appName=ScheduleShift")
   .then(() => console.log('Database connected')) 
   .catch((err) => console.error('Database connection error:', err));
 
@@ -59,18 +61,7 @@ const buildPath = path.join(_dirname  , "../client/build");
 
 app.use(express.static(buildPath))
 
-app.get("/*", function(req, res){
 
-    res.sendFile(
-        path.join(__dirname, "../client/build/index.html"),
-        function (err) {
-          if (err) {
-            res.status(500).send(err);
-          }
-        }
-      );
-
-})
 // Registration
 app.post('/register', async (req, res) => {
   const { username, password, fullName, authProvider } = req.body;

@@ -31,30 +31,32 @@ export default function LoginPage() {
 
     setLoading(true);
 
-    try {
-      const response = await fetch('http://localhost:4000/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username, password }),
-        credentials: 'include',
-      });
+   try {
+     const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/login`, {
+      //const response = await fetch("http://localhost:4000/login", {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ username, password }),
+    credentials: 'include',
+  });
 
-      const data = await response.json();
+  const data = await response.json();
 
-      if (response.ok) {
-        setUserInfo(data);
-        navigate('/dashboard');
-      } else {
-        setLoginError(data.message || 'Login failed');
-      }
-    } catch (error) {
-      console.error('Login error:', error);
-      setLoginError('Network error. Please check your connection.');
-    } finally {
-      setLoading(false);
-    }
+  if (response.ok) {
+    setUserInfo(data);
+    navigate('/dashboard');
+  } else {
+    setLoginError(data.message || 'Login failed');
+  }
+} catch (error) {
+  console.error('Login error:', error);
+  setLoginError('Network error. Please check your connection.');
+} finally {
+  setLoading(false);
+}
+
   }
 
   const handleGoogleLogin = () => {
