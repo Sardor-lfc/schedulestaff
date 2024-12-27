@@ -62,7 +62,7 @@ function CompanyForm() {
       companyData.append('companyDate', companyDate);
       companyData.append('companyCategory', companyCategory);
 
-      const response = await fetch('http://localhost:4000/companyshow', {
+      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/companyshow`, {
         method: 'POST',
         body: companyData,
         credentials: 'include',

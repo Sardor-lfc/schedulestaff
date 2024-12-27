@@ -24,11 +24,11 @@ const AnalyticsPage = () => {
     const fetchAnalytics = async () => {
       try {
         // Fetch employees count
-        const employeesResponse = await fetch('http://localhost:4000/employees');
+        const employeesResponse = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/employees`);
         const employeesData = await employeesResponse.json();
         
         // Fetch companies count
-        const companiesResponse = await fetch('http://localhost:4000/companyshow');
+        const companiesResponse = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/companyshow`);
         const companiesData = await companiesResponse.json();
         
         // Calculate analytics

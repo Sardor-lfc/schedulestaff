@@ -63,7 +63,7 @@ export function EmployeeShow({
         <div className="col-span-1 flex items-center gap-3">
           <div className="relative">
             <img
-              src={picture ? `http://localhost:4000/${picture}` : '/default-avatar.png'}
+              src={picture ? `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/${picture}` : '/default-avatar.png'}
               alt={name || 'Employee'}
               className="w-12 h-12 rounded-full object-cover border-2 border-[#147CE5]"
               onError={(e) => {

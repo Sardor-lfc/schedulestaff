@@ -39,7 +39,7 @@ function Navbar() {
 
     const fetchProfile = async () => {
       try {
-        const response = await fetch('http://localhost:4000/auth/check', {
+        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/auth/check`, {
           credentials: 'include',
           headers: {
             'Accept': 'application/json',
@@ -78,7 +78,7 @@ function Navbar() {
 
   const logout = async () => {
     try {
-      const response = await fetch('http://localhost:4000/auth/logout', {
+      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/auth/logout`, {
         method: 'POST',
         credentials: 'include',
         headers: {

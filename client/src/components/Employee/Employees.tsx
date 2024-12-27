@@ -70,7 +70,7 @@ function Employees() {
   useEffect(() => {
     const fetchCompanies = async () => {
       try {
-        const response = await fetch('http://localhost:4000/companyshow');
+        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/companyshow`);
         const data = await response.json();
         if (Array.isArray(data)) {
           const companyNames = data.map(company => company.companyName);
@@ -92,7 +92,7 @@ function Employees() {
     const controller = new AbortController();
     setLoading(true);
     try {
-      let url = 'http://localhost:4000/employees';
+      let url = `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/employees`;
       const params = new URLSearchParams();
 
       if (filters.company !== 'All') params.append('company', filters.company);
@@ -155,7 +155,7 @@ function Employees() {
     if (selectedEmployeeId) {
       setActionLoading(selectedEmployeeId);
       try {
-        const response = await fetch(`http://localhost:4000/employees/${selectedEmployeeId}`, {
+        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/employees/${selectedEmployeeId}`, {
           method: 'DELETE',
         });
         if (response.ok) {

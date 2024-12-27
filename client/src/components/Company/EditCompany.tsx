@@ -17,7 +17,7 @@ function EditCompany() {
     async function fetchCompanyData() {
       try {
         const response = await fetch(
-          `http://localhost:4000/company/${companyId}`,
+          `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/company/${companyId}`,
         )
         if (response.status === 200) {
           const data = await response.json()

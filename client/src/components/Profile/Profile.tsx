@@ -30,7 +30,7 @@ function Profile() {
   const [snackbarSeverity, setSnackbarSeverity] = useState<'success' | 'error'>('success');
 
   useEffect(() => {
-    fetch('http://localhost:4000/profile', {
+    fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/profile`, {
       credentials: 'include',
       headers: {
         'Accept': 'application/json',

@@ -18,7 +18,7 @@ import EmojiEmotionsIcon from '@mui/icons-material/EmojiEmotions';
 import { Tooltip } from '@mui/material';
 
 const client = new ApolloClient({
-  uri: 'http://localhost:4000/graphql/',
+  uri: `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/graphql/`,
   cache: new InMemoryCache(),
 })
 
@@ -91,7 +91,7 @@ const Chat = () => {
   useEffect(() => {
     const fetchEmployees = async () => {
       try {
-        const response = await fetch('http://localhost:4000/employees');
+        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/employees`);
         const data = await response.json();
         setEmployees(data);
       } catch (error) {

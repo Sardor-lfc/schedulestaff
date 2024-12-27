@@ -34,7 +34,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ open, onClose, employee, se
   useEffect(() => {
     const fetchCompanies = async () => {
       try {
-        const response = await fetch('http://localhost:4000/companyshow');
+        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/companyshow`);
         const data = await response.json();
         if (Array.isArray(data)) {
           const companyNames = data.map(company => company.companyName);
@@ -78,8 +78,8 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ open, onClose, employee, se
       }
 
       const url = employee 
-        ? `http://localhost:4000/employees/${employee._id}`
-        : 'http://localhost:4000/employees';
+        ? `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/employees/${employee._id}`
+        : `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/employees`;
 
       const response = await fetch(url, {
         method: employee ? 'PUT' : 'POST',
