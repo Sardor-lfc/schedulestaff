@@ -108,7 +108,7 @@ export default function LoginPage() {
           <div className="bg-indigo-100 p-4 rounded-full mb-4">
             <LoginIcon className="text-indigo-600" sx={{ fontSize: 40 }} />
           </div>
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome Back</h1>
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome</h1>
           <p className="text-gray-500 text-center">Sign in to continue or try as a guest(Your data will be deleted after 24 hours)</p>
         </div>
 
