@@ -1,33 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import   { useState, useEffect } from 'react';
 import SettingsIcon from '@mui/icons-material/Settings';
-import NotificationsIcon from '@mui/icons-material/Notifications';
-import SecurityIcon from '@mui/icons-material/Security';
-import LanguageIcon from '@mui/icons-material/Language';
+ 
 import DarkModeIcon from '@mui/icons-material/DarkMode';
-import EmailIcon from '@mui/icons-material/Email';
+ 
 import SaveIcon from '@mui/icons-material/Save';
 import { Button, Tooltip, TextField } from '@mui/material';
 import { motion } from 'framer-motion';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { useContext } from 'react';
-import GlobalContext from '../Shifts/context/GlobalContext';
+ 
 
 const Appearance = () => {
-  const [notifications, setNotifications] = useState(() => localStorage.getItem('notifications') === 'true');
-  const [emailAlerts, setEmailAlerts] = useState(() => localStorage.getItem('emailAlerts') === 'true');
-  const [language, setLanguage] = useState(() => localStorage.getItem('language') || 'english');
+ 
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
-  const [primaryColor, setPrimaryColor] = useState('#3b82f6');
-  const [secondaryColor, setSecondaryColor] = useState('#1e3a8a');
-  const [textColor, setTextColor] = useState(() => localStorage.getItem('textColor') || '#FFFFFF');
-  const [bgColor, setBgColor] = useState(() => localStorage.getItem('bgColor') || '#1e3a8a');
-  const [borderColor, setBorderColor] = useState(() => localStorage.getItem('borderColor') || '#3A3A3C');
+  
+  const [textColor, setTextColor] = useState(() =>  '#EEEEEE');
+  const [bgColor, setBgColor] = useState(() =>  '#1A1A1D');
+  const [borderColor, setBorderColor] = useState(() =>   '#536493');
 
   useEffect(() => {
-    localStorage.setItem('notifications', notifications.toString());
-    localStorage.setItem('emailAlerts', emailAlerts.toString());
-    localStorage.setItem('language', language);
+ 
+ 
     localStorage.setItem('theme', theme);
     localStorage.setItem('textColor', textColor);
     localStorage.setItem('bgColor', bgColor);
@@ -37,7 +29,7 @@ const Appearance = () => {
     document.documentElement.style.setProperty('--text-color', textColor);
     document.documentElement.style.setProperty('--bg-color', bgColor);
     document.documentElement.style.setProperty('--border-color', borderColor);
-  }, [notifications, emailAlerts, language, theme, textColor, bgColor, borderColor]);
+  }, [    theme, textColor, bgColor, borderColor]);
 
   const handleSave = () => {
     alert('Settings saved successfully!');
@@ -45,12 +37,15 @@ const Appearance = () => {
 
   const handleResetThemes = () => {
     setTheme('light');
-    setPrimaryColor('#3b82f6');
-    setSecondaryColor('#1e3a8a');
+    setTextColor('#EEEEEE');
+    setBgColor('#1A1A1D');
+    setBorderColor('#536493');
+ 
+
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
+    <div className="min-h-screen  " style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
         {/* Header */}
         <motion.div 
@@ -63,7 +58,7 @@ const Appearance = () => {
               <SettingsIcon className="text-white text-2xl" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+              <h1 className="text-3xl font-bold   from-white to-gray-300 bg-clip-text text-transparent" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
                 Settings
               </h1>
               <p className="text-gray-400">Customize your experience</p>
@@ -83,7 +78,7 @@ const Appearance = () => {
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl"
+            className="  rounded-2xl p-6 backdrop-blur-sm border border-gray-700/50 shadow-xl"style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}
           >
             <div className="flex items-center gap-3 mb-6">
               <DarkModeIcon className="text-blue-500" />
