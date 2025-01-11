@@ -1,4 +1,4 @@
-name: Shiftify
+name: Test Project
 
 on:
   pull_request:
@@ -7,21 +7,13 @@ on:
 
 jobs:
   test:
-    runs-on: windows-latest # Use Windows runner
+    runs-on: ubuntu-latest
+    container:
+      image: node:20
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v2
+      - uses: actions/checkout@v3
         with:
-          node-version: "14" # Specify the Node.js version you need
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Run Cypress tests
-        run: npx cypress run
-
-      - name: Build project
-        run: npm run build
+          node-version: 20
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
