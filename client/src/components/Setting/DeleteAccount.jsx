@@ -10,6 +10,7 @@ import Stack from '@mui/material/Stack';
 import CancelPresentationIcon from '@mui/icons-material/CancelPresentation';
 import SecurityIcon from '@mui/icons-material/Security';
 import BackupIcon from '@mui/icons-material/Backup';
+import { useUserContext } from '../../UserContext'; // Import UserContext
 
 const modalStyle = {
   position: 'absolute',
@@ -26,9 +27,31 @@ const modalStyle = {
 };
 
 function DeleteAccount() {
+  const context = useUserContext(); // Get user context
   const [open, setOpen] = React.useState(false);
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
+
+  const handleDelete = async () => {
+    try {
+      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/auth/delete`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: {
+          'Accept': 'application/json',
+        }
+      });
+
+      if (response.ok) {
+        context.setUserInfo(null); // Clear user info from context
+        alert('Account deleted successfully!');
+      } else {
+        alert('Failed to delete account.');
+      }
+    } catch (error) {
+      console.error('Error deleting account:', error);
+    }
+  };
 
   return (
     <motion.div
@@ -81,7 +104,7 @@ function DeleteAccount() {
             variant="contained"
             color="error"
             startIcon={<DeleteIcon />}
-            onClick={handleOpen}
+            onClick={handleDelete}
             className="px-6"
           >
             Delete Account

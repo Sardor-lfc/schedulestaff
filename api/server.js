@@ -490,3 +490,21 @@ app.put('/leave/allowance/:employeeId', async (req, res) => {
     res.status(500).json({ error: 'Failed to update allowance' });
   }
 });
+
+// Delete account route
+app.delete('/auth/delete', async (req, res) => {
+  const { token } = req.cookies;
+
+  if (!token) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, secret);
+    await User.findByIdAndDelete(decoded.id); // Delete user by ID
+    res.clearCookie('token').json({ message: 'Account deleted successfully' });
+  } catch (err) {
+    res.clearCookie('token');
+    return res.status(401).json({ error: 'Invalid token' });
+  }
+});

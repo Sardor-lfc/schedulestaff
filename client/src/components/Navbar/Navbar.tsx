@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
 import { 
   Dashboard,
@@ -14,6 +14,7 @@ import {
   EventNote
 } from '@mui/icons-material';
 import { Button, IconButton, Menu, MenuItem, Drawer, List, ListItem, ListItemIcon, ListItemText, Avatar } from '@mui/material';
+import Profile from '../Profile/Profile';
 
 function Navbar() {
   const context = useUserContext();
@@ -25,6 +26,7 @@ function Navbar() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -103,6 +105,7 @@ function Navbar() {
     { path: '/chat', icon: <ChatBubbleOutline />, text: 'Chat' },
     { path: '/setting', icon: <Settings />, text: 'Settings' },
     { path: '/leave', icon: <EventNote />, text: 'Leave' },
+ 
   ];
 
   const isActiveLink = (path: string) => pathname.includes(path);
@@ -130,7 +133,7 @@ function Navbar() {
 
   return (
     <div className="font-sans">
-      <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-gray-900/95 backdrop-blur-sm' : 'bg-gray-900'}`}>
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-gray-900/95 backdrop-blur-sm' : 'bg-gray-900'} h-16`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center">
@@ -167,7 +170,7 @@ function Navbar() {
                     <p className="text-sm font-medium text-gray-900">{userInfo.fullName}</p>
                     <p className="text-sm font-medium text-gray-500">{userInfo.email}</p>
                   </div>
-                  <MenuItem onClick={handleProfileMenuClose}>Profile</MenuItem>
+                  <MenuItem onClick={() => { handleProfileMenuClose(); navigate('/profile'); }}>Profile</MenuItem>
                   <MenuItem onClick={handleProfileMenuClose}>Settings</MenuItem>
                   <div className="border-t border-gray-200">
                     <MenuItem onClick={logout} className="text-red-500 hover:bg-red-50">

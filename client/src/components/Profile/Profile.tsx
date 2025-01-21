@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Snackbar from '@mui/material/Snackbar';
 import MuiAlert, { AlertProps } from '@mui/material/Alert';
 import './Profile.css'; // Assuming you have a CSS file for styling
+import { useUserContext } from '../../UserContext'; // Import UserContext
 
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   props,
@@ -18,6 +19,7 @@ interface ProfileData {
 }
 
 function Profile() {
+  const context = useUserContext(); // Get user context
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -98,6 +100,16 @@ function Profile() {
   return (
     <div className="profile-container">
       <h1>Profile</h1>
+      {profile && (
+        <div className="profile-info">
+          <p>Username: {profile.username}</p>
+          <p>Full Name: {profile.fullName}</p>
+          <p>Email: {profile.email}</p>
+          {profile.profilePicture && (
+            <img src={profile.profilePicture} alt="Profile" className="profile-picture" />
+          )}
+        </div>
+      )}
       {editMode ? (
         <form onSubmit={handleFormSubmit}>
           <label>
@@ -124,17 +136,7 @@ function Profile() {
           <button type="button" onClick={() => setEditMode(false)}>Cancel</button>
         </form>
       ) : (
-        <div>
-          <div className="profile-info">
-            <p>Username: {profile.username}</p>
-            <p>Full Name: {profile.fullName}</p>
-            <p>Email: {profile.email}</p>
-            {profile.profilePicture && (
-              <img src={profile.profilePicture} alt="Profile" className="profile-picture" />
-            )}
-          </div>
-          <button onClick={() => setEditMode(true)}>Edit Profile</button>
-        </div>
+        <button onClick={() => setEditMode(true)}>Edit Profile</button>
       )}
       <Snackbar open={snackbarOpen} autoHideDuration={6000} onClose={handleSnackbarClose}>
         <Alert onClose={handleSnackbarClose} severity={snackbarSeverity} sx={{ width: '100%' }}>
