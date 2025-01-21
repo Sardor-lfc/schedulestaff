@@ -68,13 +68,36 @@ function Profile() {
       return;
     }
 
-    // Implement the update logic here
-    // Simulate API response
-    setTimeout(() => {
+    try {
+      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/profile`, {
+        method: 'PUT', // Use PUT method for updating
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fullName: profile?.fullName,
+          email: profile?.email,
+          currentPassword,
+          newPassword: newPassword || undefined, // Send newPassword only if it's provided
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update profile');
+      }
+
+      const updatedProfile = await response.json();
+      setProfile(updatedProfile); // Update the profile state with the new data
       setSnackbarMessage("Profile updated successfully!");
       setSnackbarSeverity('success');
       setSnackbarOpen(true);
-    }, 1000);
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      setSnackbarMessage('Failed to update profile');
+      setSnackbarSeverity('error');
+      setSnackbarOpen(true);
+    }
   };
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -86,57 +109,58 @@ function Profile() {
   };
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div className="flex justify-center items-center h-screen">Loading...</div>;
   }
 
   if (error) {
-    return <div>Error: {error}</div>;
+    return <div className="text-red-500 text-center">Error: {error}</div>;
   }
 
   if (!profile) {
-    return <div>No profile data available.</div>;
+    return <div className="text-center">No profile data available.</div>;
   }
 
   return (
-    <div className="profile-container">
-      <h1>Profile</h1>
-      {profile && (
-        <div className="profile-info">
-          <p>Username: {profile.username}</p>
-          <p>Full Name: {profile.fullName}</p>
-          <p>Email: {profile.email}</p>
-          {profile.profilePicture && (
-            <img src={profile.profilePicture} alt="Profile" className="profile-picture" />
-          )}
-        </div>
-      )}
+    <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-md">
+      <h1 className="text-2xl font-bold mb-4">Profile</h1>
+      <div className="mb-6">
+        <h2 className="text-xl font-semibold">User Information</h2>
+        <p className="mt-2"><strong>Username:</strong> {profile.username}</p>
+        <p className="mt-2"><strong>Full Name:</strong> {profile.fullName}</p>
+        <p className="mt-2"><strong>Email:</strong> {profile.email}</p>
+        {profile.profilePicture && (
+          <img src={profile.profilePicture} alt="Profile" className="mt-4 w-32 h-32 rounded-full object-cover" />
+        )}
+      </div>
       {editMode ? (
-        <form onSubmit={handleFormSubmit}>
-          <label>
-            Full Name:
-            <input type="text" name="fullName" value={profile?.fullName} onChange={handleInputChange} />
+        <form onSubmit={handleFormSubmit} className="space-y-4">
+          <label className="block">
+            <span className="text-gray-700">Full Name:</span>
+            <input type="text" name="fullName" value={profile?.fullName} onChange={handleInputChange} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200" />
           </label>
-          <label>
-            Email:
-            <input type="email" name="email" value={profile?.email} onChange={handleInputChange} />
+          <label className="block">
+            <span className="text-gray-700">Email:</span>
+            <input type="email" name="email" value={profile?.email} onChange={handleInputChange} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200" />
           </label>
-          <label>
-            Current Password:
-            <input type="password" name="currentPassword" value={currentPassword} onChange={handleInputChange} />
+          <label className="block">
+            <span className="text-gray-700">Current Password:</span>
+            <input type="password" name="currentPassword" value={currentPassword} onChange={handleInputChange} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200" />
           </label>
-          <label>
-            New Password:
-            <input type="password" name="newPassword" value={newPassword} onChange={handleInputChange} />
+          <label className="block">
+            <span className="text-gray-700">New Password:</span>
+            <input type="password" name="newPassword" value={newPassword} onChange={handleInputChange} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200" />
           </label>
-          <label>
-            Confirm New Password:
-            <input type="password" name="confirmPassword" value={confirmPassword} onChange={handleInputChange} />
+          <label className="block">
+            <span className="text-gray-700">Confirm New Password:</span>
+            <input type="password" name="confirmPassword" value={confirmPassword} onChange={handleInputChange} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200" />
           </label>
-          <button type="submit">Save Changes</button>
-          <button type="button" onClick={() => setEditMode(false)}>Cancel</button>
+          <div className="flex space-x-4">
+            <button type="submit" className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">Save Changes</button>
+            <button type="button" onClick={() => setEditMode(false)} className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400">Cancel</button>
+          </div>
         </form>
       ) : (
-        <button onClick={() => setEditMode(true)}>Edit Profile</button>
+        <button onClick={() => setEditMode(true)} className="mt-4 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">Edit Profile</button>
       )}
       <Snackbar open={snackbarOpen} autoHideDuration={6000} onClose={handleSnackbarClose}>
         <Alert onClose={handleSnackbarClose} severity={snackbarSeverity} sx={{ width: '100%' }}>

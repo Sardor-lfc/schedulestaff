@@ -148,6 +148,44 @@ app.post('/logout', (req, res) => {
   res.clearCookie('token').json({ message: 'Logout successful' });
 });
 
+// Profile update route
+app.put('/profile', async (req, res) => {
+  const { token } = req.cookies;
+  
+  if (!token) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, secret);
+    const { fullName, email, currentPassword, newPassword } = req.body;
+
+    const user = await User.findById(decoded.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Check current password if provided
+    if (currentPassword && !(await bcrypt.compare(currentPassword, user.password))) {
+      return res.status(401).json({ error: 'Current password is incorrect' });
+    }
+
+    // Update user details
+    user.fullName = fullName || user.fullName;
+    user.email = email || user.email;
+
+    if (newPassword) {
+      user.password = await bcrypt.hash(newPassword, 10); // Hash new password
+    }
+
+    await user.save(); // Save updated user to the database
+    res.json({ id: user._id, username: user.username, fullName: user.fullName, email: user.email });
+  } catch (err) {
+    res.clearCookie('token');
+    return res.status(401).json({ error: 'Invalid token' });
+  }
+});
+
 // Company routes
 app.post('/companyshow', uploadMiddleware.single('file'), async (req, res) => {
   const { originalname, path } = req.file;
