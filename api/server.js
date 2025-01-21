@@ -546,3 +546,25 @@ app.delete('/auth/delete', async (req, res) => {
     return res.status(401).json({ error: 'Invalid token' });
   }
 });
+
+app.post('/auth/guest', async (req, res) => {
+  try {
+    const guestUser = await User.create({
+      username: `guest_${Date.now()}`, // Unique username for guest
+      fullName: 'Guest User',
+      authProvider: 'guest',
+      guestExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) // Set expiration to 24 hours
+    });
+    const token = jwt.sign({ username: guestUser.username, fullName: guestUser.fullName, id: guestUser._id }, secret);
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    }).json({ id: guestUser._id, username: guestUser.username, fullName: guestUser.fullName });
+  } catch (error) {
+    console.error('Guest login error:', error);
+    res.status(500).json({ message: 'Failed to login as guest', error: error.message });
+  }
+});
