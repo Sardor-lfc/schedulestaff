@@ -19,6 +19,7 @@ import LeavePage from './components/Leave/LeavePage';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import Profile from './components/Profile/Profile';
+import AIChat from './components/AIChat/AIChat';
  
 function App() {
   return (
@@ -27,6 +28,9 @@ function App() {
         <UserContextProvider>
           <AppContent />
         </UserContextProvider>
+        <AIChat onLeaveBooked={function (): void {
+          throw new Error('Function not implemented.');
+        } } />
       </div>
     </LocalizationProvider>
   );

@@ -25,6 +25,7 @@ import {
 import { DatePicker } from '@mui/x-date-pickers';
 //import html2pdf from 'html2pdf.js';
 import { Employee } from '../../types/employee';
+import AIChat from '../AIChat/AIChat';
 
 interface LeaveData {
   _id: string;
@@ -50,11 +51,12 @@ const LeavePage = () => {
   const [description, setDescription] = useState('');
   const [allowanceModal, setAllowanceModal] = useState(false);
   const [annualAllowance, setAnnualAllowance] = useState(0);
+  const [refreshData, setRefreshData] = useState(false);
 
   useEffect(() => {
     fetchEmployees();
     fetchLeaveData();
-  }, []);
+  }, [refreshData]);
 
   const fetchEmployees = async () => {
     try {
@@ -172,6 +174,10 @@ const LeavePage = () => {
     };
 
     //html2pdf().set(opt).from(element).save();
+  };
+
+  const handleRefreshData = () => {
+    setRefreshData(prev => !prev);
   };
 
   return (
@@ -386,6 +392,8 @@ const LeavePage = () => {
             </Button>
           </DialogActions>
         </Dialog>
+
+        <AIChat onLeaveBooked={handleRefreshData} />
       </div>
     </div>
   );
