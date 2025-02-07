@@ -588,6 +588,9 @@ app.post('/ai/chat', async (req, res) => {
     - Managing employee details
     - Answering HR questions
 
+    When booking shifts, use the following format:
+    BOOK_SHIFT(employeeName|date|startTime|endTime|email)
+
     When booking leave, use the following format:
     BOOK_LEAVE(employeeName|startDate|endDate|type|description)
 
@@ -649,6 +652,47 @@ app.post('/ai/chat', async (req, res) => {
       } catch (error) {
         console.error('Leave booking error:', error);
         return res.json({ message: 'Error booking leave. Please try again with a valid date format (YYYY-MM-DD).' });
+      }
+    }
+
+    if (response.includes('BOOK_SHIFT')) {
+      try {
+        const [employeeName, date, startTime, endTime, email] = response
+          .match(/BOOK_SHIFT\((.*?)\)/)[1]
+          .split('|');
+
+        const employee = await EmployeeModel.findOne({ 
+          name: { $regex: new RegExp(employeeName, 'i') } 
+        });
+
+        if (!employee) {
+          return res.json({ 
+            message: `Employee ${employeeName} not found. Please check the name and try again.` 
+          });
+        }
+
+        // Create shift event
+        const shiftEvent = {
+          title: employeeName,
+          time: startTime,
+          timeEnd: endTime,
+          day: new Date(date).valueOf(),
+          date: date,
+          id: Date.now(),
+          email: email || employee.email,
+          company: employee.company
+        };
+
+        // Store in localStorage through frontend
+        return res.json({ 
+          message: `Shift booked successfully for ${employeeName} on ${date} from ${startTime} to ${endTime}.`,
+          shiftEvent
+        });
+      } catch (error) {
+        console.error('Shift booking error:', error);
+        return res.json({ 
+          message: 'Error booking shift. Please try again with the correct format.' 
+        });
       }
     }
 

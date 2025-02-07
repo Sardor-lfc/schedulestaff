@@ -11,7 +11,12 @@ interface Message {
   content: string;
 }
 
-const AIChat = (props: { onLeaveBooked: () => void }) => {
+interface Props {
+  onLeaveBooked: () => void;
+  onShiftBooked?: (shiftEvent: any) => void;
+}
+
+const AIChat = (props: Props) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -52,6 +57,16 @@ const AIChat = (props: { onLeaveBooked: () => void }) => {
 
       if (data.message.includes('Leave booked successfully')) {
         props.onLeaveBooked();
+      }
+
+      if (data.message.includes('Shift booked successfully') && data.shiftEvent) {
+        const savedEvents = JSON.parse(localStorage.getItem('savedEvents') || '[]');
+        savedEvents.push(data.shiftEvent);
+        localStorage.setItem('savedEvents', JSON.stringify(savedEvents));
+        
+        if (props.onShiftBooked) {
+          props.onShiftBooked(data.shiftEvent);
+        }
       }
     } catch (error) {
       console.error('Error:', error);
