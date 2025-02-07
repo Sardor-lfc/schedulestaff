@@ -20,12 +20,21 @@ import {
   ChevronRight,
   Add as AddIcon,
   Download as DownloadIcon,
-  Search as SearchIcon
+  Search as SearchIcon,
+  CalendarMonth,
+  WorkOff,
+  Timeline,
+  EventAvailable,
+  Delete as DeleteIcon
 } from '@mui/icons-material';
-import { DatePicker } from '@mui/x-date-pickers';
+import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 //import html2pdf from 'html2pdf.js';
 import { Employee } from '../../types/employee';
 import AIChat from '../AIChat/AIChat';
+
+const formatDate = (date: Date | string) => {
+  return new Date(date).toLocaleDateString();
+};
 
 interface LeaveData {
   _id: string;
@@ -180,114 +189,227 @@ const LeavePage = () => {
     setRefreshData(prev => !prev);
   };
 
+  const handleDeleteLeave = async (leaveId: string) => {
+    try {
+      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/leave/${leaveId}`, {
+        method: 'DELETE',
+      });
+      if (response.ok) {
+        setRefreshData(prev => !prev);
+      }
+    } catch (error) {
+      console.error('Error deleting leave:', error);
+    }
+  };
+
   return (
-    <div className="min-h-screen   p-6"  style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
-      <div id="leave-content" className="max-w-7xl mx-auto space-y-6 mt-20">
-        {/* Header with controls */}
-        <div className=" rounded-lg shadow-md p-4 flex flex-wrap justify-between items-center gap-4 border-2 border-solid" style={{ borderColor: 'var(--border-color)' }}>
-          <div className="flex space-x-3">
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => setOpenModal(true)}
-              className="bg-blue-600 hover:bg-blue-700"
-            >
-              Add Holiday
-            </Button>
-            <Button
-              variant="outlined"
-              startIcon={<DownloadIcon />}
-              onClick={handleDownloadPDF}
-              className="border-blue-600 text-blue-600 hover:bg-blue-50"
-            >
-              Download PDF
-            </Button>
-          </div>
-          
-          <div className="flex-grow max-w-md">
-            <TextField
-              fullWidth
-              placeholder="Search employees..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              InputProps={{
-                startAdornment: <SearchIcon className="text-gray-400 mr-2" />,
-				  className: " bg-gray-50 rounded-md"
-				
-              }}
-            />
-          </div>
-          <div className="flex items-center space-x-2">
-            <IconButton onClick={handlePreviousMonth} className="hover:bg-gray-100">
-              <ChevronLeft />
-            </IconButton>
-            <Typography className="  font-medium min-w-[150px] text-center"  style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
-              {currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
-            </Typography>
-            <IconButton onClick={handleNextMonth} className="hover:bg-gray-100">
-              <ChevronRight />
-            </IconButton>
-          </div>
-        </div>
+    <LocalizationProvider dateAdapter={AdapterDateFns}>
+      <div className="min-h-screen p-6" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
+        <div id="leave-content" className="max-w-7xl mx-auto space-y-6 mt-20">
+          {/* Stats Overview */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <Paper className="p-6 flex items-center space-x-4" style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)' }}>
+              <div className="p-3 rounded-full bg-blue-100">
+                <CalendarMonth className="text-blue-600" />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Total Employees</p>
+                <h3 className="text-2xl font-bold">{employees.length}</h3>
+              </div>
+            </Paper>
 
-        {/* Employee Leave Cards */}
-        <div className="space-y-4">
-          {employees
-            .filter(emp => emp.name.toLowerCase().includes(searchTerm.toLowerCase()))
-            .map((employee) => {
-              const employeeLeave = leaveData.find(leave => leave.employeeId === employee._id);
-              return (
-                <div key={employee._id} className="rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-200 border-2 border-solid" style={{ 
-                  backgroundColor: 'var(--bg-color)', 
-                  color: 'var(--text-color)',
-                  borderColor: 'var(--border-color)'
-                }}>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                    {/* Employee Info */}
-                    <div className="space-y-1">
-                      <h3 className="text-lg font-semibold "  style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>{employee.name}</h3>
-                      <p className="text-sm  "  style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>{employee.position}</p>
-                    </div>
+            <Paper className="p-6 flex items-center space-x-4" style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)' }}>
+              <div className="p-3 rounded-full bg-green-100">
+                <EventAvailable className="text-green-600" />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Active Leaves</p>
+                <h3 className="text-2xl font-bold">
+                  {leaveData.filter(leave => new Date(leave.endDate) >= new Date()).length}
+                </h3>
+              </div>
+            </Paper>
 
-                    {/* Leave Statistics */}
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium  "  style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>Annual Allowance</p>
-                      <div className="flex items-center space-x-2">
-                        <span className="text-lg font-semibold "  style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
-                          {employeeLeave?.annualAllowance || "0"} days
-                        </span>
-                        {!employeeLeave?.annualAllowance && (
-                          <Button
-                            size="small"
-                            onClick={() => {
-                              setSelectedEmployee(employee._id);
-                              setAllowanceModal(true);
-                            }}
-                            className="text-blue-600 hover:bg-blue-50 min-w-[60px]"
-                          >
-                            Set
-                          </Button>
-                        )}
+            <Paper className="p-6 flex items-center space-x-4" style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)' }}>
+              <div className="p-3 rounded-full bg-purple-100">
+                <WorkOff className="text-purple-600" />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Total Leave Days</p>
+                <h3 className="text-2xl font-bold">
+                  {leaveData.reduce((acc, curr) => acc + (curr.usedDays || 0), 0)}
+                </h3>
+              </div>
+            </Paper>
+
+            <Paper className="p-6 flex items-center space-x-4" style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)' }}>
+              <div className="p-3 rounded-full bg-orange-100">
+                <Timeline className="text-orange-600" />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Pending Returns</p>
+                <h3 className="text-2xl font-bold">
+                  {leaveData.filter(leave => new Date(leave.endDate) >= new Date()).length}
+                </h3>
+              </div>
+            </Paper>
+          </div>
+
+          {/* Header Controls */}
+          <Paper className="p-4 mb-6" style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)' }}>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex space-x-3">
+                <Button
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  onClick={() => setOpenModal(true)}
+                  className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+                >
+                  Add Holiday
+                </Button>
+                <Button
+                  variant="outlined"
+                  startIcon={<DownloadIcon />}
+                  onClick={handleDownloadPDF}
+                  className="border-blue-600 text-blue-600 hover:bg-blue-50"
+                >
+                  Download PDF
+                </Button>
+              </div>
+              
+              <TextField
+                placeholder="Search employees..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="min-w-[300px]"
+                InputProps={{
+                  startAdornment: <SearchIcon className="text-gray-400 mr-2" />,
+                  className: "bg-white rounded-md"
+                }}
+              />
+              
+              <div className="flex items-center space-x-2">
+                <IconButton onClick={handlePreviousMonth} className="hover:bg-gray-100">
+                  <ChevronLeft />
+                </IconButton>
+                <Typography variant="h6" className="min-w-[150px] text-center">
+                  {currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
+                </Typography>
+                <IconButton onClick={handleNextMonth} className="hover:bg-gray-100">
+                  <ChevronRight />
+                </IconButton>
+              </div>
+            </div>
+          </Paper>
+
+          {/* Employee Cards */}
+          <div className="grid grid-cols-1 gap-6">
+            {employees
+              .filter(emp => emp.name.toLowerCase().includes(searchTerm.toLowerCase()))
+              .map((employee) => {
+                const employeeLeave = leaveData.find(leave => leave.employeeId === employee._id);
+                const employeeLeaves = leaveData.filter(leave => leave.employeeId === employee._id);
+
+                return (
+                  <Paper 
+                    key={employee._id} 
+                    className="overflow-hidden transition-all duration-300 hover:shadow-lg"
+                    style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)' }}
+                  >
+                    <div className="p-6">
+                      <div className="flex flex-wrap items-center justify-between gap-6">
+                        {/* Employee Info */}
+                        <div className="flex items-center space-x-4">
+                          <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 flex items-center justify-center text-white text-xl font-bold">
+                            {employee.name.charAt(0)}
+                          </div>
+                          <div>
+                            <h3 className="text-xl font-semibold">{employee.name}</h3>
+                            <p className="text-gray-500">{employee.position}</p>
+                          </div>
+                        </div>
+
+                        {/* Leave Stats */}
+                        <div className="flex space-x-6">
+                          <div className="text-center">
+                            <p className="text-sm text-gray-500">Annual Allowance</p>
+                            <p className="text-xl font-semibold">{employeeLeave?.annualAllowance || "0"}</p>
+                          </div>
+                          <div className="text-center">
+                            <p className="text-sm text-gray-500">Used Days</p>
+                            <p className="text-xl font-semibold">{employeeLeave?.usedDays || 0}</p>
+                          </div>
+                          <div className="text-center">
+                            <p className="text-sm text-gray-500">Remaining</p>
+                            <p className="text-xl font-semibold">{getRemainingDays(employee._id)}</p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium  "  style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>Used Days</p>
-                      <p className="text-lg font-semibold  "  style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
-                        {employeeLeave?.usedDays || 0} days
-                      </p>
+                      {/* Leave History */}
+                      {employeeLeaves && employeeLeaves.length > 0 && (
+                        <div className="mt-6">
+                          <h4 className="text-lg font-semibold mb-4">Leave History</h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {employeeLeaves.map((leave) => (
+                              <div 
+                                key={leave._id}
+                                className="p-4 rounded-lg border transition-all duration-300 hover:shadow-md"
+                                style={{ 
+                                  backgroundColor: 'var(--bg-color)',
+                                  borderColor: 'var(--border-color)'
+                                }}
+                              >
+                                <div className="flex justify-between items-start">
+                                  <div>
+                                    <span className="inline-block px-3 py-1 rounded-full text-sm font-medium mb-2"
+                                      style={{
+                                        backgroundColor: leave.type ? (
+                                          leave.type === 'vacation' ? 'rgba(76, 175, 80, 0.1)' :
+                                          leave.type === 'sick' ? 'rgba(244, 67, 54, 0.1)' :
+                                          'rgba(33, 150, 243, 0.1)'
+                                        ) : 'rgba(33, 150, 243, 0.1)',
+                                        color: leave.type ? (
+                                          leave.type === 'vacation' ? '#4CAF50' :
+                                          leave.type === 'sick' ? '#F44336' :
+                                          '#2196F3'
+                                        ) : '#2196F3'
+                                      }}
+                                    >
+                                      {leave.type ? leave.type.charAt(0).toUpperCase() + leave.type.slice(1) : 'Leave'}
+                                    </span>
+                                    <p className="text-sm font-medium">
+                                      {formatDate(leave.startDate)} - {formatDate(leave.endDate)}
+                                    </p>
+                                    {leave.description && (
+                                      <p className="text-sm text-gray-500 mt-2">
+                                        {leave.description}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-sm font-medium px-2 py-1 bg-gray-100 rounded">
+                                      {Math.ceil((new Date(leave.endDate).getTime() - new Date(leave.startDate).getTime()) / (1000 * 60 * 60 * 24) + 1)} days
+                                    </span>
+                                    <IconButton 
+                                      size="small" 
+                                      onClick={() => handleDeleteLeave(leave._id)}
+                                      className="text-red-500 hover:bg-red-50"
+                                    >
+                                      <DeleteIcon fontSize="small" />
+                                    </IconButton>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
-
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium  "  style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>Remaining Days</p>
-                      <p className="text-lg font-semibold  "  style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
-                        {getRemainingDays(employee._id)} days
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+                  </Paper>
+                );
+              })}
+          </div>
         </div>
 
         {/* Add Holiday Modal */}
@@ -395,7 +517,7 @@ const LeavePage = () => {
 
         <AIChat onLeaveBooked={handleRefreshData} />
       </div>
-    </div>
+    </LocalizationProvider>
   );
 };
 

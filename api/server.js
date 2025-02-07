@@ -668,3 +668,14 @@ app.get('/debug/leave', async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch leave records' });
   }
 });
+
+// Add this with the other leave routes
+app.delete('/leave/:leaveId', async (req, res) => {
+  try {
+    const { leaveId } = req.params;
+    await LeaveModel.findByIdAndDelete(leaveId);
+    res.json({ message: 'Leave record deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to delete leave record' });
+  }
+});
