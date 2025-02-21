@@ -57,75 +57,89 @@ const AnalyticsPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white rounded-xl shadow-lg p-6">
+        <div className="rounded-2xl p-6 border backdrop-blur-sm transition-all duration-300 hover:scale-105"
+             style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-color)' }}>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total Employees</p>
-              <p className="text-2xl font-bold text-gray-900">{analytics.totalEmployees}</p>
+              <p className="text-lg font-medium opacity-75">Total Employees</p>
+              <p className="text-4xl font-bold mt-2">{analytics.totalEmployees}</p>
             </div>
-            <PeopleIcon className="text-blue-500 h-8 w-8" />
+            <div className="p-4 rounded-xl bg-blue-500/10">
+              <PeopleIcon className="text-blue-500 h-8 w-8" />
+            </div>
           </div>
           <div className="mt-4">
-            <div className="text-sm text-green-600">↑ 12% from last month</div>
+            <div className="text-sm text-green-500">↑ 12% from last month</div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg p-6">
+        <div className="rounded-2xl p-6 border backdrop-blur-sm transition-all duration-300 hover:scale-105"
+             style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-color)' }}>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Growth Rate</p>
-              <p className="text-2xl font-bold text-gray-900">{analytics.growthRate}%</p>
+              <p className="text-lg font-medium opacity-75">Growth Rate</p>
+              <p className="text-4xl font-bold mt-2">{analytics.growthRate}%</p>
             </div>
-            <TrendingUpIcon className="text-green-500 h-8 w-8" />
+            <div className="p-4 rounded-xl bg-green-500/10">
+              <TrendingUpIcon className="text-green-500 h-8 w-8" />
+            </div>
           </div>
           <div className="mt-4">
-            <div className="text-sm text-green-600">↑ 5% from last month</div>
+            <div className="text-sm text-green-500">↑ 5% from last month</div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg p-6">
+        <div className="rounded-2xl p-6 border backdrop-blur-sm transition-all duration-300 hover:scale-105"
+             style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-color)' }}>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Active Companies</p>
-              <p className="text-2xl font-bold text-gray-900">{analytics.activeCompanies}</p>
+              <p className="text-lg font-medium opacity-75">Active Companies</p>
+              <p className="text-4xl font-bold mt-2">{analytics.activeCompanies}</p>
             </div>
-            <BusinessIcon className="text-purple-500 h-8 w-8" />
+            <div className="p-4 rounded-xl bg-purple-500/10">
+              <BusinessIcon className="text-purple-500 h-8 w-8" />
+            </div>
           </div>
           <div className="mt-4">
-            <div className="text-sm text-green-600">↑ 2 new this month</div>
+            <div className="text-sm text-green-500">↑ 2 new this month</div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg p-6">
+        <div className="rounded-2xl p-6 border backdrop-blur-sm transition-all duration-300 hover:scale-105"
+             style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-color)' }}>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Completed Shifts</p>
-              <p className="text-2xl font-bold text-gray-900">{analytics.completedShifts}</p>
+              <p className="text-lg font-medium opacity-75">Completed Shifts</p>
+              <p className="text-4xl font-bold mt-2">{analytics.completedShifts}</p>
             </div>
-            <WorkIcon className="text-orange-500 h-8 w-8" />
+            <div className="p-4 rounded-xl bg-orange-500/10">
+              <WorkIcon className="text-orange-500 h-8 w-8" />
+            </div>
           </div>
           <div className="mt-4">
-            <div className="text-sm text-green-600">↑ 8% from last month</div>
+            <div className="text-sm text-green-500">↑ 8% from last month</div>
           </div>
         </div>
       </div>
 
       {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl shadow-lg p-6">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">Employee Growth</h3>
-          <div className="h-64 flex items-center justify-center">
-            <p className="text-gray-500">Chart will be implemented here</p>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="rounded-2xl p-6 border backdrop-blur-sm"
+             style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-color)' }}>
+          <h3 className="text-2xl font-semibold mb-6">Employee Growth</h3>
+          <div className="h-80 flex items-center justify-center">
+            <p className="text-lg opacity-75">Chart will be implemented here</p>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg p-6">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">Shift Distribution</h3>
-          <div className="h-64 flex items-center justify-center">
-            <p className="text-gray-500">Chart will be implemented here</p>
+        <div className="rounded-2xl p-6 border backdrop-blur-sm"
+             style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-color)' }}>
+          <h3 className="text-2xl font-semibold mb-6">Shift Distribution</h3>
+          <div className="h-80 flex items-center justify-center">
+            <p className="text-lg opacity-75">Chart will be implemented here</p>
           </div>
         </div>
       </div>

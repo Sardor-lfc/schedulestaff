@@ -20,8 +20,14 @@ import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import Profile from './components/Profile/Profile';
 import AIChat from './components/AIChat/AIChat';
- 
+import { useEffect } from 'react';
+import { initializeTheme } from './utils/themeManager';
+
 function App() {
+  useEffect(() => {
+    initializeTheme();
+  }, []);
+
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <div className="dark:bg-gray-800">

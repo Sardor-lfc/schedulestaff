@@ -45,15 +45,16 @@ const CompaniesPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-lg" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
-      <div className="p-6">
-        <div className="flex items-center justify-between mb-6">
+    <div className="rounded-2xl border backdrop-blur-sm" 
+         style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-color)' }}>
+      <div className="p-8">
+        <div className="flex items-center justify-between mb-8">
           <div>
-            <h2 className="text-2xl font-bold   items-center">
-              <BusinessIcon className="mr-2  " />
+            <h2 className="text-3xl font-bold flex items-center gap-3">
+              <BusinessIcon className="text-blue-500" />
               Companies List
             </h2>
-            <p className="  mt-1">
+            <p className="text-lg mt-2 opacity-75">
               {companyCount} {companyCount === 1 ? 'Company' : 'Companies'} registered
             </p>
           </div>
@@ -62,31 +63,32 @@ const CompaniesPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className=" ">
-                <th className="px-6 py-3 text-left text-xs font-medium  uppercase tracking-wider">Company</th>
-                <th className="px-6 py-3 text-left text-xs font-medium  uppercase tracking-wider">Location</th>
-                <th className="px-6 py-3 text-left text-xs font-medium  uppercase tracking-wider">Category</th>
-                <th className="px-6 py-3 text-left text-xs font-medium  uppercase tracking-wider">Registered Date</th>
+              <tr>
+                <th className="px-6 py-4 text-left text-lg font-semibold opacity-75">Company</th>
+                <th className="px-6 py-4 text-left text-xs font-medium  uppercase tracking-wider">Location</th>
+                <th className="px-6 py-4 text-left text-xs font-medium  uppercase tracking-wider">Category</th>
+                <th className="px-6 py-4 text-left text-xs font-medium  uppercase tracking-wider">Registered Date</th>
               </tr>
             </thead>
-            <tbody className=" divide-y divide-gray-200">
+            <tbody className="divide-y" style={{ borderColor: 'var(--border-color)' }}>
               {companies.map((company) => (
-                <tr key={company._id} className="hover:--bg-color transition-colors">
-                   
-                  <td className="px-6 py-4">
-                    <div className="flex items-center space-x-4">
+                <tr key={company._id} 
+                    className="transition-colors hover:bg-blue-500/5">
+                  <td className="px-6 py-6">
+                    <div className="flex items-center gap-4">
                       {company.companyPhoto ? (
                         <img
                           src={`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/${company.companyPhoto}`}
                           alt={company.companyName}
-                          className="h-12 w-12 rounded-lg object-cover"
+                          className="h-14 w-14 rounded-xl object-cover"
                         />
                       ) : (
-                        <div className="h-12 w-12 bg-gray-200 rounded-lg flex items-center justify-center">
-                          <ImageIcon className=" " />
+                        <div className="h-14 w-14 rounded-xl flex items-center justify-center"
+                             style={{ backgroundColor: 'var(--border-color)' }}>
+                          <ImageIcon className="h-8 w-8" />
                         </div>
                       )}
-                      <span className="font-medium  ">{company.companyName}</span>
+                      <span className="text-lg font-medium">{company.companyName}</span>
                     </div>
                   </td>
                   <td className="px-6 py-4  ">{company.companyCity}</td>

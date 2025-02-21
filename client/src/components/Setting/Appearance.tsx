@@ -7,19 +7,17 @@ import SaveIcon from '@mui/icons-material/Save';
 import { Button, Tooltip, TextField } from '@mui/material';
 import { motion } from 'framer-motion';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
- 
+import { initializeTheme } from '../../utils/themeManager';
 
 const Appearance = () => {
  
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   
-  const [textColor, setTextColor] = useState(() =>  '#EEEEEE');
-  const [bgColor, setBgColor] = useState(() =>  '#1A1A1D');
-  const [borderColor, setBorderColor] = useState(() =>   '#536493');
+  const [textColor, setTextColor] = useState(() => localStorage.getItem('textColor') || '#EEEEEE');
+  const [bgColor, setBgColor] = useState(() => localStorage.getItem('bgColor') || '#1A1A1D');
+  const [borderColor, setBorderColor] = useState(() => localStorage.getItem('borderColor') || '#536493');
 
   useEffect(() => {
- 
- 
     localStorage.setItem('theme', theme);
     localStorage.setItem('textColor', textColor);
     localStorage.setItem('bgColor', bgColor);
@@ -29,7 +27,7 @@ const Appearance = () => {
     document.documentElement.style.setProperty('--text-color', textColor);
     document.documentElement.style.setProperty('--bg-color', bgColor);
     document.documentElement.style.setProperty('--border-color', borderColor);
-  }, [    theme, textColor, bgColor, borderColor]);
+  }, [theme, textColor, bgColor, borderColor]);
 
   const handleSave = () => {
     alert('Settings saved successfully!');
