@@ -83,88 +83,101 @@ const AIChat = (props: Props) => {
   if (isMinimized) {
     return (
       <div 
-        className="fixed bottom-4 right-4 bg-blue-600 text-white p-4 rounded-full shadow-lg cursor-pointer hover:bg-blue-700 transition-all duration-300 flex items-center gap-2"
+        className="fixed bottom-6 right-6 bg-gradient-to-r from-blue-600 to-blue-500 text-white p-4 rounded-2xl shadow-lg cursor-pointer hover:scale-105 transition-all duration-300 flex items-center gap-3 group backdrop-blur-sm"
         onClick={() => setIsMinimized(false)}
       >
-        <SmartToyIcon />
-        <span>Chat with AI</span>
+        <div className="bg-white/20 p-2 rounded-xl">
+          <SmartToyIcon className="text-white" />
+        </div>
+        <span className="font-medium">Chat with AI Assistant</span>
       </div>
     );
   }
 
   return (
-    <div className="fixed bottom-4 right-4 w-96 max-h-[600px] bg-white rounded-lg shadow-xl flex flex-col border border-gray-200">
+    <div className="fixed bottom-6 right-6 w-[400px] max-h-[600px] bg-white rounded-2xl shadow-2xl flex flex-col border border-gray-100 overflow-hidden backdrop-blur-lg animate-slideUp">
       {/* Header */}
-      <div className="p-4 bg-blue-600 text-white rounded-t-lg flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <SmartToyIcon />
-          <span className="font-semibold">AI Assistant</span>
+      <div className="p-4 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-t-2xl flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="bg-white/20 p-2 rounded-xl">
+            <SmartToyIcon />
+          </div>
+          <div className="flex flex-col">
+            <span className="font-semibold">AI Assistant</span>
+            <span className="text-xs text-blue-100">Always here to help</span>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button 
-            onClick={() => setIsMinimized(true)}
-            className="p-1 hover:bg-blue-700 rounded-full transition-colors"
-          >
-            <MinimizeIcon fontSize="small" />
-          </button>
-          <button 
-            onClick={() => setMessages([])}
-            className="p-1 hover:bg-blue-700 rounded-full transition-colors"
-          >
-            <CloseIcon fontSize="small" />
-          </button>
-        </div>
+        <button 
+          onClick={() => setIsMinimized(true)}
+          className="p-2 hover:bg-white/20 rounded-xl transition-colors"
+        >
+          <MinimizeIcon fontSize="small" />
+        </button>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-[300px] max-h-[400px] bg-gray-50">
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 min-h-[350px] max-h-[450px] bg-gray-50/50">
         {messages.length === 0 && (
-          <div className="text-center text-gray-500 mt-8">
-            <SmartToyIcon className="text-6xl mb-2" />
-            <p className="text-sm">Hi! I'm your AI assistant. Ask me about:</p>
-            <ul className="mt-2 space-y-1 text-sm">
-              <li>• Booking leave for employees</li>
-              <li>• Checking employee schedules</li>
-              <li>• Managing time off</li>
-            </ul>
+          <div className="text-center text-gray-500 mt-12 px-4">
+            <div className="bg-blue-50 rounded-2xl p-6 mb-6">
+              <SmartToyIcon className="text-6xl mb-4 text-blue-500" />
+              <p className="text-lg font-medium text-gray-700 mb-3">Welcome! 👋</p>
+              <p className="text-sm text-gray-600 mb-4">I'm your AI assistant, ready to help with:</p>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li className="flex items-center gap-2 bg-white p-3 rounded-xl shadow-sm">
+                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  Booking leave for employees
+                </li>
+                <li className="flex items-center gap-2 bg-white p-3 rounded-xl shadow-sm">
+                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                  Checking employee schedules
+                </li>
+                <li className="flex items-center gap-2 bg-white p-3 rounded-xl shadow-sm">
+                  <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                  Managing time off
+                </li>
+              </ul>
+            </div>
           </div>
         )}
         
         {messages.map((msg, index) => (
           <div
             key={index}
-            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-fadeIn`}
           >
-            <div className={`flex items-start gap-2 max-w-[80%] ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                msg.role === 'user' ? 'bg-blue-600' : 'bg-gray-200'
+            <div className={`flex items-start gap-3 max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
+              <div className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${
+                msg.role === 'user' 
+                  ? 'bg-gradient-to-r from-blue-600 to-blue-500 shadow-lg' 
+                  : 'bg-white border-2 border-gray-100'
               }`}>
                 {msg.role === 'user' ? (
-                  <PersonIcon className="text-white text-sm" />
+                  <PersonIcon className="text-white" />
                 ) : (
-                  <SmartToyIcon className="text-gray-600 text-sm" />
+                  <SmartToyIcon className="text-blue-600" />
                 )}
               </div>
               <div
-                className={`p-3 rounded-lg ${
+                className={`p-4 rounded-2xl ${
                   msg.role === 'user'
-                    ? 'bg-blue-600 text-white rounded-br-none'
-                    : 'bg-white text-gray-800 rounded-bl-none shadow-sm border border-gray-200'
+                    ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white'
+                    : 'bg-white text-gray-800 shadow-sm border border-gray-100'
                 }`}
               >
-                {msg.content}
+                <p className="text-sm leading-relaxed">{msg.content}</p>
               </div>
             </div>
           </div>
         ))}
         
         {isTyping && (
-          <div className="flex justify-start">
-            <div className="bg-gray-200 rounded-full px-4 py-2">
+          <div className="flex justify-start animate-fadeIn">
+            <div className="bg-white rounded-2xl px-5 py-3 shadow-sm border border-gray-100">
               <div className="flex space-x-2">
-                <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce"></div>
-                <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+                <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
+                <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
               </div>
             </div>
           </div>
@@ -173,25 +186,25 @@ const AIChat = (props: Props) => {
       </div>
 
       {/* Input */}
-      <div className="p-4 border-t border-gray-200">
-        <div className="flex gap-2">
+      <div className="p-4 bg-white border-t border-gray-100">
+        <div className="flex gap-3">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSend()}
             placeholder="Type your message..."
-            className="flex-1 p-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="flex-1 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm transition-all duration-200"
             disabled={loading}
           />
           <button
             onClick={handleSend}
             disabled={loading || !input.trim()}
-            className={`p-2 rounded-lg ${
+            className={`p-3 rounded-xl ${
               loading || !input.trim()
-                ? 'bg-gray-300 cursor-not-allowed'
-                : 'bg-blue-600 hover:bg-blue-700 text-white'
-            } transition-colors`}
+                ? 'bg-gray-100 cursor-not-allowed'
+                : 'bg-gradient-to-r from-blue-600 to-blue-500 hover:opacity-90 text-white shadow-lg hover:shadow-xl'
+            } transition-all duration-200 flex items-center justify-center min-w-[46px]`}
           >
             <SendIcon />
           </button>
