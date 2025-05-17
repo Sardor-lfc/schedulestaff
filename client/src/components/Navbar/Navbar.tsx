@@ -28,6 +28,8 @@ function Navbar() {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const navigate = useNavigate();
 
+  const isAuthPage = pathname === '/login' || pathname === '/register';
+  
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 0);
@@ -69,6 +71,8 @@ function Navbar() {
 
   if (!context) return null;
   const { userInfo, setUserInfo } = context;
+
+  if (isAuthPage) return null;
 
   const handleProfileMenuOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -138,7 +142,7 @@ function Navbar() {
           <div className="flex justify-between h-16">
             <div className="flex items-center">
               <Link to="/" className="flex items-center space-x-3">
-                <img src="/logo.png" alt="Shiftify" className="h-8 w-auto" onError={(e) => { e.currentTarget.src = 'https://via.placeholder.com/32'; }} />
+                 
                 <span className="text-2xl font-bold bg-gradient-to-r from-indigo-500 to-purple-500 text-transparent bg-clip-text hover:from-indigo-400 hover:to-purple-400 transition-all duration-300">
                   Shiftify
                 </span>

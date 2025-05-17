@@ -10,6 +10,15 @@ import AppleIcon from '@mui/icons-material/Apple';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import GitHubIcon from '@mui/icons-material/GitHub';
 
+// Add this at the top of your file to import the fonts
+import '@fontsource/inter';
+import '@fontsource/poppins';
+import '@fontsource/poppins/600.css'; // Semi-bold
+import '@fontsource/inter/500.css'; // Medium
+
+// Import animations
+import '../../styles/animations.css';
+
 export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -101,111 +110,146 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-600 via-purple-500 to-pink-400">
-      <div className="bg-white/95 backdrop-blur-sm p-8 md:p-10 rounded-2xl shadow-2xl w-[90%] max-w-[420px] transform transition-all duration-300 hover:shadow-3xl border border-white/20">
-        {/* Header Section */}
-        <div className="flex flex-col items-center mb-8">
-          <div className="bg-indigo-100 p-4 rounded-full mb-4">
-            <LoginIcon className="text-indigo-600" sx={{ fontSize: 40 }} />
-          </div>
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome</h1>
-          <p className="text-gray-500 text-center">Sign in to continue or try as a guest(Your data will be deleted after 24 hours)</p>
+    <div className="min-h-screen flex flex-col items-center justify-center font-inter bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute top-0 left-0 w-full h-full">
+        <div className="absolute top-0 left-0 w-96 h-96 bg-purple-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+        <div className="absolute top-0 right-0 w-96 h-96 bg-yellow-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+        <div className="absolute -bottom-8 left-20 w-96 h-96 bg-pink-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
+      </div>
+
+      <div className="w-full max-w-md relative z-10">
+        {/* Logo and Header Section */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-indigo-600 mb-2 font-poppins">Shiftify</h1>
+          <h2 className="text-2xl text-gray-700 font-poppins font-semibold">Welcome back!</h2>
+          <p className="text-gray-600 text-sm font-inter mt-2">Good to see you again</p>
         </div>
 
-        {/* Guest Login Button - Moved to top for visibility */}
-        <button
-          type="button"
-          onClick={handleGuestLogin}
-          className="w-full mb-6 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-lg py-3.5 font-semibold hover:from-indigo-600 hover:to-purple-600 transition-all flex items-center justify-center space-x-2 disabled:opacity-70"
-          disabled={loading}
-        >
-          <PersonOutlineIcon className="mr-2" />
-          <span>Continue as Guest</span>
-        </button>
-
-        <div className="relative flex items-center justify-center mb-6 w-full">
-          <div className="border-t w-full border-gray-300"></div>
-          <span className="bg-white px-5 text-sm text-gray-500 whitespace-nowrap">or sign in with</span>
-          <div className="border-t w-full border-gray-300"></div>
-        </div>
-
-        <form onSubmit={login} className="space-y-5">
-          <div className="relative group">
-            <EmailIcon className="absolute top-3 left-3 text-gray-400 group-focus-within:text-indigo-600 transition-colors" />
-            <input
-              type="text"
-              className="w-full pl-11 pr-4 py-3 rounded-lg border-2 border-gray-200 outline-none focus:border-indigo-600 transition-colors bg-white/50"
-              placeholder="Username or Email"
-              value={username}
-              onChange={(ev) => setUsername(ev.target.value)}
-              autoComplete="username"
-            />
-          </div>
-
-          <div className="relative group">
-            <LockIcon className="absolute top-3 left-3 text-gray-400 group-focus-within:text-indigo-600 transition-colors" />
-            <input
-              type="password"
-              className="w-full pl-11 pr-4 py-3 rounded-lg border-2 border-gray-200 outline-none focus:border-indigo-600 transition-colors bg-white/50"
-              placeholder="Password"
-              value={password}
-              onChange={(ev) => setPassword(ev.target.value)}
-              autoComplete="current-password"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="w-full bg-indigo-600 text-white rounded-lg py-3.5 font-semibold hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 transition-all flex items-center justify-center space-x-2 disabled:opacity-70"
-            disabled={loading}
-          >
-            {loading ? (
-              <CircularProgress size={24} className="text-white" />
-            ) : (
-              <>
-                <span>Sign In</span>
-                <LoginIcon className="w-5 h-5" />
-              </>
-            )}
-          </button>
-
-          {/* Social Login Buttons */}
-          <div className="grid grid-cols-2 gap-4 mt-4">
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              className="flex items-center justify-center space-x-2 bg-white border-2 border-gray-200 rounded-lg py-2.5 hover:bg-gray-50 transition-colors group"
-              disabled={loading}
-            >
-              <GoogleIcon className="text-red-500 group-hover:scale-110 transition-transform" />
-              <span className="text-sm text-gray-600">Google</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleGithubLogin}
-              className="flex items-center justify-center space-x-2 bg-white border-2 border-gray-200 rounded-lg py-2.5 hover:bg-gray-50 transition-colors group"
-              disabled={loading}
-            >
-              <GitHubIcon className="text-gray-800 group-hover:scale-110 transition-transform" />
-              <span className="text-sm text-gray-600">GitHub</span>
-            </button>
-          </div>
-
-          {loginError && (
-            <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center animate-shake">
-              {loginError}
+        <div className="bg-white/80 backdrop-blur-lg p-8 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/40">
+          <form onSubmit={login} className="space-y-6">
+            {/* Email/Username Field */}
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1 font-poppins">
+                Email or Username
+              </label>
+              <div className="relative">
+                <EmailIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  id="email"
+                  type="text"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-inter bg-white/50 backdrop-blur-sm"
+                  placeholder="Enter your email or username"
+                  value={username}
+                  onChange={(ev) => setUsername(ev.target.value)}
+                  autoComplete="username"
+                />
+              </div>
             </div>
-          )}
-        </form>
 
-        <div className="mt-6 text-center">
-          <p className="text-gray-600">
-            Don't have an account?{' '}
-            <a href="/register" className="text-indigo-600 hover:underline font-medium">
-              Sign up
-            </a>
-          </p>
+            {/* Password Field */}
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1 font-poppins">
+                Password
+              </label>
+              <div className="relative">
+                <LockIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  id="password"
+                  type="password"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-inter bg-white/50 backdrop-blur-sm"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(ev) => setPassword(ev.target.value)}
+                  autoComplete="current-password"
+                />
+              </div>
+            </div>
+
+            {/* Sign In Button */}
+            <button
+              type="submit"
+              className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white py-2.5 rounded-lg hover:from-indigo-700 hover:to-violet-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all flex items-center justify-center font-poppins font-semibold shadow-lg shadow-indigo-500/30"
+              disabled={loading}
+            >
+              {loading ? (
+                <CircularProgress size={24} className="text-white" />
+              ) : (
+                <>
+                  <LoginIcon className="w-5 h-5 mr-2" />
+                  <span>Sign In</span>
+                </>
+              )}
+            </button>
+
+            {/* Links Section */}
+            <div className="flex items-center justify-between text-sm font-inter">
+              <a href="/register" className="text-indigo-600 hover:text-indigo-700 font-medium">
+                Don't have an account?
+              </a>
+              <a href="/forgot-password" className="text-indigo-600 hover:text-indigo-700 font-medium">
+                Forgot Password?
+              </a>
+            </div>
+
+            {loginError && (
+              <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center font-inter border border-red-100">
+                {loginError}
+              </div>
+            )}
+
+            {/* Social Login Section */}
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-300"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-white/80 text-gray-500 font-inter">Or continue with</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                className="flex items-center justify-center px-4 py-2.5 border border-gray-300 rounded-lg hover:bg-white/50 hover:border-gray-400 transition-all font-inter bg-white/30 backdrop-blur-sm"
+                disabled={loading}
+              >
+                <GoogleIcon className="text-red-500 mr-2" />
+                <span>Google</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleGithubLogin}
+                className="flex items-center justify-center px-4 py-2.5 border border-gray-300 rounded-lg hover:bg-white/50 hover:border-gray-400 transition-all font-inter bg-white/30 backdrop-blur-sm"
+                disabled={loading}
+              >
+                <GitHubIcon className="text-gray-800 mr-2" />
+                <span>GitHub</span>
+              </button>
+            </div>
+
+            {/* Guest Login */}
+            <button
+              type="button"
+              onClick={handleGuestLogin}
+              className="w-full mt-4 bg-gray-50 text-gray-700 py-2.5 rounded-lg hover:bg-gray-100 transition-all flex items-center justify-center font-inter border border-gray-200"
+              disabled={loading}
+            >
+              <PersonOutlineIcon className="mr-2" />
+              <span>Continue as Guest</span>
+            </button>
+          </form>
+        </div>
+
+        {/* Footer Links */}
+        <div className="mt-8 flex justify-center space-x-4 text-sm text-gray-600 font-inter">
+          <a href="/contact" className="hover:text-gray-800">Contact</a>
+          <span>•</span>
+          <a href="/privacy" className="hover:text-gray-800">Privacy Policy</a>
+          <span>•</span>
+          <a href="/terms" className="hover:text-gray-800">Terms & Conditions</a>
         </div>
       </div>
     </div>

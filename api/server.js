@@ -46,11 +46,21 @@ app.use('/uploads', express.static(__dirname + '/uploads'));
 
 dotenv.config()
 
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/schedulestaff';
+
 mongoose
-  .connect(process.env.MONGODB_URI)
-  //.connect("mongodb+srv://ScheduleShift:bMkRk4gv0GYNCN99@scheduleshift.ij1kb.mongodb.net/?retryWrites=true&w=majority&appName=ScheduleShift")
-  .then(() => console.log('Database connected')) 
-  .catch((err) => console.error('Database connection error:', err));
+  .connect(MONGODB_URI, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+    serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
+    family: 4 // Use IPv4, skip trying IPv6
+  })
+  .then(() => console.log('Database connected successfully')) 
+  .catch((err) => {
+    console.error('Database connection error:', err);
+    console.log('Please ensure MongoDB is running and check your connection string');
+    process.exit(1);
+  });
 
 // Test route
 app.get('/test', function (req, res) {
