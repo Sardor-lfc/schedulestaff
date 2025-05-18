@@ -1,6 +1,8 @@
 const express = require('express')
 const path = require("path")
 const app = express()
+const http = require('http')
+const server = http.createServer(app)
 const port = process.env.PORT || 4000
 const bodyParser = require('body-parser')
 const EmployeeModel = require('./models/employee')
@@ -15,6 +17,10 @@ const authRoutes = require('./routes/auth');
 const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const LeaveModel = require('./models/leave');
+const websocket = require('./src/SMS/websocket.js');
+const { interpretCommand } = require('./src/SMS/openai.js');
+const Command = require('./src/SMS/model/Command.js');
+const { sendSMS, validatePhoneNumber, formatPhoneNumber } = require('./src/SMS/twilio.js');
 require('dotenv').config();
 const messages = [];
 const cookieParser = require('cookie-parser');
@@ -73,6 +79,47 @@ const buildPath = path.join(_dirname  , "../client/build");
 
 app.use(express.static(buildPath))
 
+// Setup WebSocket
+websocket.setupWebSocket(server);
+
+// Twilio SMS webhook
+app.post("/sms", async (req, res) => {
+  try {
+    const { Body, From } = req.body;
+    console.log('Received SMS:', { Body, From });
+
+    // Interpret the command using OpenAI
+    const action = await interpretCommand(Body);
+    console.log('Interpreted action:', action);
+
+    // Save the command to database
+    const command = new Command({ 
+      from: From, 
+      message: Body, 
+      action: action 
+    });
+    await command.save();
+
+    // Broadcast the command to all connected web clients
+    websocket.broadcast({ 
+      type: 'command',
+      from: From, 
+      action, 
+      message: Body,
+      timestamp: new Date().toISOString()
+    });
+
+    // Send confirmation back to the user
+    await sendSMS(From, `Received your command: ${JSON.stringify(action, null, 2)}`);
+
+    // Send empty response to Twilio
+    res.set('Content-Type', 'text/xml');
+    res.send('<Response></Response>');
+  } catch (error) {
+    console.error('SMS webhook error:', error);
+    res.status(500).send('<Response><Message>Error processing command</Message></Response>');
+  }
+});
 
 // Registration
 app.post('/register', async (req, res) => {
@@ -732,4 +779,41 @@ app.delete('/leave/:leaveId', async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: 'Failed to delete leave record' });
   }
+});
+
+// API endpoint to send SMS
+app.post("/api/send-sms", async (req, res) => {
+  try {
+    const { to, message } = req.body;
+
+    if (!to || !message) {
+      return res.status(400).json({ error: 'Phone number and message are required' });
+    }
+
+    // Format and validate phone number
+    const formattedNumber = formatPhoneNumber(to);
+    if (!validatePhoneNumber(formattedNumber)) {
+      return res.status(400).json({ error: 'Invalid phone number format' });
+    }
+
+    // Send the SMS
+    const response = await sendSMS(formattedNumber, message);
+    
+    res.json({ 
+      success: true, 
+      messageId: response.sid,
+      message: 'SMS sent successfully' 
+    });
+  } catch (error) {
+    console.error('Error sending SMS:', error);
+    res.status(500).json({ 
+      error: 'Failed to send SMS',
+      details: error.message 
+    });
+  }
+});
+
+// Start the server
+server.listen(port, () => {
+  console.log(`Server is running on http://localhost:${port}`);
 });
