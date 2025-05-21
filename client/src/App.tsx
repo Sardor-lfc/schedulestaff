@@ -20,17 +20,42 @@ import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import Profile from './components/Profile/Profile';
 import AIChat from './components/AIChat/AIChat';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { initializeTheme } from './utils/themeManager';
 
 function App() {
+  const [themeState, setThemeState] = useState({
+    theme: 'light',
+    textColor: '#EEEEEE',
+    bgColor: '#1A1A1D',
+    borderColor: '#536493'
+  });
+
   useEffect(() => {
-    initializeTheme();
+    // Initialize theme from localStorage or defaults
+    const themeData = initializeTheme();
+    setThemeState(themeData);
+
+    // Listen for storage events to sync changes across tabs
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'theme' || e.key === 'textColor' || 
+          e.key === 'bgColor' || e.key === 'borderColor') {
+        const updatedTheme = initializeTheme();
+        setThemeState(updatedTheme);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
-      <div className="dark:bg-gray-800">
+      <div className="app-container" style={{ 
+        backgroundColor: 'var(--bg-color)', 
+        color: 'var(--text-color)',
+        minHeight: '100vh' 
+      }}>
         <UserContextProvider>
           <AppContent />
         </UserContextProvider>
@@ -38,6 +63,7 @@ function App() {
     </LocalizationProvider>
   );
 }
+
 function AppContent() {
   const context = useUserContext();
   if (!context) return null;
@@ -77,6 +103,5 @@ function AppContent() {
     </>
   );
 }
-
 
 export default App;

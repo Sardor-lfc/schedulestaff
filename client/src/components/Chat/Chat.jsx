@@ -78,19 +78,29 @@ const MessageBubble = ({ message, isUser }) => {
       )}
       <div className="flex flex-col">
         {!isUser && (
-          <span className="text-xs text-gray-400 mb-1 ml-1">{user}</span>
+          <span className="text-xs mb-1 ml-1" style={{ color: 'var(--text-color)', opacity: 0.7 }}>{user}</span>
         )}
         <div
           className={`px-4 py-3 rounded-2xl max-w-[280px] sm:max-w-md ${
             isUser 
               ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-br-none'
-              : 'bg-gray-800/60 backdrop-blur-sm text-gray-100 rounded-bl-none border border-white/10'
+              : 'backdrop-blur-sm rounded-bl-none'
           }`}
+          style={
+            isUser 
+              ? {} 
+              : { 
+                  backgroundColor: 'var(--bg-color)', 
+                  color: 'var(--text-color)',
+                  borderColor: 'var(--border-color)',
+                  borderWidth: '1px'
+                }
+          }
         >
           <p className="text-sm sm:text-base">{content}</p>
         </div>
         {isUser && (
-          <span className="text-xs text-right text-gray-400 mt-1 mr-1">You</span>
+          <span className="text-xs text-right mt-1 mr-1" style={{ color: 'var(--text-color)', opacity: 0.7 }}>You</span>
         )}
       </div>
     </motion.div>
@@ -113,12 +123,12 @@ const Messages = ({ user }) => {
     return (
       <div className="flex justify-center items-center h-full">
         <div className="animate-pulse flex space-x-4">
-          <div className="rounded-full bg-gray-700/40 h-12 w-12"></div>
+          <div className="rounded-full h-12 w-12" style={{ backgroundColor: 'var(--border-color)', opacity: 0.4 }}></div>
           <div className="flex-1 space-y-4 py-1">
-            <div className="h-4 bg-gray-700/40 rounded w-3/4"></div>
+            <div className="h-4 rounded w-3/4" style={{ backgroundColor: 'var(--border-color)', opacity: 0.4 }}></div>
             <div className="space-y-2">
-              <div className="h-4 bg-gray-700/40 rounded"></div>
-              <div className="h-4 bg-gray-700/40 rounded w-5/6"></div>
+              <div className="h-4 rounded" style={{ backgroundColor: 'var(--border-color)', opacity: 0.4 }}></div>
+              <div className="h-4 rounded w-5/6" style={{ backgroundColor: 'var(--border-color)', opacity: 0.4 }}></div>
             </div>
           </div>
         </div>
@@ -150,19 +160,26 @@ const EmployeeSelector = ({ employees, selectedEmployees, handleCheckboxChange, 
           exit={{ opacity: 0, y: -20 }}
           className="absolute left-0 right-0 top-16 mx-4 z-10"
         >
-          <div className="bg-gray-900/90 backdrop-blur-lg rounded-2xl border border-white/10 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
-              <h3 className="text-white flex items-center">
+          <div className="backdrop-blur-lg rounded-2xl shadow-2xl overflow-hidden" style={{ 
+            backgroundColor: 'var(--bg-color)',
+            borderColor: 'var(--border-color)',
+            borderWidth: '1px'
+          }}>
+            <div className="flex items-center justify-between px-4 py-3" style={{ 
+              borderBottomWidth: '1px',
+              borderColor: 'var(--border-color)'
+            }}>
+              <h3 className="flex items-center" style={{ color: 'var(--text-color)' }}>
                 <PeopleAltIcon className="mr-2 text-blue-400" />
                 Select Recipients
               </h3>
-              <IconButton size="small" onClick={onClose} className="text-gray-400 hover:text-white">
+              <IconButton size="small" onClick={onClose} style={{ color: 'var(--text-color)', opacity: 0.7 }}>
                 <CloseIcon fontSize="small" />
               </IconButton>
             </div>
             <div className="p-4 max-h-60 overflow-y-auto custom-scrollbar">
               {employees.length === 0 ? (
-                <div className="text-gray-400 text-center py-4">
+                <div className="text-center py-4" style={{ color: 'var(--text-color)', opacity: 0.7 }}>
                   No employees found
                 </div>
               ) : (
@@ -172,18 +189,22 @@ const EmployeeSelector = ({ employees, selectedEmployees, handleCheckboxChange, 
                       key={employee._id}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      className={`flex items-center p-2 rounded-lg border ${
-                        selectedEmployees[employee._id] 
-                          ? 'bg-blue-600/20 border-blue-500/50' 
-                          : 'border-white/5 hover:border-white/20'
-                      } transition-colors cursor-pointer`}
+                      style={{ 
+                        borderColor: selectedEmployees[employee._id] ? 'rgb(59, 130, 246, 0.5)' : 'var(--border-color)',
+                        backgroundColor: selectedEmployees[employee._id] ? 'rgba(59, 130, 246, 0.2)' : 'var(--bg-color)',
+                        borderWidth: '1px'
+                      }}
+                      className="flex items-center p-2 rounded-lg cursor-pointer transition-colors"
                       onClick={() => handleCheckboxChange(employee._id)}
                     >
                       <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-sm font-medium mr-3">
                         {employee.name.charAt(0)}
                       </div>
-                      <span className="text-white text-sm flex-grow">{employee.name}</span>
-                      <div className="w-5 h-5 rounded border border-white/30 flex items-center justify-center">
+                      <span className="text-sm flex-grow" style={{ color: 'var(--text-color)' }}>{employee.name}</span>
+                      <div className="w-5 h-5 rounded flex items-center justify-center" style={{ 
+                        borderColor: 'var(--border-color)',
+                        borderWidth: '1px'
+                      }}>
                         {selectedEmployees[employee._id] && (
                           <div className="w-3 h-3 rounded-sm bg-blue-500" />
                         )}
@@ -329,7 +350,7 @@ const Chat = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black p-4">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--bg-color)' }}>
       {/* Decorative Background Elements */}
       <div className="fixed top-0 left-0 w-full h-full overflow-hidden z-0 opacity-30 pointer-events-none">
         <div className="absolute -top-40 -left-40 w-80 h-80 bg-blue-700 rounded-full filter blur-3xl"></div>
@@ -343,9 +364,16 @@ const Chat = () => {
         transition={{ duration: 0.5 }}
         className="w-full max-w-5xl z-10 relative"
       >
-        <div className="bg-gray-900/40 backdrop-blur-xl rounded-3xl border border-white/10 shadow-2xl overflow-hidden h-[80vh] flex flex-col">
+        <div className="backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden h-[80vh] flex flex-col" style={{ 
+          backgroundColor: 'var(--bg-color)', 
+          borderColor: 'var(--border-color)',
+          borderWidth: '1px'
+        }}>
           {/* Header */}
-          <div className="relative bg-gradient-to-r from-blue-800/90 to-indigo-900/90 text-white px-6 py-4 flex justify-between items-center border-b border-white/10">
+          <div className="relative bg-gradient-to-r from-blue-800/90 to-indigo-900/90 text-white px-6 py-4 flex justify-between items-center" style={{
+            borderBottomWidth: '1px',
+            borderColor: 'var(--border-color)'
+          }}>
             <div className="flex items-center">
               <div className="relative mr-4">
                 <div className="absolute inset-0 bg-blue-400 rounded-xl blur-md opacity-60"></div>
@@ -402,7 +430,10 @@ const Chat = () => {
           </div>
           
           {/* Messages */}
-          <div className="flex-1 overflow-hidden bg-gradient-to-b from-gray-900/50 to-black/50">
+          <div className="flex-1 overflow-hidden" style={{ 
+            backgroundImage: 'linear-gradient(to bottom, rgba(17, 24, 39, 0.5), rgba(0, 0, 0, 0.5))',
+            backgroundColor: 'var(--bg-color)'
+          }}>
             <Messages user={state.user} />
           </div>
           
@@ -415,13 +446,22 @@ const Chat = () => {
           />
           
           {/* Message Input */}
-          <div className="bg-gray-900/70 backdrop-blur-md border-t border-white/10 p-4">
+          <div className="backdrop-blur-md p-4" style={{ 
+            backgroundColor: 'var(--bg-color)',
+            borderTopWidth: '1px',
+            borderColor: 'var(--border-color)'
+          }}>
             <div className="flex items-center gap-4">
-              <div className="flex-grow bg-white/5 rounded-xl border border-white/10 transition-all focus-within:border-blue-500/50 focus-within:bg-white/10">
+              <div className="flex-grow rounded-xl transition-all" style={{ 
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                borderColor: 'var(--border-color)',
+                borderWidth: '1px'
+              }}>
                 <textarea
                   ref={inputRef}
                   rows={1}
-                  className="w-full bg-transparent text-white placeholder-gray-400 border-none focus:outline-none resize-none py-3 px-4"
+                  className="w-full bg-transparent placeholder-gray-400 border-none focus:outline-none resize-none py-3 px-4"
+                  style={{ color: 'var(--text-color)' }}
                   placeholder="Type your message..."
                   value={state.content}
                   onChange={(e) => setState({ ...state, content: e.target.value })}
@@ -435,7 +475,8 @@ const Chat = () => {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={addFileInput}
-                    className="bg-gray-800 hover:bg-gray-700 text-blue-400 p-3 rounded-xl transition-colors"
+                    className="text-blue-400 p-3 rounded-xl transition-colors"
+                    style={{ backgroundColor: 'var(--bg-color)' }}
                   >
                     <AttachFileIcon />
                   </motion.button>
@@ -446,11 +487,16 @@ const Chat = () => {
                   whileTap={{ scale: 0.95 }}
                   disabled={state.content.length === 0}
                   onClick={onSend}
-                  className={`${
+                  className={`p-3 rounded-xl transition-all ${
                     state.content.length === 0 
-                      ? 'bg-gray-800 text-gray-500 cursor-not-allowed' 
+                      ? 'cursor-not-allowed' 
                       : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/30'
-                  } p-3 rounded-xl transition-all`}
+                  }`}
+                  style={{ 
+                    backgroundColor: state.content.length === 0 ? 'var(--bg-color)' : undefined,
+                    color: state.content.length === 0 ? 'var(--text-color)' : undefined,
+                    opacity: state.content.length === 0 ? 0.5 : 1
+                  }}
                 >
                   <SendIcon />
                 </motion.button>

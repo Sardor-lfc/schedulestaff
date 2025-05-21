@@ -105,7 +105,13 @@ const AIChat = (props: Props) => {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 w-[400px] max-h-[600px] bg-white rounded-2xl shadow-2xl flex flex-col border border-gray-100 overflow-hidden backdrop-blur-lg animate-slideUp">
+    <div className="fixed bottom-6 right-6 w-[400px] max-h-[600px] rounded-2xl shadow-2xl flex flex-col overflow-hidden backdrop-blur-lg animate-slideUp" 
+      style={{ 
+        backgroundColor: 'var(--bg-color)', 
+        color: 'var(--text-color)',
+        borderColor: 'var(--border-color)',
+        borderWidth: '1px'
+      }}>
       {/* Header */}
       <div className="p-4 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-t-2xl flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -126,23 +132,23 @@ const AIChat = (props: Props) => {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 min-h-[350px] max-h-[450px] bg-gray-50/50">
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 min-h-[350px] max-h-[450px]" style={{ backgroundColor: 'var(--bg-color)', opacity: 0.9 }}>
         {messages.length === 0 && (
-          <div className="text-center text-gray-500 mt-12 px-4">
-            <div className="bg-blue-50 rounded-2xl p-6 mb-6">
+          <div className="text-center mt-12 px-4" style={{ color: 'var(--text-color)' }}>
+            <div className="rounded-2xl p-6 mb-6" style={{ backgroundColor: 'rgba(59, 130, 246, 0.1)' }}>
               <SmartToyIcon className="text-6xl mb-4 text-blue-500" />
-              <p className="text-lg font-medium text-gray-700 mb-3">Welcome! 👋</p>
-              <p className="text-sm text-gray-600 mb-4">I'm your AI assistant, ready to help with:</p>
-              <ul className="space-y-2 text-sm text-gray-600">
-                <li className="flex items-center gap-2 bg-white p-3 rounded-xl shadow-sm">
+              <p className="text-lg font-medium mb-3" style={{ color: 'var(--text-color)' }}>Welcome! 👋</p>
+              <p className="text-sm mb-4" style={{ color: 'var(--text-color)' }}>I'm your AI assistant, ready to help with:</p>
+              <ul className="space-y-2 text-sm">
+                <li className="flex items-center gap-2 p-3 rounded-xl shadow-sm" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
                   <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                   Booking leave for employees
                 </li>
-                <li className="flex items-center gap-2 bg-white p-3 rounded-xl shadow-sm">
+                <li className="flex items-center gap-2 p-3 rounded-xl shadow-sm" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                   Checking employee schedules
                 </li>
-                <li className="flex items-center gap-2 bg-white p-3 rounded-xl shadow-sm">
+                <li className="flex items-center gap-2 p-3 rounded-xl shadow-sm" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
                   <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
                   Managing time off
                 </li>
@@ -160,8 +166,12 @@ const AIChat = (props: Props) => {
               <div className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${
                 msg.role === 'user' 
                   ? 'bg-gradient-to-r from-blue-600 to-blue-500 shadow-lg' 
-                  : 'bg-white border-2 border-gray-100'
-              }`}>
+                  : 'shadow-sm'
+              }`} style={{ 
+                backgroundColor: msg.role === 'user' ? undefined : 'var(--bg-color)', 
+                borderColor: msg.role === 'user' ? undefined : 'var(--border-color)',
+                borderWidth: msg.role === 'user' ? undefined : '2px'
+              }}>
                 {msg.role === 'user' ? (
                   <PersonIcon className="text-white" />
                 ) : (
@@ -172,8 +182,14 @@ const AIChat = (props: Props) => {
                 className={`p-4 rounded-2xl ${
                   msg.role === 'user'
                     ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white'
-                    : 'bg-white text-gray-800 shadow-sm border border-gray-100'
+                    : 'shadow-sm'
                 }`}
+                style={{
+                  backgroundColor: msg.role === 'user' ? undefined : 'var(--bg-color)',
+                  color: msg.role === 'user' ? undefined : 'var(--text-color)',
+                  borderColor: msg.role === 'user' ? undefined : 'var(--border-color)',
+                  borderWidth: msg.role === 'user' ? undefined : '1px'
+                }}
               >
                 <p className="text-sm leading-relaxed">{msg.content}</p>
               </div>
@@ -183,7 +199,7 @@ const AIChat = (props: Props) => {
         
         {isTyping && (
           <div className="flex justify-start animate-fadeIn">
-            <div className="bg-white rounded-2xl px-5 py-3 shadow-sm border border-gray-100">
+            <div className="rounded-2xl px-5 py-3 shadow-sm" style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)', borderWidth: '1px' }}>
               <div className="flex space-x-2">
                 <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
                 <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
@@ -196,7 +212,7 @@ const AIChat = (props: Props) => {
       </div>
 
       {/* Input */}
-      <div className="p-4 bg-white border-t border-gray-100">
+      <div className="p-4 border-t" style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)' }}>
         <div className="flex gap-3">
           <input
             type="text"
@@ -204,7 +220,13 @@ const AIChat = (props: Props) => {
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSend()}
             placeholder="Type your message..."
-            className="flex-1 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm transition-all duration-200"
+            className="flex-1 px-4 py-3 rounded-xl focus:outline-none focus:ring-1 focus:ring-blue-500 text-sm transition-all duration-200"
+            style={{ 
+              backgroundColor: 'var(--bg-color)', 
+              color: 'var(--text-color)', 
+              borderColor: 'var(--border-color)',
+              borderWidth: '1px'
+            }}
             disabled={loading}
           />
           <button
@@ -212,7 +234,7 @@ const AIChat = (props: Props) => {
             disabled={loading || !input.trim()}
             className={`p-3 rounded-xl ${
               loading || !input.trim()
-                ? 'bg-gray-100 cursor-not-allowed'
+                ? 'cursor-not-allowed'
                 : 'bg-gradient-to-r from-blue-600 to-blue-500 hover:opacity-90 text-white shadow-lg hover:shadow-xl'
             } transition-all duration-200 flex items-center justify-center min-w-[46px]`}
           >

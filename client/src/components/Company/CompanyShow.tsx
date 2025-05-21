@@ -104,10 +104,10 @@ function CompanyShow({ theme }: CompanyShowProps) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-3xl font-bold" style={{ color: 'var(--text-color)' }}>
             Companies {companyCount > 0 && `(${companyCount})`}
           </h1>
           <Link
@@ -124,71 +124,72 @@ function CompanyShow({ theme }: CompanyShowProps) {
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           </div>
         ) : (
-          <div className="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-md border border-gray-200 dark:border-gray-700">
+          <div className="rounded-xl overflow-hidden shadow-md" style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)', borderWidth: '1px' }}>
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-700">
+                <thead style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)', borderBottomWidth: '1px' }}>
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-color)' }}>
                       <div className="flex items-center">
                         <FaBuilding className="mr-2 h-4 w-4" />
                         Company
                       </div>
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-color)' }}>
                       <div className="flex items-center">
                         <FaCity className="mr-2 h-4 w-4" />
                         City
                       </div>
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-color)' }}>
                       <div className="flex items-center">
                         <FaCalendarAlt className="mr-2 h-4 w-4" />
                         Registered Date
                       </div>
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-color)' }}>
                       <div className="flex items-center">
                         <FaTags className="mr-2 h-4 w-4" />
                         Category
                       </div>
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-color)' }}>
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                <tbody style={{ borderColor: 'var(--border-color)' }}>
                   {companies.map((company) => (
-                    <tr key={company._id} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <tr key={company._id} className="hover:bg-gray-50 transition-colors" style={{ borderColor: 'var(--border-color)', borderBottomWidth: '1px' }}>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           <img 
                             src={`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/${company.companyPhoto}`}
                             alt=""
-                            className="h-10 w-10 rounded-lg object-cover border border-gray-200 dark:border-gray-700"
+                            className="h-10 w-10 rounded-lg object-cover" 
+                            style={{ borderColor: 'var(--border-color)', borderWidth: '1px' }}
                           />
-                          <span className="ml-3 font-medium text-gray-900 dark:text-white">{company.companyName}</span>
+                          <span className="ml-3 font-medium" style={{ color: 'var(--text-color)' }}>{company.companyName}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300">{company.companyCity}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300">{company.companyDate}</td>
+                      <td className="px-6 py-4 whitespace-nowrap" style={{ color: 'var(--text-color)' }}>{company.companyCity}</td>
+                      <td className="px-6 py-4 whitespace-nowrap" style={{ color: 'var(--text-color)' }}>{company.companyDate}</td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                           {company.companyCategory}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <button 
                           onClick={() => handleOpenEditModal(company)}
-                          className="p-1.5 text-blue-600 hover:bg-blue-100 rounded-md dark:text-blue-400 dark:hover:bg-gray-700 transition mr-2"
+                          className="p-1.5 text-blue-600 hover:bg-blue-100 rounded-md transition mr-2"
                           aria-label="Edit"
                         >
                           <FaEdit className="h-4 w-4" />
                         </button>
                         <button 
                           onClick={() => handleOpenModal(company)}
-                          className="p-1.5 text-red-600 hover:bg-red-100 rounded-md dark:text-red-400 dark:hover:bg-gray-700 transition"
+                          className="p-1.5 text-red-600 hover:bg-red-100 rounded-md transition"
                           aria-label="Delete"
                         >
                           <FaTrash className="h-4 w-4" />
@@ -214,10 +215,10 @@ function CompanyShow({ theme }: CompanyShowProps) {
           onClose={handleCloseEditModal}
           className="flex items-center justify-center"
         >
-          <div className="bg-[#1C1C1E] p-8 rounded-xl w-full max-w-md mx-4">
+          <div className="p-8 rounded-xl w-full max-w-md mx-4" style={{ backgroundColor: 'var(--bg-color)' }}>
             {companyToEdit && (
               <>
-                <h4 className="text-2xl font-bold mb-6 text-white">Edit Company</h4>
+                <h4 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-color)' }}>Edit Company</h4>
                 <form onSubmit={(e) => {
                   e.preventDefault();
                   handleEditCompany();
@@ -237,8 +238,8 @@ function CompanyShow({ theme }: CompanyShowProps) {
                         '&:hover fieldset': { borderColor: '#147CE5' },
                         '&.Mui-focused fieldset': { borderColor: '#147CE5' },
                       },
-                      '& .MuiInputLabel-root': { color: '#86868B' },
-                      '& .MuiOutlinedInput-input': { color: 'white' },
+                      '& .MuiInputLabel-root': { color: 'var(--text-color)' },
+                      '& .MuiOutlinedInput-input': { color: 'var(--text-color)' },
                     }}
                   />
                   <TextField
@@ -256,8 +257,8 @@ function CompanyShow({ theme }: CompanyShowProps) {
                         '&:hover fieldset': { borderColor: '#147CE5' },
                         '&.Mui-focused fieldset': { borderColor: '#147CE5' },
                       },
-                      '& .MuiInputLabel-root': { color: '#86868B' },
-                      '& .MuiOutlinedInput-input': { color: 'white' },
+                      '& .MuiInputLabel-root': { color: 'var(--text-color)' },
+                      '& .MuiOutlinedInput-input': { color: 'var(--text-color)' },
                     }}
                   />
                   <TextField
@@ -275,8 +276,8 @@ function CompanyShow({ theme }: CompanyShowProps) {
                         '&:hover fieldset': { borderColor: '#147CE5' },
                         '&.Mui-focused fieldset': { borderColor: '#147CE5' },
                       },
-                      '& .MuiInputLabel-root': { color: '#86868B' },
-                      '& .MuiOutlinedInput-input': { color: 'white' },
+                      '& .MuiInputLabel-root': { color: 'var(--text-color)' },
+                      '& .MuiOutlinedInput-input': { color: 'var(--text-color)' },
                     }}
                   />
                   <div className="flex justify-end">

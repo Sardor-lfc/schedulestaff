@@ -16,9 +16,9 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
   };
 
   return (
-    <div className="flex h-screen bg-white font-['Poppins']">
+    <div className="flex h-screen font-['Poppins']" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       {/* Sidebar */}
-      <aside className="w-72 border-r border-gray-100 bg-white shadow-lg">
+      <aside className="w-72 shadow-lg" style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)' }}>
         <div className="p-8">
           <h1 className="text-3xl font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent font-['Montserrat']">
             Shift Manager
@@ -41,8 +41,12 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
                   className={`flex items-center p-4 text-lg w-full transition-all duration-300 ${
                     activeTab === item.name 
                       ? 'bg-blue-50 text-blue-600 border-r-4 border-blue-600 font-semibold' 
-                      : 'text-gray-600 hover:bg-gray-50 hover:text-blue-600'
+                      : 'hover:bg-gray-50 hover:text-blue-600'
                   }`}
+                  style={{ 
+                    color: activeTab === item.name ? 'var(--text-color)' : 'var(--text-color)',
+                    borderColor: 'var(--border-color)'
+                  }}
                 >
                   <span className="mr-4">{item.icon}</span>
                   {item.name}
@@ -54,9 +58,9 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col bg-gray-50">
-        <header className="p-6 bg-white border-b border-gray-100 shadow-sm">
-          <h2 className="text-3xl font-bold text-gray-800 font-['Montserrat']">{activeTab}</h2>
+      <div className="flex-1 flex flex-col" style={{ backgroundColor: 'var(--bg-color)' }}>
+        <header className="p-6 shadow-sm" style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)', borderBottomWidth: '1px' }}>
+          <h2 className="text-3xl font-bold font-['Montserrat']" style={{ color: 'var(--text-color)' }}>{activeTab}</h2>
         </header>
 
         <main className="flex-1 p-8 overflow-y-auto">
