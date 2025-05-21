@@ -1,15 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Business,
-  LocationCity, 
-  Public,
-  CalendarToday,
-  Category,
-  CloudUpload,
-  Save,
-  Cancel
-} from '@mui/icons-material';
+import { FaBuilding, FaCity, FaGlobe, FaCalendarAlt, FaTags, FaCloudUploadAlt, FaSave, FaTimes } from 'react-icons/fa';
 import SuccessModal from './modals/SuccessModal';
 
 function CompanyForm() {
@@ -88,24 +79,24 @@ function CompanyForm() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-blue-100 to-indigo-100 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-6">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 py-6 px-4">
           <h1 className="text-3xl font-bold text-white text-center">Add New Company</h1>
         </div>
         
-        <form onSubmit={handleOnSubmitCompany} className="p-8 space-y-6">
+        <form onSubmit={handleOnSubmitCompany} className="p-6 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Company Name */}
             <div className="col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
-              <div className="relative rounded-lg shadow-sm">
+              <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Business className="h-5 w-5 text-blue-500" />
+                  <FaBuilding className="h-5 w-5 text-blue-500" />
                 </div>
                 <input
                   type="text"
-                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                   placeholder="Enter company name"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
@@ -122,9 +113,9 @@ function CompanyForm() {
                   {previewUrl ? (
                     <img src={previewUrl} alt="Preview" className="mx-auto h-32 w-32 object-contain" />
                   ) : (
-                    <CloudUpload className="mx-auto h-12 w-12 text-gray-400" />
+                    <FaCloudUploadAlt className="mx-auto h-12 w-12 text-gray-400" />
                   )}
-                  <div className="flex text-sm text-gray-600">
+                  <div className="flex text-sm text-gray-600 justify-center">
                     <label className="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500">
                       <span>Upload a file</span>
                       <input type="file" className="sr-only" onChange={handleFileChange} accept="image/*" />
@@ -138,13 +129,13 @@ function CompanyForm() {
             {/* City */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">City</label>
-              <div className="relative rounded-lg shadow-sm">
+              <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <LocationCity className="h-5 w-5 text-blue-500" />
+                  <FaCity className="h-5 w-5 text-blue-500" />
                 </div>
                 <input
                   type="text"
-                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Enter city"
                   value={companyCity}
                   onChange={(e) => setCompanyCity(e.target.value)}
@@ -156,13 +147,13 @@ function CompanyForm() {
             {/* Country */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Country</label>
-              <div className="relative rounded-lg shadow-sm">
+              <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Public className="h-5 w-5 text-blue-500" />
+                  <FaGlobe className="h-5 w-5 text-blue-500" />
                 </div>
                 <input
                   type="text"
-                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Enter country"
                   value={companyCountry}
                   onChange={(e) => setCompanyCountry(e.target.value)}
@@ -174,13 +165,13 @@ function CompanyForm() {
             {/* Category */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-              <div className="relative rounded-lg shadow-sm">
+              <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Category className="h-5 w-5 text-blue-500" />
+                  <FaTags className="h-5 w-5 text-blue-500" />
                 </div>
                 <input
                   type="text"
-                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Enter category"
                   value={companyCategory}
                   onChange={(e) => setCompanyCategory(e.target.value)}
@@ -192,13 +183,13 @@ function CompanyForm() {
             {/* Date */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Registration Date</label>
-              <div className="relative rounded-lg shadow-sm">
+              <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <CalendarToday className="h-5 w-5 text-blue-500" />
+                  <FaCalendarAlt className="h-5 w-5 text-blue-500" />
                 </div>
                 <input
                   type="date"
-                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   value={companyDate}
                   onChange={(e) => setCompanyDate(e.target.value)}
                   required
@@ -212,19 +203,19 @@ function CompanyForm() {
             <button
               type="button"
               onClick={() => navigate('/company')}
-              className="inline-flex items-center px-6 py-3 border border-gray-300 shadow-sm text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              className="inline-flex items-center px-5 py-2.5 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition"
             >
-              <Cancel className="w-5 h-5 mr-2" />
+              <FaTimes className="w-4 h-4 mr-2" />
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
+              className={`inline-flex items-center px-5 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition ${
                 isSubmitting ? 'opacity-75 cursor-not-allowed' : ''
               }`}
             >
-              <Save className="w-5 h-5 mr-2" />
+              <FaSave className="w-4 h-4 mr-2" />
               {isSubmitting ? 'Saving...' : 'Save Company'}
             </button>
           </div>

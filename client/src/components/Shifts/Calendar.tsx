@@ -6,6 +6,7 @@ import Sidebar from "./CalendarComponents/Sidebar";
 import Month from "./CalendarComponents/Month";
 import GlobalContext from "./context/GlobalContext";
 import EventModal from "./CalendarComponents/EventModal";
+
 function Calendar() {
 	const [currenMonth, setCurrentMonth] = useState(getMonth());
 	const { monthIndex, showEventModal } = useContext(GlobalContext);
@@ -16,7 +17,7 @@ function Calendar() {
 
 	return (
 		<React.Fragment>
-			{showEventModal && <EventModal employee={undefined} company={undefined} onClose={undefined} />}
+			{showEventModal && <EventModal onClose={() => {}} />}
 
 			<div className="h-screen flex flex-col">
 				<CalendarHeader />

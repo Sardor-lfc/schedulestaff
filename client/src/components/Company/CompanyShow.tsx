@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Add, Delete, Edit, Business, LocationCity, Category, CalendarToday } from '@mui/icons-material';
+import { FaPlus, FaTrash, FaEdit, FaBuilding, FaCity, FaTags, FaCalendarAlt } from 'react-icons/fa';
 import ConfirmationModal from './modals/ConfirmationModal';
 import { Modal, Button, TextField, CircularProgress } from '@mui/material';
 
@@ -104,72 +104,94 @@ function CompanyShow({ theme }: CompanyShowProps) {
   }, []);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-12">
-          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#A3A5AE] to-[#D3D3D3]">
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             Companies {companyCount > 0 && `(${companyCount})`}
           </h1>
           <Link
             to="/form"
-            className="flex items-center px-6 py-3 bg-[#147CE5] text-white rounded-xl hover:bg-[#0B69D2] transform hover:scale-105 transition-all"
+            className="flex items-center px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition shadow-sm"
           >
-            <Add className="mr-2" />
+            <FaPlus className="mr-2 h-4 w-4" />
             Add Company
           </Link>
         </div>
 
         {loading ? (
           <div className="flex justify-center items-center h-64">
-            <CircularProgress className="text-[#147CE5]" />
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           </div>
         ) : (
-          <div className="bg-[#1C1C1E] rounded-xl overflow-hidden shadow-xl" 
-            style={{ borderColor: 'var(--border-color)', borderWidth: '1px', borderStyle: 'solid' }}>
-            <div className="overflow-x-auto" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' , borderColor: 'var(--border-color)' }}>
+          <div className="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-md border border-gray-200 dark:border-gray-700">
+            <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className='border-2' style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', borderColor: 'var(--border-color)'  }}>
+                <thead className="bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-700">
                   <tr>
-                    <th className="px-6 py-4 text-left"><Business className="mr-2" />Company</th>
-                    <th className="px-6 py-4 text-left"><LocationCity className="mr-2" />City</th>
-                    <th className="px-6 py-4 text-left"><CalendarToday className="mr-2" />Registered Date</th>
-                    <th className="px-6 py-4 text-left"><Category className="mr-2" />Category</th>
-                    <th className="px-6 py-4 text-left">Actions</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <div className="flex items-center">
+                        <FaBuilding className="mr-2 h-4 w-4" />
+                        Company
+                      </div>
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <div className="flex items-center">
+                        <FaCity className="mr-2 h-4 w-4" />
+                        City
+                      </div>
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <div className="flex items-center">
+                        <FaCalendarAlt className="mr-2 h-4 w-4" />
+                        Registered Date
+                      </div>
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <div className="flex items-center">
+                        <FaTags className="mr-2 h-4 w-4" />
+                        Category
+                      </div>
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y" style={{ borderColor: 'var(--border-color)' }}>
+                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
                   {companies.map((company) => (
-                    <tr key={company._id} className="hover:bg-[#2C2C2E] transition-colors">
-                      <td className="px-6 py-4">
+                    <tr key={company._id} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                      <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           <img 
                             src={`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/${company.companyPhoto}`}
                             alt=""
-                            className="h-12 w-12 rounded-xl object-cover"
-                            
+                            className="h-10 w-10 rounded-lg object-cover border border-gray-200 dark:border-gray-700"
                           />
-                          <span className="ml-4 font-medium">{company.companyName}</span>
+                          <span className="ml-3 font-medium text-gray-900 dark:text-white">{company.companyName}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4">{company.companyCity}</td>
-                      <td className="px-6 py-4">{company.companyDate}</td>
-                      <td className="px-6 py-4">
-                        <span className="px-3 py-1 rounded-full text-sm bg-[#147CE5] bg-opacity-20 text-[#147CE5]">
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300">{company.companyCity}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300">{company.companyDate}</td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                           {company.companyCategory}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <button 
                           onClick={() => handleOpenEditModal(company)}
-                          className="p-2 text-[#147CE5] hover:bg-[#147CE5] hover:bg-opacity-20 rounded-lg transition-colors mr-2"
+                          className="p-1.5 text-blue-600 hover:bg-blue-100 rounded-md dark:text-blue-400 dark:hover:bg-gray-700 transition mr-2"
+                          aria-label="Edit"
                         >
-                          <Edit />
+                          <FaEdit className="h-4 w-4" />
                         </button>
                         <button 
                           onClick={() => handleOpenModal(company)}
-                          className="p-2 text-[#FF453A] hover:bg-[#FF453A] hover:bg-opacity-20 rounded-lg transition-colors"
+                          className="p-1.5 text-red-600 hover:bg-red-100 rounded-md dark:text-red-400 dark:hover:bg-gray-700 transition"
+                          aria-label="Delete"
                         >
-                          <Delete />
+                          <FaTrash className="h-4 w-4" />
                         </button>
                       </td>
                     </tr>

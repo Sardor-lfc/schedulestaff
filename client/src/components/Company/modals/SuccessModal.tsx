@@ -1,7 +1,6 @@
 // SuccessModal.js
 import React from 'react';
-import { Modal } from '@mui/material';
-import { CheckCircleOutline } from '@mui/icons-material';
+import { FaCheckCircle } from 'react-icons/fa';
 
 // Define props interface
 interface SuccessModalProps {
@@ -10,24 +9,24 @@ interface SuccessModalProps {
 }
 
 const SuccessModal: React.FC<SuccessModalProps> = ({ open, handleClose }) => {
+  if (!open) return null;
+
   return (
-    <Modal open={open} onClose={handleClose} className="flex items-center justify-center">
-      <div className="bg-white rounded-lg shadow-md p-6 w-96">
-        <div className="flex items-center justify-center mb-4">
-          <CheckCircleOutline className="text-green-500" style={{ fontSize: 40 }} />
-        </div>
-        <h2 className="text-lg font-bold text-center">Success!</h2>
-        <p className="text-gray-600 text-center">Company registered successfully!</p>
-        <div className="mt-4 flex justify-center">
+    <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-lg shadow-lg p-6 max-w-sm w-full animate-fade-in-up">
+        <div className="flex flex-col items-center">
+          <FaCheckCircle className="text-green-500 h-12 w-12 mb-4" />
+          <h2 className="text-xl font-bold text-gray-900 mb-2">Success!</h2>
+          <p className="text-gray-600 text-center mb-6">Company registered successfully!</p>
           <button
             onClick={handleClose}
-            className="py-2 px-4 bg-blue-600 text-white rounded-lg transition duration-200 hover:bg-blue-700"
+            className="w-full py-2.5 px-4 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition"
           >
             Close
           </button>
         </div>
       </div>
-    </Modal>
+    </div>
   );
 };
 

@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import GlobalContext from '../Shifts/context/GlobalContext';
+import GlobalContext, { CalendarEvent } from '../Shifts/context/GlobalContext';
 
 const ShiftsPage = () => {
   const { savedEvents } = useContext(GlobalContext);
@@ -20,14 +20,7 @@ const ShiftsPage = () => {
           </thead>
           <tbody>
             {savedEvents.length > 0 ? (
-              savedEvents.map((event: {
-                id: string;
-                title: string;
-                company: string;
-                time: string;
-                timeEnd: string;
-                date: string;
-              }) => (
+              savedEvents.map((event: CalendarEvent) => (
                 <tr key={event.id} className="border-t">
                   <td className="py-2">{event.title}</td>
                   <td className="py-2">{event.company}</td>
