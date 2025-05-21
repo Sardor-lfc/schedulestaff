@@ -5,6 +5,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import CloseIcon from '@mui/icons-material/Close';
 import MinimizeIcon from '@mui/icons-material/Minimize';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import { useUserContext } from '../../UserContext';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -17,10 +18,14 @@ interface Props {
 }
 
 const AIChat = (props: Props) => {
+  // Get user context
+  const userContext = useUserContext();
+  
+  // All hooks must be called before any conditional returns
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(true);
   const messagesEndRef = useRef<null | HTMLDivElement>(null);
   const [isTyping, setIsTyping] = useState(false);
 
@@ -79,6 +84,11 @@ const AIChat = (props: Props) => {
       setIsTyping(false);
     }
   };
+
+  // If no user is logged in, don't render the chat
+  if (!userContext || !userContext.userInfo) {
+    return null;
+  }
 
   if (isMinimized) {
     return (

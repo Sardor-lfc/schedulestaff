@@ -34,9 +34,6 @@ function App() {
         <UserContextProvider>
           <AppContent />
         </UserContextProvider>
-        <AIChat onLeaveBooked={function (): void {
-          throw new Error('Function not implemented.');
-        } } />
       </div>
     </LocalizationProvider>
   );
@@ -72,6 +69,11 @@ function AppContent() {
         {/* Catch-all route for undefined paths */}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      
+      {/* AIChat component inside the context where it can access authentication */}
+      <AIChat onLeaveBooked={() => {
+        console.log('Leave booked successfully');
+      }} />
     </>
   );
 }
