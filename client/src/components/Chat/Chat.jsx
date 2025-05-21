@@ -232,12 +232,21 @@ const FileAttachments = ({ files, handleFileChange, addFileInput, removeFile }) 
       className="overflow-hidden"
     >
       {files.length > 0 && (
-        <div className="px-4 py-2 border-t border-white/10">
+        <div className="px-4 py-2" style={{ 
+          borderTopWidth: '1px',
+          borderColor: 'var(--border-color)'
+        }}>
           <div className="flex flex-wrap gap-2">
             {files.map((file, index) => (
               <div 
                 key={index}
-                className="flex items-center bg-gray-800/50 rounded-lg px-3 py-1.5 text-sm text-gray-300"
+                className="flex items-center rounded-lg px-3 py-1.5 text-sm"
+                style={{ 
+                  backgroundColor: 'var(--bg-color)', 
+                  borderColor: 'var(--border-color)',
+                  borderWidth: '1px',
+                  color: 'var(--text-color)'
+                }}
               >
                 <AttachFileIcon fontSize="small" className="mr-1 text-blue-400" />
                 <span className="truncate max-w-[120px]">
@@ -253,7 +262,8 @@ const FileAttachments = ({ files, handleFileChange, addFileInput, removeFile }) 
                 </label>
                 <button 
                   onClick={() => removeFile(index)}
-                  className="ml-2 text-gray-400 hover:text-red-400"
+                  className="ml-2 hover:text-red-400"
+                  style={{ color: 'var(--text-color)', opacity: 0.7 }}
                 >
                   <CloseIcon fontSize="small" />
                 </button>
@@ -261,7 +271,8 @@ const FileAttachments = ({ files, handleFileChange, addFileInput, removeFile }) 
             ))}
             <button 
               onClick={addFileInput}
-              className="flex items-center bg-blue-600/20 hover:bg-blue-600/30 rounded-lg px-3 py-1.5 text-sm text-blue-400"
+              className="flex items-center hover:bg-blue-600/30 rounded-lg px-3 py-1.5 text-sm text-blue-400"
+              style={{ backgroundColor: 'rgba(59, 130, 246, 0.1)' }}
             >
               <AttachFileIcon fontSize="small" className="mr-1" />
               Add file
