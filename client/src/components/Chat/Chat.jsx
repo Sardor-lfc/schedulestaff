@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
   ApolloClient,
   InMemoryCache,
@@ -10,12 +10,14 @@ import {
 import { WebSocketLink } from "@apollo/client/link/ws"
 import SendIcon from '@mui/icons-material/Send';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { IconButton, TextField } from '@mui/material';
+import { IconButton, TextField, Avatar, Badge, Tooltip } from '@mui/material';
 import PersonIcon from '@mui/icons-material/Person';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import EmojiEmotionsIcon from '@mui/icons-material/EmojiEmotions';
-import { Tooltip } from '@mui/material';
+import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
+import CloseIcon from '@mui/icons-material/Close';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const client = new ApolloClient({
   uri: `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/graphql/`,
@@ -40,43 +42,215 @@ const POST_MESSAGES = gql`
   }
 `
 
+const getInitials = (name) => {
+  return name ? name.slice(0, 2).toUpperCase() : '??';
+}
+
+const getAvatarColor = (name) => {
+  // Generate a consistent color based on the name
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const hue = Math.abs(hash % 360);
+  return `hsl(${hue}, 70%, 50%)`;
+}
+
+const MessageBubble = ({ message, isUser }) => {
+  const { user, content } = message;
+  
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20, scale: 0.9 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.3 }}
+      className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`}
+    >
+      {!isUser && (
+        <div className="flex-shrink-0 mr-3">
+          <Avatar 
+            sx={{ bgcolor: getAvatarColor(user), width: 40, height: 40 }}
+            className="ring-2 ring-white/10"
+          >
+            {getInitials(user)}
+          </Avatar>
+        </div>
+      )}
+      <div className="flex flex-col">
+        {!isUser && (
+          <span className="text-xs text-gray-400 mb-1 ml-1">{user}</span>
+        )}
+        <div
+          className={`px-4 py-3 rounded-2xl max-w-[280px] sm:max-w-md ${
+            isUser 
+              ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-br-none'
+              : 'bg-gray-800/60 backdrop-blur-sm text-gray-100 rounded-bl-none border border-white/10'
+          }`}
+        >
+          <p className="text-sm sm:text-base">{content}</p>
+        </div>
+        {isUser && (
+          <span className="text-xs text-right text-gray-400 mt-1 mr-1">You</span>
+        )}
+      </div>
+    </motion.div>
+  );
+};
+
 const Messages = ({ user }) => {
   const { data } = useQuery(GET_MESSAGES, {
     pollInterval: 500
-  })
+  });
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [data]);
 
   if (!data) {
-    return null
+    return (
+      <div className="flex justify-center items-center h-full">
+        <div className="animate-pulse flex space-x-4">
+          <div className="rounded-full bg-gray-700/40 h-12 w-12"></div>
+          <div className="flex-1 space-y-4 py-1">
+            <div className="h-4 bg-gray-700/40 rounded w-3/4"></div>
+            <div className="space-y-2">
+              <div className="h-4 bg-gray-700/40 rounded"></div>
+              <div className="h-4 bg-gray-700/40 rounded w-5/6"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-col space-y-4 p-4 h-[calc(100vh-180px)] overflow-y-auto">
-      {data.messages.map(({ id, user: messageUser, content }) => (
-        <div
-          key={id}
-          className={`flex ${user === messageUser ? 'justify-end' : 'justify-start'}`}
-        >
-          {user !== messageUser && (
-            <div className="flex-shrink-0">
-              <div className="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold mr-3">
-                {messageUser.slice(0, 2).toUpperCase()}
-              </div>
-            </div>
-          )}
-          <div
-            className={`px-4 py-2 rounded-2xl max-w-[70%] ${
-              user === messageUser 
-                ? 'bg-blue-500 text-white rounded-br-none'
-                : 'bg-gray-100 text-gray-800 rounded-bl-none'
-            }`}
-          >
-            {content}
-          </div>
-        </div>
+    <div className="flex flex-col p-6 h-full overflow-y-auto custom-scrollbar">
+      {data.messages.map((message) => (
+        <MessageBubble 
+          key={message.id} 
+          message={message} 
+          isUser={user === message.user} 
+        />
       ))}
+      <div ref={messagesEndRef} />
     </div>
   )
 }
+
+const EmployeeSelector = ({ employees, selectedEmployees, handleCheckboxChange, isOpen, onClose }) => {
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          className="absolute left-0 right-0 top-16 mx-4 z-10"
+        >
+          <div className="bg-gray-900/90 backdrop-blur-lg rounded-2xl border border-white/10 shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
+              <h3 className="text-white flex items-center">
+                <PeopleAltIcon className="mr-2 text-blue-400" />
+                Select Recipients
+              </h3>
+              <IconButton size="small" onClick={onClose} className="text-gray-400 hover:text-white">
+                <CloseIcon fontSize="small" />
+              </IconButton>
+            </div>
+            <div className="p-4 max-h-60 overflow-y-auto custom-scrollbar">
+              {employees.length === 0 ? (
+                <div className="text-gray-400 text-center py-4">
+                  No employees found
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {employees.map(employee => (
+                    <motion.div 
+                      key={employee._id}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className={`flex items-center p-2 rounded-lg border ${
+                        selectedEmployees[employee._id] 
+                          ? 'bg-blue-600/20 border-blue-500/50' 
+                          : 'border-white/5 hover:border-white/20'
+                      } transition-colors cursor-pointer`}
+                      onClick={() => handleCheckboxChange(employee._id)}
+                    >
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-sm font-medium mr-3">
+                        {employee.name.charAt(0)}
+                      </div>
+                      <span className="text-white text-sm flex-grow">{employee.name}</span>
+                      <div className="w-5 h-5 rounded border border-white/30 flex items-center justify-center">
+                        {selectedEmployees[employee._id] && (
+                          <div className="w-3 h-3 rounded-sm bg-blue-500" />
+                        )}
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+const FileAttachments = ({ files, handleFileChange, addFileInput, removeFile }) => {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ 
+        opacity: files.length > 0 ? 1 : 0,
+        height: files.length > 0 ? 'auto' : 0
+      }}
+      className="overflow-hidden"
+    >
+      {files.length > 0 && (
+        <div className="px-4 py-2 border-t border-white/10">
+          <div className="flex flex-wrap gap-2">
+            {files.map((file, index) => (
+              <div 
+                key={index}
+                className="flex items-center bg-gray-800/50 rounded-lg px-3 py-1.5 text-sm text-gray-300"
+              >
+                <AttachFileIcon fontSize="small" className="mr-1 text-blue-400" />
+                <span className="truncate max-w-[120px]">
+                  {file ? file.name : 'No file selected'}
+                </span>
+                <label className="cursor-pointer ml-2 text-blue-400 hover:text-blue-300">
+                  Change
+                  <input
+                    type="file"
+                    onChange={(e) => handleFileChange(e, index)}
+                    className="hidden"
+                  />
+                </label>
+                <button 
+                  onClick={() => removeFile(index)}
+                  className="ml-2 text-gray-400 hover:text-red-400"
+                >
+                  <CloseIcon fontSize="small" />
+                </button>
+              </div>
+            ))}
+            <button 
+              onClick={addFileInput}
+              className="flex items-center bg-blue-600/20 hover:bg-blue-600/30 rounded-lg px-3 py-1.5 text-sm text-blue-400"
+            >
+              <AttachFileIcon fontSize="small" className="mr-1" />
+              Add file
+            </button>
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+};
 
 const Chat = () => {
   const [state, setState] = useState({
@@ -87,6 +261,10 @@ const Chat = () => {
   const [files, setFiles] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [selectedEmployees, setSelectedEmployees] = useState({});
+  const [isEmployeeSelectorOpen, setIsEmployeeSelectorOpen] = useState(false);
+  
+  const inputRef = useRef(null);
+  const selectedCount = Object.values(selectedEmployees).filter(Boolean).length;
 
   useEffect(() => {
     const fetchEmployees = async () => {
@@ -119,17 +297,29 @@ const Chat = () => {
     setFiles([...files, null]);
   };
 
+  const removeFile = (index) => {
+    const newFiles = [...files];
+    newFiles.splice(index, 1);
+    setFiles(newFiles);
+  };
+
   const onSend = () => {
     if (state.content.length > 0) {
       const recipientIds = Object.keys(selectedEmployees).filter(id => selectedEmployees[id]);
       postMessage({ variables: { ...state, recipientIds } });
       setState({ ...state, content: '' });
       setFiles([]);
+      
+      // Focus back on the input
+      if (inputRef.current) {
+        inputRef.current.focus();
+      }
     }
   };
 
   const handleKeyPress = (event) => {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
       onSend();
     }
   };
@@ -139,73 +329,145 @@ const Chat = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-50 to-gray-50 p-4">
-      <div className="w-full max-w-4xl">
-        <div className="bg-white shadow-xl rounded-2xl flex flex-col overflow-hidden h-[600px]">
-          <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-4 py-2 flex justify-between items-center">
-            <h1 className="text-xl font-semibold">Chat Room</h1>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black p-4">
+      {/* Decorative Background Elements */}
+      <div className="fixed top-0 left-0 w-full h-full overflow-hidden z-0 opacity-30 pointer-events-none">
+        <div className="absolute -top-40 -left-40 w-80 h-80 bg-blue-700 rounded-full filter blur-3xl"></div>
+        <div className="absolute top-1/3 -right-20 w-60 h-60 bg-indigo-600 rounded-full filter blur-3xl"></div>
+        <div className="absolute -bottom-40 left-1/3 w-80 h-80 bg-purple-600 rounded-full filter blur-3xl"></div>
+      </div>
+      
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="w-full max-w-5xl z-10 relative"
+      >
+        <div className="bg-gray-900/40 backdrop-blur-xl rounded-3xl border border-white/10 shadow-2xl overflow-hidden h-[80vh] flex flex-col">
+          {/* Header */}
+          <div className="relative bg-gradient-to-r from-blue-800/90 to-indigo-900/90 text-white px-6 py-4 flex justify-between items-center border-b border-white/10">
             <div className="flex items-center">
-              <strong className="text-sm">Writing as: {state.user}</strong>
-              <TextField
-               
-                variant="outlined"
-                size="small"
-                value={state.user}
-                onChange={handleNameChange}
-                className="bg-white mr-2"
-              />
-               
-            </div>
-          </div>
-          <div className="p-4 overflow-y-auto" style={{ maxHeight: '100px' }}>
-            {employees.map(employee => (
-              <div key={employee._id} className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={!!selectedEmployees[employee._id]}
-                  onChange={() => handleCheckboxChange(employee._id)}
-                  className="mr-2"
-                />
-                {employee.name}
+              <div className="relative mr-4">
+                <div className="absolute inset-0 bg-blue-400 rounded-xl blur-md opacity-60"></div>
+                <div className="relative bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl p-2">
+                  <PeopleAltIcon className="text-white" />
+                </div>
               </div>
-            ))}
+              <div>
+                <h1 className="text-xl font-bold">Team Chat</h1>
+                <div className="flex items-center text-blue-200 text-sm">
+                  <div className="w-2 h-2 rounded-full bg-green-400 mr-2"></div>
+                  Online
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-2">
+              <Tooltip title="Select recipients">
+                <Badge 
+                  badgeContent={selectedCount} 
+                  color="primary"
+                  className="cursor-pointer"
+                  onClick={() => setIsEmployeeSelectorOpen(!isEmployeeSelectorOpen)}
+                >
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="bg-white/10 p-2 rounded-full hover:bg-white/20 transition-colors"
+                  >
+                    <PeopleAltIcon className="text-white" />
+                  </motion.div>
+                </Badge>
+              </Tooltip>
+              
+              <div className="bg-white/10 rounded-full py-1 px-3 flex items-center ml-2">
+                <PersonIcon className="text-blue-300 mr-2" fontSize="small" />
+                <input
+                  type="text"
+                  value={state.user}
+                  onChange={handleNameChange}
+                  className="bg-transparent border-none text-white text-sm focus:outline-none w-24"
+                  placeholder="Your name"
+                />
+              </div>
+            </div>
+            
+            <EmployeeSelector 
+              employees={employees}
+              selectedEmployees={selectedEmployees}
+              handleCheckboxChange={handleCheckboxChange}
+              isOpen={isEmployeeSelectorOpen}
+              onClose={() => setIsEmployeeSelectorOpen(false)}
+            />
           </div>
-          <div className="flex-1 overflow-y-auto">
+          
+          {/* Messages */}
+          <div className="flex-1 overflow-hidden bg-gradient-to-b from-gray-900/50 to-black/50">
             <Messages user={state.user} />
           </div>
-          <div className="border-t p-3 bg-white">
-            <div className="flex items-center space-x-4">
-              <input
-                type="text"
-                className="flex-1 bg-transparent border-none focus:outline-none"
-                value={state.content}
-                onChange={(e) => setState({ ...state, content: e.target.value })}
-                onKeyPress={handleKeyPress}
-                placeholder="Type a message..."
-              />
-              <IconButton onClick={onSend} disabled={state.content.length === 0}>
-                <SendIcon />
-              </IconButton>
-            </div>
-            <div className="flex items-center">
-              {files.map((file, index) => (
-                <input
-                  key={index}
-                  type="file"
-                  onChange={(e) => handleFileChange(e, index)}
-                  className="mb-2"
+          
+          {/* File attachments */}
+          <FileAttachments 
+            files={files}
+            handleFileChange={handleFileChange}
+            addFileInput={addFileInput}
+            removeFile={removeFile}
+          />
+          
+          {/* Message Input */}
+          <div className="bg-gray-900/70 backdrop-blur-md border-t border-white/10 p-4">
+            <div className="flex items-center gap-4">
+              <div className="flex-grow bg-white/5 rounded-xl border border-white/10 transition-all focus-within:border-blue-500/50 focus-within:bg-white/10">
+                <textarea
+                  ref={inputRef}
+                  rows={1}
+                  className="w-full bg-transparent text-white placeholder-gray-400 border-none focus:outline-none resize-none py-3 px-4"
+                  placeholder="Type your message..."
+                  value={state.content}
+                  onChange={(e) => setState({ ...state, content: e.target.value })}
+                  onKeyPress={handleKeyPress}
                 />
-              ))}
-              <button onClick={addFileInput} className=" mt-3 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                Add File
-              </button>
+              </div>
+              
+              <div className="flex gap-2">
+                <Tooltip title="Attach file">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={addFileInput}
+                    className="bg-gray-800 hover:bg-gray-700 text-blue-400 p-3 rounded-xl transition-colors"
+                  >
+                    <AttachFileIcon />
+                  </motion.button>
+                </Tooltip>
+                
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  disabled={state.content.length === 0}
+                  onClick={onSend}
+                  className={`${
+                    state.content.length === 0 
+                      ? 'bg-gray-800 text-gray-500 cursor-not-allowed' 
+                      : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/30'
+                  } p-3 rounded-xl transition-all`}
+                >
+                  <SendIcon />
+                </motion.button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }
+
+// Add custom scrollbar styles to index.css or a global style file
+// .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+// .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+// .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.1); border-radius: 3px; }
+// .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.2); }
 
 const App = () => (
   <ApolloProvider client={client}>
