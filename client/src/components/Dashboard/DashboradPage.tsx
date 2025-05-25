@@ -100,33 +100,33 @@ const DashboardPage = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="  p-4 rounded-lg shadow-md">
-          <h3 className="text-xl font-bold  ">Total Employees</h3>
-          <p className="text-2xl mt-2 font-semibold  ">{totalEmployees}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+        <div className="p-4 rounded-lg shadow-md">
+          <h3 className="text-lg md:text-xl font-bold">Total Employees</h3>
+          <p className="text-xl md:text-2xl mt-2 font-semibold">{totalEmployees}</p>
         </div>
 
-        <div className=" p-4 rounded-lg shadow-md">
-          <h3 className="text-xl font-bold  ">Total Companies</h3>
-          <p className="text-2xl mt-2 font-semibold  ">{totalCompanies}</p>
+        <div className="p-4 rounded-lg shadow-md">
+          <h3 className="text-lg md:text-xl font-bold">Total Companies</h3>
+          <p className="text-xl md:text-2xl mt-2 font-semibold">{totalCompanies}</p>
         </div>
 
-        <div className="  p-4 rounded-lg shadow-md">
-          <h3 className="text-xl font-bold  ">Shifts Today</h3>
-          <p className="text-2xl mt-2 font-semibold  ">{shiftsToday}</p>
+        <div className="p-4 rounded-lg shadow-md sm:col-span-2 lg:col-span-1">
+          <h3 className="text-lg md:text-xl font-bold">Shifts Today</h3>
+          <p className="text-xl md:text-2xl mt-2 font-semibold">{shiftsToday}</p>
         </div>
       </div>
 
-      <div className="mt-8">
-        <h2 className="text-lg font-semibold  ">Recent Shifts</h2>
-        <div className="  p-6 rounded-lg shadow-md mt-4">
-          <table className="w-full">
+      <div className="mt-6 md:mt-8">
+        <h2 className="text-lg font-semibold mb-3">Recent Shifts</h2>
+        <div className="p-4 md:p-6 rounded-lg shadow-md overflow-x-auto">
+          <table className="w-full min-w-full">
             <thead>
               <tr className="text-left border-b-2 border-gray-200">
-                <th className="pb-3">Employee</th>
-                <th className="pb-3">Company</th>
-                <th className="pb-3">Start Time</th>
-                <th className="pb-3">End Time</th>
+                <th className="pb-3 pr-2">Employee</th>
+                <th className="pb-3 pr-2">Company</th>
+                <th className="pb-3 pr-2">Start Time</th>
+                <th className="pb-3 pr-2">End Time</th>
                 <th className="pb-3">Work Date</th>
               </tr>
             </thead>
@@ -134,12 +134,12 @@ const DashboardPage = () => {
               {recentShifts.length > 0 ? (
                 recentShifts.map((event: any) => (
                   <tr key={event.id} className="border-t hover:bg-gray-50">
-                    <td className="py-3">{event.title}</td>
-                    <td className="py-3">{event.company}</td>
-                    <td className="py-3">{event.time}</td>
-                    <td className="py-3">{event.timeEnd}</td>
+                    <td className="py-3 pr-2 whitespace-nowrap">{event.title}</td>
+                    <td className="py-3 pr-2 whitespace-nowrap">{event.company}</td>
+                    <td className="py-3 pr-2 whitespace-nowrap">{event.time}</td>
+                    <td className="py-3 pr-2 whitespace-nowrap">{event.timeEnd}</td>
                     <td className="py-3">
-                      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+                      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs md:text-sm whitespace-nowrap">
                         {formatDate(event.date)}
                       </span>
                     </td>

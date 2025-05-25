@@ -217,11 +217,11 @@ function Employees() {
       borderColor: 'var(--border-color)',
       fontFamily: 'Inter, sans-serif'
     }}>
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Header Section */}
-        <div className="flex items-center justify-between mb-6   p-4 rounded-lg border-solid border-2 " style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)'  }}>
-          <div className="flex items-center gap-4">
-            <h1 className="text-3xl font-bold text-white">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 p-4 rounded-lg border-solid border-2 gap-4" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)'  }}>
+          <div className="flex items-center gap-4 flex-wrap">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">
               Employee Management
             </h1>
             <span className="bg-[#147CE5] px-3 py-1 rounded-full text-sm">
@@ -231,7 +231,7 @@ function Employees() {
           <Button
             variant="contained"
             onClick={() => handleOpenEditModal()}
-            className="bg-[#147CE5] hover:bg-[#0B69D2] transform hover:scale-105 transition-all text-sm text-white"
+            className="bg-[#147CE5] hover:bg-[#0B69D2] transform hover:scale-105 transition-all text-sm text-white w-full sm:w-auto"
             startIcon={<PersonAddIcon />}
           >
             Add Employee
@@ -239,31 +239,31 @@ function Employees() {
         </div>
 
         {/* Filters Section */}
-        <div className="  rounded-lg p-4 mb-6 shadow-xl border-solid border-2 border-sky-500" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)' }} >
+        <div className="rounded-lg p-4 mb-6 shadow-xl border-solid border-2" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)' }} >
           <div className="flex items-center gap-4 mb-4">
             <FilterListIcon className="text-[#147CE5]" />
             <h2 className="text-lg font-semibold">Filters</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
               { icon: <BusinessIcon />, name: 'company', label: 'Company', options: filterOptions.companies },
               { icon: <WcIcon />, name: 'gender', label: 'Gender', options: filterOptions.genders },
-              { icon: <WorkIcon />, name: 'role', label: 'Role', options: filterOptions.roles }
-            ].map(({ icon, name, label, options }) => (
-              <div key={name} className="relative">
-                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#147CE5]">
-                  {icon}
+              { icon: <WorkIcon />, name: 'role', label: 'Role', options: filterOptions.roles },
+            ].map((filter) => (
+              <div key={filter.name} className="relative" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  {filter.icon}
                 </div>
-                <select 
-                  name={name}
+                <select
+                  name={filter.name}
+                  value={filters[filter.name as keyof FilterState]}
                   onChange={handleFilterChange}
-                  value={filters[name as keyof typeof filters]}
-                  className="w-full bg-[#2C2C2E] text-white rounded-lg pl-10 pr-4 py-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] appearance-none"
-                  aria-label={label}
+                  className="appearance-none block w-full pl-10 pr-10 py-2 border-solid border-2 rounded-lg text-base"
+                  style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)' }}
                 >
-                  {options.map((option) => (
-                    <option key={option} value={option}>
-                      {option === 'All' ? `All ${label}s` : option}
+                  {filter.options.map((option) => (
+                    <option key={option} value={option} style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
+                      {option}
                     </option>
                   ))}
                 </select>
@@ -295,42 +295,110 @@ function Employees() {
         </div>
 
         {/* Employees List Section */}
-        <ErrorBoundary fallback={<div className="text-red-500">Something went wrong loading employees.</div>}>
-          {loading ? (
-            <div className="flex justify-center items-center h-48">
-              <CircularProgress className="text-[#147CE5]" />
-            </div>
-          ) : employeeCount > 0 ? (
-            <div className="  rounded-lg overflow-hidden border-solid border-2 border-sky-500" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)' }}>
-              {/* Table Header */}
-              <div className="grid grid-cols-7 gap-4 p-4 border-b border-[#3A3A3C] font-medium">
-                <div className="col-span-1">Employee</div>
-                <div className="col-span-2">Details</div>
-                <div className="col-span-2">Contact</div>
-                <div className="col-span-1">Status</div>
-                <div className="col-span-1">Actions</div>
-              </div>
-              
-              {/* Table Body */}
-              <div className="divide-y divide-[#3A3A3C]">
+        {loading ? (
+          <div className="flex justify-center items-center h-64">
+            <CircularProgress />
+          </div>
+        ) : employees.length > 0 ? (
+          <div className="overflow-x-auto">
+            <div className="min-w-full">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {employees.map((employee) => (
-                  <EmployeeShow 
-                    key={employee._id} 
-                    {...employee} 
-                    hoursWorked={70}
-                    onEdit={() => handleOpenEditModal(employee)}
-                    onDelete={() => handleOpenDeleteModal(employee._id)}
-                    onSchedule={() => handleOpenEventModal(employee)}
-                  />
+                  <div
+                    key={employee._id}
+                    className="bg-[#1A2233] border-solid border-2 rounded-lg overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col"
+                    style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)' }}
+                  >
+                    <div className="p-4 flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-4">
+                        <div className="h-12 w-12 rounded-full overflow-hidden bg-blue-600 flex items-center justify-center">
+                          {employee.picture ? (
+                            <img
+                              src={employee.picture}
+                              alt={employee.name}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <span className="text-lg font-bold text-white">
+                              {employee.name.charAt(0)}
+                            </span>
+                          )}
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-lg mb-1">{employee.name}</h3>
+                          <p className="text-sm text-gray-400">{employee.position}</p>
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <Tooltip title="Schedule Shift">
+                          <IconButton
+                            size="small"
+                            onClick={() => handleOpenEventModal(employee)}
+                            className="text-blue-500 hover:text-blue-400"
+                          >
+                            <FilterTiltShiftIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Edit">
+                          <IconButton
+                            size="small"
+                            onClick={() => handleOpenEditModal(employee)}
+                            className="text-yellow-500 hover:text-yellow-400"
+                            disabled={actionLoading === employee._id}
+                          >
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Delete">
+                          <IconButton
+                            size="small"
+                            onClick={() => handleOpenDeleteModal(employee._id)}
+                            className="text-red-500 hover:text-red-400"
+                            disabled={actionLoading === employee._id}
+                          >
+                            {actionLoading === employee._id ? (
+                              <CircularProgress size={20} />
+                            ) : (
+                              <DeleteIcon fontSize="small" />
+                            )}
+                          </IconButton>
+                        </Tooltip>
+                      </div>
+                    </div>
+                    <div className="px-4 pb-4 mt-auto">
+                      <div className="mb-2 flex items-center gap-2">
+                        <BusinessIcon fontSize="small" className="text-gray-400" />
+                        <span className="text-sm">{employee.company}</span>
+                      </div>
+                      <div className="mb-2 flex items-center gap-2">
+                        <WcIcon fontSize="small" className="text-gray-400" />
+                        <span className="text-sm">{employee.gender}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-gray-400">{employee.email}</span>
+                      </div>
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
-          ) : (
-            <div className="text-center py-12 bg-[#1C1C1E] rounded-lg">
-              <p className="text-lg text-gray-400">No employees found</p>
-            </div>
-          )}
-        </ErrorBoundary>
+          </div>
+        ) : (
+          <div className="text-center py-12 rounded-lg bg-gray-800">
+            <h3 className="text-xl font-semibold mb-2">No Employees Found</h3>
+            <p className="text-gray-400 mb-6">There are no employees matching your criteria.</p>
+            <Button
+              variant="contained"
+              onClick={() => {
+                setFilters({ company: 'All', gender: 'All', role: 'All' });
+                getAllEmployees();
+              }}
+              className="bg-[#147CE5] hover:bg-[#0B69D2]"
+            >
+              Reset Filters
+            </Button>
+          </div>
+        )}
 
         {showEventModal && selectedEmployee && (
           <Modal 

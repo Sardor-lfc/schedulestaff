@@ -109,7 +109,6 @@ function Navbar() {
     { path: '/chat', icon: <ChatBubbleOutline />, text: 'Chat' },
     { path: '/setting', icon: <Settings />, text: 'Settings' },
     { path: '/leave', icon: <EventNote />, text: 'Leave' },
- 
   ];
 
   const isActiveLink = (path: string) => pathname.includes(path);
@@ -135,6 +134,40 @@ function Navbar() {
     </>
   );
 
+  // Mobile menu links
+  const renderMobileMenuLinks = () => (
+    <List className="py-6">
+      {navLinks.map((link) => (
+        <ListItem 
+          button 
+          key={link.path}
+          component={Link}
+          to={link.path}
+          className={`my-2 rounded-lg ${isActiveLink(link.path) ? 'bg-indigo-600' : ''}`}
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <ListItemIcon className={isActiveLink(link.path) ? 'text-white' : 'text-gray-300'}>
+            {link.icon}
+          </ListItemIcon>
+          <ListItemText 
+            primary={link.text} 
+            className={isActiveLink(link.path) ? 'text-white' : 'text-gray-300'} 
+          />
+        </ListItem>
+      ))}
+      
+      {userInfo && (
+        <ListItem 
+          button
+          className="my-2 border-t border-gray-700 pt-4 mt-4 text-red-500"
+          onClick={logout}
+        >
+          <ListItemText primary="Sign Out" />
+        </ListItem>
+      )}
+    </List>
+  );
+
   return (
     <div className="font-sans">
       <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-gray-900/95 backdrop-blur-sm' : 'bg-gray-900'} h-16`}>
@@ -142,12 +175,25 @@ function Navbar() {
           <div className="flex justify-between h-16">
             <div className="flex items-center">
               <Link to="/" className="flex items-center space-x-3">
-                 
                 <span className="text-2xl font-bold bg-gradient-to-r from-indigo-500 to-purple-500 text-transparent bg-clip-text hover:from-indigo-400 hover:to-purple-400 transition-all duration-300">
                   Shiftify
                 </span>
               </Link>
             </div>
+
+            {/* Mobile menu button */}
+            {userInfo && (
+              <div className="md:hidden flex items-center">
+                <IconButton
+                  onClick={() => setMobileMenuOpen(true)}
+                  edge="start"
+                  className="text-gray-300"
+                  aria-label="menu"
+                >
+                  <MenuIcon />
+                </IconButton>
+              </div>
+            )}
 
             {userInfo ? (
               <>
@@ -194,6 +240,26 @@ function Navbar() {
           </div>
         </div>
       </nav>
+
+      {/* Mobile menu drawer */}
+      <Drawer
+        anchor="left"
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        PaperProps={{
+          className: "w-64 bg-gray-900"
+        }}
+      >
+        <div className="flex justify-between items-center p-4 border-b border-gray-700">
+          <span className="text-xl font-bold bg-gradient-to-r from-indigo-500 to-purple-500 text-transparent bg-clip-text">
+            Shiftify
+          </span>
+          <IconButton onClick={() => setMobileMenuOpen(false)} className="text-gray-300">
+            <CloseIcon />
+          </IconButton>
+        </div>
+        {renderMobileMenuLinks()}
+      </Drawer>
       
     </div>
   );
