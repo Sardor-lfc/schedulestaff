@@ -29,7 +29,9 @@ const UserSchema = new mongoose.Schema({
       }
       return null;
     }
-  }
+  },
+  resetPasswordToken: { type: String },
+  resetPasswordExpires: { type: Date }
 }, {
   timestamps: true
 })

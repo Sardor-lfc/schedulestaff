@@ -27,6 +27,8 @@ const fs = require('fs')
 const bcrypt = require('bcrypt')
 const { Configuration, OpenAIApi } = require('openai');
 const OpenAI = require('openai');
+const crypto = require('crypto');
+const { sendPasswordResetEmail } = require('./config/email');
 
 // Middlewares
 app.use(express.static('client'))
@@ -158,6 +160,98 @@ app.get('/profile', (req, res) => {
 // Logout
 app.post('/logout', (req, res) => {
   res.clearCookie('token').json({ message: 'Logout successful' });
+});
+
+// Forgot Password
+app.post('/forgot-password', async (req, res) => {
+  const { email } = req.body;
+
+  if (!email) {
+    return res.status(400).json({ message: 'Email is required' });
+  }
+
+  try {
+    // Find user by email or username
+    const user = await User.findOne({
+      $or: [
+        { email: email },
+        { username: email }
+      ]
+    });
+
+    if (!user) {
+      // Don't reveal if user exists or not for security
+      return res.json({ message: 'If an account with that email exists, we have sent a password reset link.' });
+    }
+
+    // Don't allow password reset for OAuth users
+    if (user.authProvider !== 'local') {
+      return res.status(400).json({ 
+        message: 'Password reset is not available for social login accounts. Please use your social login provider.' 
+      });
+    }
+
+    // Generate reset token
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour from now
+
+    // Save reset token to user
+    user.resetPasswordToken = resetToken;
+    user.resetPasswordExpires = resetTokenExpiry;
+    await user.save();
+
+    // Send email
+    const emailResult = await sendPasswordResetEmail(user.email || user.username, resetToken, user.fullName);
+    
+    if (emailResult.success) {
+      res.json({ message: 'If an account with that email exists, we have sent a password reset link.' });
+    } else {
+      console.error('Failed to send email:', emailResult.error);
+      res.status(500).json({ message: 'Failed to send reset email. Please try again later.' });
+    }
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// Reset Password
+app.post('/reset-password', async (req, res) => {
+  const { token, newPassword } = req.body;
+
+  if (!token || !newPassword) {
+    return res.status(400).json({ message: 'Token and new password are required' });
+  }
+
+  if (newPassword.length < 6) {
+    return res.status(400).json({ message: 'Password must be at least 6 characters long' });
+  }
+
+  try {
+    // Find user with valid reset token
+    const user = await User.findOne({
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: new Date() }
+    });
+
+    if (!user) {
+      return res.status(400).json({ message: 'Invalid or expired reset token' });
+    }
+
+    // Hash new password
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Update user password and clear reset token
+    user.password = hashedPassword;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save();
+
+    res.json({ message: 'Password has been reset successfully. You can now login with your new password.' });
+  } catch (error) {
+    console.error('Reset password error:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
 });
 
 // Profile update route

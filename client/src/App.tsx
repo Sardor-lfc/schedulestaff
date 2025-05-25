@@ -8,6 +8,8 @@ import Chat from './components/Chat/Chat';
 import Setting from './components/Setting/Setting';
 import LoginPage from './components/Authentication/LoginPage';
 import RegisterPage from './components/Authentication/RegisterPage';
+import ForgotPassword from './components/Authentication/ForgotPassword';
+import ResetPassword from './components/Authentication/ResetPassword';
 import EditCompany from './components/Company/EditCompany';
 import CompanyShow from './components/Company/CompanyShow';
 import CompanyForm from './components/Company/CompanyForm';
@@ -75,6 +77,8 @@ function AppContent() {
         {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/auth/success" element={<AuthCallback />} />
 
         {/* Protected Routes */}
