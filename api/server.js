@@ -184,6 +184,13 @@ app.post('/forgot-password', async (req, res) => {
       return res.json({ message: 'If an account with that email exists, we have sent a password reset link.' });
     }
 
+    // Check if user has an email address
+    if (!user.email && user.username !== email) {
+      return res.status(400).json({ 
+        message: 'No email address associated with this account. Please contact support.' 
+      });
+    }
+
     // Don't allow password reset for OAuth users
     if (user.authProvider !== 'local') {
       return res.status(400).json({ 
@@ -200,8 +207,9 @@ app.post('/forgot-password', async (req, res) => {
     user.resetPasswordExpires = resetTokenExpiry;
     await user.save();
 
-    // Send email
-    const emailResult = await sendPasswordResetEmail(user.email || user.username, resetToken, user.fullName);
+    // Send email to user's email address
+    const emailToSend = user.email || email; // Use user's email or the provided email
+    const emailResult = await sendPasswordResetEmail(emailToSend, resetToken, user.fullName);
     
     if (emailResult.success) {
       res.json({ message: 'If an account with that email exists, we have sent a password reset link.' });
@@ -825,5 +833,29 @@ app.delete('/leave/:leaveId', async (req, res) => {
     res.json({ message: 'Leave record deleted successfully' });
   } catch (error) {
     res.status(500).json({ error: 'Failed to delete leave record' });
+  }
+});
+
+// Test email configuration route (for development only)
+app.post('/test-email', async (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(403).json({ error: 'Test email endpoint disabled in production' });
+  }
+
+  const { email } = req.body;
+  if (!email) {
+    return res.status(400).json({ error: 'Email is required' });
+  }
+
+  try {
+    const emailResult = await sendPasswordResetEmail(email, 'test-token-123', 'Test User');
+    res.json({ 
+      success: emailResult.success, 
+      message: emailResult.success ? 'Test email sent successfully!' : 'Failed to send test email',
+      previewUrl: emailResult.previewUrl,
+      error: emailResult.error
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to send test email', details: error.message });
   }
 });
