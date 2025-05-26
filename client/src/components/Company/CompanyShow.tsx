@@ -121,7 +121,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
 
         {loading ? (
           <div className="flex justify-center items-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <div data-testid="loading-spinner" className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           </div>
         ) : (
           <div className="rounded-xl overflow-hidden shadow-md" style={{ backgroundColor: 'var(--bg-color)', borderColor: 'var(--border-color)', borderWidth: '1px' }}>
@@ -232,6 +232,9 @@ function CompanyShow({ theme }: CompanyShowProps) {
                     onChange={(e) => setCompanyToEdit({ ...companyToEdit, companyName: e.target.value })}
                     required
                     className="mb-4"
+                    inputProps={{
+                      'aria-label': 'Company Name'
+                    }}
                     sx={{
                       '& .MuiOutlinedInput-root': {
                         '& fieldset': { borderColor: 'var(--border-color)' },
@@ -251,6 +254,9 @@ function CompanyShow({ theme }: CompanyShowProps) {
                     onChange={(e) => setCompanyToEdit({ ...companyToEdit, companyCity: e.target.value })}
                     required
                     className="mb-4"
+                    inputProps={{
+                      'aria-label': 'City'
+                    }}
                     sx={{
                       '& .MuiOutlinedInput-root': {
                         '& fieldset': { borderColor: 'var(--border-color)' },
@@ -270,6 +276,9 @@ function CompanyShow({ theme }: CompanyShowProps) {
                     onChange={(e) => setCompanyToEdit({ ...companyToEdit, companyCategory: e.target.value })}
                     required
                     className="mb-6"
+                    inputProps={{
+                      'aria-label': 'Category'
+                    }}
                     sx={{
                       '& .MuiOutlinedInput-root': {
                         '& fieldset': { borderColor: 'var(--border-color)' },
