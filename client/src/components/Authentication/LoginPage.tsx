@@ -110,7 +110,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center font-inter bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
+    <div className="min-h-screen flex flex-col items-center justify-center font-inter bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden transition-all duration-500" 
+         style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       {/* Background decoration */}
       <div className="absolute top-0 left-0 w-full h-full">
         <div className="absolute top-0 left-0 w-96 h-96 bg-purple-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
@@ -121,24 +122,35 @@ export default function LoginPage() {
       <div className="w-full max-w-md relative z-10">
         {/* Logo and Header Section */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-indigo-600 mb-2 font-poppins">Shiftify</h1>
-          <h2 className="text-2xl text-gray-700 font-poppins font-semibold">Welcome back!</h2>
-          <p className="text-gray-600 text-sm font-inter mt-2">Good to see you again</p>
+          <h1 className="text-4xl font-bold text-indigo-600 mb-2 font-poppins" style={{ color: 'var(--text-color)' }}>Shiftify</h1>
+          <h2 className="text-2xl font-poppins font-semibold" style={{ color: 'var(--text-color)' }}>Welcome back!</h2>
+          <p className="text-sm font-inter mt-2 opacity-80" style={{ color: 'var(--text-color)' }}>Good to see you again</p>
         </div>
 
-        <div className="bg-white/80 backdrop-blur-lg p-8 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/40">
+        <div className="backdrop-blur-lg p-8 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-all duration-300" 
+             style={{ 
+               backgroundColor: 'var(--bg-color)', 
+               borderColor: 'var(--border-color)',
+               borderWidth: '1px'
+             }}>
           <form onSubmit={login} className="space-y-6">
             {/* Email/Username Field */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1 font-poppins">
+              <label htmlFor="email" className="block text-sm font-medium mb-1 font-poppins" style={{ color: 'var(--text-color)' }}>
                 Email or Username
               </label>
               <div className="relative">
-                <EmailIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <EmailIcon className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-color)', opacity: 0.6 }} />
                 <input
                   id="email"
                   type="text"
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-inter bg-white/50 backdrop-blur-sm"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-inter backdrop-blur-sm transition-all duration-300"
+                  style={{ 
+                    backgroundColor: 'var(--bg-color)', 
+                    color: 'var(--text-color)',
+                    borderColor: 'var(--border-color)',
+                    borderWidth: '1px'
+                  }}
                   placeholder="Enter your email or username"
                   value={username}
                   onChange={(ev) => setUsername(ev.target.value)}
@@ -149,15 +161,21 @@ export default function LoginPage() {
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1 font-poppins">
+              <label htmlFor="password" className="block text-sm font-medium mb-1 font-poppins" style={{ color: 'var(--text-color)' }}>
                 Password
               </label>
               <div className="relative">
-                <LockIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <LockIcon className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-color)', opacity: 0.6 }} />
                 <input
                   id="password"
                   type="password"
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-inter bg-white/50 backdrop-blur-sm"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-inter backdrop-blur-sm transition-all duration-300"
+                  style={{ 
+                    backgroundColor: 'var(--bg-color)', 
+                    color: 'var(--text-color)',
+                    borderColor: 'var(--border-color)',
+                    borderWidth: '1px'
+                  }}
                   placeholder="Enter your password"
                   value={password}
                   onChange={(ev) => setPassword(ev.target.value)}
@@ -184,16 +202,21 @@ export default function LoginPage() {
 
             {/* Links Section */}
             <div className="flex items-center justify-between text-sm font-inter">
-              <a href="/register" className="text-indigo-600 hover:text-indigo-700 font-medium">
+              <a href="/register" className="text-indigo-600 hover:text-indigo-700 font-medium transition-colors duration-200">
                 Don't have an account?
               </a>
-              <a href="/forgot-password" className="text-indigo-600 hover:text-indigo-700 font-medium">
+              <a href="/forgot-password" className="text-indigo-600 hover:text-indigo-700 font-medium transition-colors duration-200">
                 Forgot Password?
               </a>
             </div>
 
             {loginError && (
-              <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center font-inter border border-red-100">
+              <div className="p-3 rounded-lg text-sm text-center font-inter border transition-all duration-300" 
+                   style={{ 
+                     backgroundColor: 'rgba(239, 68, 68, 0.1)', 
+                     color: '#ef4444',
+                     borderColor: 'rgba(239, 68, 68, 0.3)'
+                   }}>
                 {loginError}
               </div>
             )}
@@ -201,10 +224,10 @@ export default function LoginPage() {
             {/* Social Login Section */}
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300"></div>
+                <div className="w-full border-t" style={{ borderColor: 'var(--border-color)' }}></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white/80 text-gray-500 font-inter">Or continue with</span>
+                <span className="px-2 text-sm font-inter" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', opacity: 0.7 }}>Or continue with</span>
               </div>
             </div>
 
@@ -212,7 +235,13 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={handleGoogleLogin}
-                className="flex items-center justify-center px-4 py-2.5 border border-gray-300 rounded-lg hover:bg-white/50 hover:border-gray-400 transition-all font-inter bg-white/30 backdrop-blur-sm"
+                className="flex items-center justify-center px-4 py-2.5 rounded-lg hover:shadow-md transition-all font-inter backdrop-blur-sm"
+                style={{ 
+                  backgroundColor: 'var(--bg-color)', 
+                  borderColor: 'var(--border-color)',
+                  borderWidth: '1px',
+                  color: 'var(--text-color)'
+                }}
                 disabled={loading}
               >
                 <GoogleIcon className="text-red-500 mr-2" />
@@ -222,10 +251,16 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={handleGithubLogin}
-                className="flex items-center justify-center px-4 py-2.5 border border-gray-300 rounded-lg hover:bg-white/50 hover:border-gray-400 transition-all font-inter bg-white/30 backdrop-blur-sm"
+                className="flex items-center justify-center px-4 py-2.5 rounded-lg hover:shadow-md transition-all font-inter backdrop-blur-sm"
+                style={{ 
+                  backgroundColor: 'var(--bg-color)', 
+                  borderColor: 'var(--border-color)',
+                  borderWidth: '1px',
+                  color: 'var(--text-color)'
+                }}
                 disabled={loading}
               >
-                <GitHubIcon className="text-gray-800 mr-2" />
+                <GitHubIcon className="mr-2" style={{ color: 'var(--text-color)' }} />
                 <span>GitHub</span>
               </button>
             </div>
@@ -234,7 +269,13 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={handleGuestLogin}
-              className="w-full mt-4 bg-gray-50 text-gray-700 py-2.5 rounded-lg hover:bg-gray-100 transition-all flex items-center justify-center font-inter border border-gray-200"
+              className="w-full mt-4 py-2.5 rounded-lg hover:shadow-md transition-all flex items-center justify-center font-inter"
+              style={{ 
+                backgroundColor: 'var(--bg-color)', 
+                borderColor: 'var(--border-color)',
+                borderWidth: '1px',
+                color: 'var(--text-color)'
+              }}
               disabled={loading}
             >
               <PersonOutlineIcon className="mr-2" />
@@ -244,12 +285,12 @@ export default function LoginPage() {
         </div>
 
         {/* Footer Links */}
-        <div className="mt-8 flex justify-center space-x-4 text-sm text-gray-600 font-inter">
-          <a href="/contact" className="hover:text-gray-800">Contact</a>
+        <div className="mt-8 flex justify-center space-x-4 text-sm font-inter" style={{ color: 'var(--text-color)', opacity: 0.7 }}>
+          <a href="/contact" className="hover:opacity-100 transition-opacity duration-200">Contact</a>
           <span>•</span>
-          <a href="/privacy" className="hover:text-gray-800">Privacy Policy</a>
+          <a href="/privacy" className="hover:opacity-100 transition-opacity duration-200">Privacy Policy</a>
           <span>•</span>
-          <a href="/terms" className="hover:text-gray-800">Terms & Conditions</a>
+          <a href="/terms" className="hover:opacity-100 transition-opacity duration-200">Terms & Conditions</a>
         </div>
       </div>
     </div>

@@ -168,7 +168,8 @@ function CompanyShow({ theme }: CompanyShowProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 transition-all duration-500" 
+         style={{ backgroundColor: 'var(--bg-color)' }}>
       {/* Floating background elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl"></div>
@@ -178,17 +179,22 @@ function CompanyShow({ theme }: CompanyShowProps) {
 
       <div className="flex min-h-screen relative mt-2.5">
         {/* Left Sidebar - Filters */}
-        <div className={`fixed inset-y-0 left-0 z-50 w-80 bg-white/90 backdrop-blur-xl shadow-2xl border-r border-white/50 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${
+        <div className={`fixed inset-y-0 left-0 z-50 w-80 backdrop-blur-xl shadow-2xl transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}>
-          <div className="flex items-center justify-between p-6 border-b border-slate-200">
-            <h2 className="text-xl font-bold text-slate-800 flex items-center">
+        }`} style={{ 
+          backgroundColor: 'var(--bg-color)', 
+          borderRightColor: 'var(--border-color)',
+          borderRightWidth: '1px'
+        }}>
+          <div className="flex items-center justify-between p-6" style={{ borderBottomColor: 'var(--border-color)', borderBottomWidth: '1px' }}>
+            <h2 className="text-xl font-bold flex items-center" style={{ color: 'var(--text-color)' }}>
               <FilterListIcon className="w-6 h-6 mr-3 text-blue-600" />
               Smart Filters
             </h2>
             <button
               onClick={() => setSidebarOpen(false)}
-              className="lg:hidden p-2 text-slate-500 hover:text-slate-700"
+              className="lg:hidden p-2 hover:opacity-70 transition-opacity duration-200"
+              style={{ color: 'var(--text-color)' }}
             >
               <CloseIcon className="w-5 h-5" />
             </button>
@@ -197,7 +203,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
           <div className="p-6 space-y-6">
             {/* Search Filter */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+              <label className="text-sm font-semibold flex items-center space-x-2" style={{ color: 'var(--text-color)' }}>
                 <div className="p-1.5 rounded-lg bg-gradient-to-r from-slate-500 to-slate-600">
                   <SearchIcon className="w-3 h-3 text-white" />
                 </div>
@@ -208,7 +214,13 @@ function CompanyShow({ theme }: CompanyShowProps) {
                 placeholder="Search by name or city..."
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
-                className="w-full px-3 py-2 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-lg text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 placeholder-slate-400"
+                className="w-full px-3 py-2 backdrop-blur-sm rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
+                style={{ 
+                  backgroundColor: 'var(--bg-color)', 
+                  color: 'var(--text-color)',
+                  borderColor: 'var(--border-color)',
+                  borderWidth: '1px'
+                }}
               />
             </div>
 
@@ -235,7 +247,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
                 },
               ].map((filter) => (
                 <div key={filter.name} className="space-y-2">
-                  <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                  <label className="text-sm font-semibold flex items-center space-x-2" style={{ color: 'var(--text-color)' }}>
                     <div className={`p-1.5 rounded-lg bg-gradient-to-r ${filter.gradient}`}>
                       <filter.icon className="w-3 h-3 text-white" />
                     </div>
@@ -244,7 +256,13 @@ function CompanyShow({ theme }: CompanyShowProps) {
                   <select
                     value={filter.value}
                     onChange={(e) => filter.setValue(e.target.value)}
-                    className="w-full px-3 py-2 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-lg text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
+                    className="w-full px-3 py-2 backdrop-blur-sm rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
+                    style={{ 
+                      backgroundColor: 'var(--bg-color)', 
+                      color: 'var(--text-color)',
+                      borderColor: 'var(--border-color)',
+                      borderWidth: '1px'
+                    }}
                   >
                     {filter.options.map((option) => (
                       <option key={option} value={option}>
@@ -281,21 +299,28 @@ function CompanyShow({ theme }: CompanyShowProps) {
         {/* Main Content */}
         <div className="flex-1 lg:ml-0">
           {/* Top Header */}
-          <div className="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-white/50 p-4 lg:p-6 shadow-sm">
+          <div className="sticky top-0 z-30 backdrop-blur-xl p-4 lg:p-6 shadow-sm transition-all duration-300" 
+               style={{ 
+                 backgroundColor: 'var(--bg-color)', 
+                 borderBottomColor: 'var(--border-color)',
+                 borderBottomWidth: '1px'
+               }}>
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div className="flex items-center space-x-4">
                 <button
                   onClick={() => setSidebarOpen(true)}
-                  className="lg:hidden p-2 text-slate-600 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition-colors"
+                  className="lg:hidden p-2 rounded-lg hover:shadow-md transition-all duration-200"
+                  style={{ color: 'var(--text-color)', backgroundColor: 'var(--bg-color)' }}
                 >
                   <MenuIcon className="w-6 h-6" />
                 </button>
                 
                 <div>
-                  <h1 className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                  <h1 className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent" 
+                      style={{ color: 'var(--text-color)' }}>
                     Company Portfolio
                   </h1>
-                  <p className="text-slate-600 mt-1 text-sm lg:text-base">Manage your business network</p>
+                  <p className="mt-1 text-sm lg:text-base" style={{ color: 'var(--text-color)', opacity: 0.7 }}>Manage your business network</p>
                 </div>
               </div>
               
@@ -321,28 +346,38 @@ function CompanyShow({ theme }: CompanyShowProps) {
             {/* Stats Section */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {stats.map((stat, index) => (
-                <div key={index} className="group bg-white/70 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50 hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
+                <div key={index} className="group backdrop-blur-xl rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" 
+                     style={{ 
+                       backgroundColor: 'var(--bg-color)', 
+                       borderColor: 'var(--border-color)',
+                       borderWidth: '1px'
+                     }}>
                   <div className="flex items-center justify-between mb-4">
                     <div className={`p-3 rounded-2xl bg-gradient-to-r ${stat.gradient} shadow-lg`}>
                       <stat.icon className="w-6 h-6 text-white" />
                     </div>
                     <div className="text-right">
                       <p className="text-sm font-semibold text-emerald-600">{stat.change}</p>
-                      <p className="text-xs text-slate-500">vs last month</p>
+                      <p className="text-xs" style={{ color: 'var(--text-color)', opacity: 0.6 }}>vs last month</p>
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-2xl lg:text-3xl font-bold text-slate-800">{stat.value}</h3>
-                    <p className="text-slate-600 font-medium">{stat.title}</p>
+                    <h3 className="text-2xl lg:text-3xl font-bold" style={{ color: 'var(--text-color)' }}>{stat.value}</h3>
+                    <p className="font-medium" style={{ color: 'var(--text-color)', opacity: 0.8 }}>{stat.title}</p>
                   </div>
                 </div>
               ))}
             </div>
 
             {/* Companies Results */}
-            <div className="bg-white/70 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50">
+            <div className="backdrop-blur-xl rounded-3xl p-6 shadow-xl transition-all duration-300" 
+                 style={{ 
+                   backgroundColor: 'var(--bg-color)', 
+                   borderColor: 'var(--border-color)',
+                   borderWidth: '1px'
+                 }}>
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-bold text-slate-800">
+                <h3 className="text-xl font-bold" style={{ color: 'var(--text-color)' }}>
                   Company Directory ({filteredCompanies.length})
                 </h3>
                 <div className="flex items-center space-x-2 px-3 py-1.5 bg-gradient-to-r from-emerald-50 to-teal-100 rounded-lg border border-emerald-200">
@@ -363,7 +398,12 @@ function CompanyShow({ theme }: CompanyShowProps) {
                   {filteredCompanies.map((company) => (
                     <div
                       key={company._id}
-                      className="group bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/50 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                      className="group backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                      style={{ 
+                        backgroundColor: 'var(--bg-color)', 
+                        borderColor: 'var(--border-color)',
+                        borderWidth: '1px'
+                      }}
                     >
                       {/* Company Header */}
                       <div className="relative p-6 bg-gradient-to-r from-slate-50 to-blue-50">
@@ -383,7 +423,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
                             <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-500 rounded-full border-2 border-white"></div>
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h4 className="text-lg font-bold text-slate-800 truncate">{company.companyName}</h4>
+                            <h4 className="text-lg font-bold truncate" style={{ color: 'var(--text-color)' }}>{company.companyName}</h4>
                             <div className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800 border border-blue-200`}>
                               <CategoryIcon className="w-3 h-3 mr-1" />
                               {company.companyCategory}
@@ -396,12 +436,12 @@ function CompanyShow({ theme }: CompanyShowProps) {
                       <div className="p-6 pt-4 space-y-3">
                         <div className="flex items-center space-x-2 text-sm">
                           <LocationCityIcon className="w-4 h-4 text-emerald-600" />
-                          <span className="text-slate-700 truncate">{company.companyCity}</span>
+                          <span className="truncate" style={{ color: 'var(--text-color)' }}>{company.companyCity}</span>
                         </div>
                         
                         <div className="flex items-center space-x-2 text-sm">
                           <CalendarTodayIcon className="w-4 h-4 text-orange-600" />
-                          <span className="text-slate-700">{company.companyDate || company.companyRegisteredDate}</span>
+                          <span style={{ color: 'var(--text-color)' }}>{company.companyDate || company.companyRegisteredDate}</span>
                         </div>
                       </div>
 
@@ -431,8 +471,8 @@ function CompanyShow({ theme }: CompanyShowProps) {
                   <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-slate-400 to-slate-500 rounded-full flex items-center justify-center">
                     <BusinessIcon className="w-10 h-10 text-white" />
                   </div>
-                  <h3 className="text-xl font-bold text-slate-800 mb-2">No Companies Found</h3>
-                  <p className="text-slate-600 mb-6">
+                  <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--text-color)' }}>No Companies Found</h3>
+                  <p className="mb-6" style={{ color: 'var(--text-color)', opacity: 0.7 }}>
                     {searchFilter || categoryFilter !== 'All' || cityFilter !== 'All'
                       ? 'Try adjusting your filters or add a new company.'
                       : 'Start building your company portfolio by adding your first company.'}
@@ -462,7 +502,12 @@ function CompanyShow({ theme }: CompanyShowProps) {
           <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 via-purple-500/20 to-pink-500/20 backdrop-blur-xl rounded-3xl"></div>
           
           {/* Main modal container */}
-          <div className="relative bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden">
+          <div className="relative rounded-3xl shadow-2xl overflow-hidden" 
+               style={{ 
+                 backgroundColor: 'var(--bg-color)', 
+                 borderColor: 'var(--border-color)',
+                 borderWidth: '1px'
+               }}>
             {/* Header */}
             <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-center">
               <div className="flex items-center justify-center space-x-3 mb-2">
@@ -481,7 +526,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
                 handleEditCompany();
               }} className="p-6 space-y-6">
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                  <label className="text-sm font-semibold flex items-center space-x-2" style={{ color: 'var(--text-color)' }}>
                     <BusinessIcon className="w-4 h-4" />
                     <span>Company Name</span>
                   </label>
@@ -490,12 +535,18 @@ function CompanyShow({ theme }: CompanyShowProps) {
                     value={companyToEdit.companyName}
                     onChange={(e) => setCompanyToEdit({ ...companyToEdit, companyName: e.target.value })}
                     required
-                    className="w-full px-4 py-3 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium"
+                    className="w-full px-4 py-3 backdrop-blur-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 font-medium"
+                    style={{ 
+                      backgroundColor: 'var(--bg-color)', 
+                      color: 'var(--text-color)',
+                      borderColor: 'var(--border-color)',
+                      borderWidth: '1px'
+                    }}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                  <label className="text-sm font-semibold flex items-center space-x-2" style={{ color: 'var(--text-color)' }}>
                     <LocationCityIcon className="w-4 h-4" />
                     <span>City</span>
                   </label>
@@ -504,12 +555,18 @@ function CompanyShow({ theme }: CompanyShowProps) {
                     value={companyToEdit.companyCity}
                     onChange={(e) => setCompanyToEdit({ ...companyToEdit, companyCity: e.target.value })}
                     required
-                    className="w-full px-4 py-3 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium"
+                    className="w-full px-4 py-3 backdrop-blur-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 font-medium"
+                    style={{ 
+                      backgroundColor: 'var(--bg-color)', 
+                      color: 'var(--text-color)',
+                      borderColor: 'var(--border-color)',
+                      borderWidth: '1px'
+                    }}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                  <label className="text-sm font-semibold flex items-center space-x-2" style={{ color: 'var(--text-color)' }}>
                     <CategoryIcon className="w-4 h-4" />
                     <span>Category</span>
                   </label>
@@ -518,7 +575,13 @@ function CompanyShow({ theme }: CompanyShowProps) {
                     value={companyToEdit.companyCategory}
                     onChange={(e) => setCompanyToEdit({ ...companyToEdit, companyCategory: e.target.value })}
                     required
-                    className="w-full px-4 py-3 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium"
+                    className="w-full px-4 py-3 backdrop-blur-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 font-medium"
+                    style={{ 
+                      backgroundColor: 'var(--bg-color)', 
+                      color: 'var(--text-color)',
+                      borderColor: 'var(--border-color)',
+                      borderWidth: '1px'
+                    }}
                   />
                 </div>
 
@@ -526,7 +589,8 @@ function CompanyShow({ theme }: CompanyShowProps) {
                   <button
                     type="button"
                     onClick={handleCloseEditModal}
-                    className="px-6 py-3 text-slate-600 hover:bg-slate-100 rounded-xl transition-colors duration-200 font-semibold"
+                    className="px-6 py-3 rounded-xl transition-colors duration-200 font-semibold"
+                    style={{ color: 'var(--text-color)', backgroundColor: 'var(--bg-color)' }}
                   >
                     Cancel
                   </button>

@@ -67,7 +67,8 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center font-inter bg-gradient-to-br from-violet-50 via-purple-50 to-fuchsia-50 relative overflow-hidden">
+    <div className="min-h-screen flex flex-col items-center justify-center font-inter bg-gradient-to-br from-violet-50 via-purple-50 to-fuchsia-50 relative overflow-hidden transition-all duration-500" 
+         style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
       {/* Background decoration */}
       <div className="absolute top-0 left-0 w-full h-full">
         <div className="absolute top-0 right-0 w-96 h-96 bg-fuchsia-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
@@ -78,26 +79,42 @@ export default function RegisterPage() {
       <div className="w-full max-w-md relative z-10">
         {/* Logo and Header Section */}
         <div className="text-center mb-8">
-          <div className="bg-white/30 backdrop-blur-sm p-4 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center shadow-xl">
+          <div className="p-4 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center shadow-xl backdrop-blur-sm" 
+               style={{ 
+                 backgroundColor: 'var(--bg-color)', 
+                 borderColor: 'var(--border-color)',
+                 borderWidth: '1px'
+               }}>
             <HowToRegIcon className="text-purple-600" sx={{ fontSize: 40 }} />
           </div>
-          <h1 className="text-4xl font-bold text-purple-600 mb-2 font-poppins">Join Shiftify</h1>
-          <p className="text-gray-600 text-lg font-inter">Create your account today</p>
+          <h1 className="text-4xl font-bold text-purple-600 mb-2 font-poppins" style={{ color: 'var(--text-color)' }}>Join Shiftify</h1>
+          <p className="text-lg font-inter" style={{ color: 'var(--text-color)', opacity: 0.8 }}>Create your account today</p>
         </div>
 
-        <div className="bg-white/80 backdrop-blur-lg p-8 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/40">
+        <div className="backdrop-blur-lg p-8 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-all duration-300" 
+             style={{ 
+               backgroundColor: 'var(--bg-color)', 
+               borderColor: 'var(--border-color)',
+               borderWidth: '1px'
+             }}>
           <form onSubmit={register} className="space-y-6">
             {/* Full Name Field */}
             <div>
-              <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-1 font-poppins">
+              <label htmlFor="fullName" className="block text-sm font-medium mb-1 font-poppins" style={{ color: 'var(--text-color)' }}>
                 Full Name
               </label>
               <div className="relative">
-                <PersonIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <PersonIcon className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-color)', opacity: 0.6 }} />
                 <input
                   id="fullName"
                   type="text"
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 font-inter bg-white/50 backdrop-blur-sm"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 font-inter backdrop-blur-sm transition-all duration-300"
+                  style={{ 
+                    backgroundColor: 'var(--bg-color)', 
+                    color: 'var(--text-color)',
+                    borderColor: 'var(--border-color)',
+                    borderWidth: '1px'
+                  }}
                   placeholder="Enter your full name"
                   value={fullName}
                   onChange={(ev) => setFullName(ev.target.value)}
@@ -107,15 +124,21 @@ export default function RegisterPage() {
 
             {/* Username/Email Field */}
             <div>
-              <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1 font-poppins">
+              <label htmlFor="username" className="block text-sm font-medium mb-1 font-poppins" style={{ color: 'var(--text-color)' }}>
                 Username or Email
               </label>
               <div className="relative">
-                <EmailIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <EmailIcon className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-color)', opacity: 0.6 }} />
                 <input
                   id="username"
                   type="text"
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 font-inter bg-white/50 backdrop-blur-sm"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 font-inter backdrop-blur-sm transition-all duration-300"
+                  style={{ 
+                    backgroundColor: 'var(--bg-color)', 
+                    color: 'var(--text-color)',
+                    borderColor: 'var(--border-color)',
+                    borderWidth: '1px'
+                  }}
                   placeholder="Enter your username or email"
                   value={username}
                   onChange={(ev) => setUsername(ev.target.value)}
@@ -126,15 +149,21 @@ export default function RegisterPage() {
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1 font-poppins">
+              <label htmlFor="password" className="block text-sm font-medium mb-1 font-poppins" style={{ color: 'var(--text-color)' }}>
                 Password
               </label>
               <div className="relative">
-                <LockIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <LockIcon className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-color)', opacity: 0.6 }} />
                 <input
                   id="password"
                   type="password"
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 font-inter bg-white/50 backdrop-blur-sm"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 font-inter backdrop-blur-sm transition-all duration-300"
+                  style={{ 
+                    backgroundColor: 'var(--bg-color)', 
+                    color: 'var(--text-color)',
+                    borderColor: 'var(--border-color)',
+                    borderWidth: '1px'
+                  }}
                   placeholder="Create a strong password"
                   value={password}
                   onChange={(ev) => setPassword(ev.target.value)}
@@ -159,7 +188,7 @@ export default function RegisterPage() {
               )}
             </button>
 
-            <div className="text-center text-gray-600 font-inter">
+            <div className="text-center font-inter" style={{ color: 'var(--text-color)', opacity: 0.8 }}>
               Already have an account?{' '}
               <button
                 type="button"
@@ -173,26 +202,31 @@ export default function RegisterPage() {
         </div>
 
         {/* Footer Links */}
-        <div className="mt-8 flex justify-center space-x-4 text-sm text-gray-600 font-inter">
-          <a href="/contact" className="hover:text-gray-800 transition-colors">Contact</a>
+        <div className="mt-8 flex justify-center space-x-4 text-sm font-inter" style={{ color: 'var(--text-color)', opacity: 0.7 }}>
+          <a href="/contact" className="hover:opacity-100 transition-opacity duration-200">Contact</a>
           <span>•</span>
-          <a href="/privacy" className="hover:text-gray-800 transition-colors">Privacy Policy</a>
+          <a href="/privacy" className="hover:opacity-100 transition-opacity duration-200">Privacy Policy</a>
           <span>•</span>
-          <a href="/terms" className="hover:text-gray-800 transition-colors">Terms & Conditions</a>
+          <a href="/terms" className="hover:opacity-100 transition-opacity duration-200">Terms & Conditions</a>
         </div>
       </div>
 
       {/* Success Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 max-w-md w-full mx-4 transform transition-all hover:scale-[1.02] shadow-[0_8px_30px_rgb(0,0,0,0.12)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
+          <div className="backdrop-blur-sm rounded-xl p-8 max-w-md w-full mx-4 transform transition-all hover:scale-[1.02] shadow-[0_8px_30px_rgb(0,0,0,0.12)]" 
+               style={{ 
+                 backgroundColor: 'var(--bg-color)', 
+                 borderColor: 'var(--border-color)',
+                 borderWidth: '1px'
+               }}>
             <div className="flex justify-center">
               <div className="bg-green-100 rounded-full p-3">
                 <CheckCircleIcon className="text-green-500" sx={{ fontSize: 60 }} />
               </div>
             </div>
-            <h2 className="text-2xl font-bold text-center mt-4 text-gray-800 font-poppins">Welcome to Shiftify!</h2>
-            <p className="text-center text-gray-600 mt-2 font-inter">
+            <h2 className="text-2xl font-bold text-center mt-4 font-poppins" style={{ color: 'var(--text-color)' }}>Welcome to Shiftify!</h2>
+            <p className="text-center mt-2 font-inter" style={{ color: 'var(--text-color)', opacity: 0.8 }}>
               Your account has been created successfully. Let's get started!
             </p>
             <div className="flex justify-center mt-6">

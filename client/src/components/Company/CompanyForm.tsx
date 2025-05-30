@@ -108,7 +108,8 @@ function CompanyForm() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 transition-all duration-500" 
+         style={{ backgroundColor: 'var(--bg-color)' }}>
       {/* Floating background elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl"></div>
@@ -119,10 +120,11 @@ function CompanyForm() {
       <div className="relative p-6 lg:p-8">
         {/* Header Section */}
         <div className="text-center mb-12">
-          <h1 className="text-5xl lg:text-6xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4">
+          <h1 className="text-5xl lg:text-6xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4" 
+              style={{ color: 'var(--text-color)' }}>
             New Company
           </h1>
-          <p className="text-xl text-slate-600 font-medium">
+          <p className="text-xl font-medium" style={{ color: 'var(--text-color)', opacity: 0.8 }}>
             Expand your business portfolio
           </p>
           <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 mx-auto mt-4 rounded-full"></div>
@@ -135,7 +137,12 @@ function CompanyForm() {
             <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 via-purple-500/20 to-pink-500/20 backdrop-blur-xl rounded-3xl"></div>
             
             {/* Main form container */}
-            <div className="relative bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden">
+            <div className="relative backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden transition-all duration-300" 
+                 style={{ 
+                   backgroundColor: 'var(--bg-color)', 
+                   borderColor: 'var(--border-color)',
+                   borderWidth: '1px'
+                 }}>
               {/* Header */}
               <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-8 text-center">
                 <div className="flex items-center justify-center space-x-4 mb-4">
@@ -153,7 +160,7 @@ function CompanyForm() {
               <form onSubmit={handleOnSubmitCompany} className="p-8 space-y-6">
                 {/* Company Name */}
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                  <label className="text-sm font-semibold flex items-center space-x-2" style={{ color: 'var(--text-color)' }}>
                     <BusinessIcon className="w-4 h-4" />
                     <span>Company Name</span>
                   </label>
@@ -163,13 +170,19 @@ function CompanyForm() {
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="Enter company name"
                     required
-                    className="w-full px-4 py-4 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium placeholder-slate-400 hover:bg-white"
+                    className="w-full px-4 py-4 backdrop-blur-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 font-medium"
+                    style={{ 
+                      backgroundColor: 'var(--bg-color)', 
+                      color: 'var(--text-color)',
+                      borderColor: 'var(--border-color)',
+                      borderWidth: '1px'
+                    }}
                   />
                 </div>
 
                 {/* Logo Upload */}
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                  <label className="text-sm font-semibold flex items-center space-x-2" style={{ color: 'var(--text-color)' }}>
                     <CloudUploadIcon className="w-4 h-4" />
                     <span>Company Logo</span>
                   </label>
@@ -177,8 +190,12 @@ function CompanyForm() {
                     className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300 ${
                       dragActive 
                         ? 'border-blue-500 bg-blue-50' 
-                        : 'border-slate-300 bg-white/50 hover:bg-white hover:border-slate-400'
+                        : 'hover:shadow-md'
                     }`}
+                    style={{ 
+                      backgroundColor: dragActive ? 'rgba(59, 130, 246, 0.1)' : 'var(--bg-color)',
+                      borderColor: dragActive ? '#3b82f6' : 'var(--border-color)'
+                    }}
                     onDragEnter={handleDrag}
                     onDragLeave={handleDrag}
                     onDragOver={handleDrag}
@@ -193,8 +210,8 @@ function CompanyForm() {
                     <div className="space-y-4">
                       {previewUrl ? (
                         <div className="flex flex-col items-center space-y-4">
-                          <img src={previewUrl} alt="Preview" className="w-24 h-24 object-contain rounded-xl border-2 border-slate-200" />
-                          <p className="text-slate-700 font-medium">Logo uploaded successfully!</p>
+                          <img src={previewUrl} alt="Preview" className="w-24 h-24 object-contain rounded-xl" style={{ borderColor: 'var(--border-color)', borderWidth: '2px' }} />
+                          <p className="font-medium" style={{ color: 'var(--text-color)' }}>Logo uploaded successfully!</p>
                         </div>
                       ) : (
                         <>
@@ -202,10 +219,10 @@ function CompanyForm() {
                             <CloudUploadIcon className="w-8 h-8 text-white" />
                           </div>
                           <div>
-                            <p className="text-slate-700 font-medium">
+                            <p className="font-medium" style={{ color: 'var(--text-color)' }}>
                               Drop your logo here or click to browse
                             </p>
-                            <p className="text-sm text-slate-500 mt-1">
+                            <p className="text-sm mt-1" style={{ color: 'var(--text-color)', opacity: 0.6 }}>
                               Supports: JPG, PNG, GIF (Max 10MB)
                             </p>
                           </div>
@@ -218,7 +235,7 @@ function CompanyForm() {
                 {/* City and Country Row */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                    <label className="text-sm font-semibold flex items-center space-x-2" style={{ color: 'var(--text-color)' }}>
                       <LocationCityIcon className="w-4 h-4" />
                       <span>City</span>
                     </label>
@@ -228,12 +245,18 @@ function CompanyForm() {
                       onChange={(e) => setCompanyCity(e.target.value)}
                       placeholder="Enter city"
                       required
-                      className="w-full px-4 py-4 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium placeholder-slate-400 hover:bg-white"
+                      className="w-full px-4 py-4 backdrop-blur-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 font-medium"
+                      style={{ 
+                        backgroundColor: 'var(--bg-color)', 
+                        color: 'var(--text-color)',
+                        borderColor: 'var(--border-color)',
+                        borderWidth: '1px'
+                      }}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                    <label className="text-sm font-semibold flex items-center space-x-2" style={{ color: 'var(--text-color)' }}>
                       <PublicIcon className="w-4 h-4" />
                       <span>Country</span>
                     </label>
@@ -243,7 +266,13 @@ function CompanyForm() {
                       onChange={(e) => setCompanyCountry(e.target.value)}
                       placeholder="Enter country"
                       required
-                      className="w-full px-4 py-4 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium placeholder-slate-400 hover:bg-white"
+                      className="w-full px-4 py-4 backdrop-blur-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 font-medium"
+                      style={{ 
+                        backgroundColor: 'var(--bg-color)', 
+                        color: 'var(--text-color)',
+                        borderColor: 'var(--border-color)',
+                        borderWidth: '1px'
+                      }}
                     />
                   </div>
                 </div>
@@ -251,7 +280,7 @@ function CompanyForm() {
                 {/* Category and Date Row */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                    <label className="text-sm font-semibold flex items-center space-x-2" style={{ color: 'var(--text-color)' }}>
                       <CategoryIcon className="w-4 h-4" />
                       <span>Category</span>
                     </label>
@@ -261,12 +290,18 @@ function CompanyForm() {
                       onChange={(e) => setCompanyCategory(e.target.value)}
                       placeholder="e.g., Technology, Healthcare, Finance"
                       required
-                      className="w-full px-4 py-4 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium placeholder-slate-400 hover:bg-white"
+                      className="w-full px-4 py-4 backdrop-blur-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 font-medium"
+                      style={{ 
+                        backgroundColor: 'var(--bg-color)', 
+                        color: 'var(--text-color)',
+                        borderColor: 'var(--border-color)',
+                        borderWidth: '1px'
+                      }}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                    <label className="text-sm font-semibold flex items-center space-x-2" style={{ color: 'var(--text-color)' }}>
                       <CalendarTodayIcon className="w-4 h-4" />
                       <span>Registration Date</span>
                     </label>
@@ -275,17 +310,24 @@ function CompanyForm() {
                       value={companyDate}
                       onChange={(e) => setCompanyDate(e.target.value)}
                       required
-                      className="w-full px-4 py-4 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium"
+                      className="w-full px-4 py-4 backdrop-blur-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 font-medium"
+                      style={{ 
+                        backgroundColor: 'var(--bg-color)', 
+                        color: 'var(--text-color)',
+                        borderColor: 'var(--border-color)',
+                        borderWidth: '1px'
+                      }}
                     />
                   </div>
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex justify-center gap-4 pt-6 border-t border-slate-200">
+                <div className="flex justify-center gap-4 pt-6" style={{ borderTopColor: 'var(--border-color)', borderTopWidth: '1px' }}>
                   <button
                     type="button"
                     onClick={() => navigate('/companyshow')}
-                    className="flex items-center space-x-2 px-8 py-3 text-slate-600 hover:bg-slate-100 rounded-xl transition-colors duration-200 font-semibold"
+                    className="flex items-center space-x-2 px-8 py-3 rounded-xl transition-colors duration-200 font-semibold"
+                    style={{ color: 'var(--text-color)', backgroundColor: 'var(--bg-color)' }}
                   >
                     <CancelIcon className="w-5 h-5" />
                     <span>Cancel</span>

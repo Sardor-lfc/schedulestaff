@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
 import { 
   Dashboard,
@@ -8,13 +8,12 @@ import {
   People,
   ChatBubbleOutline,
   Settings,
-  AccountCircle,
   Menu as MenuIcon,
   Close as CloseIcon,
-  EventNote
+  EventNote,
+  Logout
 } from '@mui/icons-material';
-import { Button, IconButton, Menu, MenuItem, Drawer, List, ListItem, ListItemIcon, ListItemText, Avatar } from '@mui/material';
-import Profile from '../Profile/Profile';
+import { AppBar, Toolbar, Typography, Box, IconButton, Avatar, Menu, MenuItem, Drawer, List, ListItem, ListItemIcon, ListItemText, Button, useMediaQuery, useTheme } from '@mui/material';
 
 function Navbar() {
   const context = useUserContext();
@@ -23,10 +22,8 @@ function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [showMobileMenu, setShowMobileMenu] = useState(false);
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
-  const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const isAuthPage = pathname === '/login' || pathname === '/register';
   
@@ -107,8 +104,8 @@ function Navbar() {
     { path: '/companyshow', icon: <Business />, text: 'Company' },
     { path: '/employee', icon: <People />, text: 'Employees' },
     { path: '/chat', icon: <ChatBubbleOutline />, text: 'Chat' },
-    { path: '/setting', icon: <Settings />, text: 'Settings' },
     { path: '/leave', icon: <EventNote />, text: 'Leave' },
+    { path: '/setting', icon: <Settings />, text: 'Settings' },
   ];
 
   const isActiveLink = (path: string) => pathname.includes(path);
@@ -116,152 +113,309 @@ function Navbar() {
   const renderNavLinks = () => (
     <>
       {navLinks.map((link) => (
-        <Link
+        <Button
           key={link.path}
+          component={Link}
           to={link.path}
-          className={`flex items-center px-4 py-2 rounded-lg transition-all duration-300 ${
-            isActiveLink(link.path)
-              ? 'bg-indigo-600 text-white'
-              : 'text-gray-300 hover:bg-gray-700 hover:text-white'
-          }`}
+          startIcon={link.icon}
+          sx={{
+            color: isActiveLink(link.path) ? '#3b82f6' : 'var(--text-color)',
+            backgroundColor: isActiveLink(link.path) ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
+            borderRadius: '8px',
+            px: 2,
+            py: 1,
+            mr: 1,
+            textTransform: 'none',
+            fontWeight: isActiveLink(link.path) ? 600 : 500,
+            '&:hover': {
+              backgroundColor: 'rgba(59, 130, 246, 0.05)',
+              color: '#3b82f6',
+            },
+            transition: 'all 0.2s ease-in-out',
+          }}
         >
-          <span className={`${isActiveLink(link.path) ? 'text-white' : 'text-gray-300'}`}>
-            {link.icon}
-          </span>
-          <span className="ml-2 font-medium">{link.text}</span>
-        </Link>
+          {link.text}
+        </Button>
       ))}
     </>
   );
 
-  // Mobile menu links
   const renderMobileMenuLinks = () => (
-    <List className="py-6">
+    <List sx={{ py: 2 }}>
       {navLinks.map((link) => (
         <ListItem 
           button 
           key={link.path}
           component={Link}
           to={link.path}
-          className={`my-2 rounded-lg ${isActiveLink(link.path) ? 'bg-indigo-600' : ''}`}
           onClick={() => setMobileMenuOpen(false)}
+          sx={{
+            borderRadius: '8px',
+            mx: 2,
+            mb: 1,
+            backgroundColor: isActiveLink(link.path) ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
+            '&:hover': {
+              backgroundColor: 'rgba(59, 130, 246, 0.05)',
+            },
+          }}
         >
-          <ListItemIcon className={isActiveLink(link.path) ? 'text-white' : 'text-gray-300'}>
+          <ListItemIcon sx={{ color: isActiveLink(link.path) ? '#3b82f6' : 'var(--text-color)' }}>
             {link.icon}
           </ListItemIcon>
           <ListItemText 
-            primary={link.text} 
-            className={isActiveLink(link.path) ? 'text-white' : 'text-gray-300'} 
+            primary={link.text}
+            sx={{ 
+              color: isActiveLink(link.path) ? '#3b82f6' : 'var(--text-color)',
+              '& .MuiListItemText-primary': {
+                fontWeight: isActiveLink(link.path) ? 600 : 500,
+              }
+            }}
           />
         </ListItem>
       ))}
-      
-      {userInfo && (
-        <ListItem 
-          button
-          className="my-2 border-t border-gray-700 pt-4 mt-4 text-red-500"
-          onClick={logout}
-        >
-          <ListItemText primary="Sign Out" />
-        </ListItem>
-      )}
     </List>
   );
 
   return (
-    <div className="font-sans">
-      <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-gray-900/95 backdrop-blur-sm' : 'bg-gray-900'} h-16`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex items-center">
-              <Link to="/" className="flex items-center space-x-3">
-                <span className="text-2xl font-bold bg-gradient-to-r from-indigo-500 to-purple-500 text-transparent bg-clip-text hover:from-indigo-400 hover:to-purple-400 transition-all duration-300">
-                  Shiftify
-                </span>
-              </Link>
-            </div>
+    <AppBar 
+      position="fixed" 
+      elevation={0}
+      sx={{
+        backgroundColor: 'var(--bg-color)',
+        backdropFilter: 'blur(20px)',
+        borderBottom: `1px solid var(--border-color)`,
+        transition: 'all 0.3s ease-in-out',
+      }}
+    >
+      <Toolbar sx={{ px: { xs: 2, md: 4 } }}>
+        {/* Logo */}
+        <Typography
+          variant="h6"
+          component={Link}
+          to="/"
+          sx={{
+            flexGrow: { xs: 1, md: 0 },
+            fontWeight: 700,
+            color: 'var(--text-color)',
+            textDecoration: 'none',
+            fontSize: '1.5rem',
+          }}
+        >
+          Shiftify
+        </Typography>
 
-            {/* Mobile menu button */}
-            {userInfo && (
-              <div className="md:hidden flex items-center">
-                <IconButton
-                  onClick={() => setMobileMenuOpen(true)}
-                  edge="start"
-                  className="text-gray-300"
-                  aria-label="menu"
+        {/* Desktop Navigation - Centered */}
+        <Box sx={{ 
+          display: { xs: 'none', md: 'flex' }, 
+          flexGrow: 1, 
+          justifyContent: 'center',
+          mx: 4 
+        }}>
+          {userInfo && renderNavLinks()}
+        </Box>
+
+        {/* Right Side */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {/* Mobile Menu Button */}
+          <IconButton
+            edge="start"
+            onClick={() => setMobileMenuOpen(true)}
+            sx={{ 
+              display: { xs: 'flex', md: 'none' },
+              color: 'var(--text-color)',
+            }}
+          >
+            <MenuIcon />
+          </IconButton>
+
+          {/* User Section */}
+          {userInfo ? (
+            <>
+              {/* Profile Avatar */}
+              <IconButton
+                onClick={handleProfileMenuOpen}
+                sx={{ 
+                  p: 0,
+                  border: '2px solid var(--border-color)',
+                  '&:hover': {
+                    transform: 'scale(1.05)',
+                  },
+                  transition: 'all 0.2s ease-in-out',
+                }}
+              >
+                <Avatar
+                  alt={userInfo?.fullName || userInfo?.username}
+                  src={userInfo?.avatar ? 
+                    `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/${userInfo.avatar}` : 
+                    undefined
+                  }
+                  sx={{ 
+                    width: 36, 
+                    height: 36,
+                    bgcolor: '#3b82f6',
+                    fontSize: '0.875rem',
+                    fontWeight: 600
+                  }}
                 >
-                  <MenuIcon />
-                </IconButton>
-              </div>
-            )}
+                  {(userInfo?.fullName || userInfo?.username)?.charAt(0)?.toUpperCase()}
+                </Avatar>
+              </IconButton>
+            </>
+          ) : (
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <Button
+                component={Link}
+                to="/login"
+                variant="outlined"
+                sx={{
+                  borderColor: 'var(--border-color)',
+                  color: 'var(--text-color)',
+                  '&:hover': {
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                  },
+                }}
+              >
+                Login
+              </Button>
+              <Button
+                component={Link}
+                to="/register"
+                variant="contained"
+                sx={{
+                  backgroundColor: '#3b82f6',
+                  '&:hover': {
+                    backgroundColor: '#2563eb',
+                  },
+                }}
+              >
+                Sign Up
+              </Button>
+            </Box>
+          )}
+        </Box>
+      </Toolbar>
 
-            {userInfo ? (
-              <>
-                <div className="hidden md:flex items-center space-x-4">
-                  {renderNavLinks()}
-                  <div className="relative ml-3">
-                    <IconButton onClick={handleProfileMenuOpen} className="flex text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-white">
-                      <Avatar className="h-8 w-8" alt={userInfo.fullName}>
-                        {userInfo.fullName?.charAt(0)}
-                      </Avatar>
-                    </IconButton>
-                  </div>
-                </div>
-
-                <Menu
-                  anchorEl={anchorEl}
-                  open={Boolean(anchorEl)}
-                  onClose={handleProfileMenuClose}
-                  className="mt-2"
-                  transformOrigin={{ horizontal: 'right', vertical: 'top' }}
-                  anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-                >
-                  <div className="px-4 py-2">
-                    <p className="text-sm font-medium text-gray-900">{userInfo.fullName}</p>
-                    <p className="text-sm font-medium text-gray-500">{userInfo.email}</p>
-                  </div>
-                  <MenuItem onClick={() => { handleProfileMenuClose(); navigate('/profile'); }}>Profile</MenuItem>
-                  
-                  <div className="border-t border-gray-200">
-                    <MenuItem onClick={logout} className="text-red-500 hover:bg-red-50">
-                      Sign out
-                    </MenuItem>
-                  </div>
-                </Menu>
-              </>
-            ) : (
-              <div className="flex items-center space-x-4">
-                <Link to="/login" className="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">Login</Link>
-                <Link to="/register" className="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                  Register
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-      </nav>
-
-      {/* Mobile menu drawer */}
-      <Drawer
-        anchor="left"
-        open={mobileMenuOpen}
-        onClose={() => setMobileMenuOpen(false)}
-        PaperProps={{
-          className: "w-64 bg-gray-900"
+      {/* Profile Menu */}
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleProfileMenuClose}
+        sx={{
+          '& .MuiPaper-root': {
+            backgroundColor: 'var(--bg-color)',
+            borderColor: 'var(--border-color)',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderRadius: '12px',
+            mt: 1,
+            minWidth: 180,
+          }
         }}
       >
-        <div className="flex justify-between items-center p-4 border-b border-gray-700">
-          <span className="text-xl font-bold bg-gradient-to-r from-indigo-500 to-purple-500 text-transparent bg-clip-text">
-            Shiftify
-          </span>
-          <IconButton onClick={() => setMobileMenuOpen(false)} className="text-gray-300">
-            <CloseIcon />
-          </IconButton>
-        </div>
-        {renderMobileMenuLinks()}
+        <MenuItem 
+          component={Link} 
+          to="/profile" 
+          onClick={handleProfileMenuClose}
+          sx={{ color: 'var(--text-color)' }}
+        >
+          Profile
+        </MenuItem>
+        <MenuItem 
+          component={Link} 
+          to="/setting" 
+          onClick={handleProfileMenuClose}
+          sx={{ color: 'var(--text-color)' }}
+        >
+          <Settings sx={{ mr: 1 }} />
+          Settings
+        </MenuItem>
+        <MenuItem 
+          onClick={logout}
+          sx={{ color: '#ef4444' }}
+        >
+          <Logout sx={{ mr: 1 }} />
+          Sign Out
+        </MenuItem>
+      </Menu>
+
+      {/* Mobile Drawer */}
+      <Drawer
+        anchor="right"
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        sx={{
+          '& .MuiDrawer-paper': {
+            width: 280,
+            backgroundColor: 'var(--bg-color)',
+            borderLeft: `1px solid var(--border-color)`,
+          },
+        }}
+      >
+        <Box sx={{ p: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <Typography variant="h6" sx={{ color: 'var(--text-color)', fontWeight: 600 }}>
+              Menu
+            </Typography>
+            <IconButton onClick={() => setMobileMenuOpen(false)} sx={{ color: 'var(--text-color)' }}>
+              <CloseIcon />
+            </IconButton>
+          </Box>
+
+          {userInfo && (
+            <>
+              <Box sx={{ display: 'flex', alignItems: 'center', p: 2, mb: 2, borderRadius: '12px', backgroundColor: 'rgba(59, 130, 246, 0.05)' }}>
+                <Avatar
+                  alt={userInfo?.fullName || userInfo?.username}
+                  src={userInfo?.avatar ? 
+                    `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/${userInfo.avatar}` : 
+                    undefined
+                  }
+                  sx={{ 
+                    width: 40, 
+                    height: 40,
+                    bgcolor: '#3b82f6',
+                    mr: 2
+                  }}
+                >
+                  {(userInfo?.fullName || userInfo?.username)?.charAt(0)?.toUpperCase()}
+                </Avatar>
+                <Box>
+                  <Typography variant="subtitle1" sx={{ color: 'var(--text-color)', fontWeight: 600 }}>
+                    {userInfo?.fullName || userInfo?.username}
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: 'var(--text-color)', opacity: 0.7 }}>
+                    {userInfo?.email}
+                  </Typography>
+                </Box>
+              </Box>
+
+              {renderMobileMenuLinks()}
+
+              <Box sx={{ mt: 2, pt: 2, borderTop: `1px solid var(--border-color)` }}>
+                <ListItem 
+                  button
+                  onClick={logout}
+                  sx={{
+                    borderRadius: '8px',
+                    mx: 2,
+                    color: '#ef4444',
+                    '&:hover': {
+                      backgroundColor: 'rgba(239, 68, 68, 0.05)',
+                    },
+                  }}
+                >
+                  <ListItemIcon sx={{ color: '#ef4444' }}>
+                    <Logout />
+                  </ListItemIcon>
+                  <ListItemText primary="Sign Out" />
+                </ListItem>
+              </Box>
+            </>
+          )}
+        </Box>
       </Drawer>
-      
-    </div>
+    </AppBar>
   );
 }
 

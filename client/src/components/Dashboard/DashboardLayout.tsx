@@ -40,7 +40,8 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 transition-all duration-500" 
+         style={{ backgroundColor: 'var(--bg-color)' }}>
       {/* Floating background elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl"></div>
@@ -50,14 +51,21 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
 
       <div className="flex flex-col md:flex-row h-screen relative">
         {/* Mobile Header */}
-        <div className="md:hidden bg-white/80 backdrop-blur-xl border-b border-white/50 flex items-center justify-between p-4 z-20 shadow-lg">
+        <div className="md:hidden backdrop-blur-xl flex items-center justify-between p-4 z-20 shadow-lg transition-all duration-300" 
+             style={{ 
+               backgroundColor: 'var(--bg-color)', 
+               borderBottomColor: 'var(--border-color)',
+               borderBottomWidth: '1px'
+             }}>
           <button 
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 rounded-xl hover:bg-blue-50 focus:outline-none transition-colors duration-200"
+            className="p-2 rounded-xl hover:shadow-md focus:outline-none transition-all duration-200"
+            style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}
           >
-            {sidebarOpen ? <CloseIcon className="text-slate-700" /> : <MenuIcon className="text-slate-700" />}
+            {sidebarOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
-          <h2 className="text-xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
+          <h2 className="text-xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent" 
+              style={{ color: 'var(--text-color)' }}>
             {activeTab}
           </h2>
           <div className="w-10"></div>
@@ -66,10 +74,19 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
         {/* Sidebar */}
         <aside 
           className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'} 
-                     fixed md:relative w-80 h-full bg-white/80 backdrop-blur-xl border-r border-white/50 shadow-2xl transition-transform duration-300 ease-in-out z-10 overflow-y-auto`}
+                     fixed md:relative w-80 h-full backdrop-blur-xl shadow-2xl transition-all duration-300 ease-in-out z-10 overflow-y-auto`}
+          style={{ 
+            backgroundColor: 'var(--bg-color)', 
+            borderRightColor: 'var(--border-color)',
+            borderRightWidth: '1px'
+          }}
         >
           {/* Sidebar Header */}
-          <div className="p-8 border-b border-white/50 bg-gradient-to-r from-blue-600 to-indigo-600">
+          <div className="p-8 bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-300" 
+               style={{ 
+                 borderBottomColor: 'var(--border-color)',
+                 borderBottomWidth: '1px'
+               }}>
             <div className="flex items-center space-x-3">
               <div className="p-3 bg-white/20 rounded-xl">
                 <Dashboard className="w-8 h-8 text-white" />
@@ -91,15 +108,21 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
                   className={`w-full flex items-center space-x-4 p-4 rounded-xl transition-all duration-300 ${
                     activeTab === item.name 
                       ? 'bg-gradient-to-r from-blue-50 to-indigo-100 border-2 border-blue-200 shadow-lg' 
-                      : 'hover:bg-white/60 hover:shadow-md'
+                      : 'hover:shadow-md'
                   }`}
+                  style={activeTab === item.name ? {} : { 
+                    backgroundColor: 'var(--bg-color)', 
+                    color: 'var(--text-color)',
+                    borderColor: 'transparent',
+                    borderWidth: '2px'
+                  }}
                 >
                   <div className={`p-2 rounded-lg bg-gradient-to-r ${item.gradient} shadow-md`}>
                     <span className="text-white">{item.icon}</span>
                   </div>
                   <span className={`text-lg font-semibold ${
-                    activeTab === item.name ? 'text-blue-700' : 'text-slate-700'
-                  }`}>
+                    activeTab === item.name ? 'text-blue-700' : ''
+                  }`} style={activeTab === item.name ? {} : { color: 'var(--text-color)' }}>
                     {item.name}
                   </span>
                 </button>
@@ -111,7 +134,12 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
         {/* Main Content */}
         <div className="flex-1 flex flex-col">
           {/* Desktop Header */}
-          <header className="hidden md:block bg-white/80 backdrop-blur-xl border-b border-white/50 p-6 shadow-sm">
+          <header className="hidden md:block backdrop-blur-xl p-6 shadow-sm transition-all duration-300" 
+                  style={{ 
+                    backgroundColor: 'var(--bg-color)', 
+                    borderBottomColor: 'var(--border-color)',
+                    borderBottomWidth: '1px'
+                  }}>
             <div className="flex items-center space-x-4">
               <div className={`p-3 rounded-xl bg-gradient-to-r ${
                 menuItems.find(item => item.name === activeTab)?.gradient || 'from-blue-500 to-blue-600'
@@ -121,10 +149,11 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
                 </span>
               </div>
               <div>
-                <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent" 
+                    style={{ color: 'var(--text-color)' }}>
                   {activeTab}
                 </h2>
-                <p className="text-slate-600 mt-1">Manage your business operations</p>
+                <p className="mt-1" style={{ color: 'var(--text-color)', opacity: 0.7 }}>Manage your business operations</p>
               </div>
             </div>
           </header>
@@ -138,7 +167,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
           )}
 
           {/* Main Content Area */}
-          <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+          <main className="flex-1 p-4 md:p-8 overflow-y-auto" style={{ backgroundColor: 'var(--bg-color)' }}>
             <div className="max-w-7xl mx-auto">
               {children}
             </div>
