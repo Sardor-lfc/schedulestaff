@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "types": ["cypress"],
+    "types": ["cypress", "jest", "@testing-library/jest-dom"],
     "target": "es5",
     "lib": [
       "dom",

@@ -170,7 +170,7 @@ describe('LoginPage Component', () => {
   it('redirects to correct URLs for social logins', () => {
     // Mock window.location
     const originalLocation = window.location;
-    delete window.location;
+    delete (window as any).location;
     window.location = { ...originalLocation, href: '' };
 
     renderLoginPage();
