@@ -44,7 +44,7 @@ const EmployeesPage = () => {
       <div className="flex justify-center items-center h-64">
         <div className="relative">
           <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
-          <div className="absolute inset-0 w-16 h-16 border-4 border-transparent border-t-purple-600 rounded-full animate-spin animate-reverse"></div>
+          <div className="absolute inset-0 w-16 h-16 border-4 border-transparent border-b-purple-600 rounded-full animate-spin"></div>
         </div>
       </div>
     );
@@ -168,7 +168,7 @@ const EmployeesPage = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {employees.map((employee, index) => {
-                const hours = employeeHours[employee.name as keyof typeof employeeHours] || 0;
+                const hours = (employeeHours && employeeHours[employee.name as keyof typeof employeeHours]) || 0;
                 return (
                   <tr key={employee._id} className="transition-all duration-200 hover:bg-blue-50/50 group">
                     <td className="px-6 py-6">

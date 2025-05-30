@@ -5,6 +5,7 @@ import EmployeesPage from './EmployeesPage';
 import ShiftsPage from './ShiftsPage';
 import CompaniesPage from './CompaniesPage';
 import AnalyticsPage from './AnalyticsPage';
+import ReportsPage from './ReportsPage';
 
 export default function Dashboard() {
   const [activePage, setActivePage] = useState<string>('Dashboard');
@@ -21,6 +22,8 @@ export default function Dashboard() {
         return <ShiftsPage />;
       case 'analytics':
         return <AnalyticsPage />;
+      case 'settings':
+        return <ReportsPage />;
       default:
         return <DashboardPage />;
     }

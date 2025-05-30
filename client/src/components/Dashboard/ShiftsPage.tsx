@@ -170,7 +170,7 @@ const ShiftsPage = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {savedEvents.length > 0 ? (
+              {savedEvents && savedEvents.length > 0 ? (
                 savedEvents.map((event: CalendarEvent, index) => {
                   const status = getShiftStatus(event.date);
                   return (
