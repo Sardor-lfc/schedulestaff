@@ -1,6 +1,13 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import GlobalContext from '../Shifts/context/GlobalContext'; // Adjust the path based on your folder structure
+import GlobalContext from '../Shifts/context/GlobalContext';
 import dayjs from 'dayjs';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import PeopleIcon from '@mui/icons-material/People';
+import BusinessIcon from '@mui/icons-material/Business';
+import ScheduleIcon from '@mui/icons-material/Schedule';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import AssessmentIcon from '@mui/icons-material/Assessment';
 
 interface Company {
   _id: string;
@@ -87,6 +94,10 @@ const DashboardPage = () => {
     }).length;
   }, [savedEvents]);
 
+  const totalShifts = useMemo(() => {
+    return savedEvents?.length || 0;
+  }, [savedEvents]);
+
   const formatDate = (date: string) => {
     if (!date) return 'No date';
     try {
@@ -98,48 +109,149 @@ const DashboardPage = () => {
     }
   };
 
+  const stats = [
+    {
+      title: "Total Employees",
+      value: totalEmployees,
+      icon: PeopleIcon,
+      gradient: "from-blue-500 to-blue-600",
+      bgGradient: "from-blue-50 to-blue-100",
+      change: "+12%",
+      trend: "up"
+    },
+    {
+      title: "Active Companies",
+      value: totalCompanies,
+      icon: BusinessIcon,
+      gradient: "from-emerald-500 to-teal-600",
+      bgGradient: "from-emerald-50 to-teal-100",
+      change: "+8%",
+      trend: "up"
+    },
+    {
+      title: "Today's Shifts",
+      value: shiftsToday,
+      icon: ScheduleIcon,
+      gradient: "from-purple-500 to-purple-600",
+      bgGradient: "from-purple-50 to-purple-100",
+      change: "+5%",
+      trend: "up"
+    },
+    {
+      title: "Total Shifts",
+      value: totalShifts,
+      icon: AssessmentIcon,
+      gradient: "from-orange-500 to-amber-600",
+      bgGradient: "from-orange-50 to-amber-100",
+      change: "+15%",
+      trend: "up"
+    }
+  ];
+
   return (
-    <div style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-        <div className="p-4 rounded-lg shadow-md">
-          <h3 className="text-lg md:text-xl font-bold">Total Employees</h3>
-          <p className="text-xl md:text-2xl mt-2 font-semibold">{totalEmployees}</p>
-        </div>
-
-        <div className="p-4 rounded-lg shadow-md">
-          <h3 className="text-lg md:text-xl font-bold">Total Companies</h3>
-          <p className="text-xl md:text-2xl mt-2 font-semibold">{totalCompanies}</p>
-        </div>
-
-        <div className="p-4 rounded-lg shadow-md sm:col-span-2 lg:col-span-1">
-          <h3 className="text-lg md:text-xl font-bold">Shifts Today</h3>
-          <p className="text-xl md:text-2xl mt-2 font-semibold">{shiftsToday}</p>
+    <div className="space-y-8">
+      {/* Welcome Section */}
+      <div className="bg-white/70 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50">
+        <div className="text-center">
+          <h1 className="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+            Welcome to Dashboard
+          </h1>
+          <p className="text-slate-600 text-lg">
+            Monitor your business operations and key metrics
+          </p>
         </div>
       </div>
 
-      <div className="mt-6 md:mt-8">
-        <h2 className="text-lg font-semibold mb-3">Recent Shifts</h2>
-        <div className="p-4 md:p-6 rounded-lg shadow-md overflow-x-auto">
-          <table className="w-full min-w-full">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {stats.map((stat, index) => (
+          <div key={index} className="group bg-white/70 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50 hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
+            <div className="flex items-center justify-between mb-4">
+              <div className={`p-3 rounded-2xl bg-gradient-to-r ${stat.gradient} shadow-lg`}>
+                <stat.icon className="w-6 h-6 text-white" />
+              </div>
+              <div className="text-right">
+                <p className="text-sm font-semibold text-emerald-600">{stat.change}</p>
+                <p className="text-xs text-slate-500">vs last month</p>
+              </div>
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-3xl font-bold text-slate-800">{stat.value}</h3>
+              <p className="text-slate-600 font-medium">{stat.title}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Recent Shifts Section */}
+      <div className="bg-white/70 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl shadow-lg">
+              <CalendarTodayIcon className="w-6 h-6 text-white" />
+            </div>
+            <h2 className="text-2xl font-bold text-slate-800">Recent Shifts</h2>
+          </div>
+          <div className="flex items-center space-x-2 px-3 py-1.5 bg-gradient-to-r from-indigo-50 to-purple-100 rounded-lg border border-indigo-200">
+            <ScheduleIcon className="w-4 h-4 text-indigo-600" />
+            <span className="text-indigo-700 font-semibold text-sm">{recentShifts.length} Recent</span>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full">
             <thead>
-              <tr className="text-left border-b-2 border-gray-200">
-                <th className="pb-3 pr-2">Employee</th>
-                <th className="pb-3 pr-2">Company</th>
-                <th className="pb-3 pr-2">Start Time</th>
-                <th className="pb-3 pr-2">End Time</th>
-                <th className="pb-3">Work Date</th>
+              <tr className="border-b border-slate-200">
+                <th className="text-left p-4">
+                  <div className="flex items-center space-x-2 text-sm font-semibold text-slate-600 uppercase tracking-wide">
+                    <PeopleIcon className="w-4 h-4" />
+                    <span>Employee</span>
+                  </div>
+                </th>
+                <th className="text-left p-4">
+                  <div className="flex items-center space-x-2 text-sm font-semibold text-slate-600 uppercase tracking-wide">
+                    <BusinessIcon className="w-4 h-4" />
+                    <span>Company</span>
+                  </div>
+                </th>
+                <th className="text-left p-4">
+                  <div className="flex items-center space-x-2 text-sm font-semibold text-slate-600 uppercase tracking-wide">
+                    <AccessTimeIcon className="w-4 h-4" />
+                    <span>Start Time</span>
+                  </div>
+                </th>
+                <th className="text-left p-4">
+                  <div className="flex items-center space-x-2 text-sm font-semibold text-slate-600 uppercase tracking-wide">
+                    <AccessTimeIcon className="w-4 h-4" />
+                    <span>End Time</span>
+                  </div>
+                </th>
+                <th className="text-left p-4">
+                  <div className="flex items-center space-x-2 text-sm font-semibold text-slate-600 uppercase tracking-wide">
+                    <CalendarTodayIcon className="w-4 h-4" />
+                    <span>Work Date</span>
+                  </div>
+                </th>
               </tr>
             </thead>
             <tbody>
               {recentShifts.length > 0 ? (
                 recentShifts.map((event: any) => (
-                  <tr key={event.id} className="border-t hover:bg-gray-50">
-                    <td className="py-3 pr-2 whitespace-nowrap">{event.title}</td>
-                    <td className="py-3 pr-2 whitespace-nowrap">{event.company}</td>
-                    <td className="py-3 pr-2 whitespace-nowrap">{event.time}</td>
-                    <td className="py-3 pr-2 whitespace-nowrap">{event.timeEnd}</td>
-                    <td className="py-3">
-                      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs md:text-sm whitespace-nowrap">
+                  <tr key={event.id} className="border-t border-slate-100 hover:bg-blue-50/50 transition-colors duration-200">
+                    <td className="p-4">
+                      <div className="font-semibold text-slate-800">{event.title}</div>
+                    </td>
+                    <td className="p-4">
+                      <div className="text-slate-700">{event.company}</div>
+                    </td>
+                    <td className="p-4">
+                      <div className="text-slate-700">{event.time}</div>
+                    </td>
+                    <td className="p-4">
+                      <div className="text-slate-700">{event.timeEnd}</div>
+                    </td>
+                    <td className="p-4">
+                      <span className="px-3 py-1.5 bg-gradient-to-r from-blue-100 to-indigo-200 text-blue-800 rounded-full text-sm font-semibold">
                         {formatDate(event.date)}
                       </span>
                     </td>
@@ -147,8 +259,14 @@ const DashboardPage = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="text-center text-gray-500 py-4">
-                    No recent shifts available
+                  <td colSpan={5} className="text-center py-12">
+                    <div className="flex flex-col items-center space-y-3">
+                      <div className="w-16 h-16 bg-gradient-to-r from-slate-400 to-slate-500 rounded-full flex items-center justify-center">
+                        <ScheduleIcon className="w-8 h-8 text-white" />
+                      </div>
+                      <div className="text-slate-600 font-medium">No recent shifts available</div>
+                      <div className="text-slate-500 text-sm">Shifts will appear here once scheduled</div>
+                    </div>
                   </td>
                 </tr>
               )}
@@ -159,4 +277,5 @@ const DashboardPage = () => {
     </div>
   );
 };
+
 export default DashboardPage;
