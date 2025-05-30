@@ -3,7 +3,6 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday'
 import PeopleIcon from '@mui/icons-material/People'
 import ScheduleIcon from '@mui/icons-material/Schedule'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
-import SmallCalendar from './SmallCalendar'
 import Labels from './Labels'
 import GlobalContext from '../context/GlobalContext'
 
@@ -118,11 +117,6 @@ export default function Sidebar() {
           </div>
         </div>
       )}
-        
-      {/* Mini Calendar */}
-      <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-2xl p-4 border border-blue-200/50">
-        <SmallCalendar />
-      </div>
 
       {/* Labels Filter */}
       <div className="bg-gradient-to-br from-purple-50 to-pink-100 rounded-2xl p-4 border border-purple-200/50">
