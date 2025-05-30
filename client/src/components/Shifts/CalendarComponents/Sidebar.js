@@ -1,11 +1,133 @@
-import React from 'react'
-
+import React, { useContext, useEffect, useState } from 'react'
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday'
+import PeopleIcon from '@mui/icons-material/People'
+import ScheduleIcon from '@mui/icons-material/Schedule'
+import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import SmallCalendar from './SmallCalendar'
+import Labels from './Labels'
+import GlobalContext from '../context/GlobalContext'
 
 export default function Sidebar() {
+  const { savedEvents, employeeHours } = useContext(GlobalContext);
+  const [employees, setEmployees] = useState([]);
+  const [totalHoursWorked, setTotalHoursWorked] = useState(0);
+  
+  useEffect(() => {
+    // Fetch employees data
+    const fetchEmployees = async () => {
+      try {
+        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/employees`);
+        if (response.ok) {
+          const data = await response.json();
+          setEmployees(data);
+        }
+      } catch (error) {
+        console.error('Error fetching employees:', error);
+      }
+    };
+
+    fetchEmployees();
+  }, []);
+
+  useEffect(() => {
+    // Calculate total hours from employeeHours context
+    const total = Object.values(employeeHours || {}).reduce((acc, hours) => acc + (hours || 0), 0);
+    setTotalHoursWorked(total);
+  }, [employeeHours]);
+
+  const totalShifts = savedEvents?.length || 0;
+  const uniqueEmployees = savedEvents ? [...new Set(savedEvents.map(event => event.title))].length : 0;
+  const totalEmployeesInSystem = employees?.length || 0;
+
+  const stats = [
+    {
+      title: "Total Shifts",
+      value: totalShifts,
+      icon: ScheduleIcon,
+      gradient: "from-blue-500 to-blue-600",
+      bgGradient: "from-blue-50 to-blue-100",
+    },
+    {
+      title: "Scheduled Staff",
+      value: uniqueEmployees,
+      icon: PeopleIcon,
+      gradient: "from-emerald-500 to-teal-600",
+      bgGradient: "from-emerald-50 to-teal-100",
+    },
+    {
+      title: "Total Hours",
+      value: totalHoursWorked > 0 ? `${totalHoursWorked.toFixed(1)}h` : '0h',
+      icon: TrendingUpIcon,
+      gradient: "from-purple-500 to-purple-600",
+      bgGradient: "from-purple-50 to-purple-100",
+    },
+    {
+      title: "Total Employees",
+      value: totalEmployeesInSystem,
+      icon: PeopleIcon,
+      gradient: "from-orange-500 to-orange-600", 
+      bgGradient: "from-orange-50 to-orange-100",
+    },
+  ];
+
   return (
-    <aside className="border p-5 w-64" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
-      <SmallCalendar />
+    <aside className="w-96 bg-white/80 backdrop-blur-xl border-r border-white/50 p-6 space-y-6 overflow-y-auto max-h-full">
+      {/* Header */}
+      <div className="flex items-center space-x-3">
+        <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl shadow-lg">
+          <CalendarTodayIcon className="w-5 h-5 text-white" />
+        </div>
+        <h3 className="text-lg font-bold text-slate-800">Shift Dashboard</h3>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="space-y-3">
+        {stats.map((stat, index) => (
+          <div key={index} className={`bg-gradient-to-r ${stat.bgGradient} rounded-xl p-4 border border-white/50 shadow-sm hover:shadow-md transition-all duration-200`}>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide">{stat.title}</p>
+                <p className="text-2xl font-bold text-slate-800">{stat.value}</p>
+              </div>
+              <div className={`p-2 bg-gradient-to-r ${stat.gradient} rounded-lg shadow-md`}>
+                <stat.icon className="w-5 h-5 text-white" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Active Employees List */}
+      {uniqueEmployees > 0 && savedEvents && (
+        <div className="bg-gradient-to-br from-indigo-50 to-blue-100 rounded-2xl p-4 border border-indigo-200/50">
+          <h4 className="text-sm font-bold text-slate-700 mb-3">Currently Scheduled</h4>
+          <div className="space-y-2 max-h-32 overflow-y-auto">
+            {[...new Set(savedEvents.map(event => event.title))].map((employeeName, index) => {
+              const employeeShifts = savedEvents.filter(event => event.title === employeeName).length;
+              const hoursWorked = employeeHours?.[employeeName] || 0;
+              return (
+                <div key={index} className="flex items-center justify-between text-xs bg-white/60 rounded-lg p-2">
+                  <span className="font-medium text-slate-700">{employeeName}</span>
+                  <div className="text-right">
+                    <div className="text-blue-600 font-semibold">{employeeShifts} shifts</div>
+                    <div className="text-slate-500">{hoursWorked.toFixed(1)}h</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+        
+      {/* Mini Calendar */}
+      <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-2xl p-4 border border-blue-200/50">
+        <SmallCalendar />
+      </div>
+
+      {/* Labels Filter */}
+      <div className="bg-gradient-to-br from-purple-50 to-pink-100 rounded-2xl p-4 border border-purple-200/50">
+        <Labels />
+      </div>
     </aside>
   )
 }

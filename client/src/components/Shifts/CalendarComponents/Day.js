@@ -1,7 +1,8 @@
 import dayjs from 'dayjs';
 import React, { useContext, useState, useEffect } from 'react';
+import AddIcon from '@mui/icons-material/Add';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import GlobalContext from '../context/GlobalContext';
- 
 
 export default function Day({ day, rowIdx }) {
   const [dayEvents, setDayEvents] = useState([]);
@@ -14,47 +15,83 @@ export default function Day({ day, rowIdx }) {
 
   useEffect(() => {
     const events = filteredEvents.filter((evt) =>
-      dayjs(evt.day).isSame(day, 'day') // Using isSame for day comparison
+      dayjs(evt.day).isSame(day, 'day')
     );
     setDayEvents(events);
   }, [filteredEvents, day]);
 
   function getCurrentDayClass() {
-    return day.isSame(dayjs(), 'day') // Check if it's the current day
-      ? 'bg-blue-600 text-white rounded-full w-7 '
-      : '';
+    return day.isSame(dayjs(), 'day')
+      ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg'
+      : 'text-slate-700';
+  }
+
+  function getDateHeaderClass() {
+    return day.isSame(dayjs(), 'day')
+      ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white'
+      : 'bg-white/80 text-slate-700';
   }
 
   return (
-    <div className="border border-gray-200 flex flex-col">
-      <header className="flex flex-col items-center">
+    <div className="bg-white/60 backdrop-blur-sm rounded-xl border border-white/50 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col min-h-[160px]">
+      {/* Day Header */}
+      <header className={`${getDateHeaderClass()} rounded-t-xl p-3 border-b border-white/50`}>
         {rowIdx === 0 && (
-          <p className="text-sm mt-1">{day.format('ddd').toUpperCase()}</p>
+          <p className="text-xs font-semibold text-center mb-2 opacity-80">
+            {day.format('ddd').toUpperCase()}
+          </p>
         )}
-        <p className={`text-sm p-1 my-1 text-center ${getCurrentDayClass()}`}>
-          {day.format('DD')}
-        </p>
+        <div className="flex items-center justify-center">
+          <span className={`text-lg font-bold w-8 h-8 rounded-lg flex items-center justify-center ${getCurrentDayClass()}`}>
+            {day.format('DD')}
+          </span>
+        </div>
       </header>
+
+      {/* Day Content */}
       <div
-        className="flex-1 cursor-pointer"
-        style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}
+        className="flex-1 p-3 cursor-pointer hover:bg-blue-50/50 transition-colors duration-200 relative group"
         onClick={() => {
-          setDaySelected(day); // Set the selected day here
-          setShowEventModal(true); // Show the modal
+          setDaySelected(day);
+          setShowEventModal(true);
         }}
       >
-        {dayEvents.map((evt, idx) => (
-          <div
-            key={idx}
-            onClick={() => setSelectedEvent(evt)}
-            className={`bg-blue-600 p-2 mr-3 text-white text-sm rounded mb-1 truncate`}
-          >
-            {evt.title} {evt.time}
+        {/* Add shift button - shows on hover */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-blue-50/50 rounded-b-xl">
+          <div className="flex items-center space-x-2 text-blue-600 text-sm font-semibold">
+            <AddIcon className="w-5 h-5" />
+            <span>Add Shift</span>
           </div>
-        ))}
+        </div>
+
+        {/* Events */}
+        <div className="space-y-2">
+          {dayEvents.slice(0, 4).map((evt, idx) => (
+            <div
+              key={idx}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedEvent(evt);
+              }}
+              className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-xs rounded-lg p-2 shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 cursor-pointer"
+            >
+              <div className="flex items-center space-x-1 mb-1">
+                <AccessTimeIcon className="w-3 h-3" />
+                <span className="font-semibold truncate">{evt.title}</span>
+              </div>
+              <div className="text-xs opacity-90">
+                {evt.time} - {evt.timeEnd}
+              </div>
+            </div>
+          ))}
+          
+          {dayEvents.length > 4 && (
+            <div className="text-xs text-slate-500 font-semibold text-center py-1">
+              +{dayEvents.length - 4} more
+            </div>
+          )}
+        </div>
       </div>
-      {/* Pass dayEvents to ShiftsPage as a prop */}
-       
     </div>
   );
 }
