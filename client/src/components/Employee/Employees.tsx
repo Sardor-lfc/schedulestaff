@@ -10,7 +10,16 @@ import FilterListIcon from '@mui/icons-material/FilterList';
 import BusinessIcon from '@mui/icons-material/Business';
 import WcIcon from '@mui/icons-material/Wc';
 import WorkIcon from '@mui/icons-material/Work';
-import SmartToyIcon from '@mui/icons-material/SmartToy';
+import EmailIcon from '@mui/icons-material/Email';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import GroupsIcon from '@mui/icons-material/Groups';
+import BadgeIcon from '@mui/icons-material/Badge';
+import AssessmentIcon from '@mui/icons-material/Assessment';
+import MenuIcon from '@mui/icons-material/Menu';
+import CloseIcon from '@mui/icons-material/Close';
+import ManIcon from '@mui/icons-material/Man';
+import WomanIcon from '@mui/icons-material/Woman';
+import PersonIcon from '@mui/icons-material/Person';
 import { Employee } from '../../types/employee';
 import { EmployeeShow } from './EmployeeShow';
 //import '@fontsource/inter';
@@ -44,8 +53,8 @@ function Employees() {
     genders: ['All'],
     roles: ['All'],
   });
-  const [aiInput, setAiInput] = useState('');
   const [availableCompanies, setAvailableCompanies] = useState<string[]>([]);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
@@ -148,7 +157,6 @@ function Employees() {
       ...prevFilters,
       [name]: value,
     }));
-    getAllEmployees();
   };
 
   const handleDeleteEmployee = async () => {
@@ -176,6 +184,7 @@ function Employees() {
   };
 
   const handleOpenDeleteModal = (id: string) => {
+    console.log('Opening delete modal for employee:', id);
     setSelectedEmployeeId(id);
     setOpenDeleteModal(true);
   };
@@ -186,6 +195,7 @@ function Employees() {
   };
 
   const handleOpenEditModal = (employee: Employee | null = null) => {
+    console.log('Opening edit modal for employee:', employee);
     setEditedEmployee(employee);
     setOpenEditModal(true);
   };
@@ -196,6 +206,7 @@ function Employees() {
   };
 
   const handleOpenEventModal = (employee: Employee) => {
+    console.log('Opening event modal for employee:', employee);
     setSelectedEmployee(employee);
     setShowEventModal(true);
   };
@@ -205,249 +216,388 @@ function Employees() {
     setSelectedEmployee(null);
   };
 
-  const handleAskAi = () => {
-    console.log('AI clicked');
-    setAiInput('');
-  };
+  const stats = [
+    {
+      title: "Total Employees",
+      value: employeeCount,
+      icon: GroupsIcon,
+      gradient: "from-blue-500 to-blue-600",
+      bgGradient: "from-blue-50 to-blue-100",
+      change: "+12%",
+      trend: "up"
+    },
+    {
+      title: "Active Projects",
+      value: new Set(employees.map(emp => emp.company)).size,
+      icon: AssessmentIcon,
+      gradient: "from-emerald-500 to-teal-600",
+      bgGradient: "from-emerald-50 to-teal-100",
+      change: "+8%",
+      trend: "up"
+    },
+    {
+      title: "Departments",
+      value: new Set(employees.map(emp => emp.position)).size,
+      icon: BadgeIcon,
+      gradient: "from-purple-500 to-purple-600",
+      bgGradient: "from-purple-50 to-purple-100",
+      change: "+5%",
+      trend: "up"
+    },
+    {
+      title: "Growth Rate",
+      value: "24%",
+      icon: TrendingUpIcon,
+      gradient: "from-orange-500 to-amber-600",
+      bgGradient: "from-orange-50 to-amber-100",
+      change: "+15%",
+      trend: "up"
+    }
+  ];
 
   return (
-    <div className="min-h-screen font-inter" style={{ 
-      backgroundColor: 'var(--bg-color)', 
-      color: 'var(--text-color)', 
-      borderColor: 'var(--border-color)',
-      fontFamily: 'Inter, sans-serif'
-    }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 p-4 rounded-lg border-solid border-2 gap-4" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)'  }}>
-          <div className="flex items-center gap-4 flex-wrap">
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">
-              Employee Management
-            </h1>
-            <span className="bg-[#147CE5] px-3 py-1 rounded-full text-sm">
-              {employeeCount} Employees
-            </span>
-          </div>
-          <Button
-            variant="contained"
-            onClick={() => handleOpenEditModal()}
-            className="bg-[#147CE5] hover:bg-[#0B69D2] transform hover:scale-105 transition-all text-sm text-white w-full sm:w-auto"
-            startIcon={<PersonAddIcon />}
-          >
-            Add Employee
-          </Button>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      {/* Floating background elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl"></div>
+        <div className="absolute top-40 -left-20 w-60 h-60 bg-gradient-to-br from-emerald-400/20 to-blue-500/20 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-20 right-20 w-40 h-40 bg-gradient-to-br from-pink-400/20 to-red-500/20 rounded-full blur-3xl"></div>
+      </div>
 
-        {/* Filters Section */}
-        <div className="rounded-lg p-4 mb-6 shadow-xl border-solid border-2" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)' }} >
-          <div className="flex items-center gap-4 mb-4">
-            <FilterListIcon className="text-[#147CE5]" />
-            <h2 className="text-lg font-semibold">Filters</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[
-              { icon: <BusinessIcon />, name: 'company', label: 'Company', options: filterOptions.companies },
-              { icon: <WcIcon />, name: 'gender', label: 'Gender', options: filterOptions.genders },
-              { icon: <WorkIcon />, name: 'role', label: 'Role', options: filterOptions.roles },
-            ].map((filter) => (
-              <div key={filter.name} className="relative" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  {filter.icon}
-                </div>
-                <select
-                  name={filter.name}
-                  value={filters[filter.name as keyof FilterState]}
-                  onChange={handleFilterChange}
-                  className="appearance-none block w-full pl-10 pr-10 py-2 border-solid border-2 rounded-lg text-base"
-                  style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)' }}
-                >
-                  {filter.options.map((option) => (
-                    <option key={option} value={option} style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* AI Input Section */}
-        <div className="bg-[#1C1C1E] rounded-lg p-4 mb-6 shadow-xl">
-         
-          <div className="flex gap-4">
-            <input
-              type="text"
-              value={aiInput}
-              onChange={(e) => setAiInput(e.target.value)}
-              placeholder="Ask anything about employees..."
-              className="flex-1 bg-[#2C2C2E] text-white rounded-lg px-4 py-3 border border-[#3A3A3C] focus:ring-2 focus:ring-[#147CE5] focus:border-[#147CE5] outline-none"
-            />
-            <Button
-              variant="contained"
-              onClick={handleAskAi}
-              className="bg-[#147CE5] hover:bg-[#0B69D2] transform hover:scale-105 transition-all text-sm text-white"
-              startIcon={<SmartToyIcon />}
+      <div className="flex min-h-screen relative mt-2.5">
+        {/* Left Sidebar - Filters */}
+        <div className={`fixed inset-y-0 left-0 z-50 w-80 bg-white/90 backdrop-blur-xl shadow-2xl border-r border-white/50 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}>
+          <div className="flex items-center justify-between p-6 border-b border-slate-200">
+            <h2 className="text-xl font-bold text-slate-800 flex items-center">
+              <FilterListIcon className="w-6 h-6 mr-3 text-blue-600" />
+              Smart Filters
+            </h2>
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="lg:hidden p-2 text-slate-500 hover:text-slate-700"
             >
-              Ask AI
-            </Button>
+              <CloseIcon className="w-5 h-5" />
+            </button>
           </div>
-        </div>
 
-        {/* Employees List Section */}
-        {loading ? (
-          <div className="flex justify-center items-center h-64">
-            <CircularProgress />
-          </div>
-        ) : employees.length > 0 ? (
-          <div className="overflow-x-auto">
-            <div className="min-w-full">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {employees.map((employee) => (
-                  <div
-                    key={employee._id}
-                    className="bg-[#1A2233] border-solid border-2 rounded-lg overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col"
-                    style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)',borderColor: 'var(--border-color)' }}
-                  >
-                    <div className="p-4 flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-4">
-                        <div className="h-12 w-12 rounded-full overflow-hidden bg-blue-600 flex items-center justify-center">
-                          {employee.picture ? (
-                            <img
-                              src={employee.picture}
-                              alt={employee.name}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <span className="text-lg font-bold text-white">
-                              {employee.name.charAt(0)}
-                            </span>
-                          )}
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-lg mb-1">{employee.name}</h3>
-                          <p className="text-sm text-gray-400">{employee.position}</p>
-                        </div>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <Tooltip title="Schedule Shift">
-                          <IconButton
-                            size="small"
-                            onClick={() => handleOpenEventModal(employee)}
-                            className="text-blue-500 hover:text-blue-400"
-                          >
-                            <FilterTiltShiftIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Edit">
-                          <IconButton
-                            size="small"
-                            onClick={() => handleOpenEditModal(employee)}
-                            className="text-yellow-500 hover:text-yellow-400"
-                            disabled={actionLoading === employee._id}
-                          >
-                            <EditIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Delete">
-                          <IconButton
-                            size="small"
-                            onClick={() => handleOpenDeleteModal(employee._id)}
-                            className="text-red-500 hover:text-red-400"
-                            disabled={actionLoading === employee._id}
-                          >
-                            {actionLoading === employee._id ? (
-                              <CircularProgress size={20} />
-                            ) : (
-                              <DeleteIcon fontSize="small" />
-                            )}
-                          </IconButton>
-                        </Tooltip>
-                      </div>
-                    </div>
-                    <div className="px-4 pb-4 mt-auto">
-                      <div className="mb-2 flex items-center gap-2">
-                        <BusinessIcon fontSize="small" className="text-gray-400" />
-                        <span className="text-sm">{employee.company}</span>
-                      </div>
-                      <div className="mb-2 flex items-center gap-2">
-                        <WcIcon fontSize="small" className="text-gray-400" />
-                        <span className="text-sm">{employee.gender}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-gray-400">{employee.email}</span>
-                      </div>
-                    </div>
+          <div className="p-6 space-y-6">
+            {/* Stats Mini Cards */}
+            <div className="grid grid-cols-2 gap-3">
+              {stats.slice(0, 2).map((stat, index) => (
+                <div key={index} className={`p-4 rounded-xl bg-gradient-to-br ${stat.bgGradient} border border-white/50`}>
+                  <div className={`w-8 h-8 rounded-lg bg-gradient-to-r ${stat.gradient} flex items-center justify-center mb-2`}>
+                    <stat.icon className="w-4 h-4 text-white" />
                   </div>
-                ))}
-              </div>
+                  <p className="text-2xl font-bold text-slate-800">{stat.value}</p>
+                  <p className="text-xs text-slate-600">{stat.title}</p>
+                </div>
+              ))}
             </div>
-          </div>
-        ) : (
-          <div className="text-center py-12 rounded-lg bg-gray-800">
-            <h3 className="text-xl font-semibold mb-2">No Employees Found</h3>
-            <p className="text-gray-400 mb-6">There are no employees matching your criteria.</p>
-            <Button
-              variant="contained"
+
+            {/* Filter Controls */}
+            <div className="space-y-4">
+              {[
+                { 
+                  icon: BusinessIcon, 
+                  name: 'company', 
+                  label: 'Company', 
+                  options: filterOptions.companies,
+                  gradient: 'from-blue-500 to-blue-600'
+                },
+                { 
+                  icon: WcIcon, 
+                  name: 'gender', 
+                  label: 'Gender', 
+                  options: filterOptions.genders,
+                  gradient: 'from-pink-500 to-pink-600'
+                },
+                { 
+                  icon: WorkIcon, 
+                  name: 'role', 
+                  label: 'Position', 
+                  options: filterOptions.roles,
+                  gradient: 'from-green-500 to-green-600'
+                },
+              ].map((filter) => (
+                <div key={filter.name} className="space-y-2">
+                  <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                    <div className={`p-1.5 rounded-lg bg-gradient-to-r ${filter.gradient}`}>
+                      <filter.icon className="w-3 h-3 text-white" />
+                    </div>
+                    <span>{filter.label}</span>
+                  </label>
+                  <select
+                    name={filter.name}
+                    value={filters[filter.name as keyof FilterState]}
+                    onChange={handleFilterChange}
+                    className="w-full px-3 py-2 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-lg text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
+                  >
+                    {filter.options.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+
+            {/* Reset Filters Button */}
+            <button
               onClick={() => {
                 setFilters({ company: 'All', gender: 'All', role: 'All' });
-                getAllEmployees();
               }}
-              className="bg-[#147CE5] hover:bg-[#0B69D2]"
+              className="w-full px-4 py-2 bg-gradient-to-r from-slate-500 to-slate-600 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
             >
               Reset Filters
-            </Button>
+            </button>
           </div>
+        </div>
+
+        {/* Overlay for mobile */}
+        {sidebarOpen && (
+          <div 
+            className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          ></div>
         )}
 
-        {showEventModal && selectedEmployee && (
-          <Modal 
-            open={showEventModal} 
-            onClose={handleCloseEventModal}
-            className="overflow-y-auto"
-          >
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-xl">
-              <EventModal 
-                initialEmployee={selectedEmployee}
-                onClose={handleCloseEventModal}
-              />
+        {/* Main Content */}
+        <div className="flex-1 lg:ml-0">
+          {/* Top Header */}
+          <div className="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-white/50 p-4 lg:p-6 shadow-sm">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div className="flex items-center space-x-4">
+                <button
+                  onClick={() => setSidebarOpen(true)}
+                  className="lg:hidden p-2 text-slate-600 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition-colors"
+                >
+                  <MenuIcon className="w-6 h-6" />
+                </button>
+                
+                <div>
+                  <h1 className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                    Employee Management
+                  </h1>
+                  <p className="text-slate-600 mt-1 text-sm lg:text-base">Manage your team efficiently</p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-3">
+                <div className="flex items-center space-x-2 px-3 py-2 bg-gradient-to-r from-emerald-50 to-teal-100 rounded-lg border border-emerald-200">
+                  <GroupsIcon className="w-4 h-4 text-emerald-600" />
+                  <span className="text-emerald-700 font-semibold text-sm">{employeeCount} Active</span>
+                </div>
+                
+                <button
+                  onClick={() => handleOpenEditModal()}
+                  className="flex items-center gap-2 px-4 lg:px-6 py-2 lg:py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5 text-sm lg:text-base"
+                >
+                  <PersonAddIcon className="w-4 h-4 lg:w-5 lg:h-5" />
+                  <span className="hidden sm:inline">Add Employee</span>
+                  <span className="sm:hidden">Add</span>
+                </button>
+              </div>
             </div>
-          </Modal>
-        )}
+          </div>
 
-        <Modal open={openDeleteModal} onClose={handleCloseDeleteModal}>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#1C1C1E] text-white p-6 rounded-lg shadow-2xl w-full max-w-sm">
-            <h2 className="text-xl font-bold mb-3">Confirm Deletion</h2>
-            <p className="text-white text-sm mb-4">Are you sure you want to delete this employee? This action cannot be undone.</p>
-            <div className="flex justify-end gap-3">
-              <Button 
-                onClick={handleCloseDeleteModal}
-                variant="outlined"
-                size="small"
-                className="text-white border-[#3A3A3C] hover:bg-[#2C2C2E]"
-              >
-                Cancel
-              </Button>
-              <Button 
-                onClick={handleDeleteEmployee}
-                variant="contained"
-                size="small"
-                className="bg-[#FF453A] hover:bg-[#FF3B30] text-white"
-                startIcon={<DeleteIcon />}
-              >
-                Delete
-              </Button>
+          <div className="p-4 lg:p-6 space-y-6">
+            {/* Employee Results */}
+            <div className="bg-white/70 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-xl font-bold text-slate-800">
+                  Team Members ({employeeCount})
+                </h3>
+                <div className="flex items-center space-x-2 px-3 py-1.5 bg-gradient-to-r from-emerald-50 to-teal-100 rounded-lg border border-emerald-200">
+                  <GroupsIcon className="w-4 h-4 text-emerald-600" />
+                  <span className="text-emerald-700 font-semibold text-sm">{employeeCount} Active</span>
+                </div>
+              </div>
+
+              {loading ? (
+                <div className="flex justify-center items-center h-64">
+                  <div className="relative">
+                    <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+                    <div className="absolute inset-0 w-16 h-16 border-4 border-transparent border-t-purple-600 rounded-full animate-spin animate-reverse"></div>
+                  </div>
+                </div>
+              ) : employees.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {employees.map((employee, index) => (
+                    <div
+                      key={employee._id}
+                      className="group bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/50 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                    >
+                      {/* Employee Header */}
+                      <div className="relative p-6 bg-gradient-to-r from-slate-50 to-blue-50">
+                        <div className="flex items-center space-x-4">
+                          <div className="relative">
+                            <div className="w-14 h-14 rounded-xl overflow-hidden bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg">
+                              {employee.picture ? (
+                                <img
+                                  src={employee.picture}
+                                  alt={employee.name}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <>
+                                  {employee.gender?.toLowerCase() === 'male' ? (
+                                    <ManIcon className="text-3xl text-white" />
+                                  ) : employee.gender?.toLowerCase() === 'female' ? (
+                                    <WomanIcon className="text-3xl text-white" />
+                                  ) : (
+                                    <PersonIcon className="text-3xl text-white" />
+                                  )}
+                                </>
+                              )}
+                            </div>
+                            <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-500 rounded-full border-2 border-white"></div>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-lg font-bold text-slate-800 truncate">{employee.name}</h4>
+                            <p className="text-slate-600 text-sm truncate">{employee.position}</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Employee Details */}
+                      <div className="p-6 pt-4 space-y-3">
+                        <div className="flex items-center space-x-2 text-sm">
+                          <BusinessIcon className="w-4 h-4 text-blue-600" />
+                          <span className="text-slate-700 truncate">{employee.company}</span>
+                        </div>
+                        
+                        <div className="flex items-center space-x-2 text-sm">
+                          <WcIcon className="w-4 h-4 text-pink-600" />
+                          <span className="text-slate-700">{employee.gender}</span>
+                        </div>
+                        
+                        <div className="flex items-center space-x-2 text-sm">
+                          <EmailIcon className="w-4 h-4 text-green-600" />
+                          <span className="text-slate-700 truncate">{employee.email}</span>
+                        </div>
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="p-6 pt-0 flex justify-center space-x-2">
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleOpenEventModal(employee);
+                          }}
+                          className="flex items-center space-x-1 px-3 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-sm font-semibold rounded-lg shadow hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
+                        >
+                          <FilterTiltShiftIcon className="w-4 h-4" />
+                          <span>Schedule</span>
+                        </button>
+                        
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleOpenEditModal(employee);
+                          }}
+                          className="flex items-center space-x-1 px-3 py-2 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-sm font-semibold rounded-lg shadow hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
+                        >
+                          <EditIcon className="w-4 h-4" />
+                          <span>Edit</span>
+                        </button>
+                        
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleOpenDeleteModal(employee._id);
+                          }}
+                          disabled={actionLoading === employee._id}
+                          className="flex items-center space-x-1 px-3 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-semibold rounded-lg shadow hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5 disabled:opacity-50"
+                        >
+                          {actionLoading === employee._id ? (
+                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          ) : (
+                            <DeleteIcon className="w-4 h-4" />
+                          )}
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-16">
+                  <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-slate-400 to-slate-500 rounded-full flex items-center justify-center">
+                    <GroupsIcon className="w-10 h-10 text-white" />
+                  </div>
+                  <h3 className="text-xl font-bold text-slate-800 mb-2">No Employees Found</h3>
+                  <p className="text-slate-600 mb-6">
+                    Try adjusting your filters or add a new employee.
+                  </p>
+                  <button
+                    onClick={() => handleOpenEditModal()}
+                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                  >
+                    Add First Employee
+                  </button>
+                </div>
+              )}
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Modals */}
+      {showEventModal && selectedEmployee && (
+        <Modal 
+          open={showEventModal} 
+          onClose={handleCloseEventModal}
+          className="overflow-y-auto"
+        >
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-xl">
+            <EventModal 
+              initialEmployee={selectedEmployee}
+              onClose={handleCloseEventModal}
+            />
           </div>
         </Modal>
+      )}
 
-        <EmployeeForm 
-          open={openEditModal} 
-          onClose={handleCloseEditModal} 
-          employee={editedEmployee} 
-          setEmployees={setEmployees}
-        />
-      </div>
+      <Modal open={openDeleteModal} onClose={handleCloseDeleteModal}>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white/95 backdrop-blur-xl p-8 rounded-3xl shadow-2xl w-full max-w-md border border-white/50">
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-6 bg-gradient-to-r from-red-500 to-red-600 rounded-full flex items-center justify-center">
+              <DeleteIcon className="w-8 h-8 text-white" />
+            </div>
+            <h2 className="text-2xl font-bold text-slate-800 mb-3">Confirm Deletion</h2>
+            <p className="text-slate-600 mb-8">
+              Are you sure you want to delete this employee? This action cannot be undone.
+            </p>
+            <div className="flex justify-center gap-4">
+              <button 
+                onClick={handleCloseDeleteModal}
+                className="px-6 py-3 text-slate-600 hover:bg-slate-100 rounded-xl transition-colors duration-200 font-semibold"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={handleDeleteEmployee}
+                className="px-8 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
+              >
+                Delete Employee
+              </button>
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      <EmployeeForm 
+        open={openEditModal} 
+        onClose={handleCloseEditModal} 
+        employee={editedEmployee} 
+        setEmployees={setEmployees}
+      />
     </div>
   );
 }

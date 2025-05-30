@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaBuilding, FaCity, FaGlobe, FaCalendarAlt, FaTags, FaCloudUploadAlt, FaSave, FaTimes } from 'react-icons/fa';
+import BusinessIcon from '@mui/icons-material/Business';
+import LocationCityIcon from '@mui/icons-material/LocationCity';
+import PublicIcon from '@mui/icons-material/Public';
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import CategoryIcon from '@mui/icons-material/Category';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import SaveIcon from '@mui/icons-material/Save';
+import CancelIcon from '@mui/icons-material/Cancel';
+import AddBusinessIcon from '@mui/icons-material/AddBusiness';
 import SuccessModal from './modals/SuccessModal';
 
 function CompanyForm() {
@@ -13,6 +21,7 @@ function CompanyForm() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
 
   const navigate = useNavigate();
 
@@ -35,6 +44,26 @@ function CompanyForm() {
   const handleFileChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
     if (ev.target.files) {
       setFiles(ev.target.files);
+    }
+  };
+
+  const handleDrag = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive(true);
+    } else if (e.type === "dragleave") {
+      setDragActive(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      setFiles(e.dataTransfer.files);
     }
   };
 
@@ -79,148 +108,216 @@ function CompanyForm() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
-        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 py-6 px-4">
-          <h1 className="text-3xl font-bold text-white text-center">Add New Company</h1>
-        </div>
-        
-        <form onSubmit={handleOnSubmitCompany} className="p-6 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Company Name */}
-            <div className="col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FaBuilding className="h-5 w-5 text-blue-500" />
-                </div>
-                <input
-                  type="text"
-                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-                  placeholder="Enter company name"
-                  value={companyName}
-                  onChange={(e) => setCompanyName(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Logo Upload */}
-            <div className="col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Company Logo</label>
-              <div className="flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:border-blue-500 transition-colors">
-                <div className="space-y-2 text-center">
-                  {previewUrl ? (
-                    <img src={previewUrl} alt="Preview" className="mx-auto h-32 w-32 object-contain" />
-                  ) : (
-                    <FaCloudUploadAlt className="mx-auto h-12 w-12 text-gray-400" />
-                  )}
-                  <div className="flex text-sm text-gray-600 justify-center">
-                    <label className="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500">
-                      <span>Upload a file</span>
-                      <input type="file" className="sr-only" onChange={handleFileChange} accept="image/*" />
-                    </label>
-                  </div>
-                  <p className="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
-                </div>
-              </div>
-            </div>
-
-            {/* City */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">City</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FaCity className="h-5 w-5 text-blue-500" />
-                </div>
-                <input
-                  type="text"
-                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Enter city"
-                  value={companyCity}
-                  onChange={(e) => setCompanyCity(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Country */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Country</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FaGlobe className="h-5 w-5 text-blue-500" />
-                </div>
-                <input
-                  type="text"
-                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Enter country"
-                  value={companyCountry}
-                  onChange={(e) => setCompanyCountry(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Category */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FaTags className="h-5 w-5 text-blue-500" />
-                </div>
-                <input
-                  type="text"
-                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Enter category"
-                  value={companyCategory}
-                  onChange={(e) => setCompanyCategory(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Date */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Registration Date</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FaCalendarAlt className="h-5 w-5 text-blue-500" />
-                </div>
-                <input
-                  type="date"
-                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  value={companyDate}
-                  onChange={(e) => setCompanyDate(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex justify-end space-x-4 pt-6">
-            <button
-              type="button"
-              onClick={() => navigate('/company')}
-              className="inline-flex items-center px-5 py-2.5 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition"
-            >
-              <FaTimes className="w-4 h-4 mr-2" />
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className={`inline-flex items-center px-5 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition ${
-                isSubmitting ? 'opacity-75 cursor-not-allowed' : ''
-              }`}
-            >
-              <FaSave className="w-4 h-4 mr-2" />
-              {isSubmitting ? 'Saving...' : 'Save Company'}
-            </button>
-          </div>
-        </form>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      {/* Floating background elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl"></div>
+        <div className="absolute top-40 -left-20 w-60 h-60 bg-gradient-to-br from-emerald-400/20 to-blue-500/20 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-20 right-20 w-40 h-40 bg-gradient-to-br from-pink-400/20 to-red-500/20 rounded-full blur-3xl"></div>
       </div>
+
+      <div className="relative p-6 lg:p-8">
+        {/* Header Section */}
+        <div className="text-center mb-12">
+          <h1 className="text-5xl lg:text-6xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4">
+            New Company
+          </h1>
+          <p className="text-xl text-slate-600 font-medium">
+            Expand your business portfolio
+          </p>
+          <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        {/* Main Form Container */}
+        <div className="max-w-4xl mx-auto">
+          <div className="relative">
+            {/* Background blur effect */}
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 via-purple-500/20 to-pink-500/20 backdrop-blur-xl rounded-3xl"></div>
+            
+            {/* Main form container */}
+            <div className="relative bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-8 text-center">
+                <div className="flex items-center justify-center space-x-4 mb-4">
+                  <div className="p-3 bg-white/20 rounded-xl">
+                    <AddBusinessIcon className="w-8 h-8 text-white" />
+                  </div>
+                  <h2 className="text-3xl font-bold text-white">Company Registration</h2>
+                </div>
+                <p className="text-blue-100">
+                  Create a new company profile in your portfolio
+                </p>
+              </div>
+
+              {/* Form */}
+              <form onSubmit={handleOnSubmitCompany} className="p-8 space-y-6">
+                {/* Company Name */}
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                    <BusinessIcon className="w-4 h-4" />
+                    <span>Company Name</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    placeholder="Enter company name"
+                    required
+                    className="w-full px-4 py-4 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium placeholder-slate-400 hover:bg-white"
+                  />
+                </div>
+
+                {/* Logo Upload */}
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                    <CloudUploadIcon className="w-4 h-4" />
+                    <span>Company Logo</span>
+                  </label>
+                  <div 
+                    className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300 ${
+                      dragActive 
+                        ? 'border-blue-500 bg-blue-50' 
+                        : 'border-slate-300 bg-white/50 hover:bg-white hover:border-slate-400'
+                    }`}
+                    onDragEnter={handleDrag}
+                    onDragLeave={handleDrag}
+                    onDragOver={handleDrag}
+                    onDrop={handleDrop}
+                  >
+                    <input
+                      type="file"
+                      onChange={handleFileChange}
+                      accept="image/*"
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                    <div className="space-y-4">
+                      {previewUrl ? (
+                        <div className="flex flex-col items-center space-y-4">
+                          <img src={previewUrl} alt="Preview" className="w-24 h-24 object-contain rounded-xl border-2 border-slate-200" />
+                          <p className="text-slate-700 font-medium">Logo uploaded successfully!</p>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="w-16 h-16 mx-auto bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                            <CloudUploadIcon className="w-8 h-8 text-white" />
+                          </div>
+                          <div>
+                            <p className="text-slate-700 font-medium">
+                              Drop your logo here or click to browse
+                            </p>
+                            <p className="text-sm text-slate-500 mt-1">
+                              Supports: JPG, PNG, GIF (Max 10MB)
+                            </p>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* City and Country Row */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                      <LocationCityIcon className="w-4 h-4" />
+                      <span>City</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={companyCity}
+                      onChange={(e) => setCompanyCity(e.target.value)}
+                      placeholder="Enter city"
+                      required
+                      className="w-full px-4 py-4 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium placeholder-slate-400 hover:bg-white"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                      <PublicIcon className="w-4 h-4" />
+                      <span>Country</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={companyCountry}
+                      onChange={(e) => setCompanyCountry(e.target.value)}
+                      placeholder="Enter country"
+                      required
+                      className="w-full px-4 py-4 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium placeholder-slate-400 hover:bg-white"
+                    />
+                  </div>
+                </div>
+
+                {/* Category and Date Row */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                      <CategoryIcon className="w-4 h-4" />
+                      <span>Category</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={companyCategory}
+                      onChange={(e) => setCompanyCategory(e.target.value)}
+                      placeholder="e.g., Technology, Healthcare, Finance"
+                      required
+                      className="w-full px-4 py-4 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium placeholder-slate-400 hover:bg-white"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-slate-700 flex items-center space-x-2">
+                      <CalendarTodayIcon className="w-4 h-4" />
+                      <span>Registration Date</span>
+                    </label>
+                    <input
+                      type="date"
+                      value={companyDate}
+                      onChange={(e) => setCompanyDate(e.target.value)}
+                      required
+                      className="w-full px-4 py-4 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-slate-700 font-medium"
+                    />
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex justify-center gap-4 pt-6 border-t border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/companyshow')}
+                    className="flex items-center space-x-2 px-8 py-3 text-slate-600 hover:bg-slate-100 rounded-xl transition-colors duration-200 font-semibold"
+                  >
+                    <CancelIcon className="w-5 h-5" />
+                    <span>Cancel</span>
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="flex items-center space-x-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        <span>Creating...</span>
+                      </>
+                    ) : (
+                      <>
+                        <SaveIcon className="w-5 h-5" />
+                        <span>Create Company</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+
+              {/* Decorative elements */}
+              <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-br from-pink-400/20 to-red-500/20 rounded-full blur-3xl"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <SuccessModal open={modalOpen} handleClose={handleCloseModal} />
     </div>
   );
