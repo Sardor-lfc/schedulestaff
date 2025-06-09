@@ -60,7 +60,7 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
 
   const fetchEmployees = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/employees`);
+      const response = await fetch(`${process.env.SERVER_URL}/employees`);
       if (!response.ok) throw new Error('Failed to fetch employees');
       const data = await response.json();
       setEmployees(data);

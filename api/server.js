@@ -48,7 +48,7 @@ app.use('/uploads', express.static(__dirname + '/uploads'));
 
 dotenv.config()
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/schedulestaff';
+const MONGODB_URI = process.env.MONGODB_URI;
 
 mongoose
   .connect(MONGODB_URI, {

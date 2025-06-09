@@ -37,7 +37,7 @@ export default function ForgotPassword() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/forgot-password`, {
+      const response = await fetch(`${process.env.SERVER_URL}/forgot-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

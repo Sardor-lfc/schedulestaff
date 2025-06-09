@@ -129,7 +129,7 @@ describe('CompanyShow Component', () => {
 
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith(
-        `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/companyshow/1`,
+        `${process.env.SERVER_URL}/companyshow/1`,
         expect.objectContaining({
           method: 'DELETE',
         })
@@ -202,7 +202,7 @@ describe('CompanyShow Component', () => {
 
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith(
-        `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/companyshow/1`,
+        `${process.env.SERVER_URL}/companyshow/1`,
         expect.objectContaining({
           method: 'PUT',
           body: expect.stringContaining('Updated Company')

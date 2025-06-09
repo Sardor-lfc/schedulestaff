@@ -73,7 +73,7 @@ const LeavePage = () => {
 
   const fetchEmployees = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/employees`);
+      const response = await fetch(`${process.env.SERVER_URL}/employees`);
       const data = await response.json();
       setEmployees(data);
     } catch (error) {
@@ -83,7 +83,7 @@ const LeavePage = () => {
 
   const fetchLeaveData = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/leave`);
+      const response = await fetch(`${process.env.SERVER_URL}/leave`);
       const data = await response.json();
       setLeaveData(data);
     } catch (error) {
@@ -111,7 +111,7 @@ const LeavePage = () => {
     if (!selectedEmployee || !startDate || !endDate || !leaveType) return;
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/leave`, {
+      const response = await fetch(`${process.env.SERVER_URL}/leave`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -139,7 +139,7 @@ const LeavePage = () => {
     if (!selectedEmployee || !annualAllowance) return;
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/leave/allowance/${selectedEmployee}`, {
+      const response = await fetch(`${process.env.SERVER_URL}/leave/allowance/${selectedEmployee}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -195,7 +195,7 @@ const LeavePage = () => {
 
   const handleDeleteLeave = async (leaveId: string) => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/leave/${leaveId}`, {
+      const response = await fetch(`${process.env.SERVER_URL}/leave/${leaveId}`, {
         method: 'DELETE',
       });
       if (response.ok) {

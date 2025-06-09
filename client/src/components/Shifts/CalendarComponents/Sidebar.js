@@ -15,7 +15,7 @@ export default function Sidebar() {
     // Fetch employees data
     const fetchEmployees = async () => {
       try {
-        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/employees`);
+        const response = await fetch(`${process.env.SERVER_URL}/employees`);
         if (response.ok) {
           const data = await response.json();
           setEmployees(data);

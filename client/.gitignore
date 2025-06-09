@@ -11,13 +11,6 @@
 # production
 /build
 
-# misc
-.DS_Store
-.env             # Add this line to ignore .env files
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
 
 # Ignore log files
 npm-debug.log*

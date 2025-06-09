@@ -47,7 +47,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
   const getAllCompanies = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/companyshow`);
+      const response = await fetch(`${process.env.SERVER_URL}/companyshow`);
       const data = await response.json();
       if (Array.isArray(data)) {
         setCompanies(data);
@@ -62,7 +62,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
 
   const deleteCompany = async (_id: string) => {
     try {
-      await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/companyshow/${_id}`, {
+      await fetch(`${process.env.SERVER_URL}/companyshow/${_id}`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -99,7 +99,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
     if (!companyToEdit) return;
 
     try {
-      await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/companyshow/${companyToEdit._id}`, {
+      await fetch(`${process.env.SERVER_URL}/companyshow/${companyToEdit._id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -412,7 +412,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
                             <div className="w-14 h-14 rounded-xl overflow-hidden bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg">
                               {company.companyPhoto ? (
                                 <img
-                                  src={`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/${company.companyPhoto}`}
+                                  src={`${process.env.SERVER_URL}/${company.companyPhoto}`}
                                   alt={company.companyName}
                                   className="w-full h-full object-cover"
                                 />

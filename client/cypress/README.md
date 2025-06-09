@@ -129,7 +129,7 @@ MONGODB_URI=mongodb://localhost:27017/schedulestaff
 NODE_ENV=development
 
 # Frontend (.env)
-REACT_APP_CLIENT_LOCALHOST_URL=http://localhost:4000
+SERVER_URL=http://localhost:4000
 ```
 
 ## Troubleshooting

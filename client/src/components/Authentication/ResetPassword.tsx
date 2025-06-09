@@ -63,7 +63,7 @@ export default function ResetPassword() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/reset-password`, {
+      const response = await fetch(`${process.env.SERVER_URL}/reset-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

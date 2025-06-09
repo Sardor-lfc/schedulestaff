@@ -38,7 +38,7 @@ const DashboardPage = () => {
   
   const getAllCompany = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/companyshow`);
+      const response = await fetch(`${process.env.SERVER_URL}/companyshow`);
       const data = await response.json();
       if (Array.isArray(data)) {
         setCompany(data);
@@ -55,7 +55,7 @@ const DashboardPage = () => {
 
   const getAllEmployees = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/employees`);
+      const response = await fetch(`${process.env.SERVER_URL}/employees`);
       if (!response.ok) throw new Error('Network response was not ok');
       const data: Employee[] = await response.json();
       setEmployees(data);

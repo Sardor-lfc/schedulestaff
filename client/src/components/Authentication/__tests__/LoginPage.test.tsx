@@ -94,7 +94,7 @@ describe('LoginPage Component', () => {
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
-        `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/login`,
+        `${process.env.SERVER_URL}/login`,
         expect.any(Object)
       );
       expect(mockNavigate).toHaveBeenCalledWith('/dashboard');

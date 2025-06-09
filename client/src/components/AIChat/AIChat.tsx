@@ -47,7 +47,7 @@ const AIChat = (props: Props) => {
     setIsTyping(true);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/ai/chat`, {
+      const response = await fetch(`${process.env.SERVER_URL}/ai/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

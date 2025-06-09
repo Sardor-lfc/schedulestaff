@@ -12,7 +12,8 @@ const {
   GITHUB_CLIENT_SECRET 
 } = require('../config/oauth');
 
-const CLIENT_URL = 'http://localhost:3000';
+const CLIENT_URL = process.env.CLIENT_URL;
+const SERVER_URL = process.env.SERVER_URL || 'http://localhost:4000';
 
 // Google Strategy
 passport.use(new GoogleStrategy({
@@ -206,13 +207,13 @@ router.get('/github',
 
 router.get('/github/callback',
   passport.authenticate('github', { 
-    failureRedirect: 'http://localhost:3000/login',
+    failureRedirect: 'http://localhost:4000/login',
     failureMessage: true
   }),
   async (req, res) => {
     try {
       if (!req.user) {
-        return res.redirect('http://localhost:3000/login');
+        return res.redirect('http://localhost:4000/login');
       }
 
       // Create JWT token
@@ -240,18 +241,11 @@ router.get('/github/callback',
         maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
       });
 
-      // Log the successful authentication
-      console.log('GitHub authentication successful:', {
-        userId: req.user._id,
-        username: req.user.username,
-        provider: 'github'
-      });
-
       // Redirect to dashboard
-      res.redirect('http://localhost:3000/dashboard');
+      res.redirect('http://localhost:4000/dashboard');
     } catch (error) {
       console.error('GitHub Callback Error:', error);
-      res.redirect('http://localhost:3000/login');
+      res.redirect('http://localhost:4000/login');
     }
   }
 );

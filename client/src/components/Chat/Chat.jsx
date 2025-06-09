@@ -20,7 +20,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const client = new ApolloClient({
-  uri: `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/graphql/`,
+  uri: `${process.env.SERVER_URL}/graphql/`,
   cache: new InMemoryCache(),
 })
 
@@ -301,7 +301,7 @@ const Chat = () => {
   useEffect(() => {
     const fetchEmployees = async () => {
       try {
-        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/employees`);
+        const response = await fetch(`${process.env.SERVER_URL}/employees`);
         const data = await response.json();
         setEmployees(data);
       } catch (error) {

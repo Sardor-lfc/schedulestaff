@@ -70,7 +70,7 @@ export function EmployeeShow({
               <div className="w-16 h-16 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25">
                 {picture ? (
                   <img
-                    src={picture ? `${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/${picture}` : '/default-avatar.png'}
+                    src={picture ? `${process.env.SERVER_URL}/${picture}` : '/default-avatar.png'}
                     alt={name || 'Employee'}
                     className="w-full h-full object-cover"
                     onError={(e) => {

@@ -41,7 +41,7 @@ export default function LoginPage() {
     setLoading(true);
 
    try {
-     const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL}/login`, {
+     const response = await fetch(`${process.env.SERVER_URL}/login`, {
       //const response = await fetch("http://localhost:4000/login", {
     method: 'POST',
     headers: {
@@ -69,11 +69,11 @@ export default function LoginPage() {
   }
 
   const handleGoogleLogin = () => {
-    window.location.href = 'http://localhost:4000/auth/google';
+    window.location.href = `${process.env.SERVER_URL}/auth/google`;
   };
 
   const handleAppleLogin = () => {
-    window.location.href = 'http://localhost:4000/auth/apple';
+    window.location.href = `${process.env.SERVER_URL}/auth/apple`;
   };
 
   const handleGuestLogin = async () => {
@@ -81,7 +81,7 @@ export default function LoginPage() {
       setLoading(true);
       setLoginError('');
 
-      const response = await fetch('http://localhost:4000/auth/guest', {
+      const response = await fetch(`${process.env.SERVER_URL}/auth/guest`, {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -106,7 +106,7 @@ export default function LoginPage() {
   };
 
   const handleGithubLogin = () => {
-    window.location.href = 'http://localhost:4000/auth/github';
+    window.location.href = `${process.env.SERVER_URL}/auth/github`;
   };
 
   return (
