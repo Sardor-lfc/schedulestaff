@@ -85,9 +85,11 @@ app.post('/register', async (req, res) => {
   }
 
   try {
+    console.log('Registration attempt for username:', username);
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const userDoc = await User.create({ username, password: hashedPassword, fullName, authProvider });
+    console.log('User created successfully:', username);
 
     const token = jwt.sign({ username, fullName: userDoc.fullName, id: userDoc._id }, secret);
     res.cookie('token', token, {
@@ -95,7 +97,7 @@ app.post('/register', async (req, res) => {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      domain: 'localhost',
+      domain: process.env.NODE_ENV === 'production' ? undefined : 'localhost',
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     }).json({ id: userDoc._id, username, fullName: userDoc.fullName });
   } catch (err) {
@@ -109,23 +111,29 @@ app.post('/login', async (req, res) => {
   const { username, password } = req.body;
 
   try {
+    console.log('Login attempt for username:', username);
     const userDoc = await User.findOne({ username });
     if (!userDoc) {
+      console.log('User not found:', username);
       return res.status(404).json('User not found or Wrong password');
     }
 
+    console.log('User found, checking password for:', username);
     const passOk = await bcrypt.compare(password, userDoc.password);
 
-    if (passOk) {
+        if (passOk) {
+      console.log('Password correct, logging in user:', username);
       const token = jwt.sign({ username, fullName: userDoc.fullName, id: userDoc._id }, secret);
       res.cookie('token', token, {
         httpOnly: true,
-        secure: false,
+        secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
         path: '/',
-        domain: 'localhost',
+        domain: process.env.NODE_ENV === 'production' ? undefined : 'localhost',
+        maxAge: 24 * 60 * 60 * 1000 // 24 hours
       }).json({ id: userDoc._id, username, fullName: userDoc.fullName });
     } else {
+      console.log('Password incorrect for user:', username);
       res.status(401).json('User not found or Wrong password');
     }
   } catch (error) {
