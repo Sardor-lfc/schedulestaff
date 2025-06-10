@@ -69,6 +69,26 @@ app.get('/test', function (req, res) {
   res.json('Hello World')
 })
 
+// Debug password route - FOR TESTING ONLY
+app.post('/debug-password', async (req, res) => {
+  const { username } = req.body;
+  try {
+    const user = await User.findOne({ username });
+    if (user) {
+      res.json({
+        username: user.username,
+        hasPassword: !!user.password,
+        passwordLength: user.password ? user.password.length : 0,
+        passwordStart: user.password ? user.password.substring(0, 10) + '...' : 'No password'
+      });
+    } else {
+      res.status(404).json({ error: 'User not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ error: 'Server error' });
+  }
+})
+
 // Authentication
 const _dirname = path.dirname("")
 const buildPath = path.join(_dirname  , "../client/build");
@@ -84,12 +104,19 @@ app.post('/register', async (req, res) => {
     return res.status(400).json({ message: 'All fields are required' });
   }
 
+  // Trim whitespace from password
+  const trimmedPassword = password.trim();
+
   try {
     console.log('Registration attempt for username:', username);
-    const hashedPassword = await bcrypt.hash(password, 10);
+    console.log('Raw password during registration:', password);
+    console.log('Trimmed password during registration:', trimmedPassword);
+    const hashedPassword = await bcrypt.hash(trimmedPassword, 10);
+    console.log('Hashed password during registration:', hashedPassword);
 
     const userDoc = await User.create({ username, password: hashedPassword, fullName, authProvider });
     console.log('User created successfully:', username);
+    console.log('Password stored in database:', userDoc.password);
 
     const token = jwt.sign({ username, fullName: userDoc.fullName, id: userDoc._id }, secret);
     res.cookie('token', token, {
@@ -110,6 +137,9 @@ app.post('/register', async (req, res) => {
 app.post('/login', async (req, res) => {
   const { username, password } = req.body;
 
+  // Trim whitespace from password
+  const trimmedPassword = password.trim();
+
   try {
     console.log('Login attempt for username:', username);
     const userDoc = await User.findOne({ username });
@@ -119,7 +149,17 @@ app.post('/login', async (req, res) => {
     }
 
     console.log('User found, checking password for:', username);
-    const passOk = await bcrypt.compare(password, userDoc.password);
+    console.log('Raw password during login:', password);
+    console.log('Trimmed password during login:', trimmedPassword);
+    console.log('Stored hashed password from database:', userDoc.password);
+    
+    // Test bcrypt comparison with a fresh hash
+    const testHash = await bcrypt.hash(trimmedPassword, 10);
+    const testComparison = await bcrypt.compare(trimmedPassword, testHash);
+    console.log('Test hash comparison (should be true):', testComparison);
+    
+    const passOk = await bcrypt.compare(trimmedPassword, userDoc.password);
+    console.log('Password comparison result:', passOk);
 
         if (passOk) {
       console.log('Password correct, logging in user:', username);
