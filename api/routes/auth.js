@@ -13,13 +13,13 @@ const {
 } = require('../config/oauth');
 
 const CLIENT_URL = process.env.CLIENT_URL;
-const SERVER_URL = process.env.SERVER_URL || 'http://localhost:4000';
+const SERVER_URL = process.env.SERVER_URL ;
 
 // Google Strategy
 passport.use(new GoogleStrategy({
     clientID: GOOGLE_CLIENT_ID,
     clientSecret: GOOGLE_CLIENT_SECRET,
-    callbackURL: "http://localhost:4000/auth/google/callback",
+    callbackURL: `${SERVER_URL}/auth/google/callback`,
     passReqToCallback: true
   },
   async (req, accessToken, refreshToken, profile, done) => {
@@ -49,7 +49,7 @@ passport.use(new GoogleStrategy({
 passport.use(new GitHubStrategy({
     clientID: GITHUB_CLIENT_ID,
     clientSecret: GITHUB_CLIENT_SECRET,
-    callbackURL: "http://localhost:4000/auth/github/callback",
+    callbackURL: `${SERVER_URL}/auth/github/callback`,
     scope: ['user:email']
   },
   async function(accessToken, refreshToken, profile, done) {
@@ -207,13 +207,13 @@ router.get('/github',
 
 router.get('/github/callback',
   passport.authenticate('github', { 
-    failureRedirect: 'http://localhost:4000/login',
+    failureRedirect: `${CLIENT_URL}/login`,
     failureMessage: true
   }),
   async (req, res) => {
     try {
       if (!req.user) {
-        return res.redirect('http://localhost:4000/login');
+        return res.redirect(`${CLIENT_URL}/login`);
       }
 
       // Create JWT token
@@ -242,10 +242,10 @@ router.get('/github/callback',
       });
 
       // Redirect to dashboard
-      res.redirect('http://localhost:4000/dashboard');
+      res.redirect(`${CLIENT_URL}/dashboard`);
     } catch (error) {
       console.error('GitHub Callback Error:', error);
-      res.redirect('http://localhost:4000/login');
+      res.redirect(`${CLIENT_URL}/login`);
     }
   }
 );

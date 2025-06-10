@@ -40,7 +40,7 @@ function Navbar() {
 
     const fetchProfile = async () => {
       try {
-        const response = await fetch(`${process.env.SERVER_URL}/auth/check`, {
+        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/auth/check`, {
           credentials: 'include',
           headers: {
             'Accept': 'application/json',
@@ -81,7 +81,7 @@ function Navbar() {
 
   const logout = async () => {
     try {
-      const response = await fetch(`${process.env.SERVER_URL}/auth/logout`, {
+      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/auth/logout`, {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -246,7 +246,7 @@ function Navbar() {
                 <Avatar
                   alt={userInfo?.fullName || userInfo?.username}
                   src={userInfo?.avatar ? 
-                    `${process.env.SERVER_URL}/${userInfo.avatar}` : 
+                    `${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/${userInfo.avatar}` : 
                     undefined
                   }
                   sx={{ 
@@ -368,7 +368,7 @@ function Navbar() {
                 <Avatar
                   alt={userInfo?.fullName || userInfo?.username}
                   src={userInfo?.avatar ? 
-                    `${process.env.SERVER_URL}/${userInfo.avatar}` : 
+                    `${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/${userInfo.avatar}` : 
                     undefined
                   }
                   sx={{ 
