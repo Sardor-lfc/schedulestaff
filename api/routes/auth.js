@@ -279,21 +279,56 @@ router.get('/protected', isAuthenticated, (req, res) => {
 });
 
 // Add auth check endpoint
-router.get('/check', (req, res) => {
-  if (req.user) {
-    res.json({
-      isAuthenticated: true,
-      user: {
-        id: req.user._id,
-        username: req.user.username,
-        fullName: req.user.fullName,
-        email: req.user.email,
-        profilePicture: req.user.profilePicture,
-        provider: req.user.authProvider
+router.get('/check', async (req, res) => {
+  try {
+    // Check if user is authenticated via session
+    if (req.user) {
+      res.json({
+        isAuthenticated: true,
+        user: {
+          id: req.user._id,
+          username: req.user.username,
+          fullName: req.user.fullName,
+          email: req.user.email,
+          profilePicture: req.user.profilePicture,
+          provider: req.user.authProvider
+        }
+      });
+      return;
+    }
+
+    // Check if user is authenticated via JWT cookie
+    const { token } = req.cookies;
+    if (token) {
+      const jwt = require('jsonwebtoken');
+      try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'dgdgdgrgdrgdrgddr');
+        const User = require('../models/User');
+        const user = await User.findById(decoded.id);
+        
+        if (user) {
+          res.json({
+            isAuthenticated: true,
+            user: {
+              id: user._id,
+              username: user.username,
+              fullName: user.fullName,
+              email: user.email,
+              profilePicture: user.profilePicture,
+              provider: user.authProvider
+            }
+          });
+          return;
+        }
+      } catch (jwtError) {
+        // Invalid token, continue to not authenticated
       }
-    });
-  } else {
+    }
+
     res.json({ isAuthenticated: false });
+  } catch (error) {
+    console.error('Auth check error:', error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
