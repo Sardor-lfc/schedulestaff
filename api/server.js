@@ -41,10 +41,10 @@ app.use(cors({
     if (!origin) return callback(null, true);
     
     const allowedOrigins = [
-      CLIENT_URL,
+      process.env.CLIENT_URL,
       'https://schedulestaff.vercel.app',
       'https://schedulestaff.onrender.com'
-    ];
+    ].filter(Boolean); // Remove any undefined values
     
     // Remove trailing slash from origin for comparison
     const normalizedOrigin = origin.replace(/\/$/, '');
