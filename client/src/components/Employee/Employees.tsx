@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import EmployeeForm from './EmployeeForm';
-import { Modal, Button, CircularProgress, IconButton, Tooltip } from '@mui/material';
+import { Modal } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import EventModal from '../Shifts/CalendarComponents/EventModal';
@@ -21,13 +21,11 @@ import ManIcon from '@mui/icons-material/Man';
 import WomanIcon from '@mui/icons-material/Woman';
 import PersonIcon from '@mui/icons-material/Person';
 import { Employee } from '../../types/employee';
-import { EmployeeShow } from './EmployeeShow';
 //import '@fontsource/inter';
 //
 //const primaryColor = localStorage.getItem('primaryColor') || '#'; // Default color
 //const secondaryColor = localStorage.getItem('secondaryColor') || '#'; // Default color
 
-type FilterOptionsKeys = 'companies' | 'genders' | 'roles';
 
 interface FilterState {
   company: string;
@@ -602,25 +600,6 @@ function Employees() {
   );
 }
 
-class ErrorBoundary extends React.Component<
-  { children: React.ReactNode; fallback: React.ReactNode },
-  { hasError: boolean }
-> {
-  constructor(props: { children: React.ReactNode; fallback: React.ReactNode }) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return this.props.fallback;
-    }
-    return this.props.children;
-  }
-}
+// Unused ErrorBoundary class - removed to fix compilation errors
 
 export default Employees;

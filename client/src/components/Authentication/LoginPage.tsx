@@ -6,7 +6,6 @@ import LockIcon from '@mui/icons-material/Lock';
 import LoginIcon from '@mui/icons-material/Login';
 import CircularProgress from '@mui/material/CircularProgress';
 import GoogleIcon from '@mui/icons-material/Google';
-import AppleIcon from '@mui/icons-material/Apple';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import GitHubIcon from '@mui/icons-material/GitHub';
 
@@ -72,9 +71,6 @@ export default function LoginPage() {
     window.location.href = `${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/auth/google`;
   };
 
-  const handleAppleLogin = () => {
-    window.location.href = `${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/auth/apple`;
-  };
 
   const handleGuestLogin = async () => {
     try {

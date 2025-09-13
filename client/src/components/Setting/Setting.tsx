@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Appearance from './Appearance';
 import DeleteAccount from './DeleteAccount';
-import { Settings, Palette, DeleteOutline, DarkMode, ColorLens } from '@mui/icons-material';
+import { Settings, Palette, DeleteOutline, ColorLens } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 
 const Setting = () => {

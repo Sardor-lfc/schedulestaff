@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import GlobalContext from '../Shifts/context/GlobalContext';
 import dayjs from 'dayjs';
-import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import PeopleIcon from '@mui/icons-material/People';
 import BusinessIcon from '@mui/icons-material/Business';
 import ScheduleIcon from '@mui/icons-material/Schedule';
@@ -30,9 +29,9 @@ interface Employee {
 }
 
 const DashboardPage = () => {
-  const [company, setCompany] = useState<Company[]>([]);
+  const [, setCompany] = useState<Company[]>([]);
   const [companyCount, setCompanyCount] = useState<number>(0);
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [, setEmployees] = useState<Employee[]>([]);
   const [employeeCount, setEmployeeCount] = useState(0);
   const { savedEvents } = useContext(GlobalContext);
   

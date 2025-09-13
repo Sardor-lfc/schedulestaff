@@ -1,11 +1,6 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
 //import Form from '../Company/Form'
 import Calendar from './Calendar'
-import PeopleIcon from '@mui/icons-material/People'
-import BusinessIcon from '@mui/icons-material/Business'
-import DashboardIcon from '@mui/icons-material/Dashboard'
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 
 function Shifts() {
   return (

@@ -1,11 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { 
-  Button, 
   TextField, 
-  Paper, 
-  IconButton, 
-  Typography,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -23,7 +19,6 @@ import {
   Search as SearchIcon,
   CalendarMonth,
   WorkOff,
-  Timeline,
   EventAvailable,
   Delete as DeleteIcon,
   Settings as SettingsIcon,
@@ -178,7 +173,7 @@ const LeavePage = () => {
     const element = document.getElementById('leave-content');
     if (!element) return;
 
-    const opt = {
+    const _ = {
       margin: 1,
       filename: 'leave-report.pdf',
       image: { type: 'jpeg', quality: 0.98 },

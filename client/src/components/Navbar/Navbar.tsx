@@ -21,9 +21,9 @@ function Navbar() {
   const { pathname } = location;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [scrolled, setScrolled] = useState(false);
+  const [, setScrolled] = useState(false);
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [, setIsMobile] = useState(useMediaQuery(theme.breakpoints.down('md')));
 
   const isAuthPage = pathname === '/login' || pathname === '/register';
   
@@ -64,7 +64,7 @@ function Navbar() {
     };
 
     fetchProfile();
-  }, [context?.setUserInfo]);
+  }, [context?.setUserInfo, context]);
 
   if (!context) return null;
   const { userInfo, setUserInfo } = context;

@@ -10,7 +10,7 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import BusinessIcon from '@mui/icons-material/Business';
 import EmailIcon from '@mui/icons-material/Email';
-import { MenuItem, Select, FormControl, InputLabel, SelectChangeEvent } from '@mui/material';
+import { MenuItem, Select, FormControl, SelectChangeEvent } from '@mui/material';
 import { Employee } from '../../../types/employee';
 
 interface EventModalProps {

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import { useParams, Navigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 
 function EditCompany() {
   const { companyId } = useParams()
-  const [loading, setLoading] = useState(false)
+  const [, setLoading] = useState(false)
   const [companyData, setCompanyData] = useState({
     companyName: '',
     companyPhoto: '',

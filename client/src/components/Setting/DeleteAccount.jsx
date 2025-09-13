@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import DeleteIcon from '@mui/icons-material/Delete';
 import WarningIcon from '@mui/icons-material/Warning';
 import CancelPresentationIcon from '@mui/icons-material/CancelPresentation';
-import SecurityIcon from '@mui/icons-material/Security';
 import BackupIcon from '@mui/icons-material/Backup';
 import ShieldIcon from '@mui/icons-material/Shield';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';

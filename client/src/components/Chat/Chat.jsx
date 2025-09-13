@@ -7,14 +7,10 @@ import {
   gql,
   useMutation,
 } from '@apollo/client'
-import { WebSocketLink } from "@apollo/client/link/ws"
 import SendIcon from '@mui/icons-material/Send';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { IconButton, TextField, Avatar, Badge, Tooltip } from '@mui/material';
+import { IconButton, Avatar, Badge, Tooltip } from '@mui/material';
 import PersonIcon from '@mui/icons-material/Person';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
-import EmojiEmotionsIcon from '@mui/icons-material/EmojiEmotions';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import CloseIcon from '@mui/icons-material/Close';
 import { motion, AnimatePresence } from 'framer-motion';

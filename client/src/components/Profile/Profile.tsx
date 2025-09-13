@@ -19,7 +19,7 @@ interface ProfileData {
 }
 
 function Profile() {
-  const context = useUserContext(); // Get user context
+  const _ = useUserContext(); // Get user context
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

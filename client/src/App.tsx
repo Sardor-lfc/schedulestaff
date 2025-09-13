@@ -26,7 +26,7 @@ import { useEffect, useState } from 'react';
 import { initializeTheme } from './utils/themeManager';
 
 function App() {
-  const [themeState, setThemeState] = useState({
+  const [, setThemeState] = useState({
     theme: 'light',
     textColor: '#EEEEEE',
     bgColor: '#1A1A1D',
