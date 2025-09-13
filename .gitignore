@@ -4,3 +4,9 @@
 api/.env
 client/.env
 
+# Dependencies
+node_modules/
+*/node_modules/
+api/node_modules/
+client/node_modules/
+
