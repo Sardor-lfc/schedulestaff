@@ -1,22 +1,29 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
-import EmailIcon from '@mui/icons-material/Email';
-import LockIcon from '@mui/icons-material/Lock';
-import LoginIcon from '@mui/icons-material/Login';
-import CircularProgress from '@mui/material/CircularProgress';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Loader2, Mail, Lock, Github } from 'lucide-react';
 import GoogleIcon from '@mui/icons-material/Google';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
-import GitHubIcon from '@mui/icons-material/GitHub';
 
-// Add this at the top of your file to import the fonts
-import '@fontsource/inter';
-import '@fontsource/poppins';
-import '@fontsource/poppins/600.css'; // Semi-bold
-import '@fontsource/inter/500.css'; // Medium
-
-// Import animations
-import '../../styles/animations.css';
+// Import beautiful fonts
+import '@fontsource/geist-sans/400.css';
+import '@fontsource/geist-sans/500.css';
+import '@fontsource/geist-sans/600.css';
+import '@fontsource/geist-sans/700.css';
+import '@fontsource/outfit/400.css';
+import '@fontsource/outfit/500.css';
+import '@fontsource/outfit/600.css';
+import '@fontsource/outfit/700.css';
+import '@fontsource/plus-jakarta-sans/400.css';
+import '@fontsource/plus-jakarta-sans/500.css';
+import '@fontsource/plus-jakarta-sans/600.css';
+import '@fontsource/manrope/400.css';
+import '@fontsource/manrope/500.css';
+import '@fontsource/manrope/600.css';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -39,38 +46,35 @@ export default function LoginPage() {
 
     setLoading(true);
 
-   try {
-     const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/login`, {
-      //const response = await fetch("http://localhost:4000/login", {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ username, password }),
-    credentials: 'include',
-  });
+    try {
+      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+        credentials: 'include',
+      });
 
-  const data = await response.json();
+      const data = await response.json();
 
-  if (response.ok) {
-    setUserInfo(data);
-    navigate('/dashboard');
-  } else {
-    setLoginError(data.message || 'Login failed');
-  }
-} catch (error) {
-  console.error('Login error:', error);
-  setLoginError('Network error. Please check your connection.');
-} finally {
-  setLoading(false);
-}
-
+      if (response.ok) {
+        setUserInfo(data);
+        navigate('/dashboard');
+      } else {
+        setLoginError(data.message || 'Login failed');
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      setLoginError('Network error. Please check your connection.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   const handleGoogleLogin = () => {
     window.location.href = `${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/auth/google`;
   };
-
 
   const handleGuestLogin = async () => {
     try {
@@ -106,187 +110,167 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center font-inter bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden transition-all duration-500" 
-         style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)' }}>
-      {/* Background decoration */}
-      <div className="absolute top-0 left-0 w-full h-full">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-purple-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-        <div className="absolute top-0 right-0 w-96 h-96 bg-yellow-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-20 w-96 h-96 bg-pink-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
-      </div>
-
-      <div className="w-full max-w-md relative z-10">
-        {/* Logo and Header Section */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-indigo-600 mb-2 font-poppins" style={{ color: 'var(--text-color)' }}>Shiftify</h1>
-          <h2 className="text-2xl font-poppins font-semibold" style={{ color: 'var(--text-color)' }}>Welcome back!</h2>
-          <p className="text-sm font-inter mt-2 opacity-80" style={{ color: 'var(--text-color)' }}>Good to see you again</p>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 px-4 py-12 font-geist">
+      <div className="w-full max-w-md space-y-8">
+        {/* Header */}
+        <div className="text-center space-y-3">
+          <h1 className="text-4xl font-display font-bold tracking-tight text-slate-900 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700 bg-clip-text text-transparent">
+            ScheduleStaff
+          </h1>
+          <p className="text-base font-body text-slate-600 font-medium">
+            Sign in to your account to continue
+          </p>
         </div>
 
-        <div className="backdrop-blur-lg p-8 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-all duration-300" 
-             style={{ 
-               backgroundColor: 'var(--bg-color)', 
-               borderColor: 'var(--border-color)',
-               borderWidth: '1px'
-             }}>
-          <form onSubmit={login} className="space-y-6">
-            {/* Email/Username Field */}
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium mb-1 font-poppins" style={{ color: 'var(--text-color)' }}>
-                Email or Username
-              </label>
-              <div className="relative">
-                <EmailIcon className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-color)', opacity: 0.6 }} />
-                <input
-                  id="email"
-                  type="text"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-inter backdrop-blur-sm transition-all duration-300"
-                  style={{ 
-                    backgroundColor: 'var(--bg-color)', 
-                    color: 'var(--text-color)',
-                    borderColor: 'var(--border-color)',
-                    borderWidth: '1px'
-                  }}
-                  placeholder="Enter your email or username"
-                  value={username}
-                  onChange={(ev) => setUsername(ev.target.value)}
-                  autoComplete="username"
-                />
+        {/* Login Card */}
+        <Card className="border-slate-200 shadow-xl shadow-slate-200/50 backdrop-blur-sm bg-white/80">
+          <CardHeader className="space-y-2 pb-4">
+            <CardTitle className="text-2xl font-display font-semibold text-center text-slate-900">
+              Welcome back
+            </CardTitle>
+            <CardDescription className="text-center font-body text-slate-600 text-base">
+              Enter your credentials to access your account
+            </CardDescription>
+          </CardHeader>
+          
+          <CardContent className="space-y-4">
+            <form onSubmit={login} className="space-y-4">
+              {/* Email/Username Field */}
+              <div className="space-y-3">
+                <Label htmlFor="username" className="text-sm font-manrope font-semibold text-slate-700">
+                  Email or Username
+                </Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="username"
+                    type="text"
+                    placeholder="Enter your email or username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className="pl-10 h-12 border-slate-300 focus:border-slate-500 focus:ring-slate-500 font-body text-slate-900 placeholder:text-slate-400 transition-all duration-200"
+                    disabled={loading}
+                  />
+                </div>
               </div>
-            </div>
 
-            {/* Password Field */}
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium mb-1 font-poppins" style={{ color: 'var(--text-color)' }}>
-                Password
-              </label>
-              <div className="relative">
-                <LockIcon className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-color)', opacity: 0.6 }} />
-                <input
-                  id="password"
-                  type="password"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-inter backdrop-blur-sm transition-all duration-300"
-                  style={{ 
-                    backgroundColor: 'var(--bg-color)', 
-                    color: 'var(--text-color)',
-                    borderColor: 'var(--border-color)',
-                    borderWidth: '1px'
-                  }}
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(ev) => setPassword(ev.target.value)}
-                  autoComplete="current-password"
-                />
+              {/* Password Field */}
+              <div className="space-y-3">
+                <Label htmlFor="password" className="text-sm font-manrope font-semibold text-slate-700">
+                  Password
+                </Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10 h-12 border-slate-300 focus:border-slate-500 focus:ring-slate-500 font-body text-slate-900 placeholder:text-slate-400 transition-all duration-200"
+                    disabled={loading}
+                  />
+                </div>
               </div>
-            </div>
 
-            {/* Sign In Button */}
-            <button
-              type="submit"
-              className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white py-2.5 rounded-lg hover:from-indigo-700 hover:to-violet-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all flex items-center justify-center font-poppins font-semibold shadow-lg shadow-indigo-500/30"
-              disabled={loading}
-            >
-              {loading ? (
-                <CircularProgress size={24} className="text-white" />
-              ) : (
-                <>
-                  <LoginIcon className="w-5 h-5 mr-2" />
-                  <span>Sign In</span>
-                </>
+              {/* Error Message */}
+              {loginError && (
+                <div className="p-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg font-body font-medium">
+                  {loginError}
+                </div>
               )}
-            </button>
 
-            {/* Links Section */}
-            <div className="flex items-center justify-between text-sm font-inter">
-              <a href="/register" className="text-indigo-600 hover:text-indigo-700 font-medium transition-colors duration-200">
-                Don't have an account?
-              </a>
-              <a href="/forgot-password" className="text-indigo-600 hover:text-indigo-700 font-medium transition-colors duration-200">
-                Forgot Password?
-              </a>
-            </div>
+              {/* Sign In Button */}
+              <Button
+                type="submit"
+                className="w-full h-12 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white font-manrope font-semibold text-base shadow-lg shadow-slate-900/25 transition-all duration-200"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <span className="font-body">Signing in...</span>
+                  </>
+                ) : (
+                  'Sign In'
+                )}
+              </Button>
+            </form>
 
-            {loginError && (
-              <div className="p-3 rounded-lg text-sm text-center font-inter border transition-all duration-300" 
-                   style={{ 
-                     backgroundColor: 'rgba(239, 68, 68, 0.1)', 
-                     color: '#ef4444',
-                     borderColor: 'rgba(239, 68, 68, 0.3)'
-                   }}>
-                {loginError}
-              </div>
-            )}
-
-            {/* Social Login Section */}
-            <div className="relative my-6">
+            {/* Divider */}
+            <div className="relative py-2">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t" style={{ borderColor: 'var(--border-color)' }}></div>
+                <span className="w-full border-t border-slate-300" />
               </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 text-sm font-inter" style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', opacity: 0.7 }}>Or continue with</span>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white px-3 text-slate-500 font-manrope font-medium tracking-wide">Or continue with</span>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <button
+            {/* Social Login Buttons */}
+            <div className="grid grid-cols-2 gap-3">
+              <Button
                 type="button"
+                variant="outline"
                 onClick={handleGoogleLogin}
-                className="flex items-center justify-center px-4 py-2.5 rounded-lg hover:shadow-md transition-all font-inter backdrop-blur-sm"
-                style={{ 
-                  backgroundColor: 'var(--bg-color)', 
-                  borderColor: 'var(--border-color)',
-                  borderWidth: '1px',
-                  color: 'var(--text-color)'
-                }}
                 disabled={loading}
+                className="h-12 border-slate-300 hover:bg-slate-50 hover:border-slate-400 font-body font-medium transition-all duration-200"
               >
-                <GoogleIcon className="text-red-500 mr-2" />
-                <span>Google</span>
-              </button>
-
-              <button
+                <GoogleIcon className="mr-2 h-4 w-4 text-red-500" />
+                Google
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
                 onClick={handleGithubLogin}
-                className="flex items-center justify-center px-4 py-2.5 rounded-lg hover:shadow-md transition-all font-inter backdrop-blur-sm"
-                style={{ 
-                  backgroundColor: 'var(--bg-color)', 
-                  borderColor: 'var(--border-color)',
-                  borderWidth: '1px',
-                  color: 'var(--text-color)'
-                }}
                 disabled={loading}
+                className="h-12 border-slate-300 hover:bg-slate-50 hover:border-slate-400 font-body font-medium transition-all duration-200"
               >
-                <GitHubIcon className="mr-2" style={{ color: 'var(--text-color)' }} />
-                <span>GitHub</span>
-              </button>
+                <Github className="mr-2 h-4 w-4" />
+                GitHub
+              </Button>
             </div>
 
             {/* Guest Login */}
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={handleGuestLogin}
-              className="w-full mt-4 py-2.5 rounded-lg hover:shadow-md transition-all flex items-center justify-center font-inter"
-              style={{ 
-                backgroundColor: 'var(--bg-color)', 
-                borderColor: 'var(--border-color)',
-                borderWidth: '1px',
-                color: 'var(--text-color)'
-              }}
               disabled={loading}
+              className="w-full h-12 border-slate-300 hover:bg-slate-50 hover:border-slate-400 font-body font-medium transition-all duration-200"
             >
-              <PersonOutlineIcon className="mr-2" />
-              <span>Continue as Guest</span>
-            </button>
-          </form>
-        </div>
+              <PersonOutlineIcon className="mr-2 h-4 w-4" />
+              Continue as Guest
+            </Button>
 
-        {/* Footer Links */}
-        <div className="mt-8 flex justify-center space-x-4 text-sm font-inter" style={{ color: 'var(--text-color)', opacity: 0.7 }}>
-          <a href="/contact" className="hover:opacity-100 transition-opacity duration-200">Contact</a>
-          <span>•</span>
-          <a href="/privacy" className="hover:opacity-100 transition-opacity duration-200">Privacy Policy</a>
-          <span>•</span>
-          <a href="/terms" className="hover:opacity-100 transition-opacity duration-200">Terms & Conditions</a>
+            {/* Footer Links */}
+            <div className="flex flex-col space-y-3 text-center pt-2">
+              <div className="flex items-center justify-center space-x-4 text-slate-600">
+                <a 
+                  href="/register" 
+                  className="font-manrope font-semibold text-slate-900 hover:text-slate-700 transition-colors text-sm"
+                >
+                  Create account
+                </a>
+                <span className="text-slate-400">•</span>
+                <a 
+                  href="/forgot-password" 
+                  className="font-manrope font-semibold text-slate-900 hover:text-slate-700 transition-colors text-sm"
+                >
+                  Forgot password?
+                </a>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Footer */}
+        <div className="text-center text-xs text-slate-500 space-x-4 font-body">
+          <a href="/contact" className="hover:text-slate-700 transition-colors font-medium">Contact</a>
+          <span className="text-slate-400">•</span>
+          <a href="/privacy" className="hover:text-slate-700 transition-colors font-medium">Privacy</a>
+          <span className="text-slate-400">•</span>
+          <a href="/terms" className="hover:text-slate-700 transition-colors font-medium">Terms</a>
         </div>
       </div>
     </div>

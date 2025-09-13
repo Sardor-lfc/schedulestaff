@@ -5,8 +5,16 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Poppins', 'sans-serif'],
+        sans: ['Geist Sans', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Outfit', 'Geist Sans', 'sans-serif'],
+        body: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+        mono: ['Geist Mono', 'ui-monospace', 'monospace'],
         inter: ['Inter', 'sans-serif'],
+        poppins: ['Poppins', 'sans-serif'],
+        geist: ['Geist Sans', 'sans-serif'],
+        outfit: ['Outfit', 'sans-serif'],
+        jakarta: ['Plus Jakarta Sans', 'sans-serif'],
+        manrope: ['Manrope', 'sans-serif'],
       },
       keyframes: {
         shake: {

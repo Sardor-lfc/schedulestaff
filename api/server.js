@@ -106,6 +106,46 @@ app.post('/debug-password', async (req, res) => {
   }
 })
 
+// Cleanup duplicate users - FOR TESTING ONLY
+app.post('/cleanup-duplicates', async (req, res) => {
+  const { username } = req.body;
+  try {
+    console.log(`Cleaning up duplicates for username: ${username}`);
+    
+    // Find all users with this username
+    const users = await User.find({ username }).sort({ createdAt: -1 });
+    console.log(`Found ${users.length} users with username: ${username}`);
+    
+    if (users.length > 1) {
+      // Keep the most recent user, remove the rest
+      const userToKeep = users[0];
+      const usersToRemove = users.slice(1);
+      
+      console.log(`Keeping user: ${userToKeep._id} (created: ${userToKeep.createdAt})`);
+      
+      for (let user of usersToRemove) {
+        console.log(`Removing duplicate user: ${user._id} (created: ${user.createdAt})`);
+        await User.findByIdAndDelete(user._id);
+      }
+      
+      res.json({ 
+        message: `Cleaned up ${usersToRemove.length} duplicate users`,
+        keptUser: {
+          id: userToKeep._id,
+          username: userToKeep.username,
+          createdAt: userToKeep.createdAt,
+          passwordHash: userToKeep.password?.substring(0, 20) + '...'
+        }
+      });
+    } else {
+      res.json({ message: 'No duplicate users found' });
+    }
+  } catch (error) {
+    console.error('Cleanup error:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+})
+
 // Authentication
 const _dirname = path.dirname("")
 const buildPath = path.join(_dirname  , "../client/build");
@@ -126,6 +166,14 @@ app.post('/register', async (req, res) => {
 
   try {
     console.log('Registration attempt for username:', username);
+    
+    // Check if user already exists
+    const existingUser = await User.findOne({ username });
+    if (existingUser) {
+      console.log('User already exists:', username);
+      return res.status(400).json({ message: 'Username already exists' });
+    }
+    
     console.log('Raw password during registration:', password);
     console.log('Trimmed password during registration:', trimmedPassword);
     const hashedPassword = await bcrypt.hash(trimmedPassword, 10);
@@ -146,7 +194,11 @@ app.post('/register', async (req, res) => {
     }).json({ id: userDoc._id, username, fullName: userDoc.fullName });
   } catch (err) {
     console.error(err);
-    res.status(400).json({ message: 'User registration failed', error: err.message });
+    if (err.code === 11000) {
+      res.status(400).json({ message: 'Username already exists' });
+    } else {
+      res.status(400).json({ message: 'User registration failed', error: err.message });
+    }
   }
 });
 
