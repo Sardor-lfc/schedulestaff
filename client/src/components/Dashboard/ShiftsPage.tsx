@@ -1,13 +1,6 @@
 import React, { useContext } from 'react';
 import GlobalContext, { CalendarEvent } from '../Shifts/context/GlobalContext';
-import ScheduleIcon from '@mui/icons-material/Schedule';
-import PeopleIcon from '@mui/icons-material/People';
-import BusinessIcon from '@mui/icons-material/Business';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import TrendingUpIcon from '@mui/icons-material/TrendingUp';
-import WorkIcon from '@mui/icons-material/Work';
-import AssessmentIcon from '@mui/icons-material/Assessment';
+import { Clock, Users, Building2, Calendar, TrendingUp, Briefcase, BarChart3 } from 'lucide-react';
 import dayjs from 'dayjs';
 
 const ShiftsPage = () => {
@@ -24,33 +17,25 @@ const ShiftsPage = () => {
     {
       title: "Total Shifts",
       value: totalShifts,
-      icon: ScheduleIcon,
-      gradient: "from-blue-500 to-blue-600",
-      bgGradient: "from-blue-50 to-blue-100",
+      icon: Clock,
       change: "+15%"
     },
     {
       title: "Active Employees",
       value: uniqueEmployees,
-      icon: PeopleIcon,
-      gradient: "from-emerald-500 to-teal-600",
-      bgGradient: "from-emerald-50 to-teal-100",
+      icon: Users,
       change: "+8%"
     },
     {
       title: "Today's Shifts",
       value: todayShifts,
-      icon: CalendarTodayIcon,
-      gradient: "from-purple-500 to-purple-600",
-      bgGradient: "from-purple-50 to-purple-100",
+      icon: Calendar,
       change: "+5%"
     },
     {
       title: "Companies",
       value: uniqueCompanies,
-      icon: BusinessIcon,
-      gradient: "from-orange-500 to-amber-600",
-      bgGradient: "from-orange-50 to-amber-100",
+      icon: Building2,
       change: "+12%"
     }
   ];
@@ -62,161 +47,153 @@ const ShiftsPage = () => {
   const getShiftStatus = (date: string) => {
     const shiftDate = dayjs(date);
     const now = dayjs();
-    
+
     if (shiftDate.isSame(now, 'day')) {
-      return { label: 'Today', color: 'from-emerald-100 to-teal-100 text-emerald-700 border-emerald-200' };
+      return { label: 'Today', color: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400' };
     } else if (shiftDate.isAfter(now)) {
-      return { label: 'Upcoming', color: 'from-blue-100 to-indigo-100 text-blue-700 border-blue-200' };
+      return { label: 'Upcoming', color: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400' };
     } else {
-      return { label: 'Completed', color: 'from-slate-100 to-gray-100 text-slate-700 border-slate-200' };
+      return { label: 'Completed', color: 'bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300' };
     }
   };
 
   return (
-    <div className="space-y-8">
-      {/* Header Section */}
-      <div className="bg-white/70 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50">
-        <div className="text-center">
-          <h1 className="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
-            Shifts Management
-          </h1>
-          <p className="text-slate-600 text-lg">
-            Overview of all scheduled shifts and employee assignments
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6">
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => (
-          <div key={index} className="group bg-white/70 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50 hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
-            <div className="flex items-center justify-between mb-4">
-              <div className={`p-3 rounded-2xl bg-gradient-to-r ${stat.gradient} shadow-lg`}>
-                <stat.icon className="w-6 h-6 text-white" />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {stats.map((stat, index) => {
+          const IconComponent = stat.icon;
+          return (
+            <div key={index} className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200">
+              <div className="flex items-center justify-between mb-4">
+                <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+                  <IconComponent className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                </div>
+                <div className="text-right">
+                  <div className="flex items-center text-sm font-medium text-green-600 dark:text-green-400">
+                    <TrendingUp className="w-3 h-3 mr-1" />
+                    {stat.change}
+                  </div>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">vs last month</p>
+                </div>
               </div>
-              <div className="text-right">
-                <p className="text-sm font-semibold text-emerald-600 flex items-center">
-                  <TrendingUpIcon className="h-4 w-4 mr-1" />
-                  {stat.change}
-                </p>
-                <p className="text-xs text-slate-500">vs last month</p>
+              <div className="space-y-1">
+                <h3 className="text-2xl font-semibold text-gray-900 dark:text-white">{stat.value}</h3>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">{stat.title}</p>
               </div>
             </div>
-            <div className="space-y-1">
-              <h3 className="text-3xl font-bold text-slate-800">{stat.value}</h3>
-              <p className="text-slate-600 font-medium">{stat.title}</p>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Shifts Table */}
-      <div className="bg-white/70 backdrop-blur-xl rounded-3xl shadow-xl border border-white/50 overflow-hidden">
-        <div className="p-6 border-b border-white/50">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="p-6 border-b border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="p-2 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl shadow-lg">
-                <WorkIcon className="w-6 h-6 text-white" />
+              <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+                <Briefcase className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               </div>
-              <h2 className="text-2xl font-bold text-slate-800">All Shifts</h2>
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">All Shifts</h2>
             </div>
-            <div className="flex items-center space-x-2 px-3 py-1.5 bg-gradient-to-r from-indigo-50 to-purple-100 rounded-lg border border-indigo-200">
-              <ScheduleIcon className="w-4 h-4 text-indigo-600" />
-              <span className="text-indigo-700 font-semibold text-sm">{totalShifts} Total</span>
+            <div className="flex items-center space-x-2 px-3 py-1.5 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <Clock className="w-4 h-4 text-gray-600 dark:text-gray-300" />
+              <span className="text-gray-700 dark:text-gray-300 font-medium text-sm">{totalShifts} Total</span>
             </div>
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gradient-to-r from-slate-50 to-blue-50 border-b border-slate-200">
+            <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700">
               <tr>
                 <th className="px-6 py-4 text-left">
-                  <div className="flex items-center text-sm font-semibold text-slate-600 uppercase tracking-wider">
-                    <PeopleIcon className="mr-2 text-blue-600" />
+                  <div className="flex items-center text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+                    <Users className="mr-2 w-4 h-4" />
                     Employee
                   </div>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <div className="flex items-center text-sm font-semibold text-slate-600 uppercase tracking-wider">
-                    <BusinessIcon className="mr-2 text-purple-600" />
+                  <div className="flex items-center text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+                    <Building2 className="mr-2 w-4 h-4" />
                     Company
                   </div>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <div className="flex items-center text-sm font-semibold text-slate-600 uppercase tracking-wider">
-                    <AccessTimeIcon className="mr-2 text-emerald-600" />
+                  <div className="flex items-center text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+                    <Clock className="mr-2 w-4 h-4" />
                     Start Time
                   </div>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <div className="flex items-center text-sm font-semibold text-slate-600 uppercase tracking-wider">
-                    <AccessTimeIcon className="mr-2 text-orange-600" />
+                  <div className="flex items-center text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+                    <Clock className="mr-2 w-4 h-4" />
                     End Time
                   </div>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <div className="flex items-center text-sm font-semibold text-slate-600 uppercase tracking-wider">
-                    <CalendarTodayIcon className="mr-2 text-pink-600" />
+                  <div className="flex items-center text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+                    <Calendar className="mr-2 w-4 h-4" />
                     Date
                   </div>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <div className="flex items-center text-sm font-semibold text-slate-600 uppercase tracking-wider">
-                    <AssessmentIcon className="mr-2 text-indigo-600" />
+                  <div className="flex items-center text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+                    <BarChart3 className="mr-2 w-4 h-4" />
                     Status
                   </div>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
               {savedEvents && savedEvents.length > 0 ? (
                 savedEvents.map((event: CalendarEvent, index) => {
                   const status = getShiftStatus(event.date);
                   return (
-                    <tr key={event.id} className="transition-all duration-200 hover:bg-blue-50/50 group">
+                    <tr key={event.id} className="transition-all duration-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 group">
                       <td className="px-6 py-6">
                         <div className="flex items-center gap-4">
                           <div className="relative">
-                            <div className="h-12 w-12 rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg group-hover:shadow-xl transition-all duration-200">
-                              <PeopleIcon className="h-6 w-6 text-white" />
+                            <div className="h-12 w-12 rounded-xl flex items-center justify-center bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+                              <Users className="h-6 w-6" />
                             </div>
-                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-2 border-white"></div>
+                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white dark:border-gray-800"></div>
                           </div>
                           <div>
-                            <span className="text-lg font-bold text-slate-800 group-hover:text-blue-700 transition-colors duration-200">
+                            <span className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
                               {event.title}
                             </span>
-                            <div className="text-sm text-slate-500">Shift #{index + 1}</div>
+                            <div className="text-sm text-gray-500 dark:text-gray-400">Shift #{index + 1}</div>
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-6">
                         <div className="flex items-center space-x-2">
-                          <BusinessIcon className="w-4 h-4 text-purple-600" />
-                          <span className="text-slate-700 font-medium">{event.company}</span>
+                          <Building2 className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                          <span className="text-gray-700 dark:text-gray-300 font-medium">{event.company}</span>
                         </div>
                       </td>
                       <td className="px-6 py-6">
                         <div className="flex items-center space-x-2">
-                          <AccessTimeIcon className="w-4 h-4 text-emerald-600" />
-                          <span className="text-slate-700 font-medium">{event.time}</span>
+                          <Clock className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                          <span className="text-gray-700 dark:text-gray-300 font-medium">{event.time}</span>
                         </div>
                       </td>
                       <td className="px-6 py-6">
                         <div className="flex items-center space-x-2">
-                          <AccessTimeIcon className="w-4 h-4 text-orange-600" />
-                          <span className="text-slate-700 font-medium">{event.timeEnd}</span>
+                          <Clock className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                          <span className="text-gray-700 dark:text-gray-300 font-medium">{event.timeEnd}</span>
                         </div>
                       </td>
                       <td className="px-6 py-6">
                         <div className="flex items-center space-x-2">
-                          <CalendarTodayIcon className="w-4 h-4 text-pink-600" />
-                          <span className="text-slate-700 font-medium">{formatDate(event.date)}</span>
+                          <Calendar className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                          <span className="text-gray-700 dark:text-gray-300 font-medium">{formatDate(event.date)}</span>
                         </div>
                       </td>
                       <td className="px-6 py-6">
-                        <span className={`px-3 py-1.5 rounded-full text-sm font-semibold border bg-gradient-to-r ${status.color}`}>
+                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${status.color}`}>
                           {status.label}
                         </span>
                       </td>
@@ -227,12 +204,12 @@ const ShiftsPage = () => {
                 <tr>
                   <td colSpan={6} className="text-center py-16">
                     <div className="flex flex-col items-center space-y-4">
-                      <div className="w-20 h-20 bg-gradient-to-r from-slate-400 to-slate-500 rounded-full flex items-center justify-center">
-                        <ScheduleIcon className="w-10 h-10 text-white" />
+                      <div className="w-20 h-20 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                        <Clock className="w-10 h-10 text-gray-400" />
                       </div>
                       <div>
-                        <h3 className="text-xl font-bold text-slate-800 mb-2">No Shifts Available</h3>
-                        <p className="text-slate-600">
+                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">No Shifts Available</h3>
+                        <p className="text-gray-600 dark:text-gray-400">
                           Start scheduling shifts to see them appear here.
                         </p>
                       </div>

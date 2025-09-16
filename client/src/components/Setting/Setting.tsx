@@ -1,140 +1,105 @@
 import React, { useState } from 'react';
 import Appearance from './Appearance';
 import DeleteAccount from './DeleteAccount';
-import { Settings, Palette, DeleteOutline, ColorLens } from '@mui/icons-material';
-import { motion } from 'framer-motion';
+import { Settings, Palette, Trash2 } from 'lucide-react';
 
 const Setting = () => {
   const [activeTab, setActiveTab] = useState('appearance');
 
   const menuItems = [
-    { 
-      id: 'appearance', 
-      icon: <Palette />, 
-      label: 'Theme & Appearance', 
-      description: 'Customize colors, dark mode, and visual preferences',
-      gradient: 'from-blue-500 to-indigo-600',
-      bgGradient: 'from-blue-50 to-indigo-100'
+    {
+      id: 'appearance',
+      icon: Palette,
+      label: 'Theme & Appearance',
+      description: 'Customize colors, dark mode, and visual preferences'
     },
-    { 
-      id: 'delete', 
-      icon: <DeleteOutline />, 
-      label: 'Account Security', 
-      description: 'Manage account deletion and security settings',
-      gradient: 'from-red-500 to-pink-600',
-      bgGradient: 'from-red-50 to-pink-100'
+    {
+      id: 'delete',
+      icon: Trash2,
+      label: 'Account Security',
+      description: 'Manage account deletion and security settings'
     }
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
-      {/* Floating background elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl"></div>
-        <div className="absolute top-40 -left-20 w-60 h-60 bg-gradient-to-br from-emerald-400/20 to-blue-500/20 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-20 right-20 w-40 h-40 bg-gradient-to-br from-pink-400/20 to-red-500/20 rounded-full blur-3xl"></div>
-      </div>
-
-      <div className="relative z-10">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <motion.div 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white/80 backdrop-blur-xl border-b border-white/50 shadow-lg"
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div className="flex items-center space-x-6">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-3xl blur-lg opacity-70"></div>
-                <div className="relative p-4 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-3xl shadow-xl">
-                  <Settings className="text-white text-3xl" />
-                </div>
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
+          <div className="flex items-center space-x-4">
+            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+              <Settings className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
+                Settings
+              </h1>
+              <p className="text-gray-600 dark:text-gray-400 mt-1">Customize your experience and preferences</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col lg:flex-row gap-6">
+          {/* Sidebar Navigation */}
+          <div className="lg:w-80">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+              <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center space-x-2">
+                  <Settings className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <span>Configuration</span>
+                </h3>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mt-1">Manage your account settings</p>
               </div>
-              <div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                  Settings
-                </h1>
-                <p className="text-slate-600 mt-2 text-lg">Customize your experience and preferences</p>
+
+              <div className="p-4 space-y-2">
+                {menuItems.map((item) => {
+                  const IconComponent = item.icon;
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveTab(item.id)}
+                      className={`w-full text-left transition-all duration-200 rounded-xl p-4 ${
+                        isActive
+                          ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
+                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50'
+                      }`}
+                    >
+                      <div className="flex items-start space-x-3">
+                        <div className={`p-2 rounded-lg ${
+                          isActive
+                            ? 'bg-blue-100 dark:bg-blue-800/30 text-blue-600 dark:text-blue-400'
+                            : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'
+                        }`}>
+                          <IconComponent className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className={`font-medium text-sm ${
+                            isActive ? 'text-blue-700 dark:text-blue-300' : 'text-gray-900 dark:text-white'
+                          }`}>
+                            {item.label}
+                          </h4>
+                          <p className={`text-xs mt-1 ${
+                            isActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'
+                          }`}>
+                            {item.description}
+                          </p>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
-        </motion.div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex flex-col lg:flex-row gap-8">
-            {/* Sidebar Navigation */}
-            <motion.div 
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 }}
-              className="lg:w-80"
-            >
-              <div className="bg-white/70 backdrop-blur-xl rounded-3xl shadow-xl border border-white/50 overflow-hidden">
-                <div className="p-6 border-b border-white/50">
-                  <h3 className="text-xl font-bold text-slate-800 flex items-center space-x-2">
-                    <ColorLens className="text-blue-600" />
-                    <span>Configuration</span>
-                  </h3>
-                  <p className="text-slate-600 text-sm mt-1">Manage your account settings</p>
-                </div>
-                
-                <div className="p-4 space-y-3">
-                  {menuItems.map((item) => (
-                    <motion.button
-                      key={item.id}
-                      onClick={() => setActiveTab(item.id)}
-                      className={`w-full group transition-all duration-300 ease-in-out ${
-                        activeTab === item.id 
-                          ? 'bg-gradient-to-r from-blue-50 to-indigo-100 border-2 border-blue-200 shadow-lg' 
-                          : 'hover:bg-white/60 hover:shadow-md border-2 border-transparent'
-                      } rounded-2xl`}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      <div className="p-4 text-left">
-                        <div className="flex items-start space-x-4">
-                          <div className={`p-3 rounded-xl bg-gradient-to-r ${item.gradient} shadow-lg group-hover:shadow-xl transition-shadow duration-300`}>
-                            <span className="text-white">{item.icon}</span>
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h4 className={`font-semibold ${
-                              activeTab === item.id ? 'text-blue-700' : 'text-slate-800'
-                            } group-hover:text-blue-700 transition-colors duration-200`}>
-                              {item.label}
-                            </h4>
-                            <p className="text-slate-600 text-sm mt-1 leading-relaxed">
-                              {item.description}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.button>
-                  ))}
-                </div>
-
-                {/* Decorative Status */}
-                <div className="p-6 border-t border-white/50 bg-gradient-to-r from-emerald-50 to-teal-100">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></div>
-                    <span className="text-emerald-700 text-sm font-medium">System Status: Online</span>
-                  </div>
-                </div>
+          {/* Main Content */}
+          <div className="flex-1">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden min-h-[600px]">
+              <div className="p-6">
+                {activeTab === 'appearance' ? <Appearance /> : <DeleteAccount />}
               </div>
-            </motion.div>
-
-            {/* Main Content */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="flex-1"
-            >
-              <div className="bg-white/70 backdrop-blur-xl rounded-3xl shadow-xl border border-white/50 overflow-hidden min-h-[600px]">
-                <div className="p-8">
-                  {activeTab === 'appearance' ? <Appearance /> : <DeleteAccount />}
-                </div>
-              </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>
