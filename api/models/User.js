@@ -1,27 +1,31 @@
 const mongoose = require('mongoose')
 const UserSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
-  password: { 
-    type: String, 
+  password: {
+    type: String,
     required: function() {
       return this.authProvider === 'local';
     }
   },
+  firstName: { type: String, required: true },
+  lastName: { type: String, required: true },
   fullName: { type: String, required: true },
-  email: { type: String },
+  email: { type: String, required: false, unique: true, sparse: true },
+  phone: { type: String, default: '' },
+  bio: { type: String, default: '' },
   googleId: { type: String },
   githubId: { type: String },
   profilePicture: { type: String },
-  authProvider: { 
-    type: String, 
+  authProvider: {
+    type: String,
     enum: ['local', 'google', 'github', 'guest'],
-    required: true 
+    required: true
   },
-  isGuest: { 
-    type: Boolean, 
-    default: false 
+  isGuest: {
+    type: Boolean,
+    default: false
   },
-  guestExpiresAt: { 
+  guestExpiresAt: {
     type: Date,
     default: function() {
       if (this.authProvider === 'guest') {

@@ -155,35 +155,60 @@ app.use(express.static(buildPath))
 
 // Registration
 app.post('/register', async (req, res) => {
-  const { username, password, fullName, authProvider } = req.body;
-  
-  if (!username || !password || !fullName || !authProvider) {
-    return res.status(400).json({ message: 'All fields are required' });
+  const { firstName, lastName, fullName, email, phone, bio, username, password, authProvider } = req.body;
+
+  if (!firstName || !lastName || !email || !username || !password || !authProvider) {
+    return res.status(400).json({ message: 'Required fields are missing' });
   }
 
   // Trim whitespace from password
   const trimmedPassword = password.trim();
 
   try {
-    console.log('Registration attempt for username:', username);
-    
-    // Check if user already exists
-    const existingUser = await User.findOne({ username });
+    console.log('Registration attempt for email:', email);
+
+    // Check if user already exists by email or username
+    const existingUser = await User.findOne({
+      $or: [
+        { email: email },
+        { username: username }
+      ]
+    });
+
     if (existingUser) {
-      console.log('User already exists:', username);
-      return res.status(400).json({ message: 'Username already exists' });
+      console.log('User already exists with email or username:', email, username);
+      return res.status(400).json({ message: 'User with this email or username already exists' });
     }
-    
+
     console.log('Raw password during registration:', password);
     console.log('Trimmed password during registration:', trimmedPassword);
     const hashedPassword = await bcrypt.hash(trimmedPassword, 10);
     console.log('Hashed password during registration:', hashedPassword);
 
-    const userDoc = await User.create({ username, password: hashedPassword, fullName, authProvider });
-    console.log('User created successfully:', username);
+    const userDoc = await User.create({
+      firstName,
+      lastName,
+      fullName,
+      email,
+      phone: phone || '',
+      bio: bio || '',
+      username,
+      password: hashedPassword,
+      authProvider
+    });
+
+    console.log('User created successfully:', email);
     console.log('Password stored in database:', userDoc.password);
 
-    const token = jwt.sign({ username, fullName: userDoc.fullName, id: userDoc._id }, secret);
+    const token = jwt.sign({
+      username: userDoc.username,
+      email: userDoc.email,
+      firstName: userDoc.firstName,
+      lastName: userDoc.lastName,
+      fullName: userDoc.fullName,
+      id: userDoc._id
+    }, secret);
+
     res.cookie('token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -191,11 +216,21 @@ app.post('/register', async (req, res) => {
       path: '/',
       domain: process.env.NODE_ENV === 'production' ? undefined : 'localhost',
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
-    }).json({ id: userDoc._id, username, fullName: userDoc.fullName });
+    }).json({
+      id: userDoc._id,
+      username: userDoc.username,
+      email: userDoc.email,
+      firstName: userDoc.firstName,
+      lastName: userDoc.lastName,
+      fullName: userDoc.fullName,
+      phone: userDoc.phone,
+      bio: userDoc.bio
+    });
   } catch (err) {
     console.error(err);
     if (err.code === 11000) {
-      res.status(400).json({ message: 'Username already exists' });
+      const field = Object.keys(err.keyPattern)[0];
+      res.status(400).json({ message: `User with this ${field} already exists` });
     } else {
       res.status(400).json({ message: 'User registration failed', error: err.message });
     }
@@ -210,8 +245,16 @@ app.post('/login', async (req, res) => {
   const trimmedPassword = password.trim();
 
   try {
-    console.log('Login attempt for username:', username);
-    const userDoc = await User.findOne({ username });
+    console.log('Login attempt for username/email:', username);
+
+    // Find user by email or username
+    const userDoc = await User.findOne({
+      $or: [
+        { email: username },
+        { username: username }
+      ]
+    });
+
     if (!userDoc) {
       console.log('User not found:', username);
       return res.status(404).json('User not found or Wrong password');
@@ -221,18 +264,28 @@ app.post('/login', async (req, res) => {
     console.log('Raw password during login:', password);
     console.log('Trimmed password during login:', trimmedPassword);
     console.log('Stored hashed password from database:', userDoc.password);
-    
+
     // Test bcrypt comparison with a fresh hash
     const testHash = await bcrypt.hash(trimmedPassword, 10);
     const testComparison = await bcrypt.compare(trimmedPassword, testHash);
     console.log('Test hash comparison (should be true):', testComparison);
-    
+
     const passOk = await bcrypt.compare(trimmedPassword, userDoc.password);
     console.log('Password comparison result:', passOk);
 
-        if (passOk) {
+    if (passOk) {
       console.log('Password correct, logging in user:', username);
-      const token = jwt.sign({ username, fullName: userDoc.fullName, id: userDoc._id }, secret);
+      const token = jwt.sign({
+        username: userDoc.username,
+        email: userDoc.email,
+        firstName: userDoc.firstName,
+        lastName: userDoc.lastName,
+        fullName: userDoc.fullName,
+        phone: userDoc.phone,
+        bio: userDoc.bio,
+        id: userDoc._id
+      }, secret);
+
       res.cookie('token', token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
@@ -240,7 +293,16 @@ app.post('/login', async (req, res) => {
         path: '/',
         domain: process.env.NODE_ENV === 'production' ? undefined : 'localhost',
         maxAge: 24 * 60 * 60 * 1000 // 24 hours
-      }).json({ id: userDoc._id, username, fullName: userDoc.fullName });
+      }).json({
+        id: userDoc._id,
+        username: userDoc.username,
+        email: userDoc.email,
+        firstName: userDoc.firstName,
+        lastName: userDoc.lastName,
+        fullName: userDoc.fullName,
+        phone: userDoc.phone,
+        bio: userDoc.bio
+      });
     } else {
       console.log('Password incorrect for user:', username);
       res.status(401).json('User not found or Wrong password');
@@ -251,22 +313,33 @@ app.post('/login', async (req, res) => {
   }
 });
 
-// Profile route
-app.get('/profile', (req, res) => {
+// Profile route - Get current user profile
+app.get('/profile', async (req, res) => {
   const { token } = req.cookies;
-  
+
   if (!token) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
   try {
     const decoded = jwt.verify(token, secret);
+
+    // Fetch fresh user data from database
+    const user = await User.findById(decoded.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
     res.json({
-      id: decoded.id,
-      username: decoded.username,
-      fullName: decoded.fullName,
-      email: decoded.email,
-      profilePicture: decoded.profilePicture
+      id: user._id,
+      username: user.username,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      fullName: user.fullName,
+      phone: user.phone,
+      bio: user.bio,
+      profilePicture: user.profilePicture
     });
   } catch (err) {
     res.clearCookie('token');
@@ -382,38 +455,71 @@ app.post('/reset-password', async (req, res) => {
 // Profile update route
 app.put('/profile', async (req, res) => {
   const { token } = req.cookies;
-  
+
   if (!token) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
   try {
     const decoded = jwt.verify(token, secret);
-    const { fullName, email, currentPassword, newPassword } = req.body;
+    const { firstName, lastName, email, phone, bio, currentPassword, newPassword } = req.body;
 
     const user = await User.findById(decoded.id);
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Check current password if provided
-    if (currentPassword && !(await bcrypt.compare(currentPassword, user.password))) {
-      return res.status(401).json({ error: 'Current password is incorrect' });
+    // Check current password if provided and user wants to change password
+    if (newPassword) {
+      if (!currentPassword) {
+        return res.status(400).json({ error: 'Current password is required to set new password' });
+      }
+      if (!(await bcrypt.compare(currentPassword, user.password))) {
+        return res.status(401).json({ error: 'Current password is incorrect' });
+      }
     }
 
     // Update user details
-    user.fullName = fullName || user.fullName;
-    user.email = email || user.email;
+    if (firstName) user.firstName = firstName;
+    if (lastName) user.lastName = lastName;
+    if (firstName || lastName) {
+      user.fullName = `${user.firstName} ${user.lastName}`;
+    }
+    if (email) {
+      // Check if email is already taken by another user
+      const existingEmailUser = await User.findOne({ email: email, _id: { $ne: user._id } });
+      if (existingEmailUser) {
+        return res.status(400).json({ error: 'Email is already taken by another user' });
+      }
+      user.email = email;
+    }
+    if (phone !== undefined) user.phone = phone;
+    if (bio !== undefined) user.bio = bio;
 
     if (newPassword) {
-      user.password = await bcrypt.hash(newPassword, 10); // Hash new password
+      user.password = await bcrypt.hash(newPassword, 10);
     }
 
-    await user.save(); // Save updated user to the database
-    res.json({ id: user._id, username: user.username, fullName: user.fullName, email: user.email });
+    await user.save();
+
+    // Return updated user data
+    res.json({
+      id: user._id,
+      username: user.username,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      fullName: user.fullName,
+      phone: user.phone,
+      bio: user.bio
+    });
   } catch (err) {
-    res.clearCookie('token');
-    return res.status(401).json({ error: 'Invalid token' });
+    console.error('Profile update error:', err);
+    if (err.name === 'JsonWebTokenError') {
+      res.clearCookie('token');
+      return res.status(401).json({ error: 'Invalid token' });
+    }
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
 

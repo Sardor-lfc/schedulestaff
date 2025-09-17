@@ -313,23 +313,7 @@ function Navbar() {
           }
         }}
       >
-        <MenuItem 
-          component={Link} 
-          to="/profile" 
-          onClick={handleProfileMenuClose}
-          sx={{ color: 'var(--text-color)' }}
-        >
-          Profile
-        </MenuItem>
-        <MenuItem 
-          component={Link} 
-          to="/setting" 
-          onClick={handleProfileMenuClose}
-          sx={{ color: 'var(--text-color)' }}
-        >
-          <Settings sx={{ mr: 1 }} />
-          Settings
-        </MenuItem>
+       
         <MenuItem 
           onClick={logout}
           sx={{ color: '#ef4444' }}

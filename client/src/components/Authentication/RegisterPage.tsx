@@ -4,7 +4,7 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Loader2, User, Mail, Lock, ArrowRight, CheckCircle, AlertCircle } from 'lucide-react';
+import { Loader2, User, Mail, Lock, ArrowRight, CheckCircle, AlertCircle, Phone, FileText } from 'lucide-react';
 
 // Import beautiful fonts
 import '@fontsource/geist-sans/400.css';
@@ -23,9 +23,13 @@ import '@fontsource/manrope/500.css';
 import '@fontsource/manrope/600.css';
 
 export default function RegisterPage() {
-  const [fullName, setFullName] = useState('');
-  const [username, setUsername] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [bio, setBio] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
@@ -35,8 +39,13 @@ export default function RegisterPage() {
     event.preventDefault();
     setError('');
 
-    if (!fullName || !username || !password) {
-      setError('All fields are required');
+    if (!firstName || !lastName || !email || !password || !confirmPassword) {
+      setError('All required fields must be filled');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError('Passwords do not match');
       return;
     }
 
@@ -45,15 +54,33 @@ export default function RegisterPage() {
       return;
     }
 
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError('Please enter a valid email address');
+      return;
+    }
+
     setLoading(true);
 
     try {
+      const fullName = `${firstName} ${lastName}`;
       const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ fullName, username, password, authProvider: 'local' }),
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          fullName,
+          email,
+          phone,
+          bio,
+          username: email,
+          password,
+          authProvider: 'local'
+        }),
         credentials: 'include',
       });
 
@@ -80,14 +107,14 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50/30 to-purple-50/40 px-4 py-12 font-geist">
-      <div className="w-full max-w-md space-y-8">
+      <div className="w-full max-w-2xl space-y-8">
         {/* Header */}
         <div className="text-center space-y-3">
           <h1 className="text-4xl font-display font-bold tracking-tight text-slate-900 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700 bg-clip-text text-transparent">
             Join ScheduleStaff
           </h1>
           <p className="text-base font-body text-slate-600 font-medium">
-            Create your account to get started
+            Create your account to get started with our platform
           </p>
         </div>
 
@@ -101,70 +128,161 @@ export default function RegisterPage() {
               Enter your information to create your account
             </CardDescription>
           </CardHeader>
-          
-          <CardContent className="space-y-4">
-            <form onSubmit={register} className="space-y-4">
-              {/* Full Name Field */}
-              <div className="space-y-3">
-                <Label htmlFor="fullName" className="text-sm font-manrope font-semibold text-slate-700">
-                  Full Name
-                </Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <Input
-                    id="fullName"
-                    type="text"
-                    placeholder="Enter your full name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="pl-10 h-12 border-slate-300 focus:border-slate-500 focus:ring-slate-500 font-body text-slate-900 placeholder:text-slate-400 transition-all duration-200"
-                    disabled={loading}
-                  />
+
+          <CardContent className="space-y-6">
+            <form onSubmit={register} className="space-y-6">
+              {/* First Name and Last Name Row */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-3">
+                  <Label htmlFor="firstName" className="text-sm font-manrope font-semibold text-slate-700">
+                    First Name *
+                  </Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Input
+                      id="firstName"
+                      type="text"
+                      placeholder="Your first name"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      className="pl-10 h-12 border-slate-300 focus:border-slate-500 focus:ring-slate-500 font-body text-slate-900 placeholder:text-slate-400 transition-all duration-200"
+                      disabled={loading}
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  <Label htmlFor="lastName" className="text-sm font-manrope font-semibold text-slate-700">
+                    Last Name *
+                  </Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Input
+                      id="lastName"
+                      type="text"
+                      placeholder="Your last name"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      className="pl-10 h-12 border-slate-300 focus:border-slate-500 focus:ring-slate-500 font-body text-slate-900 placeholder:text-slate-400 transition-all duration-200"
+                      disabled={loading}
+                      required
+                    />
+                  </div>
                 </div>
               </div>
 
-              {/* Username/Email Field */}
+              {/* Email Field */}
               <div className="space-y-3">
-                <Label htmlFor="username" className="text-sm font-manrope font-semibold text-slate-700">
-                  Email or Username
+                <Label htmlFor="email" className="text-sm font-manrope font-semibold text-slate-700">
+                  Email Address *
                 </Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <Input
-                    id="username"
-                    type="text"
-                    placeholder="Enter your email or username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    id="email"
+                    type="email"
+                    placeholder="your.email@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="pl-10 h-12 border-slate-300 focus:border-slate-500 focus:ring-slate-500 font-body text-slate-900 placeholder:text-slate-400 transition-all duration-200"
                     disabled={loading}
-                    autoComplete="username"
-                  />
-                </div>
-              </div>
-
-              {/* Password Field */}
-              <div className="space-y-3">
-                <Label htmlFor="password" className="text-sm font-manrope font-semibold text-slate-700">
-                  Password
-                </Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="Create a strong password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 h-12 border-slate-300 focus:border-slate-500 focus:ring-slate-500 font-body text-slate-900 placeholder:text-slate-400 transition-all duration-200"
-                    disabled={loading}
-                    autoComplete="new-password"
+                    autoComplete="email"
+                    required
                   />
                 </div>
                 <p className="text-xs font-body text-slate-500">
-                  Password must be at least 6 characters long
+                  This will be used for login and notifications
                 </p>
               </div>
+
+              {/* Phone Number Field */}
+              <div className="space-y-3">
+                <Label htmlFor="phone" className="text-sm font-manrope font-semibold text-slate-700">
+                  Phone Number
+                </Label>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="+1 (555) 123-4567"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="pl-10 h-12 border-slate-300 focus:border-slate-500 focus:ring-slate-500 font-body text-slate-900 placeholder:text-slate-400 transition-all duration-200"
+                    disabled={loading}
+                  />
+                </div>
+                <p className="text-xs font-body text-slate-500">
+                  Optional: For account recovery and notifications
+                </p>
+              </div>
+
+              {/* Bio Field */}
+              <div className="space-y-3">
+                <Label htmlFor="bio" className="text-sm font-manrope font-semibold text-slate-700">
+                  Bio
+                </Label>
+                <div className="relative">
+                  <FileText className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <textarea
+                    id="bio"
+                    placeholder="Tell us a bit about yourself..."
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    className="pl-10 min-h-[100px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-body text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 transition-all duration-200 resize-none"
+                    disabled={loading}
+                    rows={4}
+                  />
+                </div>
+                <p className="text-xs font-body text-slate-500">
+                  Optional: Brief description about yourself
+                </p>
+              </div>
+
+              {/* Password Fields */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-3">
+                  <Label htmlFor="password" className="text-sm font-manrope font-semibold text-slate-700">
+                    Password *
+                  </Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Input
+                      id="password"
+                      type="password"
+                      placeholder="Create password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="pl-10 h-12 border-slate-300 focus:border-slate-500 focus:ring-slate-500 font-body text-slate-900 placeholder:text-slate-400 transition-all duration-200"
+                      disabled={loading}
+                      autoComplete="new-password"
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  <Label htmlFor="confirmPassword" className="text-sm font-manrope font-semibold text-slate-700">
+                    Confirm Password *
+                  </Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Input
+                      id="confirmPassword"
+                      type="password"
+                      placeholder="Confirm password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="pl-10 h-12 border-slate-300 focus:border-slate-500 focus:ring-slate-500 font-body text-slate-900 placeholder:text-slate-400 transition-all duration-200"
+                      disabled={loading}
+                      autoComplete="new-password"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs font-body text-slate-500">
+                Password must be at least 6 characters long
+              </p>
 
               {/* Error Message */}
               {error && (
@@ -194,7 +312,7 @@ export default function RegisterPage() {
               </Button>
 
               {/* Footer Links */}
-              <div className="text-center pt-2">
+              <div className="text-center pt-2 space-y-2">
                 <p className="text-sm font-body text-slate-600">
                   Already have an account?{' '}
                   <button
@@ -204,6 +322,9 @@ export default function RegisterPage() {
                   >
                     Sign in here
                   </button>
+                </p>
+                <p className="text-xs font-body text-slate-500">
+                  Fields marked with * are required
                 </p>
               </div>
             </form>
@@ -230,7 +351,7 @@ export default function RegisterPage() {
                   <CheckCircle className="h-8 w-8 text-green-600" />
                 </div>
               </div>
-              
+
               <div className="space-y-2">
                 <h3 className="text-xl font-display font-semibold text-slate-900">
                   Welcome to ScheduleStaff!
