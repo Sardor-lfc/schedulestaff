@@ -20,10 +20,10 @@ const AnalyticsPage = () => {
   useEffect(() => {
     const fetchAnalytics = async () => {
       try {
-        const employeesResponse = await fetch(`${process.env.SERVER_URL}/employees`);
+        const employeesResponse = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`);
         const employeesData = await employeesResponse.json();
         
-        const companiesResponse = await fetch(`${process.env.SERVER_URL}/companyshow`);
+        const companiesResponse = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`);
         const companiesData = await companiesResponse.json();
         
         setAnalytics({

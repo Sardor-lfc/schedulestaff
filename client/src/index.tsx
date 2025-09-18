@@ -19,7 +19,12 @@ const Loading = () => (
 );
 
 root.render(
-  <BrowserRouter>
+  <BrowserRouter
+    future={{
+      v7_startTransition: true,
+      v7_relativeSplatPath: true,
+    }}
+  >
     <React.StrictMode>
       <ContextWrapper>
         <Suspense fallback={<Loading />}>

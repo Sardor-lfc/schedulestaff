@@ -29,7 +29,7 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-      const response = await fetch(`${process.env.SERVER_URL}/auth/check`, {
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/auth/check`, {
         credentials: 'include',
         signal: controller.signal,
         headers: {

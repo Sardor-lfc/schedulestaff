@@ -44,7 +44,7 @@ router.delete('/:employeeId', async (req, res) => {
     await EmployeeModel.deleteOne({ _id: employeeId })
     res.status(200).json({ message: 'Employee deleted successfully' })
   } catch (err) {
-    console.log(err)
+    console.error('Delete employee error:', err)
     res.status(500).json({ error: 'Internal Server Error' })
   }
 });

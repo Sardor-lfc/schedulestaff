@@ -18,7 +18,7 @@ const CompaniesPage: React.FC = () => {
   const fetchCompanies = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${process.env.SERVER_URL}/companyshow`);
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`);
       const data = await response.json();
       if (Array.isArray(data)) {
         setCompanies(data);
@@ -167,7 +167,7 @@ const CompaniesPage: React.FC = () => {
                       <div className="relative">
                         {company.companyPhoto ? (
                           <img
-                            src={`${process.env.SERVER_URL}/${company.companyPhoto}`}
+                            src={`${process.env.REACT_APP_SERVER_URL}/${company.companyPhoto}`}
                             alt={company.companyName}
                             className="h-14 w-14 rounded-xl object-cover shadow-sm border border-gray-200 dark:border-gray-600"
                           />

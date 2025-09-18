@@ -82,7 +82,7 @@ function CompanyForm() {
       companyData.append('companyDate', companyDate);
       companyData.append('companyCategory', companyCategory);
 
-      const response = await fetch(`${process.env.SERVER_URL}/companyshow`, {
+      const response = await fetch('/companyshow', {
         method: 'POST',
         body: companyData,
         credentials: 'include',

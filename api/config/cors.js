@@ -7,6 +7,9 @@ const corsOptions = {
 
     const allowedOrigins = [
       process.env.CLIENT_URL,
+      'http://localhost:3000',
+      'http://localhost:3001',
+      'http://localhost:4000',
       'https://schedulestaff.vercel.app',
       'https://schedulestaff.onrender.com'
     ].filter(Boolean); // Remove any undefined values

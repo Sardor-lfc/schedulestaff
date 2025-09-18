@@ -15,13 +15,11 @@ const connectDatabase = async () => {
       serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
       family: 4 // Use IPv4, skip trying IPv6
     });
-
-    console.log('Database connected successfully');
   } catch (err) {
-    console.error('Database connection error:', err);
+    console.error('❌ Database connection error:', err);
     console.log('Please ensure MongoDB is running and check your connection string');
     process.exit(1);
   }
 };
 
-module.exports = connectDatabase;
+module.exports = { connectDatabase };

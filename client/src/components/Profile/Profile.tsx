@@ -32,7 +32,7 @@ function Profile() {
   const [snackbarSeverity, setSnackbarSeverity] = useState<'success' | 'error'>('success');
 
   useEffect(() => {
-    fetch(`${process.env.SERVER_URL}/profile`, {
+    fetch(`${process.env.REACT_APP_SERVER_URL}/profile`, {
       credentials: 'include',
       headers: {
         'Accept': 'application/json',
@@ -69,7 +69,7 @@ function Profile() {
     }
 
     try {
-      const response = await fetch(`${process.env.SERVER_URL}/profile`, {
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/profile`, {
         method: 'PUT', // Use PUT method for updating
         credentials: 'include',
         headers: {

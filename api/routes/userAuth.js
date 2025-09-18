@@ -20,8 +20,6 @@ router.post('/register', async (req, res) => {
   const trimmedPassword = password.trim();
 
   try {
-    console.log('Registration attempt for email:', email);
-
     // Check if user already exists by email or username
     const existingUser = await User.findOne({
       $or: [
@@ -31,14 +29,10 @@ router.post('/register', async (req, res) => {
     });
 
     if (existingUser) {
-      console.log('User already exists with email or username:', email, username);
       return res.status(400).json({ message: 'User with this email or username already exists' });
     }
 
-    console.log('Raw password during registration:', password);
-    console.log('Trimmed password during registration:', trimmedPassword);
     const hashedPassword = await bcrypt.hash(trimmedPassword, 10);
-    console.log('Hashed password during registration:', hashedPassword);
 
     const userDoc = await User.create({
       firstName,
@@ -51,9 +45,6 @@ router.post('/register', async (req, res) => {
       password: hashedPassword,
       authProvider
     });
-
-    console.log('User created successfully:', email);
-    console.log('Password stored in database:', userDoc.password);
 
     const token = jwt.sign({
       username: userDoc.username,
@@ -100,8 +91,6 @@ router.post('/login', async (req, res) => {
   const trimmedPassword = password.trim();
 
   try {
-    console.log('Login attempt for username/email:', username);
-
     // Find user by email or username
     const userDoc = await User.findOne({
       $or: [
@@ -111,25 +100,12 @@ router.post('/login', async (req, res) => {
     });
 
     if (!userDoc) {
-      console.log('User not found:', username);
       return res.status(404).json('User not found or Wrong password');
     }
 
-    console.log('User found, checking password for:', username);
-    console.log('Raw password during login:', password);
-    console.log('Trimmed password during login:', trimmedPassword);
-    console.log('Stored hashed password from database:', userDoc.password);
-
-    // Test bcrypt comparison with a fresh hash
-    const testHash = await bcrypt.hash(trimmedPassword, 10);
-    const testComparison = await bcrypt.compare(trimmedPassword, testHash);
-    console.log('Test hash comparison (should be true):', testComparison);
-
     const passOk = await bcrypt.compare(trimmedPassword, userDoc.password);
-    console.log('Password comparison result:', passOk);
 
     if (passOk) {
-      console.log('Password correct, logging in user:', username);
       const token = jwt.sign({
         username: userDoc.username,
         email: userDoc.email,
@@ -159,7 +135,6 @@ router.post('/login', async (req, res) => {
         bio: userDoc.bio
       });
     } else {
-      console.log('Password incorrect for user:', username);
       res.status(401).json('User not found or Wrong password');
     }
   } catch (error) {

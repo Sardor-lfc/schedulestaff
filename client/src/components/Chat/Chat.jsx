@@ -6,12 +6,17 @@ import {
   useQuery,
   gql,
   useMutation,
+  createHttpLink,
 } from '@apollo/client'
 import { Send, User, Paperclip, Users, X, MessageCircle, Loader2, Phone, Video } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+const httpLink = createHttpLink({
+  uri: `${process.env.REACT_APP_SERVER_URL}/graphql/`,
+});
+
 const client = new ApolloClient({
-  uri: `${process.env.SERVER_URL}/graphql/`,
+  link: httpLink,
   cache: new InMemoryCache(),
 })
 
@@ -317,7 +322,7 @@ const Chat = () => {
   useEffect(() => {
     const fetchEmployees = async () => {
       try {
-        const response = await fetch(`${process.env.SERVER_URL}/employees`);
+        const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`);
         const data = await response.json();
         setEmployees(data);
       } catch (error) {

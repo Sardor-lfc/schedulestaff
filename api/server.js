@@ -1,3 +1,10 @@
+// Suppress specific deprecation warning for util._extend from legacy dependencies
+process.emitWarning = (warning, type, code) => {
+  if (code !== 'DEP0060') {
+    console.warn(warning);
+  }
+};
+
 const express = require('express');
 const path = require('path');
 const cookieParser = require('cookie-parser');
@@ -70,7 +77,7 @@ app.use(express.static(buildPath));
 // Routes
 app.use('/', userAuthRoutes);
 app.use('/', userProfileRoutes);
-app.use('/companyshow', companyRoutes);
+app.use('/', companyRoutes);
 app.use('/employees', employeeRoutes);
 app.use('/leave', leaveRoutes);
 app.use('/ai', aiRoutes);
@@ -95,12 +102,24 @@ async function startServer() {
     app.listen(PORT, () => {
       console.log(`Server is running on http://localhost:${PORT}`);
       console.log(`GraphQL server is running at http://localhost:${PORT}${apolloServer.graphqlPath}`);
-      console.log(`Environment: ${NODE_ENV}`);
     });
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);
   }
+}
+
+// Add a test route to verify server is working (before starting server)
+app.get('/test', (req, res) => {
+  res.json({
+    message: 'Server is working!',
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV
+  });
+});
+
+if (process.env.NODE_ENV !== 'production') {
+  console.log('Test route available at /test');
 }
 
 // Start the server

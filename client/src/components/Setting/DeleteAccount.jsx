@@ -10,7 +10,7 @@ function DeleteAccount() {
 
   const handleDelete = async () => {
     try {
-      const response = await fetch(`${process.env.SERVER_URL}/auth/delete`, {
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/auth/delete`, {
         method: 'DELETE',
         credentials: 'include',
         headers: {
