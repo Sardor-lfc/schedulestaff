@@ -1,6 +1,6 @@
 import React from 'react';
 import { Settings, X, Save } from 'lucide-react';
-import { Employee } from '../../types/employee';
+import { Employee } from '../../../../types/employee';
 
 interface SetAllowanceModalProps {
   isOpen: boolean;
@@ -28,7 +28,6 @@ const SetAllowanceModal: React.FC<SetAllowanceModalProps> = ({
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-        {/* Modal Header */}
         <div className="bg-green-600 text-white p-6 flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <Settings className="w-6 h-6" />
@@ -42,9 +41,7 @@ const SetAllowanceModal: React.FC<SetAllowanceModalProps> = ({
           </button>
         </div>
 
-        {/* Modal Content */}
         <div className="p-6 space-y-6">
-          {/* Employee Selection */}
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300 font-['Inter',_system-ui,_sans-serif]">
               Employee
@@ -63,7 +60,6 @@ const SetAllowanceModal: React.FC<SetAllowanceModalProps> = ({
             </select>
           </div>
 
-          {/* Annual Allowance */}
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300 font-['Inter',_system-ui,_sans-serif]">
               Annual Allowance (days)
@@ -77,7 +73,6 @@ const SetAllowanceModal: React.FC<SetAllowanceModalProps> = ({
             />
           </div>
 
-          {/* Info Box */}
           <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
             <div className="flex items-start space-x-3">
               <Settings className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />

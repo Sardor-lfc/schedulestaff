@@ -1,6 +1,6 @@
 import React from 'react';
 import { Plus, X, Save } from 'lucide-react';
-import { Employee } from '../../types/employee';
+import { Employee } from '../../../../types/employee';
 
 interface AddLeaveModalProps {
   isOpen: boolean;

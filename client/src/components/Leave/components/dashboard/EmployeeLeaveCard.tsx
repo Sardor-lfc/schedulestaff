@@ -1,6 +1,6 @@
 import React from 'react';
 import { Calendar, UserX, Trash2 } from 'lucide-react';
-import { Employee } from '../../types/employee';
+import { Employee } from '../../../../types/employee';
 
 interface LeaveData {
   _id: string;

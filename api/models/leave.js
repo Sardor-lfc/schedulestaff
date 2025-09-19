@@ -8,7 +8,15 @@ const leaveSchema = new Schema({
   type: { type: String },
   description: String,
   annualAllowance: { type: Number, default: 0 },
-  usedDays: { type: Number, default: 0 }
+  usedDays: { type: Number, default: 0 },
+  status: {
+    type: String,
+    enum: ['pending', 'approved', 'rejected'],
+    default: 'pending'
+  },
+  approvedBy: { type: Schema.Types.ObjectId, ref: 'Employee' },
+  approvedAt: { type: Date },
+  rejectionReason: { type: String }
 }, {
   timestamps: true
 });

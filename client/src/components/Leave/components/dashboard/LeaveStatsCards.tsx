@@ -1,6 +1,6 @@
 import React from 'react';
 import { Users, CalendarCheck, Clock, TrendingUp } from 'lucide-react';
-import { Employee } from '../../types/employee';
+import { Employee } from '../../../../types/employee';
 
 interface LeaveData {
   _id: string;
