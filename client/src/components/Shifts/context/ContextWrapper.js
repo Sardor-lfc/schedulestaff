@@ -34,6 +34,9 @@ export default function ContextWrapper(props) {
     initEvents,
   )
   const [employeeHours, setEmployeeHours] = useState({})
+  const [shiftTemplates, setShiftTemplates] = useState([])
+  const [employeeAvailability, setEmployeeAvailability] = useState([])
+  const [calendarView, setCalendarView] = useState('month')
 
   const filteredEvents = useMemo(() => {
     return savedEvents.filter((evt) =>
@@ -89,6 +92,77 @@ export default function ContextWrapper(props) {
     setLabels(labels.map((lbl) => (lbl.label === label.label ? label : lbl)))
   }
 
+  // Check for scheduling conflicts
+  function checkConflicts(newEvent) {
+    return savedEvents.filter(existingEvent => {
+      // Same employee
+      if (existingEvent.title !== newEvent.title) return false
+
+      // Same date
+      if (existingEvent.date !== newEvent.date) return false
+
+      // Check for time overlap
+      const existingStart = dayjs(`${existingEvent.date} ${existingEvent.time}`)
+      const existingEnd = dayjs(`${existingEvent.date} ${existingEvent.timeEnd}`)
+      const newStart = dayjs(`${newEvent.date} ${newEvent.time}`)
+      const newEnd = dayjs(`${newEvent.date} ${newEvent.timeEnd}`)
+
+      // Time overlap logic
+      return (
+        (newStart.isBefore(existingEnd) && newEnd.isAfter(existingStart)) ||
+        (existingStart.isBefore(newEnd) && existingEnd.isAfter(newStart))
+      )
+    })
+  }
+
+  // Create recurring shifts
+  function createRecurringShifts(baseEvent) {
+    if (!baseEvent.isRecurring || !baseEvent.recurringPattern || !baseEvent.recurringEndDate) {
+      return [baseEvent]
+    }
+
+    const shifts = [baseEvent]
+    const startDate = dayjs(baseEvent.date)
+    const endDate = dayjs(baseEvent.recurringEndDate)
+    let currentDate = startDate
+
+    const parentRecurringId = baseEvent.id
+
+    while (currentDate.isBefore(endDate) || currentDate.isSame(endDate, 'day')) {
+      let nextDate
+
+      switch (baseEvent.recurringPattern) {
+        case 'daily':
+          nextDate = currentDate.add(1, 'day')
+          break
+        case 'weekly':
+          nextDate = currentDate.add(1, 'week')
+          break
+        case 'monthly':
+          nextDate = currentDate.add(1, 'month')
+          break
+        default:
+          return shifts
+      }
+
+      if (nextDate.isAfter(endDate)) break
+
+      const recurringShift = {
+        ...baseEvent,
+        id: Date.now() + shifts.length,
+        date: nextDate.format('YYYY-MM-DD'),
+        day: nextDate.valueOf(),
+        parentRecurringId,
+        isRecurring: false // Individual instances are not recurring
+      }
+
+      shifts.push(recurringShift)
+      currentDate = nextDate
+    }
+
+    return shifts
+  }
+
   return (
     <GlobalContext.Provider
       value={{
@@ -109,6 +183,14 @@ export default function ContextWrapper(props) {
         updateLabel,
         filteredEvents,
         employeeHours,
+        shiftTemplates,
+        setShiftTemplates,
+        employeeAvailability,
+        setEmployeeAvailability,
+        calendarView,
+        setCalendarView,
+        checkConflicts,
+        createRecurringShifts,
       }}
     >
       {props.children}

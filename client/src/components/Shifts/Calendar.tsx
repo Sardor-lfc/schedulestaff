@@ -1,34 +1,72 @@
 import React, { useState, useContext, useEffect } from "react";
-
 import { getMonth } from "./util";
-import CalendarHeader from "./CalendarComponents/CalendarHeader";
+import AdvancedCalendarHeader from "./CalendarComponents/AdvancedCalendarHeader";
 import Sidebar from "./CalendarComponents/Sidebar";
 import Month from "./CalendarComponents/Month";
+import WeekView from "./CalendarComponents/WeekView";
+import DayView from "./CalendarComponents/DayView";
 import GlobalContext from "./context/GlobalContext";
 import EventModal from "./CalendarComponents/EventModal";
+import dayjs from "dayjs";
 
 function Calendar() {
 	const [currenMonth, setCurrentMonth] = useState(getMonth());
-	const { monthIndex, showEventModal } = useContext(GlobalContext);
+	const { monthIndex, showEventModal, calendarView } = useContext(GlobalContext);
 
 	useEffect(() => {
 		setCurrentMonth(getMonth(monthIndex));
 	}, [monthIndex]);
 
+	const currentDate = dayjs().month(monthIndex);
+
+	const renderCalendarView = () => {
+		switch (calendarView) {
+			case 'week':
+				return (
+					<div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+						<WeekView currentDate={currentDate} />
+					</div>
+				);
+			case 'day':
+				return (
+					<div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+						<DayView selectedDate={currentDate} />
+					</div>
+				);
+			default:
+				return (
+					<div className="grid grid-cols-1 lg:grid-cols-5 gap-6 h-full">
+						{/* Sidebar - Compact */}
+						<div className="lg:col-span-1">
+							<div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
+								<Sidebar />
+							</div>
+						</div>
+
+						{/* Main Calendar - More Space */}
+						<div className="lg:col-span-4">
+							<div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+								<Month month={currenMonth} />
+							</div>
+						</div>
+					</div>
+				);
+		}
+	};
+
 	return (
 		<React.Fragment>
 			{showEventModal && <EventModal onClose={() => {}} />}
 
-			<div className="relative w-full mx-auto p-4 lg:p-6">
-				{/* Main Calendar Container - Much Bigger */}
-				<div className="bg-white/70 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden min-h-[800px]">
-					<CalendarHeader />
-					<div className="flex h-full">
-						<Sidebar />
-						<div className="flex-1 bg-gradient-to-br from-white/50 to-blue-50/30 min-h-[700px]">
-							<Month month={currenMonth} />
-						</div>
-					</div>
+			<div className="p-4 sm:p-6 max-w-[1600px] mx-auto space-y-6">
+				{/* Header - Minimalist */}
+				<div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
+					<AdvancedCalendarHeader />
+				</div>
+
+				{/* Calendar Content - Clean Layout */}
+				<div className="min-h-[calc(100vh-200px)]">
+					{renderCalendarView()}
 				</div>
 			</div>
 		</React.Fragment>

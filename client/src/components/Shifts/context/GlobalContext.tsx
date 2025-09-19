@@ -10,6 +10,32 @@ export interface CalendarEvent {
   email: string;
   date: string;
   company: string;
+  isRecurring?: boolean;
+  recurringPattern?: 'daily' | 'weekly' | 'monthly';
+  recurringEndDate?: string;
+  parentRecurringId?: number;
+  templateId?: number;
+  priority?: 'low' | 'medium' | 'high';
+  notes?: string;
+}
+
+export interface ShiftTemplate {
+  id: number;
+  name: string;
+  time: string;
+  timeEnd: string;
+  defaultEmployee?: string;
+  defaultCompany?: string;
+  description?: string;
+  tags?: string[];
+}
+
+export interface EmployeeAvailability {
+  employeeId: string;
+  dayOfWeek: number; // 0-6 (Sunday-Saturday)
+  startTime: string;
+  endTime: string;
+  isAvailable: boolean;
 }
 
 interface GlobalContextType {
@@ -30,6 +56,14 @@ interface GlobalContextType {
   updateLabel: (label: { label: string; checked: boolean }) => void;
   filteredEvents: CalendarEvent[];
   employeeHours: Record<string, number>;
+  shiftTemplates: ShiftTemplate[];
+  setShiftTemplates: (templates: ShiftTemplate[]) => void;
+  employeeAvailability: EmployeeAvailability[];
+  setEmployeeAvailability: (availability: EmployeeAvailability[]) => void;
+  calendarView: 'month' | 'week' | 'day';
+  setCalendarView: (view: 'month' | 'week' | 'day') => void;
+  checkConflicts: (newEvent: CalendarEvent) => CalendarEvent[];
+  createRecurringShifts: (event: CalendarEvent) => CalendarEvent[];
 }
 
 const GlobalContext = React.createContext<GlobalContextType>({
@@ -50,6 +84,14 @@ const GlobalContext = React.createContext<GlobalContextType>({
   updateLabel: () => {},
   filteredEvents: [],
   employeeHours: {},
+  shiftTemplates: [],
+  setShiftTemplates: () => {},
+  employeeAvailability: [],
+  setEmployeeAvailability: () => {},
+  calendarView: 'month',
+  setCalendarView: () => {},
+  checkConflicts: () => [],
+  createRecurringShifts: () => [],
 });
 
 export default GlobalContext; 
