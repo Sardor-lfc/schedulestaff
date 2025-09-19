@@ -1,20 +1,26 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import EmailIcon from '@mui/icons-material/Email';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import SendIcon from '@mui/icons-material/Send';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CircularProgress from '@mui/material/CircularProgress';
-import LockResetIcon from '@mui/icons-material/LockReset';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Loader2, Mail, ArrowLeft, Send, CheckCircle, LockKeyhole } from 'lucide-react';
 
-// Add fonts
-import '@fontsource/inter';
-import '@fontsource/poppins';
-import '@fontsource/poppins/600.css';
-import '@fontsource/inter/500.css';
-
-// Import animations
-import '../../styles/animations.css';
+// Import beautiful fonts
+import '@fontsource/geist-sans/400.css';
+import '@fontsource/geist-sans/500.css';
+import '@fontsource/geist-sans/600.css';
+import '@fontsource/geist-sans/700.css';
+import '@fontsource/outfit/400.css';
+import '@fontsource/outfit/500.css';
+import '@fontsource/outfit/600.css';
+import '@fontsource/outfit/700.css';
+import '@fontsource/plus-jakarta-sans/400.css';
+import '@fontsource/plus-jakarta-sans/500.css';
+import '@fontsource/plus-jakarta-sans/600.css';
+import '@fontsource/manrope/400.css';
+import '@fontsource/manrope/500.css';
+import '@fontsource/manrope/600.css';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -37,7 +43,7 @@ export default function ForgotPassword() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/forgot-password`, {
+      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/forgot-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -63,54 +69,80 @@ export default function ForgotPassword() {
 
   if (emailSent) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center font-inter bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 relative overflow-hidden">
-        {/* Background decoration */}
-        <div className="absolute top-0 left-0 w-full h-full">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-          <div className="absolute -bottom-8 left-20 w-96 h-96 bg-teal-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-          <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-green-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
-        </div>
-
-        <div className="w-full max-w-md relative z-10">
-          <div className="text-center mb-8">
-            <div className="bg-white/30 backdrop-blur-sm p-4 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center shadow-xl">
-              <CheckCircleIcon className="text-green-600" sx={{ fontSize: 40 }} />
+      <div className="min-h-screen bg-gray-50 px-4 py-8">
+        <div className="max-w-2xl mx-auto">
+          {/* Header */}
+          <div className="mb-8">
+            <div className="flex items-center space-x-3 mb-6">
+              <div className="w-12 h-12 bg-gradient-to-br from-green-600 to-emerald-600 rounded-xl flex items-center justify-center">
+                <span className="text-xl font-bold text-white">S</span>
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">Shiftify</h1>
+                <p className="text-gray-600">Password reset email sent</p>
+              </div>
             </div>
-            <h1 className="text-4xl font-bold text-green-600 mb-2 font-poppins">Email Sent!</h1>
-            <p className="text-gray-600 text-lg font-inter">Check your inbox</p>
           </div>
 
-          <div className="bg-white/80 backdrop-blur-lg p-8 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/40">
-            <div className="text-center">
-              <h2 className="text-xl font-semibold text-gray-800 mb-4 font-poppins">Reset Link Sent</h2>
-              <p className="text-gray-600 mb-6 font-inter">
-                {message}
-              </p>
-              <p className="text-sm text-gray-500 mb-6 font-inter">
-                Didn't receive the email? Check your spam folder or try again.
-              </p>
-              
-              <div className="space-y-3">
-                <button
-                  onClick={() => {
-                    setEmailSent(false);
-                    setEmail('');
-                    setMessage('');
-                  }}
-                  className="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white py-2.5 rounded-lg hover:from-green-700 hover:to-emerald-700 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all flex items-center justify-center font-poppins font-semibold shadow-lg shadow-green-500/30"
-                >
-                  <SendIcon className="mr-2 w-5 h-5" />
-                  Send Another Email
-                </button>
-                
-                <button
-                  onClick={() => navigate('/login')}
-                  className="w-full bg-gray-100 text-gray-700 py-2.5 rounded-lg hover:bg-gray-200 transition-all flex items-center justify-center font-inter border border-gray-200"
-                >
-                  <ArrowBackIcon className="mr-2 w-5 h-5" />
-                  Back to Login
-                </button>
+          {/* Success Card */}
+          <Card className="border-gray-200 shadow-lg bg-white">
+            <CardHeader className="text-center pb-4">
+              <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="h-10 w-10 text-green-600" />
               </div>
+              <CardTitle className="text-2xl font-semibold text-gray-900">
+                Check Your Email
+              </CardTitle>
+              <CardDescription className="text-gray-600 text-base">
+                We've sent a password reset link to your email address
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <p className="text-green-800 text-sm">
+                  {message}
+                </p>
+              </div>
+
+              <div className="text-center space-y-3">
+                <p className="text-sm text-gray-600">
+                  Didn't receive the email? Check your spam folder or request a new one.
+                </p>
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button
+                    onClick={() => {
+                      setEmailSent(false);
+                      setEmail('');
+                      setMessage('');
+                    }}
+                    variant="outline"
+                    className="flex-1 h-12 border-gray-300 hover:bg-gray-50 transition-all duration-200"
+                  >
+                    <Send className="mr-2 h-4 w-4" />
+                    Send Another Email
+                  </Button>
+
+                  <Button
+                    onClick={() => navigate('/login')}
+                    className="flex-1 h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white transition-all duration-200 shadow-lg"
+                  >
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back to Login
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Footer */}
+          <div className="mt-12 pt-8 border-t border-gray-200">
+            <div className="flex items-center justify-center space-x-6 text-xs text-gray-500">
+              <a href="/contact" className="hover:text-gray-700 transition-colors">Contact</a>
+              <span>•</span>
+              <a href="/privacy" className="hover:text-gray-700 transition-colors">Privacy</a>
+              <span>•</span>
+              <a href="/terms" className="hover:text-gray-700 transition-colors">Terms</a>
             </div>
           </div>
         </div>
@@ -119,101 +151,118 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center font-inter bg-gradient-to-br from-blue-50 via-cyan-50 to-teal-50 relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute top-0 left-0 w-full h-full">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-cyan-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-20 w-96 h-96 bg-teal-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
-      </div>
-
-      <div className="w-full max-w-md relative z-10">
-        {/* Logo and Header Section */}
-        <div className="text-center mb-8">
-          <div className="bg-white/30 backdrop-blur-sm p-4 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center shadow-xl">
-            <LockResetIcon className="text-cyan-600" sx={{ fontSize: 40 }} />
-          </div>
-          <h1 className="text-4xl font-bold text-cyan-600 mb-2 font-poppins">Forgot Password?</h1>
-          <p className="text-gray-600 text-lg font-inter">No worries, we'll help you reset it</p>
-        </div>
-
-        <div className="bg-white/80 backdrop-blur-lg p-8 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/40">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="text-center mb-6">
-              <p className="text-gray-600 font-inter">
-                Enter your email address and we'll send you a link to reset your password.
-              </p>
+    <div className="min-h-screen bg-gray-50 px-4 py-8">
+      <div className="max-w-2xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center space-x-3 mb-6">
+            <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
+              <span className="text-xl font-bold text-white">S</span>
             </div>
-
-            {/* Email Field */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1 font-poppins">
-                Email Address
-              </label>
-              <div className="relative">
-                <EmailIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  id="email"
-                  type="email"
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 font-inter bg-white/50 backdrop-blur-sm"
-                  placeholder="Enter your email address"
-                  value={email}
-                  onChange={(ev) => setEmail(ev.target.value)}
-                  autoComplete="email"
-                  required
-                />
-              </div>
+              <h1 className="text-2xl font-bold text-gray-900">Shiftify</h1>
+              <p className="text-gray-600">Reset your password</p>
             </div>
-
-            {/* Send Reset Link Button */}
-            <button
-              type="submit"
-              className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 text-white py-2.5 rounded-lg hover:from-cyan-700 hover:to-blue-700 focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 transition-all flex items-center justify-center font-poppins font-semibold shadow-lg shadow-cyan-500/30"
-              disabled={loading}
-            >
-              {loading ? (
-                <CircularProgress size={24} className="text-white" />
-              ) : (
-                <>
-                  <SendIcon className="w-5 h-5 mr-2" />
-                  <span>Send Reset Link</span>
-                </>
-              )}
-            </button>
-
-            {/* Back to Login */}
-            <button
-              type="button"
-              onClick={() => navigate('/login')}
-              className="w-full bg-gray-100 text-gray-700 py-2.5 rounded-lg hover:bg-gray-200 transition-all flex items-center justify-center font-inter border border-gray-200"
-            >
-              <ArrowBackIcon className="mr-2 w-5 h-5" />
-              Back to Login
-            </button>
-
-            {/* Error Message */}
-            {error && (
-              <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center font-inter border border-red-100">
-                {error}
-              </div>
-            )}
-
-            {/* Success Message */}
-            {message && !emailSent && (
-              <div className="bg-green-50 text-green-600 p-3 rounded-lg text-sm text-center font-inter border border-green-100">
-                {message}
-              </div>
-            )}
-          </form>
+          </div>
         </div>
 
-        {/* Footer Links */}
-        <div className="mt-8 flex justify-center space-x-4 text-sm text-gray-600 font-inter">
-          <a href="/contact" className="hover:text-gray-800 transition-colors">Contact</a>
-          <span>•</span>
-          <a href="/privacy" className="hover:text-gray-800 transition-colors">Privacy Policy</a>
-          <span>•</span>
-          <a href="/terms" className="hover:text-gray-800 transition-colors">Terms & Conditions</a>
+        {/* Forgot Password Form */}
+        <Card className="border-gray-200 shadow-lg bg-white">
+          <CardHeader className="text-center pb-4">
+            <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <LockKeyhole className="h-10 w-10 text-blue-600" />
+            </div>
+            <CardTitle className="text-2xl font-semibold text-gray-900">
+              Forgot Password?
+            </CardTitle>
+            <CardDescription className="text-gray-600 text-base">
+              No worries! Enter your email and we'll send you a reset link
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Email Field */}
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+                  Email Address
+                </Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="Enter your email address"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10 h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500 transition-all duration-200"
+                    disabled={loading}
+                    autoComplete="email"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Error Message */}
+              {error && (
+                <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg">
+                  {error}
+                </div>
+              )}
+
+              {/* Send Reset Link Button */}
+              <Button
+                type="submit"
+                className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold transition-all duration-200 shadow-lg"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <Send className="mr-2 h-4 w-4" />
+                    Send Reset Link
+                  </>
+                )}
+              </Button>
+
+              {/* Back to Login */}
+              <div className="text-center">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => navigate('/login')}
+                  className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 transition-all duration-200"
+                >
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to Login
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        {/* Help Section */}
+        <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
+          <h3 className="text-sm font-semibold text-blue-900 mb-3">Need Help?</h3>
+          <div className="space-y-2 text-sm text-blue-800">
+            <p>• Make sure to check your spam/junk folder</p>
+            <p>• The reset link will expire in 1 hour</p>
+            <p>• If you still can't access your account, contact support</p>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="mt-12 pt-8 border-t border-gray-200">
+          <div className="flex items-center justify-center space-x-6 text-xs text-gray-500">
+            <a href="/contact" className="hover:text-gray-700 transition-colors">Contact</a>
+            <span>•</span>
+            <a href="/privacy" className="hover:text-gray-700 transition-colors">Privacy</a>
+            <span>•</span>
+            <a href="/terms" className="hover:text-gray-700 transition-colors">Terms</a>
+          </div>
         </div>
       </div>
     </div>

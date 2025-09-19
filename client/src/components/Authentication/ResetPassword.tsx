@@ -1,21 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import LockIcon from '@mui/icons-material/Lock';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CircularProgress from '@mui/material/CircularProgress';
-import LockResetIcon from '@mui/icons-material/LockReset';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Loader2, Lock, Eye, EyeOff, CheckCircle, KeyRound, ArrowRight } from 'lucide-react';
 
-// Add fonts
-import '@fontsource/inter';
-import '@fontsource/poppins';
-import '@fontsource/poppins/600.css';
-import '@fontsource/inter/500.css';
-
-// Import animations
-import '../../styles/animations.css';
+// Import beautiful fonts
+import '@fontsource/geist-sans/400.css';
+import '@fontsource/geist-sans/500.css';
+import '@fontsource/geist-sans/600.css';
+import '@fontsource/geist-sans/700.css';
+import '@fontsource/outfit/400.css';
+import '@fontsource/outfit/500.css';
+import '@fontsource/outfit/600.css';
+import '@fontsource/outfit/700.css';
+import '@fontsource/plus-jakarta-sans/400.css';
+import '@fontsource/plus-jakarta-sans/500.css';
+import '@fontsource/plus-jakarta-sans/600.css';
+import '@fontsource/manrope/400.css';
+import '@fontsource/manrope/500.css';
+import '@fontsource/manrope/600.css';
 
 export default function ResetPassword() {
   const [password, setPassword] = useState('');
@@ -27,7 +32,7 @@ export default function ResetPassword() {
   const [success, setSuccess] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  
+
   const token = searchParams.get('token');
 
   useEffect(() => {
@@ -63,7 +68,7 @@ export default function ResetPassword() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/reset-password`, {
+      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/reset-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -88,37 +93,59 @@ export default function ResetPassword() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center font-inter bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 relative overflow-hidden">
-        {/* Background decoration */}
-        <div className="absolute top-0 left-0 w-full h-full">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-          <div className="absolute -bottom-8 left-20 w-96 h-96 bg-teal-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-          <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-green-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
-        </div>
-
-        <div className="w-full max-w-md relative z-10">
-          <div className="text-center mb-8">
-            <div className="bg-white/30 backdrop-blur-sm p-4 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center shadow-xl">
-              <CheckCircleIcon className="text-green-600" sx={{ fontSize: 40 }} />
+      <div className="min-h-screen bg-gray-50 px-4 py-8">
+        <div className="max-w-2xl mx-auto">
+          {/* Header */}
+          <div className="mb-8">
+            <div className="flex items-center space-x-3 mb-6">
+              <div className="w-12 h-12 bg-gradient-to-br from-green-600 to-emerald-600 rounded-xl flex items-center justify-center">
+                <span className="text-xl font-bold text-white">S</span>
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">Shiftify</h1>
+                <p className="text-gray-600">Password successfully reset</p>
+              </div>
             </div>
-            <h1 className="text-4xl font-bold text-green-600 mb-2 font-poppins">Password Reset!</h1>
-            <p className="text-gray-600 text-lg font-inter">Your password has been updated</p>
           </div>
 
-          <div className="bg-white/80 backdrop-blur-lg p-8 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/40">
-            <div className="text-center">
-              <h2 className="text-xl font-semibold text-gray-800 mb-4 font-poppins">Success!</h2>
-              <p className="text-gray-600 mb-6 font-inter">
-                Your password has been reset successfully. You can now login with your new password.
-              </p>
-              
-              <button
+          {/* Success Card */}
+          <Card className="border-gray-200 shadow-lg bg-white">
+            <CardHeader className="text-center pb-4">
+              <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="h-10 w-10 text-green-600" />
+              </div>
+              <CardTitle className="text-2xl font-semibold text-gray-900">
+                Password Reset Complete!
+              </CardTitle>
+              <CardDescription className="text-gray-600 text-base">
+                Your password has been successfully updated
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <p className="text-green-800 text-sm text-center">
+                  You can now sign in with your new password
+                </p>
+              </div>
+
+              <Button
                 onClick={() => navigate('/login')}
-                className="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white py-2.5 rounded-lg hover:from-green-700 hover:to-emerald-700 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all flex items-center justify-center font-poppins font-semibold shadow-lg shadow-green-500/30"
+                className="w-full h-12 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold transition-all duration-200 shadow-lg"
               >
-                <span>Continue to Login</span>
-                <ArrowForwardIcon className="ml-2 w-5 h-5" />
-              </button>
+                Continue to Login
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Footer */}
+          <div className="mt-12 pt-8 border-t border-gray-200">
+            <div className="flex items-center justify-center space-x-6 text-xs text-gray-500">
+              <a href="/contact" className="hover:text-gray-700 transition-colors">Contact</a>
+              <span>•</span>
+              <a href="/privacy" className="hover:text-gray-700 transition-colors">Privacy</a>
+              <span>•</span>
+              <a href="/terms" className="hover:text-gray-700 transition-colors">Terms</a>
             </div>
           </div>
         </div>
@@ -127,126 +154,165 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center font-inter bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute top-0 left-0 w-full h-full">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-purple-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-        <div className="absolute top-0 right-0 w-96 h-96 bg-pink-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-20 w-96 h-96 bg-indigo-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
-      </div>
-
-      <div className="w-full max-w-md relative z-10">
-        {/* Logo and Header Section */}
-        <div className="text-center mb-8">
-          <div className="bg-white/30 backdrop-blur-sm p-4 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center shadow-xl">
-            <LockResetIcon className="text-indigo-600" sx={{ fontSize: 40 }} />
+    <div className="min-h-screen bg-gray-50 px-4 py-8">
+      <div className="max-w-2xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center space-x-3 mb-6">
+            <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
+              <span className="text-xl font-bold text-white">S</span>
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Shiftify</h1>
+              <p className="text-gray-600">Create your new password</p>
+            </div>
           </div>
-          <h1 className="text-4xl font-bold text-indigo-600 mb-2 font-poppins">Reset Password</h1>
-          <p className="text-gray-600 text-lg font-inter">Enter your new password</p>
         </div>
 
-        <div className="bg-white/80 backdrop-blur-lg p-8 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/40">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* New Password Field */}
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1 font-poppins">
-                New Password
-              </label>
-              <div className="relative">
-                <LockIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  className="w-full pl-10 pr-12 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-inter bg-white/50 backdrop-blur-sm"
-                  placeholder="Enter your new password"
-                  value={password}
-                  onChange={(ev) => setPassword(ev.target.value)}
-                  autoComplete="new-password"
-                  required
-                />
-                <button
-                  type="button"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
-                </button>
-              </div>
-              <p className="text-xs text-gray-500 mt-1">Password must be at least 6 characters long</p>
+        {/* Reset Password Form */}
+        <Card className="border-gray-200 shadow-lg bg-white">
+          <CardHeader className="text-center pb-4">
+            <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <KeyRound className="h-10 w-10 text-blue-600" />
             </div>
-
-            {/* Confirm Password Field */}
-            <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1 font-poppins">
-                Confirm New Password
-              </label>
-              <div className="relative">
-                <LockIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  className="w-full pl-10 pr-12 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-inter bg-white/50 backdrop-blur-sm"
-                  placeholder="Confirm your new password"
-                  value={confirmPassword}
-                  onChange={(ev) => setConfirmPassword(ev.target.value)}
-                  autoComplete="new-password"
-                  required
-                />
-                <button
-                  type="button"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  {showConfirmPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
-                </button>
+            <CardTitle className="text-2xl font-semibold text-gray-900">
+              Reset Your Password
+            </CardTitle>
+            <CardDescription className="text-gray-600 text-base">
+              Enter your new password below
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* New Password Field */}
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-sm font-medium text-gray-700">
+                  New Password
+                </Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Enter your new password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10 pr-12 h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500 transition-all duration-200"
+                    disabled={loading}
+                    autoComplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors duration-200 focus:outline-none"
+                    disabled={loading}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500">Password must be at least 6 characters long</p>
               </div>
-            </div>
 
-            {/* Reset Password Button */}
-            <button
-              type="submit"
-              className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-2.5 rounded-lg hover:from-indigo-700 hover:to-purple-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all flex items-center justify-center font-poppins font-semibold shadow-lg shadow-indigo-500/30"
-              disabled={loading || !token}
-            >
-              {loading ? (
-                <CircularProgress size={24} className="text-white" />
-              ) : (
-                <>
-                  <LockResetIcon className="w-5 h-5 mr-2" />
-                  <span>Reset Password</span>
-                </>
+              {/* Confirm Password Field */}
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword" className="text-sm font-medium text-gray-700">
+                  Confirm New Password
+                </Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    placeholder="Confirm your new password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="pl-10 pr-12 h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500 transition-all duration-200"
+                    disabled={loading}
+                    autoComplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors duration-200 focus:outline-none"
+                    disabled={loading}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Error Message */}
+              {error && (
+                <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg">
+                  {error}
+                </div>
               )}
-            </button>
 
-            {/* Error Message */}
-            {error && (
-              <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center font-inter border border-red-100">
-                {error}
-              </div>
-            )}
-
-            {/* Back to Login */}
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => navigate('/login')}
-                className="text-indigo-600 hover:text-indigo-700 font-medium transition-colors font-inter"
+              {/* Reset Password Button */}
+              <Button
+                type="submit"
+                className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold transition-all duration-200 shadow-lg"
+                disabled={loading || !token}
               >
-                Back to Login
-              </button>
-            </div>
-          </form>
+                {loading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Updating Password...
+                  </>
+                ) : (
+                  <>
+                    <KeyRound className="mr-2 h-4 w-4" />
+                    Update Password
+                  </>
+                )}
+              </Button>
+
+              {/* Back to Login */}
+              <div className="text-center">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => navigate('/login')}
+                  className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 transition-all duration-200"
+                >
+                  Back to Login
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        {/* Security Info */}
+        <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
+          <h3 className="text-sm font-semibold text-blue-900 mb-3">Security Tips</h3>
+          <div className="space-y-2 text-sm text-blue-800">
+            <p>• Use a strong password with at least 6 characters</p>
+            <p>• Include a mix of letters, numbers, and symbols</p>
+            <p>• Don't reuse passwords from other accounts</p>
+          </div>
         </div>
 
-        {/* Footer Links */}
-        <div className="mt-8 flex justify-center space-x-4 text-sm text-gray-600 font-inter">
-          <a href="/contact" className="hover:text-gray-800 transition-colors">Contact</a>
-          <span>•</span>
-          <a href="/privacy" className="hover:text-gray-800 transition-colors">Privacy Policy</a>
-          <span>•</span>
-          <a href="/terms" className="hover:text-gray-800 transition-colors">Terms & Conditions</a>
+        {/* Footer */}
+        <div className="mt-12 pt-8 border-t border-gray-200">
+          <div className="flex items-center justify-center space-x-6 text-xs text-gray-500">
+            <a href="/contact" className="hover:text-gray-700 transition-colors">Contact</a>
+            <span>•</span>
+            <a href="/privacy" className="hover:text-gray-700 transition-colors">Privacy</a>
+            <span>•</span>
+            <a href="/terms" className="hover:text-gray-700 transition-colors">Terms</a>
+          </div>
         </div>
       </div>
     </div>
   );
-} 
+}
