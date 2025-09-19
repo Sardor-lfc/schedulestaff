@@ -1,6 +1,6 @@
 # AI Chat Bot Cypress Tests
 
-This directory contains comprehensive end-to-end tests for the AI Chat Bot functionality in the ScheduleStaff application.
+This directory contains comprehensive end-to-end tests for the AI Chat Bot functionality in the Shiftify application.
 
 ## Test Files
 

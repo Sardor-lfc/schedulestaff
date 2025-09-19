@@ -4,7 +4,7 @@
 
 This project consists of two main parts:
 
-1. **Client Side (`schedulestaff`)** – A React-based frontend application.
+1. **Client Side (`schedulestaff`)** – A React-based frontend application for Shiftify.
 2. **Server Side (`api`)** – An Express.js-based backend that includes GraphQL for API functionality.
 
 The following steps will guide you through setting up, running, and maintaining both the client and server sides of the project.
@@ -118,7 +118,7 @@ This will create an optimized production build in the `build/` folder, ready to 
 
 ## Project Structure
 
-- **schedulestaff (Frontend)**: Contains all React components, styles, and logic for the UI. Uses Apollo Client for GraphQL queries.
+- **schedulestaff (Frontend)**: Contains all React components, styles, and logic for the Shiftify UI. Uses Apollo Client for GraphQL queries.
 - **api (Backend)**: Contains the Express server with Apollo Server setup for GraphQL APIs, using MongoDB via Mongoose for the database.
 
 ---

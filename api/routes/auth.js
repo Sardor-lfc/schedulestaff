@@ -25,18 +25,26 @@ passport.use(new GoogleStrategy({
   async (req, accessToken, refreshToken, profile, done) => {
     try {
       let user = await User.findOne({ googleId: profile.id });
-      
+
       if (!user) {
+        // Parse the displayName to get firstName and lastName
+        const displayName = profile.displayName || '';
+        const nameParts = displayName.trim().split(' ');
+        const firstName = nameParts[0] || 'User';
+        const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : 'Unknown';
+
         user = await User.create({
           username: profile.emails[0].value,
           googleId: profile.id,
-          fullName: profile.displayName,
+          firstName: firstName,
+          lastName: lastName,
+          fullName: profile.displayName || `${firstName} ${lastName}`,
           email: profile.emails[0].value,
           authProvider: 'google',
           profilePicture: profile.photos?.[0]?.value
         });
       }
-      
+
       return done(null, user);
     } catch (error) {
       console.error('Google Strategy Error:', error);
@@ -56,16 +64,24 @@ passport.use(new GitHubStrategy({
     try {
       // First try to find existing user
       let user = await User.findOne({ githubId: profile.id });
-      
+
       if (!user) {
         // Create new user if doesn't exist
         const email = profile.emails?.[0]?.value;
         const username = email || profile.username; // Use email as username if available
 
+        // Parse the displayName to get firstName and lastName
+        const displayName = profile.displayName || profile.username || '';
+        const nameParts = displayName.trim().split(' ');
+        const firstName = nameParts[0] || profile.username || 'User';
+        const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : 'GitHub';
+
         user = await User.create({
           username: username,
           githubId: profile.id,
-          fullName: profile.displayName || profile.username,
+          firstName: firstName,
+          lastName: lastName,
+          fullName: profile.displayName || profile.username || `${firstName} ${lastName}`,
           email: email,
           profilePicture: profile.photos?.[0]?.value,
           authProvider: 'github',
@@ -75,13 +91,20 @@ passport.use(new GitHubStrategy({
         });
       } else {
         // Update existing user's information
-        user.fullName = profile.displayName || profile.username;
+        const displayName = profile.displayName || profile.username || '';
+        const nameParts = displayName.trim().split(' ');
+        const firstName = nameParts[0] || profile.username || 'User';
+        const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : 'GitHub';
+
+        user.firstName = firstName;
+        user.lastName = lastName;
+        user.fullName = profile.displayName || profile.username || `${firstName} ${lastName}`;
         user.email = profile.emails?.[0]?.value || user.email;
         user.profilePicture = profile.photos?.[0]?.value || user.profilePicture;
         user.githubAccessToken = accessToken;
         await user.save();
       }
-      
+
       return done(null, user);
     } catch (error) {
       console.error('GitHub Strategy Error:', error);
@@ -152,35 +175,38 @@ router.get('/google',
 );
 
 router.get('/google/callback',
-  passport.authenticate('google', { 
-    failureRedirect: `${CLIENT_URL}/login`,
+  passport.authenticate('google', {
+    failureRedirect: `${CLIENT_URL}/login?error=google_auth_failed`,
     failureMessage: true
   }),
   async (req, res) => {
     try {
       if (!req.user) {
-        return res.redirect(`${CLIENT_URL}/login`);
+        console.error('Google callback: No user found');
+        return res.redirect(`${CLIENT_URL}/login?error=no_user_found`);
       }
 
       const token = jwt.sign(
-        { 
-          id: req.user._id, 
-          username: req.user.username, 
+        {
+          id: req.user._id,
+          username: req.user.username,
           fullName: req.user.fullName,
           email: req.user.email,
-          profilePicture: req.user.profilePicture
+          profilePicture: req.user.profilePicture,
+          provider: 'google'
         },
         process.env.JWT_SECRET || 'your-secret-key',
         { expiresIn: '30d' }
       );
-      
+
       // Set both session and JWT cookie
       req.session.user = req.user;
-      
+
       res.cookie('token', token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
+        domain: process.env.NODE_ENV === 'production' ? undefined : 'localhost',
         maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
       });
 
@@ -189,13 +215,14 @@ router.get('/google/callback',
         username: req.user.username,
         fullName: req.user.fullName,
         email: req.user.email,
-        profilePicture: req.user.profilePicture || ''
+        profilePicture: req.user.profilePicture || '',
+        provider: 'google'
       }).toString();
 
       res.redirect(`${CLIENT_URL}/auth/success?${userDataParams}`);
     } catch (error) {
-      console.error('Callback Error:', error);
-      res.redirect(`${CLIENT_URL}/login`);
+      console.error('Google Callback Error:', error);
+      res.redirect(`${CLIENT_URL}/login?error=callback_error`);
     }
   }
 );
@@ -206,46 +233,57 @@ router.get('/github',
 );
 
 router.get('/github/callback',
-  passport.authenticate('github', { 
-    failureRedirect: `${CLIENT_URL}/login`,
+  passport.authenticate('github', {
+    failureRedirect: `${CLIENT_URL}/login?error=github_auth_failed`,
     failureMessage: true
   }),
   async (req, res) => {
     try {
       if (!req.user) {
-        return res.redirect(`${CLIENT_URL}/login`);
+        console.error('GitHub callback: No user found');
+        return res.redirect(`${CLIENT_URL}/login?error=no_user_found`);
       }
 
       // Create JWT token
       const token = jwt.sign(
-        { 
+        {
           id: req.user._id,
           username: req.user.username,
           fullName: req.user.fullName,
           email: req.user.email,
           profilePicture: req.user.profilePicture,
           provider: 'github'
-        }, 
+        },
         process.env.JWT_SECRET || 'your-secret-key',
         { expiresIn: '30d' }
       );
 
       // Set session
       req.session.user = req.user;
-      
+
       // Set cookie
       res.cookie('token', token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
+        domain: process.env.NODE_ENV === 'production' ? undefined : 'localhost',
         maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
       });
 
-      // Redirect to dashboard
-      res.redirect(`${CLIENT_URL}/dashboard`);
+      // Use consistent redirect pattern like Google OAuth
+      const userDataParams = new URLSearchParams({
+        id: req.user._id.toString(),
+        username: req.user.username,
+        fullName: req.user.fullName,
+        email: req.user.email || '',
+        profilePicture: req.user.profilePicture || '',
+        provider: 'github'
+      }).toString();
+
+      res.redirect(`${CLIENT_URL}/auth/success?${userDataParams}`);
     } catch (error) {
       console.error('GitHub Callback Error:', error);
-      res.redirect(`${CLIENT_URL}/login`);
+      res.redirect(`${CLIENT_URL}/login?error=callback_error`);
     }
   }
 );

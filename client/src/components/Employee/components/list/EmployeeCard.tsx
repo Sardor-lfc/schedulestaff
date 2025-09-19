@@ -12,7 +12,7 @@ interface EmployeeCardProps {
   onDelete: (employeeId: string) => void;
 }
 
-export const EmployeeCard: React.FC<EmployeeCardProps> = ({
+const EmployeeCard: React.FC<EmployeeCardProps> = ({
   employee,
   actionLoading,
   onViewProfile,
@@ -116,3 +116,6 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({
     </div>
   );
 };
+
+export default EmployeeCard;
+export { EmployeeCard };

@@ -18,11 +18,18 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
   const [isLoading, setIsLoading] = useState(true);
   const [lastCheck, setLastCheck] = useState(0);
 
-  const checkAuth = useCallback(async () => {
+  const checkAuth = useCallback(async (skipIfUserExists = false) => {
     const now = Date.now();
-    if (now - lastCheck < 500000) {
+    if (now - lastCheck < 30000) { // Reduced from 500000 to 30000 (30 seconds)
       return;
     }
+
+    // Skip check if user already exists and skipIfUserExists is true
+    if (skipIfUserExists && userInfo) {
+      setIsLoading(false);
+      return;
+    }
+
     setLastCheck(now);
 
     try {
@@ -36,9 +43,9 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
           'Accept': 'application/json',
         }
       });
-      
+
       clearTimeout(timeoutId);
-      
+
       if (response.ok) {
         const data = await response.json();
         if (data.isAuthenticated) {
@@ -54,14 +61,14 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
     } finally {
       setIsLoading(false);
     }
-  }, [lastCheck]);
+  }, [lastCheck, userInfo]);
 
   useEffect(() => {
-    checkAuth();
-    
+    checkAuth(true); // Skip initial check if user already exists
+
     // Check auth every 5 minutes instead of continuously
-    const refreshInterval = setInterval(checkAuth, 5 * 60 * 1000);
-    
+    const refreshInterval = setInterval(() => checkAuth(false), 5 * 60 * 1000);
+
     return () => {
       clearInterval(refreshInterval);
     };

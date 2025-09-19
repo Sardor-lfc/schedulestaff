@@ -111,7 +111,7 @@ export default function RegisterPage() {
         {/* Header */}
         <div className="text-center space-y-3">
           <h1 className="text-4xl font-display font-bold tracking-tight text-slate-900 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700 bg-clip-text text-transparent">
-            Join ScheduleStaff
+            Join Shiftify
           </h1>
           <p className="text-base font-body text-slate-600 font-medium">
             Create your account to get started with our platform
@@ -354,7 +354,7 @@ export default function RegisterPage() {
 
               <div className="space-y-2">
                 <h3 className="text-xl font-display font-semibold text-slate-900">
-                  Welcome to ScheduleStaff!
+                  Welcome to Shiftify!
                 </h3>
                 <p className="text-sm font-body text-slate-600">
                   Your account has been created successfully. You can now sign in to get started.

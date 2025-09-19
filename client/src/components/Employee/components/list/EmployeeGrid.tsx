@@ -2,7 +2,7 @@ import React from 'react';
 import { Users } from 'lucide-react';
 import { Employee } from '../../../../types/employee';
 import { Button } from '../../../ui/button';
-import { EmployeeCard } from './EmployeeCard';
+import EmployeeCard from './EmployeeCard';
 
 interface EmployeeGridProps {
   employees: Employee[];
