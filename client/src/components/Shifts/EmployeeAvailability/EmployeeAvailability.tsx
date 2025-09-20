@@ -37,7 +37,9 @@ const EmployeeAvailability: React.FC = () => {
 
   const fetchEmployees = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`);
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, {
+        credentials: 'include', // Include authentication cookies
+      });
       if (!response.ok) throw new Error('Failed to fetch employees');
       const data = await response.json();
       setEmployees(data);

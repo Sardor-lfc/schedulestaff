@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui
 import { Loader2, Mail, Lock, Github, Eye, EyeOff, Link, Smartphone } from 'lucide-react';
 import GoogleIcon from '@mui/icons-material/Google';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import { initializeUserSession } from '../../utils/clearLocalStorage';
 
 // Import beautiful fonts
 import '@fontsource/geist-sans/400.css';
@@ -91,6 +92,8 @@ export default function LoginPage() {
       const data = await response.json();
 
       if (response.ok) {
+        // Clear any old localStorage data when user logs in
+        initializeUserSession();
         setUserInfo(data);
         navigate('/dashboard');
       } else {

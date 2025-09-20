@@ -172,6 +172,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
       const response = await fetch(url, {
         method: employee ? 'PUT' : 'POST',
         body: formDataToSend,
+        credentials: 'include', // Include authentication cookies
       });
 
       if (!response.ok) {

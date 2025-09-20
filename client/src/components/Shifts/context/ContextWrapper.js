@@ -3,8 +3,29 @@ import GlobalContext from './GlobalContext'
 import dayjs from 'dayjs'
 import { calculateHoursBetweenTimes } from '../../../utils/timeCalculations'
 
+// API helper function
+const apiCall = async (url, options = {}) => {
+  const response = await fetch(`${process.env.REACT_APP_API_URL || ''}${url}`, {
+    credentials: 'include', // Include cookies for authentication
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers
+    },
+    ...options
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: 'Network error' }));
+    throw new Error(error.error || `HTTP ${response.status}`);
+  }
+
+  return response.json();
+};
+
 function savedEventsReducer(state, { type, payload }) {
   switch (type) {
+    case 'set':
+      return payload
     case 'push':
       return [...state, payload]
     case 'update':
@@ -15,10 +36,21 @@ function savedEventsReducer(state, { type, payload }) {
       throw new Error()
   }
 }
-function initEvents() {
-  const storageEvents = localStorage.getItem('savedEvents')
-  const parsedEvents = storageEvents ? JSON.parse(storageEvents) : []
-  return parsedEvents
+
+// Load events from API instead of localStorage
+async function initEvents() {
+  try {
+    const shifts = await apiCall('/shifts')
+    // Transform API data to match frontend expectations
+    return shifts.map(shift => ({
+      ...shift,
+      id: shift._id, // Add id field for compatibility
+      label: shift.company || 'Work' // Add label for filtering
+    }))
+  } catch (error) {
+    console.error('Failed to load shifts:', error)
+    return []
+  }
 }
 
 export default function ContextWrapper(props) {
@@ -28,40 +60,173 @@ export default function ContextWrapper(props) {
   const [showEventModal, setShowEventModal] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [labels, setLabels] = useState([])
-  const [savedEvents, dispatchCalEvent] = useReducer(
-    savedEventsReducer,
-    [],
-    initEvents,
-  )
+  const [savedEvents, dispatchCalEvent] = useReducer(savedEventsReducer, [])
   const [employeeHours, setEmployeeHours] = useState({})
   const [shiftTemplates, setShiftTemplates] = useState([])
   const [employeeAvailability, setEmployeeAvailability] = useState([])
   const [calendarView, setCalendarView] = useState('month')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  // Load initial data from API when component mounts
+  useEffect(() => {
+    loadInitialData()
+  }, [])
+
+  const loadInitialData = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+
+      // Load shifts from API
+      const shiftsData = await initEvents()
+      dispatchCalEvent({ type: 'set', payload: shiftsData })
+
+      // Load dashboard settings and labels
+      try {
+        const settings = await apiCall('/dashboard/settings')
+        if (settings?.labels) {
+          setLabels(settings.labels)
+        }
+        if (settings?.calendarView) {
+          setCalendarView(settings.calendarView)
+        }
+      } catch (settingsError) {
+        console.warn('Dashboard settings not available:', settingsError)
+        // Continue without settings - user might not be authenticated
+      }
+
+      // Load shift templates
+      try {
+        const templates = await apiCall('/shift-templates')
+        setShiftTemplates(templates)
+      } catch (templatesError) {
+        console.warn('Shift templates not available:', templatesError)
+      }
+
+      // Load employee availability
+      try {
+        const availability = await apiCall('/dashboard/availability')
+        setEmployeeAvailability(availability)
+      } catch (availabilityError) {
+        console.warn('Employee availability not available:', availabilityError)
+      }
+
+    } catch (err) {
+      console.error('Failed to load initial data:', err)
+      setError(err.message)
+      // Set empty state on error
+      dispatchCalEvent({ type: 'set', payload: [] })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Enhanced dispatchCalEvent that makes API calls
+  const enhancedDispatchCalEvent = async (action) => {
+    try {
+      switch (action.type) {
+        case 'push':
+          // Create shift via API
+          const newShift = await apiCall('/shifts', {
+            method: 'POST',
+            body: JSON.stringify(action.payload)
+          })
+          const transformedShift = {
+            ...newShift,
+            id: newShift._id,
+            label: newShift.company || 'Work'
+          }
+          dispatchCalEvent({ type: 'push', payload: transformedShift })
+          return transformedShift
+
+        case 'update':
+          // Update shift via API
+          const updatedShift = await apiCall(`/shifts/${action.payload.id || action.payload._id}`, {
+            method: 'PUT',
+            body: JSON.stringify(action.payload)
+          })
+          const transformedUpdatedShift = {
+            ...updatedShift,
+            id: updatedShift._id,
+            label: updatedShift.company || 'Work'
+          }
+          dispatchCalEvent({ type: 'update', payload: transformedUpdatedShift })
+          return transformedUpdatedShift
+
+        case 'delete':
+          // Delete shift via API
+          await apiCall(`/shifts/${action.payload.id || action.payload._id}`, {
+            method: 'DELETE'
+          })
+          dispatchCalEvent({ type: 'delete', payload: action.payload })
+          break
+
+        default:
+          dispatchCalEvent(action)
+      }
+    } catch (error) {
+      console.error('API operation failed:', error)
+      setError(error.message)
+      throw error
+    }
+  }
 
   const filteredEvents = useMemo(() => {
     return savedEvents.filter((evt) =>
       labels
         .filter((lbl) => lbl.checked)
         .map((lbl) => lbl.label)
-        .includes(evt.label),
+        .includes(evt.label || evt.company),
     )
   }, [savedEvents, labels])
 
-  useEffect(() => {
-    localStorage.setItem('savedEvents', JSON.stringify(savedEvents))
-  }, [savedEvents])
+  // Update labels via API
+  const updateLabel = async (label) => {
+    const updatedLabels = labels.map((lbl) => (lbl.label === label.label ? label : lbl))
+    setLabels(updatedLabels)
+
+    // Update labels in dashboard settings
+    try {
+      await apiCall('/dashboard/settings', {
+        method: 'PUT',
+        body: JSON.stringify({ labels: updatedLabels })
+      })
+    } catch (error) {
+      console.error('Failed to update labels:', error)
+    }
+  }
+
+  // Update calendar view via API
+  const updateCalendarView = async (view) => {
+    setCalendarView(view)
+
+    try {
+      await apiCall('/dashboard/settings', {
+        method: 'PUT',
+        body: JSON.stringify({ calendarView: view })
+      })
+    } catch (error) {
+      console.error('Failed to update calendar view:', error)
+    }
+  }
 
   useEffect(() => {
-    setLabels((prevLabels) => {
-      return [...new Set(savedEvents.map((evt) => evt.label))].map((label) => {
-        const currentLabel = prevLabels.find((lbl) => lbl.label === label)
-        return {
-          label,
-          checked: currentLabel ? currentLabel.checked : true,
-        }
-      })
+    // Update labels when savedEvents change
+    const uniqueLabels = [...new Set(savedEvents.map((evt) => evt.label || evt.company || 'Work'))]
+    const newLabels = uniqueLabels.map((label) => {
+      const currentLabel = labels.find((lbl) => lbl.label === label)
+      return {
+        label,
+        checked: currentLabel ? currentLabel.checked : true,
+      }
     })
-  }, [savedEvents])
+
+    // Only update if labels actually changed
+    if (JSON.stringify(newLabels) !== JSON.stringify(labels)) {
+      setLabels(newLabels)
+    }
+  }, [savedEvents]) // Remove labels dependency to avoid infinite loop
 
   useEffect(() => {
     if (smallCalendarMonth !== null) {
@@ -88,10 +253,6 @@ export default function ContextWrapper(props) {
     calculateEmployeeHours()
   }, [savedEvents])
 
-  function updateLabel(label) {
-    setLabels(labels.map((lbl) => (lbl.label === label.label ? label : lbl)))
-  }
-
   // Check for scheduling conflicts
   function checkConflicts(newEvent) {
     return savedEvents.filter(existingEvent => {
@@ -115,52 +276,10 @@ export default function ContextWrapper(props) {
     })
   }
 
-  // Create recurring shifts
+  // Create recurring shifts via API
   function createRecurringShifts(baseEvent) {
-    if (!baseEvent.isRecurring || !baseEvent.recurringPattern || !baseEvent.recurringEndDate) {
-      return [baseEvent]
-    }
-
-    const shifts = [baseEvent]
-    const startDate = dayjs(baseEvent.date)
-    const endDate = dayjs(baseEvent.recurringEndDate)
-    let currentDate = startDate
-
-    const parentRecurringId = baseEvent.id
-
-    while (currentDate.isBefore(endDate) || currentDate.isSame(endDate, 'day')) {
-      let nextDate
-
-      switch (baseEvent.recurringPattern) {
-        case 'daily':
-          nextDate = currentDate.add(1, 'day')
-          break
-        case 'weekly':
-          nextDate = currentDate.add(1, 'week')
-          break
-        case 'monthly':
-          nextDate = currentDate.add(1, 'month')
-          break
-        default:
-          return shifts
-      }
-
-      if (nextDate.isAfter(endDate)) break
-
-      const recurringShift = {
-        ...baseEvent,
-        id: Date.now() + shifts.length,
-        date: nextDate.format('YYYY-MM-DD'),
-        day: nextDate.valueOf(),
-        parentRecurringId,
-        isRecurring: false // Individual instances are not recurring
-      }
-
-      shifts.push(recurringShift)
-      currentDate = nextDate
-    }
-
-    return shifts
+    // The API handles recurring shift creation
+    return enhancedDispatchCalEvent({ type: 'push', payload: baseEvent })
   }
 
   return (
@@ -174,7 +293,7 @@ export default function ContextWrapper(props) {
         setDaySelected,
         showEventModal,
         setShowEventModal,
-        dispatchCalEvent,
+        dispatchCalEvent: enhancedDispatchCalEvent,
         selectedEvent,
         setSelectedEvent,
         savedEvents,
@@ -188,9 +307,12 @@ export default function ContextWrapper(props) {
         employeeAvailability,
         setEmployeeAvailability,
         calendarView,
-        setCalendarView,
+        setCalendarView: updateCalendarView,
         checkConflicts,
         createRecurringShifts,
+        loading,
+        error,
+        setError
       }}
     >
       {props.children}

@@ -2,7 +2,8 @@ import React from "react";
 import { Dayjs } from "dayjs";
 
 export interface CalendarEvent {
-  id: number;
+  id: number | string; // Support both old number IDs and new MongoDB string IDs
+  _id?: string; // MongoDB ID from API
   title: string;
   time: string;
   timeEnd: string;
@@ -10,17 +11,21 @@ export interface CalendarEvent {
   email: string;
   date: string;
   company: string;
+  label?: string; // For filtering compatibility
   isRecurring?: boolean;
   recurringPattern?: 'daily' | 'weekly' | 'monthly';
   recurringEndDate?: string;
   parentRecurringId?: number;
-  templateId?: number;
+  templateId?: number | string;
   priority?: 'low' | 'medium' | 'high';
   notes?: string;
+  status?: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
+  userId?: string; // For API compatibility
 }
 
 export interface ShiftTemplate {
-  id: number;
+  id: number | string; // Support both old and new IDs
+  _id?: string; // MongoDB ID from API
   name: string;
   time: string;
   timeEnd: string;
@@ -28,14 +33,22 @@ export interface ShiftTemplate {
   defaultCompany?: string;
   description?: string;
   tags?: string[];
+  category?: string;
+  isActive?: boolean;
+  userId?: string; // For API compatibility
 }
 
 export interface EmployeeAvailability {
+  _id?: string; // MongoDB ID from API
   employeeId: string;
+  employeeName?: string;
   dayOfWeek: number; // 0-6 (Sunday-Saturday)
   startTime: string;
   endTime: string;
   isAvailable: boolean;
+  notes?: string;
+  isRecurring?: boolean;
+  userId?: string; // For API compatibility
 }
 
 interface GlobalContextType {
@@ -47,7 +60,7 @@ interface GlobalContextType {
   setDaySelected: (day: Dayjs) => void;
   showEventModal: boolean;
   setShowEventModal: (show: boolean) => void;
-  dispatchCalEvent: (action: { type: string; payload: CalendarEvent }) => void;
+  dispatchCalEvent: (action: { type: string; payload: CalendarEvent }) => Promise<CalendarEvent | void>;
   savedEvents: CalendarEvent[];
   selectedEvent: CalendarEvent | null;
   setSelectedEvent: (event: CalendarEvent | null) => void;
@@ -64,6 +77,9 @@ interface GlobalContextType {
   setCalendarView: (view: 'month' | 'week' | 'day') => void;
   checkConflicts: (newEvent: CalendarEvent) => CalendarEvent[];
   createRecurringShifts: (event: CalendarEvent) => CalendarEvent[];
+  loading: boolean;
+  error: string | null;
+  setError: (error: string | null) => void;
 }
 
 const GlobalContext = React.createContext<GlobalContextType>({
@@ -75,7 +91,7 @@ const GlobalContext = React.createContext<GlobalContextType>({
   setDaySelected: () => {},
   showEventModal: false,
   setShowEventModal: () => {},
-  dispatchCalEvent: () => {},
+  dispatchCalEvent: async () => {},
   savedEvents: [],
   selectedEvent: null,
   setSelectedEvent: () => {},
@@ -92,6 +108,9 @@ const GlobalContext = React.createContext<GlobalContextType>({
   setCalendarView: () => {},
   checkConflicts: () => [],
   createRecurringShifts: () => [],
+  loading: false,
+  error: null,
+  setError: () => {},
 });
 
 export default GlobalContext; 

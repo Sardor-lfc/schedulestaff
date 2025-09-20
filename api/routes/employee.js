@@ -2,12 +2,28 @@ const express = require('express');
 const multer = require('multer');
 const fs = require('fs');
 const EmployeeModel = require('../models/employee');
+const { authenticateToken } = require('../middleware/auth');
+const {
+  attachUserId,
+  checkOwnership,
+  getUserScopedData,
+  createUserScopedRecord,
+  updateUserScopedRecord,
+  deleteUserScopedRecord
+} = require('../middleware/userScoping');
 
 const router = express.Router();
 const uploadMiddleware = multer({ dest: 'uploads/' });
 
+// Apply authentication to all routes
+router.use(authenticateToken);
+
 // Create employee
-router.post('/', uploadMiddleware.single('file'), async (req, res) => {
+router.post('/', attachUserId, uploadMiddleware.single('file'), async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: 'File upload is required' });
+  }
+
   const { originalname, path } = req.file;
   const parts = originalname.split('.');
   const ext = parts[parts.length - 1];
@@ -17,40 +33,55 @@ router.post('/', uploadMiddleware.single('file'), async (req, res) => {
   const { name, position, company, gender, email } = req.body;
 
   try {
-    const EmployeeDoc = await EmployeeModel.create({
+    const employeeData = {
       name,
       position,
       company,
       gender,
       email,
       picture: newPath,
-    });
-    res.json(EmployeeDoc);
+      userId: req.user.id
+    };
+
+    const employeeDoc = await createUserScopedRecord(EmployeeModel, req.user.id, employeeData);
+    res.json(employeeDoc);
   } catch (error) {
+    console.error('Create employee error:', error);
     res.status(500).json({ error: 'Failed to create Employee' });
   }
 });
 
-// Get all employees
+// Get all employees (user-scoped)
 router.get('/', async (req, res) => {
-  res.json(await EmployeeModel.find())
+  try {
+    const employees = await getUserScopedData(EmployeeModel, req.user.id);
+    res.json(employees);
+  } catch (error) {
+    console.error('Get employees error:', error);
+    res.status(500).json({ error: 'Failed to fetch employees' });
+  }
 });
 
 // Delete employee
-router.delete('/:employeeId', async (req, res) => {
-  const { employeeId } = req.params
+router.delete('/:employeeId', checkOwnership('employee', 'employeeId'), async (req, res) => {
+  const { employeeId } = req.params;
 
   try {
-    await EmployeeModel.deleteOne({ _id: employeeId })
-    res.status(200).json({ message: 'Employee deleted successfully' })
+    // Delete the file if it exists
+    if (req.resource.picture && fs.existsSync(req.resource.picture)) {
+      fs.unlinkSync(req.resource.picture);
+    }
+
+    await deleteUserScopedRecord(EmployeeModel, req.user.id, employeeId);
+    res.status(200).json({ message: 'Employee deleted successfully' });
   } catch (err) {
-    console.error('Delete employee error:', err)
-    res.status(500).json({ error: 'Internal Server Error' })
+    console.error('Delete employee error:', err);
+    res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 
 // Update employee
-router.put('/:employeeId', uploadMiddleware.single('file'), async (req, res) => {
+router.put('/:employeeId', checkOwnership('employee', 'employeeId'), uploadMiddleware.single('file'), async (req, res) => {
   const { employeeId } = req.params;
   const { name, position, company, gender, email } = req.body;
 
@@ -67,16 +98,16 @@ router.put('/:employeeId', uploadMiddleware.single('file'), async (req, res) => 
       updateData.picture = newPath;
 
       // Delete old picture if exists
-      const oldEmployee = await EmployeeModel.findById(employeeId);
-      if (oldEmployee?.picture && fs.existsSync(oldEmployee.picture)) {
-        fs.unlinkSync(oldEmployee.picture);
+      if (req.resource.picture && fs.existsSync(req.resource.picture)) {
+        fs.unlinkSync(req.resource.picture);
       }
     }
 
-    const updatedEmployee = await EmployeeModel.findByIdAndUpdate(
+    const updatedEmployee = await updateUserScopedRecord(
+      EmployeeModel,
+      req.user.id,
       employeeId,
-      updateData,
-      { new: true }
+      updateData
     );
 
     if (!updatedEmployee) {

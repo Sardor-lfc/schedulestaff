@@ -64,7 +64,7 @@ const ShiftTemplates: React.FC = () => {
     setIsCreating(true);
   };
 
-  const handleDelete = (templateId: number) => {
+  const handleDelete = (templateId: number | string) => {
     const updatedTemplates = shiftTemplates.filter(template => template.id !== templateId);
     setShiftTemplates(updatedTemplates);
   };

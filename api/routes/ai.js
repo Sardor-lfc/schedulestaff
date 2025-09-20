@@ -2,8 +2,13 @@ const express = require('express');
 const OpenAI = require('openai');
 const EmployeeModel = require('../models/employee');
 const LeaveModel = require('../models/leave');
+const { authenticateToken } = require('../middleware/auth');
+const { createUserScopedRecord } = require('../middleware/userScoping');
 
 const router = express.Router();
+
+// Apply authentication to all routes
+router.use(authenticateToken);
 
 // Initialize OpenAI
 const openai = new OpenAI({
@@ -49,8 +54,11 @@ router.post('/chat', async (req, res) => {
           .match(/BOOK_LEAVE\((.*?)\)/)[1]
           .split('|');
 
-        // Find the employee by name
-        const employee = await EmployeeModel.findOne({ name: { $regex: new RegExp(employeeName, 'i') } });
+        // Find the employee by name (user-scoped)
+        const employee = await EmployeeModel.findOne({
+          name: { $regex: new RegExp(employeeName, 'i') },
+          userId: req.user.id
+        });
 
         if (!employee) {
           return res.json({ message: `Employee ${employeeName} not found. Please check the name and try again.` });
@@ -61,18 +69,23 @@ router.post('/chat', async (req, res) => {
         const end = new Date(endDate);
         const usedDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
 
-        // Create leave request
-        const leave = await LeaveModel.create({
+        // Create leave request (user-scoped)
+        const leaveData = {
           employeeId: employee._id,
           startDate: start,
           endDate: end,
           type: type || 'vacation',
           description: description || '',
           usedDays
-        });
+        };
 
-        // Update existing leave record or create new one
-        const existingLeave = await LeaveModel.findOne({ employeeId: employee._id });
+        const leave = await createUserScopedRecord(LeaveModel, req.user.id, leaveData);
+
+        // Update existing leave record or create new one (user-scoped)
+        const existingLeave = await LeaveModel.findOne({
+          employeeId: employee._id,
+          userId: req.user.id
+        });
         if (existingLeave) {
           existingLeave.usedDays += usedDays;
           await existingLeave.save();
@@ -96,7 +109,8 @@ router.post('/chat', async (req, res) => {
           .split('|');
 
         const employee = await EmployeeModel.findOne({
-          name: { $regex: new RegExp(employeeName, 'i') }
+          name: { $regex: new RegExp(employeeName, 'i') },
+          userId: req.user.id
         });
 
         if (!employee) {

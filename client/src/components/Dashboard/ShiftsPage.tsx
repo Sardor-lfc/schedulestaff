@@ -4,7 +4,7 @@ import { Clock, Users, Building2, Calendar, TrendingUp, Briefcase, BarChart3 } f
 import dayjs from 'dayjs';
 
 const ShiftsPage = () => {
-  const { savedEvents } = useContext(GlobalContext);
+  const { savedEvents, loading, error } = useContext(GlobalContext);
 
   const totalShifts = savedEvents?.length || 0;
   const uniqueEmployees = savedEvents ? Array.from(new Set(savedEvents.map(event => event.title))).length : 0;
@@ -56,6 +56,44 @@ const ShiftsPage = () => {
       return { label: 'Completed', color: 'bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300' };
     }
   };
+
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 animate-pulse">
+              <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4 mb-2"></div>
+              <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
+            </div>
+          ))}
+        </div>
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-8 text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-400">Loading shifts...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div className="bg-red-50 dark:bg-red-900/20 rounded-2xl p-6 border border-red-200 dark:border-red-800">
+          <h3 className="text-red-800 dark:text-red-400 font-semibold mb-2">Error Loading Shifts</h3>
+          <p className="text-red-600 dark:text-red-300">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+          >
+            Reload Page
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

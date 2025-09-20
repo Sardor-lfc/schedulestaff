@@ -2,12 +2,25 @@ const express = require('express');
 const multer = require('multer');
 const fs = require('fs');
 const CompanyModel = require('../models/company');
+const { authenticateToken } = require('../middleware/auth');
+const {
+  attachUserId,
+  checkOwnership,
+  getUserScopedData,
+  getUserScopedRecord,
+  createUserScopedRecord,
+  updateUserScopedRecord,
+  deleteUserScopedRecord
+} = require('../middleware/userScoping');
 
 const router = express.Router();
 const uploadMiddleware = multer({ dest: 'uploads/' });
 
+// Apply authentication to all routes
+router.use(authenticateToken);
+
 // Create company
-router.post('/companyshow', uploadMiddleware.single('file'), async (req, res) => {
+router.post('/companyshow', attachUserId, uploadMiddleware.single('file'), async (req, res) => {
   let newPath = null;
 
   // Handle file upload if present
@@ -68,7 +81,7 @@ router.post('/companyshow', uploadMiddleware.single('file'), async (req, res) =>
       companyData.companyPhoto = newPath;
     }
 
-    const companyDoc = await CompanyModel.create(companyData);
+    const companyDoc = await createUserScopedRecord(CompanyModel, req.user.id, companyData);
 
     res.status(201).json({
       message: 'Company created successfully',
@@ -99,10 +112,10 @@ router.post('/companyshow', uploadMiddleware.single('file'), async (req, res) =>
   }
 });
 
-// Get companies
+// Get companies (user-scoped)
 router.get('/companyshow', async (req, res) => {
   try {
-    const companies = await CompanyModel.find();
+    const companies = await getUserScopedData(CompanyModel, req.user.id);
     res.status(200).json(companies);
   } catch (err) {
     console.error('Error fetching companies:', err);
@@ -113,7 +126,7 @@ router.get('/companyshow', async (req, res) => {
   }
 });
 
-// Get individual company by ID
+// Get individual company by ID (user-scoped)
 router.get('/companyshow/:id', async (req, res) => {
   const companyId = req.params.id;
 
@@ -123,7 +136,7 @@ router.get('/companyshow/:id', async (req, res) => {
   }
 
   try {
-    const company = await CompanyModel.findById(companyId);
+    const company = await getUserScopedRecord(CompanyModel, req.user.id, companyId);
     if (!company) {
       return res.status(404).json({ message: 'Company not found' });
     }
@@ -138,20 +151,16 @@ router.get('/companyshow/:id', async (req, res) => {
 });
 
 // Delete company
-router.delete('/companyshow/:id', async (req, res) => {
+router.delete('/companyshow/:id', checkOwnership('company', 'id'), async (req, res) => {
   const companyId = req.params.id;
 
   try {
-    const company = await CompanyModel.findById(companyId);
-    if (!company) {
-      return res.status(404).json({ message: 'Company not found' });
+    // Delete the file if it exists
+    if (req.resource.companyPhoto && fs.existsSync(req.resource.companyPhoto)) {
+      fs.unlinkSync(req.resource.companyPhoto);
     }
 
-    if (company.companyPhoto && fs.existsSync(company.companyPhoto)) {
-      fs.unlinkSync(company.companyPhoto);
-    }
-
-    await CompanyModel.deleteOne({ _id: companyId });
+    await deleteUserScopedRecord(CompanyModel, req.user.id, companyId);
     res.status(200).json({ message: 'Company deleted successfully' });
   } catch (err) {
     console.error(err);
@@ -160,7 +169,7 @@ router.delete('/companyshow/:id', async (req, res) => {
 });
 
 // Update company
-router.put('/companyshow/:id', uploadMiddleware.single('file'), async (req, res) => {
+router.put('/companyshow/:id', checkOwnership('company', 'id'), uploadMiddleware.single('file'), async (req, res) => {
   const companyId = req.params.id;
   const { companyName, companyCity, companyCountry, companyDate, companyCategory } = req.body;
   let newPath = null;
@@ -171,6 +180,11 @@ router.put('/companyshow/:id', uploadMiddleware.single('file'), async (req, res)
     const ext = parts[parts.length - 1];
     newPath = `${path}.${ext}`;
     fs.renameSync(path, newPath);
+
+    // Delete old photo if exists
+    if (req.resource.companyPhoto && fs.existsSync(req.resource.companyPhoto)) {
+      fs.unlinkSync(req.resource.companyPhoto);
+    }
   }
 
   try {
@@ -186,7 +200,7 @@ router.put('/companyshow/:id', uploadMiddleware.single('file'), async (req, res)
       updateFields.companyPhoto = newPath;
     }
 
-    const updatedCompany = await CompanyModel.findByIdAndUpdate(companyId, updateFields, { new: true });
+    const updatedCompany = await updateUserScopedRecord(CompanyModel, req.user.id, companyId, updateFields);
     if (!updatedCompany) {
       return res.status(404).json({ message: 'Company not found' });
     }

@@ -1,36 +1,70 @@
 const express = require('express');
 const LeaveModel = require('../models/leave');
 const EmployeeModel = require('../models/employee');
+const { authenticateToken } = require('../middleware/auth');
+const {
+  attachUserId,
+  checkOwnership,
+  getUserScopedData,
+  createUserScopedRecord,
+  updateUserScopedRecord,
+  deleteUserScopedRecord
+} = require('../middleware/userScoping');
 
 const router = express.Router();
 
-// Get all leave records
+// Apply authentication to all routes
+router.use(authenticateToken);
+
+// Get all leave records (user-scoped)
 router.get('/', async (req, res) => {
   try {
-    const leaves = await LeaveModel.find().populate('employeeId', 'name email position');
-    res.json(leaves);
+    const leaves = await LeaveModel.find({ userId: req.user.id })
+      .populate({
+        path: 'employeeId',
+        select: 'name email position',
+        match: { userId: req.user.id }
+      });
+    res.json(leaves.filter(leave => leave.employeeId !== null));
   } catch (error) {
+    console.error('Get leaves error:', error);
     res.status(500).json({ error: 'Failed to fetch leave records' });
   }
 });
 
 // Create leave request
-router.post('/', async (req, res) => {
+router.post('/', attachUserId, async (req, res) => {
   try {
     const { employeeId, startDate, endDate, type, description } = req.body;
-    const leave = await LeaveModel.create({
+
+    // Verify that the employee belongs to the user
+    const employee = await EmployeeModel.findOne({ _id: employeeId, userId: req.user.id });
+    if (!employee) {
+      return res.status(403).json({ error: 'Employee not found or does not belong to you' });
+    }
+
+    const leaveData = {
       employeeId,
       startDate,
       endDate,
       type,
       description,
-      status: 'pending'
-    });
+      status: 'pending',
+      userId: req.user.id
+    };
+
+    const leave = await createUserScopedRecord(LeaveModel, req.user.id, leaveData);
 
     // Populate the employee data before returning
-    const populatedLeave = await LeaveModel.findById(leave._id).populate('employeeId', 'name email position');
+    const populatedLeave = await LeaveModel.findById(leave._id)
+      .populate({
+        path: 'employeeId',
+        select: 'name email position',
+        match: { userId: req.user.id }
+      });
     res.json(populatedLeave);
   } catch (error) {
+    console.error('Create leave error:', error);
     res.status(500).json({ error: 'Failed to create leave request' });
   }
 });
@@ -41,16 +75,22 @@ router.put('/allowance/:employeeId', async (req, res) => {
     const { employeeId } = req.params;
     const { annualAllowance } = req.body;
 
+    // Verify that the employee belongs to the user
+    const employee = await EmployeeModel.findOne({ _id: employeeId, userId: req.user.id });
+    if (!employee) {
+      return res.status(403).json({ error: 'Employee not found or does not belong to you' });
+    }
+
     // Update all leave records for this employee to have the same allowance
     await LeaveModel.updateMany(
-      { employeeId },
+      { employeeId, userId: req.user.id },
       { annualAllowance }
     );
 
     // If no leave records exist, create one with just the allowance
-    const existingLeave = await LeaveModel.findOne({ employeeId });
+    const existingLeave = await LeaveModel.findOne({ employeeId, userId: req.user.id });
     if (!existingLeave) {
-      await LeaveModel.create({
+      await createUserScopedRecord(LeaveModel, req.user.id, {
         employeeId,
         annualAllowance,
         usedDays: 0
@@ -58,102 +98,149 @@ router.put('/allowance/:employeeId', async (req, res) => {
     }
 
     // Return updated allowance info
-    const leave = await LeaveModel.findOne({ employeeId }).populate('employeeId', 'name email position');
+    const leave = await LeaveModel.findOne({ employeeId, userId: req.user.id })
+      .populate({
+        path: 'employeeId',
+        select: 'name email position',
+        match: { userId: req.user.id }
+      });
     res.json(leave);
   } catch (error) {
+    console.error('Update allowance error:', error);
     res.status(500).json({ error: 'Failed to update allowance' });
   }
 });
 
 // Delete leave record
-router.delete('/:leaveId', async (req, res) => {
+router.delete('/:leaveId', checkOwnership('leave', 'leaveId'), async (req, res) => {
   try {
     const { leaveId } = req.params;
-    await LeaveModel.findByIdAndDelete(leaveId);
+    await deleteUserScopedRecord(LeaveModel, req.user.id, leaveId);
     res.json({ message: 'Leave record deleted successfully' });
   } catch (error) {
+    console.error('Delete leave error:', error);
     res.status(500).json({ error: 'Failed to delete leave record' });
   }
 });
 
 // Approve leave request
-router.put('/approve/:leaveId', async (req, res) => {
+router.put('/approve/:leaveId', checkOwnership('leave', 'leaveId'), async (req, res) => {
   try {
     const { leaveId } = req.params;
     const { approvedBy } = req.body;
 
-    const leave = await LeaveModel.findByIdAndUpdate(
+    // Verify approvedBy employee belongs to user if provided
+    if (approvedBy) {
+      const approver = await EmployeeModel.findOne({ _id: approvedBy, userId: req.user.id });
+      if (!approver) {
+        return res.status(403).json({ error: 'Approver employee not found or does not belong to you' });
+      }
+    }
+
+    const leave = await updateUserScopedRecord(
+      LeaveModel,
+      req.user.id,
       leaveId,
       {
         status: 'approved',
         approvedBy,
         approvedAt: new Date()
-      },
-      { new: true }
-    ).populate('employeeId', 'name email position');
+      }
+    );
 
-    if (!leave) {
-      return res.status(404).json({ error: 'Leave request not found' });
-    }
+    // Populate employee data
+    const populatedLeave = await LeaveModel.findById(leave._id)
+      .populate({
+        path: 'employeeId',
+        select: 'name email position',
+        match: { userId: req.user.id }
+      });
 
-    res.json(leave);
+    res.json(populatedLeave);
   } catch (error) {
+    console.error('Approve leave error:', error);
     res.status(500).json({ error: 'Failed to approve leave request' });
   }
 });
 
 // Reject leave request
-router.put('/reject/:leaveId', async (req, res) => {
+router.put('/reject/:leaveId', checkOwnership('leave', 'leaveId'), async (req, res) => {
   try {
     const { leaveId } = req.params;
     const { approvedBy, rejectionReason } = req.body;
 
-    const leave = await LeaveModel.findByIdAndUpdate(
+    // Verify approvedBy employee belongs to user if provided
+    if (approvedBy) {
+      const approver = await EmployeeModel.findOne({ _id: approvedBy, userId: req.user.id });
+      if (!approver) {
+        return res.status(403).json({ error: 'Approver employee not found or does not belong to you' });
+      }
+    }
+
+    const leave = await updateUserScopedRecord(
+      LeaveModel,
+      req.user.id,
       leaveId,
       {
         status: 'rejected',
         approvedBy,
         approvedAt: new Date(),
         rejectionReason
-      },
-      { new: true }
-    ).populate('employeeId', 'name email position');
+      }
+    );
 
-    if (!leave) {
-      return res.status(404).json({ error: 'Leave request not found' });
-    }
+    // Populate employee data
+    const populatedLeave = await LeaveModel.findById(leave._id)
+      .populate({
+        path: 'employeeId',
+        select: 'name email position',
+        match: { userId: req.user.id }
+      });
 
-    res.json(leave);
+    res.json(populatedLeave);
   } catch (error) {
+    console.error('Reject leave error:', error);
     res.status(500).json({ error: 'Failed to reject leave request' });
   }
 });
 
-// Get pending leave requests
+// Get pending leave requests (user-scoped)
 router.get('/pending', async (req, res) => {
   try {
-    const pendingLeaves = await LeaveModel.find({ status: 'pending' })
-      .populate('employeeId', 'name email position');
-    res.json(pendingLeaves);
+    const pendingLeaves = await LeaveModel.find({ status: 'pending', userId: req.user.id })
+      .populate({
+        path: 'employeeId',
+        select: 'name email position',
+        match: { userId: req.user.id }
+      });
+    res.json(pendingLeaves.filter(leave => leave.employeeId !== null));
   } catch (error) {
+    console.error('Get pending leaves error:', error);
     res.status(500).json({ error: 'Failed to fetch pending leave requests' });
   }
 });
 
-// Get employee allowances and usage summary
+// Get employee allowances and usage summary (user-scoped)
 router.get('/summary', async (req, res) => {
   try {
-    const employees = await EmployeeModel.find({}, '_id name position email');
+    const employees = await EmployeeModel.find(
+      { userId: req.user.id },
+      '_id name position email'
+    );
     const summary = [];
 
     for (const employee of employees) {
       // Get allowance (from any leave record for this employee)
-      const allowanceRecord = await LeaveModel.findOne({ employeeId: employee._id });
+      const allowanceRecord = await LeaveModel.findOne({
+        employeeId: employee._id,
+        userId: req.user.id
+      });
       const annualAllowance = allowanceRecord?.annualAllowance || 0;
 
       // Calculate used days from approved leave requests
       const approvedLeaves = await LeaveModel.find({
         employeeId: employee._id,
+        userId: req.user.id,
         status: 'approved',
         startDate: { $exists: true },
         endDate: { $exists: true }
@@ -182,16 +269,22 @@ router.get('/summary', async (req, res) => {
 
     res.json(summary);
   } catch (error) {
+    console.error('Get leave summary error:', error);
     res.status(500).json({ error: 'Failed to fetch leave summary' });
   }
 });
 
-// Debug route - get leave records with populated employee data
+// Debug route - get leave records with populated employee data (user-scoped)
 router.get('/debug', async (req, res) => {
   try {
-    const leaves = await LeaveModel.find().populate('employeeId');
-    res.json(leaves);
+    const leaves = await LeaveModel.find({ userId: req.user.id })
+      .populate({
+        path: 'employeeId',
+        match: { userId: req.user.id }
+      });
+    res.json(leaves.filter(leave => leave.employeeId !== null));
   } catch (error) {
+    console.error('Get debug leaves error:', error);
     res.status(500).json({ error: 'Failed to fetch leave records' });
   }
 });

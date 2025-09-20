@@ -30,6 +30,9 @@ const leaveRoutes = require('./routes/leave');
 const aiRoutes = require('./routes/ai');
 const debugRoutes = require('./routes/debug');
 const authRoutes = require('./routes/auth');
+const shiftRoutes = require('./routes/shift');
+const shiftTemplateRoutes = require('./routes/shiftTemplate');
+const dashboardRoutes = require('./routes/dashboard');
 
 // Import services
 const { createApolloServer } = require('./services/graphql');
@@ -82,6 +85,9 @@ app.use('/employees', employeeRoutes);
 app.use('/leave', leaveRoutes);
 app.use('/ai', aiRoutes);
 app.use('/auth', authRoutes);
+app.use('/shifts', shiftRoutes);
+app.use('/shift-templates', shiftTemplateRoutes);
+app.use('/dashboard', dashboardRoutes);
 
 // Debug and test routes (conditionally loaded)
 if (NODE_ENV !== 'production') {

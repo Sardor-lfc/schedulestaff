@@ -43,7 +43,8 @@ export const useEmployees = () => {
       if (params.toString()) url += `?${params.toString()}`;
 
       const response = await fetch(url, {
-        signal: controller.signal
+        signal: controller.signal,
+        credentials: 'include', // Include authentication cookies
       });
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const data: Employee[] = await response.json();
@@ -87,6 +88,7 @@ export const useEmployees = () => {
     try {
       const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees/${employeeId}`, {
         method: 'DELETE',
+        credentials: 'include', // Include authentication cookies
       });
       if (response.ok) {
         setEmployees((prevEmployees) =>
@@ -105,7 +107,9 @@ export const useEmployees = () => {
 
   const fetchCompanies = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`);
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`, {
+        credentials: 'include', // Include authentication cookies
+      });
       const data = await response.json();
       if (Array.isArray(data)) {
         const companyNames = data.map(company => company.companyName);

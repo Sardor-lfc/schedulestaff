@@ -8,6 +8,7 @@ const companySchema = new Schema({
   companyCountry: String,
   companyDate: String,
   companyCategory: String,
+  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
 } , {
     timestamps: true,
   },)

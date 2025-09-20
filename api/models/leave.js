@@ -3,6 +3,7 @@ const { Schema, model } = mongoose;
 
 const leaveSchema = new Schema({
   employeeId: { type: Schema.Types.ObjectId, ref: 'Employee', required: true },
+  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   startDate: { type: Date },
   endDate: { type: Date },
   type: { type: String },
