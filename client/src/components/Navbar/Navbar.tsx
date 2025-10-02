@@ -121,17 +121,22 @@ function Navbar() {
           sx={{
             color: isActiveLink(link.path) ? '#3b82f6' : 'var(--text-color)',
             backgroundColor: isActiveLink(link.path) ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
-            borderRadius: '8px',
-            px: 2,
-            py: 1,
+            borderRadius: '10px',
+            px: 2.5,
+            py: 1.2,
             mr: 1,
+            minWidth: '120px',
             textTransform: 'none',
+            fontFamily: 'Inter, sans-serif',
+            fontSize: '15px',
             fontWeight: isActiveLink(link.path) ? 600 : 500,
+            letterSpacing: '-0.01em',
             '&:hover': {
-              backgroundColor: 'rgba(59, 130, 246, 0.05)',
+              backgroundColor: 'rgba(59, 130, 246, 0.08)',
               color: '#3b82f6',
+              transform: 'translateY(-1px)',
             },
-            transition: 'all 0.2s ease-in-out',
+            transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
           }}
         >
           {link.text}
@@ -162,12 +167,15 @@ function Navbar() {
           <ListItemIcon sx={{ color: isActiveLink(link.path) ? '#3b82f6' : 'var(--text-color)' }}>
             {link.icon}
           </ListItemIcon>
-          <ListItemText 
+          <ListItemText
             primary={link.text}
-            sx={{ 
+            sx={{
               color: isActiveLink(link.path) ? '#3b82f6' : 'var(--text-color)',
               '& .MuiListItemText-primary': {
+                fontFamily: 'Inter, sans-serif',
+                fontSize: '15px',
                 fontWeight: isActiveLink(link.path) ? 600 : 500,
+                letterSpacing: '-0.01em',
               }
             }}
           />
@@ -195,10 +203,16 @@ function Navbar() {
           to="/"
           sx={{
             flexGrow: { xs: 1, md: 0 },
-            fontWeight: 700,
+            fontFamily: 'Inter, sans-serif',
+            fontWeight: 800,
             color: 'var(--text-color)',
             textDecoration: 'none',
-            fontSize: '1.5rem',
+            fontSize: '1.75rem',
+            letterSpacing: '-0.03em',
+            background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text',
           }}
         >
           Shiftify
@@ -270,6 +284,14 @@ function Navbar() {
                 sx={{
                   borderColor: 'var(--border-color)',
                   color: 'var(--text-color)',
+                  fontFamily: 'Inter, sans-serif',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  textTransform: 'none',
+                  letterSpacing: '-0.01em',
+                  borderRadius: '8px',
+                  px: 2.5,
+                  py: 1,
                   '&:hover': {
                     borderColor: '#3b82f6',
                     backgroundColor: 'rgba(59, 130, 246, 0.05)',
@@ -284,6 +306,14 @@ function Navbar() {
                 variant="contained"
                 sx={{
                   backgroundColor: '#3b82f6',
+                  fontFamily: 'Inter, sans-serif',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  textTransform: 'none',
+                  letterSpacing: '-0.01em',
+                  borderRadius: '8px',
+                  px: 2.5,
+                  py: 1,
                   '&:hover': {
                     backgroundColor: '#2563eb',
                   },
@@ -314,11 +344,17 @@ function Navbar() {
         }}
       >
        
-        <MenuItem 
+        <MenuItem
           onClick={logout}
-          sx={{ color: '#ef4444' }}
+          sx={{
+            color: '#ef4444',
+            fontFamily: 'Inter, sans-serif',
+            fontSize: '14px',
+            fontWeight: 500,
+            py: 1.5,
+          }}
         >
-          <Logout sx={{ mr: 1 }} />
+          <Logout sx={{ mr: 1.5, fontSize: '20px' }} />
           Sign Out
         </MenuItem>
       </Menu>
@@ -338,7 +374,13 @@ function Navbar() {
       >
         <Box sx={{ p: 2 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-            <Typography variant="h6" sx={{ color: 'var(--text-color)', fontWeight: 600 }}>
+            <Typography variant="h6" sx={{
+              color: 'var(--text-color)',
+              fontFamily: 'Inter, sans-serif',
+              fontWeight: 700,
+              fontSize: '1.25rem',
+              letterSpacing: '-0.02em',
+            }}>
               Menu
             </Typography>
             <IconButton onClick={() => setMobileMenuOpen(false)} sx={{ color: 'var(--text-color)' }}>
@@ -365,10 +407,21 @@ function Navbar() {
                   {(userInfo?.fullName || userInfo?.username)?.charAt(0)?.toUpperCase()}
                 </Avatar>
                 <Box>
-                  <Typography variant="subtitle1" sx={{ color: 'var(--text-color)', fontWeight: 600 }}>
+                  <Typography variant="subtitle1" sx={{
+                    color: 'var(--text-color)',
+                    fontFamily: 'Inter, sans-serif',
+                    fontWeight: 600,
+                    fontSize: '15px',
+                    letterSpacing: '-0.01em',
+                  }}>
                     {userInfo?.fullName || userInfo?.username}
                   </Typography>
-                  <Typography variant="caption" sx={{ color: 'var(--text-color)', opacity: 0.7 }}>
+                  <Typography variant="caption" sx={{
+                    color: 'var(--text-color)',
+                    fontFamily: 'Inter, sans-serif',
+                    fontSize: '13px',
+                    opacity: 0.7
+                  }}>
                     {userInfo?.email}
                   </Typography>
                 </Box>
