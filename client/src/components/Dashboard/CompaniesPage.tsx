@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Building2, Image, MapPin, Tag, Calendar, TrendingUp, Globe } from 'lucide-react';
 
 interface Company {
@@ -14,6 +14,38 @@ const CompaniesPage: React.FC = () => {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [companyCount, setCompanyCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
+
+  // Memoize computed values BEFORE any early returns (Rules of Hooks)
+  const uniqueCategories = useMemo(() =>
+    Array.from(new Set(companies.map(company => company.companyCategory))).length,
+    [companies]
+  );
+
+  const uniqueCities = useMemo(() =>
+    Array.from(new Set(companies.map(company => company.companyCity))).length,
+    [companies]
+  );
+
+  const stats = useMemo(() => [
+    {
+      title: "Total Companies",
+      value: companyCount,
+      icon: Building2,
+      change: "+12%"
+    },
+    {
+      title: "Active Regions",
+      value: uniqueCities,
+      icon: Globe,
+      change: "+8%"
+    },
+    {
+      title: "Categories",
+      value: uniqueCategories,
+      icon: Tag,
+      change: "+5%"
+    }
+  ], [companyCount, uniqueCities, uniqueCategories]);
 
   const fetchCompanies = async (signal: AbortSignal) => {
     setLoading(true);
@@ -54,30 +86,6 @@ const CompaniesPage: React.FC = () => {
       </div>
     );
   }
-
-  const uniqueCategories = Array.from(new Set(companies.map(company => company.companyCategory))).length;
-  const uniqueCities = Array.from(new Set(companies.map(company => company.companyCity))).length;
-
-  const stats = [
-    {
-      title: "Total Companies",
-      value: companyCount,
-      icon: Building2,
-      change: "+12%"
-    },
-    {
-      title: "Active Regions",
-      value: uniqueCities,
-      icon: Globe,
-      change: "+8%"
-    },
-    {
-      title: "Categories",
-      value: uniqueCategories,
-      icon: Tag,
-      change: "+5%"
-    }
-  ];
 
   return (
     <div className="space-y-6">

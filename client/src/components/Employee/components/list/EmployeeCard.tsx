@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Calendar, Edit3, Eye, Trash2, Building2 } from 'lucide-react';
 import { Employee } from '../../../../types/employee';
 import { Button } from '../../../ui/button';
@@ -12,7 +12,8 @@ interface EmployeeCardProps {
   onDelete: (employeeId: string) => void;
 }
 
-const EmployeeCard: React.FC<EmployeeCardProps> = ({
+// Memoized to prevent unnecessary re-renders
+const EmployeeCard: React.FC<EmployeeCardProps> = memo(({
   employee,
   actionLoading,
   onViewProfile,
@@ -115,7 +116,19 @@ const EmployeeCard: React.FC<EmployeeCardProps> = ({
       </div>
     </div>
   );
-};
+}, (prevProps, nextProps) => {
+  // Custom comparison function for better performance
+  return (
+    prevProps.employee._id === nextProps.employee._id &&
+    prevProps.actionLoading === nextProps.actionLoading &&
+    prevProps.employee.name === nextProps.employee.name &&
+    prevProps.employee.position === nextProps.employee.position &&
+    prevProps.employee.email === nextProps.employee.email &&
+    prevProps.employee.company === nextProps.employee.company
+  );
+});
+
+EmployeeCard.displayName = 'EmployeeCard';
 
 export default EmployeeCard;
 export { EmployeeCard };

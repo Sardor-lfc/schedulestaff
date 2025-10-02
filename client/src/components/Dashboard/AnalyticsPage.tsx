@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { TrendingUp, Users, Building2, Briefcase, BarChart, PieChart, LineChart, BarChart3 } from 'lucide-react';
 
 interface AnalyticsData {
@@ -16,6 +16,56 @@ const AnalyticsPage = () => {
     completedShifts: 0
   });
   const [loading, setLoading] = useState(true);
+
+  const stats = useMemo(() => [
+    {
+      title: "Total Employees",
+      value: analytics.totalEmployees,
+      icon: Users,
+      change: "+12%"
+    },
+    {
+      title: "Growth Rate",
+      value: `${analytics.growthRate}%`,
+      icon: TrendingUp,
+      change: "+5%"
+    },
+    {
+      title: "Active Companies",
+      value: analytics.activeCompanies,
+      icon: Building2,
+      change: "+2 new"
+    },
+    {
+      title: "Completed Shifts",
+      value: analytics.completedShifts,
+      icon: Briefcase,
+      change: "+8%"
+    }
+  ], [analytics]);
+
+  const chartSections = useMemo(() => [
+    {
+      title: "Employee Growth",
+      icon: LineChart,
+      description: "Track employee recruitment and retention trends"
+    },
+    {
+      title: "Shift Distribution",
+      icon: PieChart,
+      description: "Analyze shift patterns across departments"
+    },
+    {
+      title: "Company Performance",
+      icon: BarChart,
+      description: "Monitor company productivity metrics"
+    },
+    {
+      title: "Revenue Analytics",
+      icon: BarChart3,
+      description: "Financial performance and revenue streams"
+    }
+  ], []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -63,56 +113,6 @@ const AnalyticsPage = () => {
       </div>
     );
   }
-
-  const stats = [
-    {
-      title: "Total Employees",
-      value: analytics.totalEmployees,
-      icon: Users,
-      change: "+12%"
-    },
-    {
-      title: "Growth Rate",
-      value: `${analytics.growthRate}%`,
-      icon: TrendingUp,
-      change: "+5%"
-    },
-    {
-      title: "Active Companies",
-      value: analytics.activeCompanies,
-      icon: Building2,
-      change: "+2 new"
-    },
-    {
-      title: "Completed Shifts",
-      value: analytics.completedShifts,
-      icon: Briefcase,
-      change: "+8%"
-    }
-  ];
-
-  const chartSections = [
-    {
-      title: "Employee Growth",
-      icon: LineChart,
-      description: "Track employee recruitment and retention trends"
-    },
-    {
-      title: "Shift Distribution",
-      icon: PieChart,
-      description: "Analyze shift patterns across departments"
-    },
-    {
-      title: "Company Performance",
-      icon: BarChart,
-      description: "Monitor company productivity metrics"
-    },
-    {
-      title: "Revenue Analytics",
-      icon: BarChart3,
-      description: "Financial performance and revenue streams"
-    }
-  ];
 
   return (
     <div className="space-y-6">

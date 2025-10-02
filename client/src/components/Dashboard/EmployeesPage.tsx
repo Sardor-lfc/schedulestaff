@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useState, useContext, useMemo, memo } from 'react';
 import { User, Mail, Building2, Clock, TrendingUp, Users } from 'lucide-react';
 import GlobalContext from '../Shifts/context/GlobalContext';
 
@@ -10,10 +10,94 @@ export interface Employee {
   hoursWorked: number;
 }
 
+// Memoized table row component to prevent unnecessary re-renders
+const EmployeeRow = memo(({ employee, hours, index }: { employee: Employee; hours: number; index: number }) => (
+  <tr key={employee._id} className="transition-all duration-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 group">
+    <td className="px-6 py-6">
+      <div className="flex items-center gap-4">
+        <div className="relative">
+          <div className="h-12 w-12 rounded-xl flex items-center justify-center bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+            <User className="h-6 w-6" />
+          </div>
+          <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white dark:border-gray-800"></div>
+        </div>
+        <div>
+          <span className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200" style={{ fontFamily: 'Inter, sans-serif' }}>
+            {employee.name}
+          </span>
+          <div className="text-base text-gray-500 dark:text-gray-400" style={{ fontFamily: 'Inter, sans-serif' }}>Employee #{index + 1}</div>
+        </div>
+      </div>
+    </td>
+    <td className="px-6 py-6">
+      <div className="flex items-center space-x-2">
+        <Building2 className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+        <span className="text-gray-700 dark:text-gray-300 font-medium text-base" style={{ fontFamily: 'Inter, sans-serif' }}>{employee.company}</span>
+      </div>
+    </td>
+    <td className="px-6 py-6">
+      <div className="flex items-center space-x-2">
+        <Mail className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+        <span className="text-gray-700 dark:text-gray-300 font-medium text-base" style={{ fontFamily: 'Inter, sans-serif' }}>{employee.email}</span>
+      </div>
+    </td>
+    <td className="px-6 py-6">
+      <div className="flex items-center space-x-2">
+        <span className={`px-3 py-1.5 rounded-full text-base font-semibold ${
+          hours > 40
+            ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400'
+            : hours > 20
+            ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400'
+            : 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400'
+        }`} style={{ fontFamily: 'Inter, sans-serif' }}>
+          <Clock className="w-4 h-4 mr-1 inline" />
+          {hours.toFixed(1)} hrs
+        </span>
+      </div>
+    </td>
+  </tr>
+));
+
+EmployeeRow.displayName = 'EmployeeRow';
+
 const EmployeesPage = () => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const { employeeHours } = useContext(GlobalContext);
+
+  // Memoize computed values BEFORE any early returns (Rules of Hooks)
+  const totalEmployees = useMemo(() => employees.length, [employees.length]);
+
+  const totalHours = useMemo(() =>
+    Object.values(employeeHours || {}).reduce((acc, hours) => acc + (hours || 0), 0),
+    [employeeHours]
+  );
+
+  const uniqueCompanies = useMemo(() =>
+    Array.from(new Set(employees.map(emp => emp.company))).length,
+    [employees]
+  );
+
+  const stats = useMemo(() => [
+    {
+      title: "Total Employees",
+      value: totalEmployees,
+      icon: User,
+      change: "+12%"
+    },
+    {
+      title: "Total Hours",
+      value: `${totalHours.toFixed(1)}h`,
+      icon: Clock,
+      change: "+8%"
+    },
+    {
+      title: "Companies",
+      value: uniqueCompanies,
+      icon: Building2,
+      change: "+5%"
+    }
+  ], [totalEmployees, totalHours, uniqueCompanies]);
 
   useEffect(() => {
     const fetchEmployees = async () => {
@@ -43,31 +127,6 @@ const EmployeesPage = () => {
       </div>
     );
   }
-
-  const totalEmployees = employees.length;
-  const totalHours = Object.values(employeeHours || {}).reduce((acc, hours) => acc + (hours || 0), 0);
-  const uniqueCompanies = Array.from(new Set(employees.map(emp => emp.company))).length;
-
-  const stats = [
-    {
-      title: "Total Employees",
-      value: totalEmployees,
-      icon: User,
-      change: "+12%"
-    },
-    {
-      title: "Total Hours",
-      value: `${totalHours.toFixed(1)}h`,
-      icon: Clock,
-      change: "+8%"
-    },
-    {
-      title: "Companies",
-      value: uniqueCompanies,
-      icon: Building2,
-      change: "+5%"
-    }
-  ];
 
   return (
     <div className="space-y-6">
@@ -149,50 +208,7 @@ const EmployeesPage = () => {
               {employees.map((employee, index) => {
                 const hours = (employeeHours && employeeHours[employee.name as keyof typeof employeeHours]) || 0;
                 return (
-                  <tr key={employee._id} className="transition-all duration-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 group">
-                    <td className="px-6 py-6">
-                      <div className="flex items-center gap-4">
-                        <div className="relative">
-                          <div className="h-12 w-12 rounded-xl flex items-center justify-center bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
-                            <User className="h-6 w-6" />
-                          </div>
-                          <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white dark:border-gray-800"></div>
-                        </div>
-                        <div>
-                          <span className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200" style={{ fontFamily: 'Inter, sans-serif' }}>
-                            {employee.name}
-                          </span>
-                          <div className="text-base text-gray-500 dark:text-gray-400" style={{ fontFamily: 'Inter, sans-serif' }}>Employee #{index + 1}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-6">
-                      <div className="flex items-center space-x-2">
-                        <Building2 className="w-5 h-5 text-gray-500 dark:text-gray-400" />
-                        <span className="text-gray-700 dark:text-gray-300 font-medium text-base" style={{ fontFamily: 'Inter, sans-serif' }}>{employee.company}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-6">
-                      <div className="flex items-center space-x-2">
-                        <Mail className="w-5 h-5 text-gray-500 dark:text-gray-400" />
-                        <span className="text-gray-700 dark:text-gray-300 font-medium text-base" style={{ fontFamily: 'Inter, sans-serif' }}>{employee.email}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-6">
-                      <div className="flex items-center space-x-2">
-                        <span className={`px-3 py-1.5 rounded-full text-base font-semibold ${
-                          hours > 40
-                            ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400'
-                            : hours > 20
-                            ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400'
-                            : 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400'
-                        }`} style={{ fontFamily: 'Inter, sans-serif' }}>
-                          <Clock className="w-4 h-4 mr-1 inline" />
-                          {hours.toFixed(1)} hrs
-                        </span>
-                      </div>
-                    </td>
-                  </tr>
+                  <EmployeeRow key={employee._id} employee={employee} hours={hours} index={index} />
                 );
               })}
             </tbody>

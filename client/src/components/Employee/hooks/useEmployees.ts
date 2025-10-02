@@ -130,8 +130,15 @@ export const useEmployees = () => {
     }
   };
 
+  // Debounce the employee fetch to avoid excessive API calls when filters change rapidly
   useEffect(() => {
-    getAllEmployees();
+    const debounceTimer = setTimeout(() => {
+      getAllEmployees();
+    }, 300); // 300ms debounce delay
+
+    return () => {
+      clearTimeout(debounceTimer); // Cleanup on unmount or filter change
+    };
   }, [getAllEmployees]); // Now safe because getAllEmployees is memoized
 
   useEffect(() => {
