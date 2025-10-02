@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
-import { 
-  Dashboard,
-  Schedule, 
-  Business,
-  People,
-  ChatBubbleOutline,
+import {
+  LayoutDashboard,
+  CalendarDays,
+  Building2,
+  Users,
+  MessageCircle,
   Settings,
   Menu as MenuIcon,
-  Close as CloseIcon,
-  EventNote,
-  Logout
-} from '@mui/icons-material';
+  X as CloseIcon,
+  CalendarCheck,
+  LogOut,
+  User
+} from 'lucide-react';
 import { AppBar, Toolbar, Typography, Box, IconButton, Avatar, Menu, MenuItem, Drawer, List, ListItem, ListItemIcon, ListItemText, Button, useMediaQuery, useTheme } from '@mui/material';
 
 function Navbar() {
@@ -99,13 +100,13 @@ function Navbar() {
   };
 
   const navLinks = [
-    { path: '/dashboard', icon: <Dashboard />, text: 'Dashboard' },
-    { path: '/shifts', icon: <Schedule />, text: 'Shifts' },
-    { path: '/companyshow', icon: <Business />, text: 'Company' },
-    { path: '/employee', icon: <People />, text: 'Employees' },
-    { path: '/chat', icon: <ChatBubbleOutline />, text: 'Chat' },
-    { path: '/leave', icon: <EventNote />, text: 'Leave' },
-    { path: '/setting', icon: <Settings />, text: 'Settings' },
+    { path: '/dashboard', icon: <LayoutDashboard size={20} />, text: 'Dashboard' },
+    { path: '/shifts', icon: <CalendarDays size={20} />, text: 'Shifts' },
+    { path: '/companyshow', icon: <Building2 size={20} />, text: 'Company' },
+    { path: '/employee', icon: <Users size={20} />, text: 'Employees' },
+    { path: '/chat', icon: <MessageCircle size={20} />, text: 'Chat' },
+    { path: '/leave', icon: <CalendarCheck size={20} />, text: 'Leave' },
+    { path: '/setting', icon: <Settings size={20} />, text: 'Settings' },
   ];
 
   const isActiveLink = (path: string) => pathname.includes(path);
@@ -354,7 +355,7 @@ function Navbar() {
             py: 1.5,
           }}
         >
-          <Logout sx={{ mr: 1.5, fontSize: '20px' }} />
+          <LogOut size={20} style={{ marginRight: '12px' }} />
           Sign Out
         </MenuItem>
       </Menu>
@@ -430,7 +431,7 @@ function Navbar() {
               {renderMobileMenuLinks()}
 
               <Box sx={{ mt: 2, pt: 2, borderTop: `1px solid var(--border-color)` }}>
-                <ListItem 
+                <ListItem
                   button
                   onClick={logout}
                   sx={{
@@ -443,7 +444,7 @@ function Navbar() {
                   }}
                 >
                   <ListItemIcon sx={{ color: '#ef4444' }}>
-                    <Logout />
+                    <LogOut />
                   </ListItemIcon>
                   <ListItemText primary="Sign Out" />
                 </ListItem>
