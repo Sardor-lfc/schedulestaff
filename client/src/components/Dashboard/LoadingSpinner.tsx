@@ -1,9 +1,6 @@
 import React from 'react';
 
-/**
- * LoadingSpinner Component
- * A reusable loading spinner component used as a fallback for lazy-loaded components
- */
+
 const LoadingSpinner: React.FC = () => {
   return (
     <div className="flex items-center justify-center min-h-[400px] w-full">
