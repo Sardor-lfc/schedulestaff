@@ -1,32 +1,54 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import DashboardLayout from './DashboardLayout';
-import DashboardPage from './DashboradPage';
-import EmployeesPage from './EmployeesPage';
-import ShiftsPage from './ShiftsPage';
-import CompaniesPage from './CompaniesPage';
-import AnalyticsPage from './AnalyticsPage';
-import ReportsPage from './ReportsPage';
+import LoadingSpinner from './LoadingSpinner';
+
+
+
+// Lazy load all dashboard pages
+const DashboardPage = lazy(() => import('./DashboradPage'));
+const EmployeesPage = lazy(() => import('./EmployeesPage'));
+const ShiftsPage = lazy(() => import('./ShiftsPage'));
+const CompaniesPage = lazy(() => import('./CompaniesPage'));
+const AnalyticsPage = lazy(() => import('./AnalyticsPage'));
+const ReportsPage = lazy(() => import('./ReportsPage'));
+
+// Type for page component (inferred from React.lazy)
+type LazyPageComponent = React.LazyExoticComponent<React.ComponentType<any>>;
 
 export default function Dashboard() {
   const [activePage, setActivePage] = useState<string>('Dashboard');
 
-  const renderPage = () => {
+  const renderPage = (): JSX.Element => {
+    let PageComponent: LazyPageComponent;
+
     switch (activePage.toLowerCase()) {
       case 'dashboard':
-        return <DashboardPage />;
+        PageComponent = DashboardPage;
+        break;
       case 'employees':
-        return <EmployeesPage />;
+        PageComponent = EmployeesPage;
+        break;
       case 'companies':
-        return <CompaniesPage />;
+        PageComponent = CompaniesPage;
+        break;
       case 'shifts':
-        return <ShiftsPage />;
+        PageComponent = ShiftsPage;
+        break;
       case 'analytics':
-        return <AnalyticsPage />;
+        PageComponent = AnalyticsPage;
+        break;
       case 'settings':
-        return <ReportsPage />;
+        PageComponent = ReportsPage;
+        break;
       default:
-        return <DashboardPage />;
+        PageComponent = DashboardPage;
     }
+
+    return (
+      <Suspense fallback={<LoadingSpinner />}>
+        <PageComponent />
+      </Suspense>
+    );
   };
 
   return (

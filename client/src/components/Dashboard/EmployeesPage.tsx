@@ -74,10 +74,10 @@ const EmployeesPage = () => {
       {/* Header Section */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
         <div className="text-center">
-          <h1 className="text-2xl lg:text-3xl font-semibold text-gray-900 dark:text-white mb-2">
+          <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3" style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '-0.02em' }}>
             Employee Directory
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-lg text-gray-600 dark:text-gray-400" style={{ fontFamily: 'Inter, sans-serif' }}>
             {totalEmployees} {totalEmployees === 1 ? 'Employee' : 'Employees'} registered in the system
           </p>
         </div>
@@ -94,16 +94,16 @@ const EmployeesPage = () => {
                   <IconComponent className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 </div>
                 <div className="text-right">
-                  <div className="flex items-center text-sm font-medium text-green-600 dark:text-green-400">
-                    <TrendingUp className="w-3 h-3 mr-1" />
+                  <div className="flex items-center text-base font-semibold text-green-600 dark:text-green-400" style={{ fontFamily: 'Inter, sans-serif' }}>
+                    <TrendingUp className="w-4 h-4 mr-1" />
                     {stat.change}
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">vs last month</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400" style={{ fontFamily: 'Inter, sans-serif' }}>vs last month</p>
                 </div>
               </div>
               <div className="space-y-1">
-                <h3 className="text-2xl font-semibold text-gray-900 dark:text-white">{stat.value}</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm">{stat.title}</p>
+                <h3 className="text-3xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '-0.02em' }}>{stat.value}</h3>
+                <p className="text-gray-600 dark:text-gray-400 text-base font-medium" style={{ fontFamily: 'Inter, sans-serif' }}>{stat.title}</p>
               </div>
             </div>
           );
@@ -118,11 +118,11 @@ const EmployeesPage = () => {
               <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
                 <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               </div>
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Employees List</h2>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '-0.02em' }}>Employees List</h2>
             </div>
             <div className="flex items-center space-x-2 px-3 py-1.5 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <User className="w-4 h-4 text-gray-600 dark:text-gray-300" />
-              <span className="text-gray-700 dark:text-gray-300 font-medium text-sm">{totalEmployees} Active</span>
+              <User className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+              <span className="text-gray-700 dark:text-gray-300 font-semibold text-base" style={{ fontFamily: 'Inter, sans-serif' }}>{totalEmployees} Active</span>
             </div>
           </div>
         </div>
@@ -132,26 +132,26 @@ const EmployeesPage = () => {
             <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700">
               <tr>
                 <th className="px-6 py-4 text-left">
-                  <div className="flex items-center text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">
-                    <User className="mr-2 w-4 h-4" />
+                  <div className="flex items-center text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide" style={{ fontFamily: 'Inter, sans-serif' }}>
+                    <User className="mr-2 w-5 h-5" />
                     Employee
                   </div>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <div className="flex items-center text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">
-                    <Building2 className="mr-2 w-4 h-4" />
+                  <div className="flex items-center text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide" style={{ fontFamily: 'Inter, sans-serif' }}>
+                    <Building2 className="mr-2 w-5 h-5" />
                     Company
                   </div>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <div className="flex items-center text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">
-                    <Mail className="mr-2 w-4 h-4" />
+                  <div className="flex items-center text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide" style={{ fontFamily: 'Inter, sans-serif' }}>
+                    <Mail className="mr-2 w-5 h-5" />
                     Email
                   </div>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <div className="flex items-center text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">
-                    <Clock className="mr-2 w-4 h-4" />
+                  <div className="flex items-center text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide" style={{ fontFamily: 'Inter, sans-serif' }}>
+                    <Clock className="mr-2 w-5 h-5" />
                     Hours Worked
                   </div>
                 </th>
@@ -171,35 +171,35 @@ const EmployeesPage = () => {
                           <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white dark:border-gray-800"></div>
                         </div>
                         <div>
-                          <span className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
+                          <span className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200" style={{ fontFamily: 'Inter, sans-serif' }}>
                             {employee.name}
                           </span>
-                          <div className="text-sm text-gray-500 dark:text-gray-400">Employee #{index + 1}</div>
+                          <div className="text-base text-gray-500 dark:text-gray-400" style={{ fontFamily: 'Inter, sans-serif' }}>Employee #{index + 1}</div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-6">
                       <div className="flex items-center space-x-2">
-                        <Building2 className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                        <span className="text-gray-700 dark:text-gray-300 font-medium">{employee.company}</span>
+                        <Building2 className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                        <span className="text-gray-700 dark:text-gray-300 font-medium text-base" style={{ fontFamily: 'Inter, sans-serif' }}>{employee.company}</span>
                       </div>
                     </td>
                     <td className="px-6 py-6">
                       <div className="flex items-center space-x-2">
-                        <Mail className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                        <span className="text-gray-700 dark:text-gray-300 font-medium">{employee.email}</span>
+                        <Mail className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                        <span className="text-gray-700 dark:text-gray-300 font-medium text-base" style={{ fontFamily: 'Inter, sans-serif' }}>{employee.email}</span>
                       </div>
                     </td>
                     <td className="px-6 py-6">
                       <div className="flex items-center space-x-2">
-                        <span className={`px-3 py-1.5 rounded-full text-sm font-medium ${
+                        <span className={`px-3 py-1.5 rounded-full text-base font-semibold ${
                           hours > 40
                             ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400'
                             : hours > 20
                             ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400'
                             : 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400'
-                        }`}>
-                          <Clock className="w-3 h-3 mr-1 inline" />
+                        }`} style={{ fontFamily: 'Inter, sans-serif' }}>
+                          <Clock className="w-4 h-4 mr-1 inline" />
                           {hours.toFixed(1)} hrs
                         </span>
                       </div>
@@ -216,8 +216,8 @@ const EmployeesPage = () => {
             <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
               <User className="w-10 h-10 text-gray-400" />
             </div>
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">No Employees Found</h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2" style={{ fontFamily: 'Inter, sans-serif' }}>No Employees Found</h3>
+            <p className="text-base text-gray-600 dark:text-gray-400 mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>
               Start building your team by adding your first employee.
             </p>
           </div>

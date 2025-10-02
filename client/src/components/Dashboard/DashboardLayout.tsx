@@ -60,7 +60,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
             >
               {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '-0.02em' }}>
               {activeTab}
             </h2>
             <div className="w-10"></div>
@@ -96,17 +96,17 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
                         ? 'bg-blue-100 dark:bg-blue-800/30 text-blue-600 dark:text-blue-400'
                         : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 group-hover:bg-gray-200 dark:group-hover:bg-gray-600'
                     }`}>
-                      <IconComponent size={18} />
+                      <IconComponent size={22} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className={`font-medium text-sm ${
+                      <div className={`font-semibold text-base ${
                         isActive ? 'text-blue-700 dark:text-blue-300' : 'text-gray-900 dark:text-white'
-                      }`}>
+                      }`} style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '-0.01em' }}>
                         {item.name}
                       </div>
-                      <div className={`text-xs mt-0.5 ${
+                      <div className={`text-sm mt-0.5 ${
                         isActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'
-                      }`}>
+                      }`} style={{ fontFamily: 'Inter, sans-serif' }}>
                         {item.description}
                       </div>
                     </div>
@@ -131,10 +131,10 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
                   })()}
                 </div>
                 <div>
-                  <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
+                  <h2 className="text-3xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '-0.02em' }}>
                     {activeTab}
                   </h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-base text-gray-500 dark:text-gray-400 mt-1" style={{ fontFamily: 'Inter, sans-serif' }}>
                     {menuItems.find(item => item.name === activeTab)?.description}
                   </p>
                 </div>
