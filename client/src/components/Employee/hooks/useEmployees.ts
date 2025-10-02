@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Employee } from '../../../types/employee';
 
 interface FilterState {
@@ -29,7 +29,8 @@ export const useEmployees = () => {
   });
   const [availableCompanies, setAvailableCompanies] = useState<string[]>([]);
 
-  const getAllEmployees = async () => {
+  // Memoize getAllEmployees to prevent infinite loops
+  const getAllEmployees = useCallback(async () => {
     const controller = new AbortController();
     setLoading(true);
     try {
@@ -48,20 +49,25 @@ export const useEmployees = () => {
       });
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const data: Employee[] = await response.json();
-      setEmployees(data);
-      setEmployeeCount(data.length);
-      updateFilterOptions(data);
+
+      if (!controller.signal.aborted) {
+        setEmployees(data);
+        setEmployeeCount(data.length);
+        updateFilterOptions(data);
+      }
     } catch (error: unknown) {
       if (error instanceof Error && error.name === 'AbortError') return;
       console.error('Error fetching employees:', error);
       setEmployees([]);
       setEmployeeCount(0);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
     }
 
     return () => controller.abort();
-  };
+  }, [filters.company, filters.gender, filters.role]); // Only depends on filter values
 
   const updateFilterOptions = (employees: Employee[]) => {
     const newFilterOptions = employees.reduce(
@@ -126,7 +132,7 @@ export const useEmployees = () => {
 
   useEffect(() => {
     getAllEmployees();
-  }, [filters]);
+  }, [getAllEmployees]); // Now safe because getAllEmployees is memoized
 
   useEffect(() => {
     fetchCompanies();

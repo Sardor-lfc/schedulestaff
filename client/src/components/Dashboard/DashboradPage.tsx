@@ -30,37 +30,43 @@ const DashboardPage = () => {
   const [employeeCount, setEmployeeCount] = useState(0);
   const { savedEvents } = useContext(GlobalContext);
   
-  const getAllCompany = async () => {
+  const getAllCompany = async (signal: AbortSignal) => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`);
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`, { signal });
       const data = await response.json();
       if (Array.isArray(data)) {
         setCompany(data);
         setCompanyCount(data.length);
       }
-    } catch (error) {
-      console.error('Error fetching companies:', error);
+    } catch (error: any) {
+      if (error.name !== 'AbortError') {
+        console.error('Error fetching companies:', error);
+      }
     }
   };
 
-  useEffect(() => {
-    getAllCompany();
-  }, []);
-
-  const getAllEmployees = async () => {
+  const getAllEmployees = async (signal: AbortSignal) => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`);
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, { signal });
       if (!response.ok) throw new Error('Network response was not ok');
       const data: Employee[] = await response.json();
       setEmployees(data);
       setEmployeeCount(data.length);
-    } catch (error) {
-      console.error('Error fetching employees:', error);
+    } catch (error: any) {
+      if (error.name !== 'AbortError') {
+        console.error('Error fetching employees:', error);
+      }
     }
   };
 
   useEffect(() => {
-    getAllEmployees();
+    const controller = new AbortController();
+    getAllCompany(controller.signal);
+    getAllEmployees(controller.signal);
+
+    return () => {
+      controller.abort(); 
+    };
   }, []);
 
   const totalEmployees = useMemo(() => employeeCount, [employeeCount]);

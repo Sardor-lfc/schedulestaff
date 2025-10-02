@@ -15,24 +15,33 @@ const CompaniesPage: React.FC = () => {
   const [companyCount, setCompanyCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
 
-  const fetchCompanies = async () => {
+  const fetchCompanies = async (signal: AbortSignal) => {
     setLoading(true);
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`);
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`, { signal });
       const data = await response.json();
       if (Array.isArray(data)) {
         setCompanies(data);
         setCompanyCount(data.length);
       }
-    } catch (error) {
-      console.error('Error fetching companies:', error);
+    } catch (error: any) {
+      if (error.name !== 'AbortError') {
+        console.error('Error fetching companies:', error);
+      }
     } finally {
-      setLoading(false);
+      if (!signal.aborted) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    fetchCompanies();
+    const controller = new AbortController();
+    fetchCompanies(controller.signal);
+
+    return () => {
+      controller.abort(); // Cleanup on unmount
+    };
   }, []);
 
   if (loading) {

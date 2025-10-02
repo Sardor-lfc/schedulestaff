@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useReducer, useMemo } from 'react'
+import React, { useState, useEffect, useReducer, useMemo, useRef } from 'react'
 import GlobalContext from './GlobalContext'
 import dayjs from 'dayjs'
 import { calculateHoursBetweenTimes } from '../../../utils/timeCalculations'
@@ -38,9 +38,9 @@ function savedEventsReducer(state, { type, payload }) {
 }
 
 // Load events from API instead of localStorage
-async function initEvents() {
+async function initEvents(signal) {
   try {
-    const shifts = await apiCall('/shifts')
+    const shifts = await apiCall('/shifts', { signal })
     // Transform API data to match frontend expectations
     return shifts.map(shift => ({
       ...shift,
@@ -48,7 +48,9 @@ async function initEvents() {
       label: shift.company || 'Work' // Add label for filtering
     }))
   } catch (error) {
-    console.error('Failed to load shifts:', error)
+    if (error.name !== 'AbortError') {
+      console.error('Failed to load shifts:', error)
+    }
     return []
   }
 }
@@ -70,55 +72,74 @@ export default function ContextWrapper(props) {
 
   // Load initial data from API when component mounts
   useEffect(() => {
-    loadInitialData()
+    const controller = new AbortController()
+    loadInitialData(controller.signal)
+
+    return () => {
+      controller.abort() // Cleanup on unmount
+    }
   }, [])
 
-  const loadInitialData = async () => {
+  const loadInitialData = async (signal) => {
     try {
       setLoading(true)
       setError(null)
 
       // Load shifts from API
-      const shiftsData = await initEvents()
-      dispatchCalEvent({ type: 'set', payload: shiftsData })
+      const shiftsData = await initEvents(signal)
+      if (!signal?.aborted) {
+        dispatchCalEvent({ type: 'set', payload: shiftsData })
+      }
 
       // Load dashboard settings and labels
       try {
-        const settings = await apiCall('/dashboard/settings')
-        if (settings?.labels) {
+        const settings = await apiCall('/dashboard/settings', { signal })
+        if (!signal?.aborted && settings?.labels) {
           setLabels(settings.labels)
         }
-        if (settings?.calendarView) {
+        if (!signal?.aborted && settings?.calendarView) {
           setCalendarView(settings.calendarView)
         }
       } catch (settingsError) {
-        console.warn('Dashboard settings not available:', settingsError)
-        // Continue without settings - user might not be authenticated
+        if (settingsError.name !== 'AbortError') {
+          console.warn('Dashboard settings not available:', settingsError)
+        }
       }
 
       // Load shift templates
       try {
-        const templates = await apiCall('/shift-templates')
-        setShiftTemplates(templates)
+        const templates = await apiCall('/shift-templates', { signal })
+        if (!signal?.aborted) {
+          setShiftTemplates(templates)
+        }
       } catch (templatesError) {
-        console.warn('Shift templates not available:', templatesError)
+        if (templatesError.name !== 'AbortError') {
+          console.warn('Shift templates not available:', templatesError)
+        }
       }
 
       // Load employee availability
       try {
-        const availability = await apiCall('/dashboard/availability')
-        setEmployeeAvailability(availability)
+        const availability = await apiCall('/dashboard/availability', { signal })
+        if (!signal?.aborted) {
+          setEmployeeAvailability(availability)
+        }
       } catch (availabilityError) {
-        console.warn('Employee availability not available:', availabilityError)
+        if (availabilityError.name !== 'AbortError') {
+          console.warn('Employee availability not available:', availabilityError)
+        }
       }
 
     } catch (err) {
-      console.error('Failed to load initial data:', err)
-      setError(err.message)
-      // Set empty state on error
-      dispatchCalEvent({ type: 'set', payload: [] })
+      if (err.name !== 'AbortError') {
+        console.error('Failed to load initial data:', err)
+        setError(err.message)
+        dispatchCalEvent({ type: 'set', payload: [] })
+      }
     } finally {
-      setLoading(false)
+      if (!signal?.aborted) {
+        setLoading(false)
+      }
     }
   }
 
@@ -211,22 +232,29 @@ export default function ContextWrapper(props) {
     }
   }
 
+  // Use ref to track previous labels and avoid infinite loop
+  const labelsRef = useRef(labels)
+
+  useEffect(() => {
+    labelsRef.current = labels
+  }, [labels])
+
   useEffect(() => {
     // Update labels when savedEvents change
     const uniqueLabels = [...new Set(savedEvents.map((evt) => evt.label || evt.company || 'Work'))]
     const newLabels = uniqueLabels.map((label) => {
-      const currentLabel = labels.find((lbl) => lbl.label === label)
+      const currentLabel = labelsRef.current.find((lbl) => lbl.label === label)
       return {
         label,
         checked: currentLabel ? currentLabel.checked : true,
       }
     })
 
-    // Only update if labels actually changed
-    if (JSON.stringify(newLabels) !== JSON.stringify(labels)) {
+    // Only update if labels actually changed (using ref to avoid dependency issue)
+    if (JSON.stringify(newLabels) !== JSON.stringify(labelsRef.current)) {
       setLabels(newLabels)
     }
-  }, [savedEvents]) // Remove labels dependency to avoid infinite loop
+  }, [savedEvents]) // Fixed: Now uses ref instead of direct labels dependency
 
   useEffect(() => {
     if (smallCalendarMonth !== null) {

@@ -18,28 +18,39 @@ const AnalyticsPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchAnalytics = async () => {
       try {
-        const employeesResponse = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`);
+        const employeesResponse = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, { signal: controller.signal });
         const employeesData = await employeesResponse.json();
-        
-        const companiesResponse = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`);
+
+        const companiesResponse = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`, { signal: controller.signal });
         const companiesData = await companiesResponse.json();
-        
-        setAnalytics({
-          totalEmployees: Array.isArray(employeesData) ? employeesData.length : 0,
-          growthRate: 25,
-          activeCompanies: Array.isArray(companiesData) ? companiesData.length : 0,
-          completedShifts: 450
-        });
-      } catch (error) {
-        console.error('Error fetching analytics:', error);
+
+        if (!controller.signal.aborted) {
+          setAnalytics({
+            totalEmployees: Array.isArray(employeesData) ? employeesData.length : 0,
+            growthRate: 25,
+            activeCompanies: Array.isArray(companiesData) ? companiesData.length : 0,
+            completedShifts: 450
+          });
+        }
+      } catch (error: any) {
+        if (error.name !== 'AbortError') {
+          console.error('Error fetching analytics:', error);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchAnalytics();
+
+    return () => {
+      controller.abort(); // Cleanup on unmount
+    };
   }, []);
 
   if (loading) {
