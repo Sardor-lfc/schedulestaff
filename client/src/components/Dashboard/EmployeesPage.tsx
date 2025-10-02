@@ -1,13 +1,14 @@
-import React, { useEffect, useState, useContext, useMemo, memo } from 'react';
+import React, { useContext, useMemo, memo } from 'react';
 import { User, Mail, Building2, Clock, TrendingUp, Users } from 'lucide-react';
 import GlobalContext from '../Shifts/context/GlobalContext';
+import { useEmployees } from '../../hooks/useEmployeesQuery';
 
 export interface Employee {
   _id: string;
   name: string;
   company: string;
   email: string;
-  hoursWorked: number;
+  hoursWorked?: number;
 }
 
 // Memoized table row component to prevent unnecessary re-renders
@@ -61,9 +62,10 @@ const EmployeeRow = memo(({ employee, hours, index }: { employee: Employee; hour
 EmployeeRow.displayName = 'EmployeeRow';
 
 const EmployeesPage = () => {
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [loading, setLoading] = useState(true);
   const { employeeHours } = useContext(GlobalContext);
+
+  // Use React Query for data fetching (replaces useState + useEffect)
+  const { data: employees = [], isLoading: loading, error } = useEmployees();
 
   // Memoize computed values BEFORE any early returns (Rules of Hooks)
   const totalEmployees = useMemo(() => employees.length, [employees.length]);
@@ -99,30 +101,23 @@ const EmployeesPage = () => {
     }
   ], [totalEmployees, totalHours, uniqueCompanies]);
 
-  useEffect(() => {
-    const fetchEmployees = async () => {
-      setLoading(true);
-      try {
-        const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`);
-        if (!response.ok) throw new Error('Network response was not ok');
-        const data: Employee[] = await response.json();
-        setEmployees(data);
-      } catch (error) {
-        console.error('Error fetching employees:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchEmployees();
-  }, []);
-
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
         <div className="relative">
           <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
           <div className="absolute inset-0 w-16 h-16 border-4 border-transparent border-b-purple-600 rounded-full animate-spin"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="text-center">
+          <p className="text-red-600 dark:text-red-400 text-lg font-semibold">Error loading employees</p>
+          <p className="text-gray-600 dark:text-gray-400 text-sm mt-2">{error.message}</p>
         </div>
       </div>
     );

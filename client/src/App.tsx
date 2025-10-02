@@ -25,6 +25,8 @@ import AIChat from './components/AIChat/AIChat';
 import { useEffect, useState } from 'react';
 import { initializeTheme } from './utils/themeManager';
 import { DataCacheProvider } from './contexts/DataCacheContext';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './lib/reactQuery';
 
 function App() {
   const [, setThemeState] = useState({
@@ -53,19 +55,21 @@ function App() {
   }, []);
 
   return (
-    <LocalizationProvider dateAdapter={AdapterDateFns}>
-      <DataCacheProvider>
-        <div className="app-container" style={{
-          backgroundColor: 'var(--bg-color)',
-          color: 'var(--text-color)',
-          minHeight: '100vh'
-        }}>
-          <UserContextProvider>
-            <AppContent />
-          </UserContextProvider>
-        </div>
-      </DataCacheProvider>
-    </LocalizationProvider>
+    <QueryClientProvider client={queryClient}>
+      <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <DataCacheProvider>
+          <div className="app-container" style={{
+            backgroundColor: 'var(--bg-color)',
+            color: 'var(--text-color)',
+            minHeight: '100vh'
+          }}>
+            <UserContextProvider>
+              <AppContent />
+            </UserContextProvider>
+          </div>
+        </DataCacheProvider>
+      </LocalizationProvider>
+    </QueryClientProvider>
   );
 }
 
