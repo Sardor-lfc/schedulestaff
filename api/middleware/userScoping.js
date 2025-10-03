@@ -128,11 +128,13 @@ const createUserScopedRecord = async (Model, userId, data) => {
  * Helper function to update user-scoped record
  */
 const updateUserScopedRecord = async (Model, userId, resourceId, updateData) => {
-  return await Model.findOneAndUpdate(
+  const result = await Model.findOneAndUpdate(
     { _id: resourceId, userId },
-    updateData,
-    { new: true }
+    { $set: updateData },
+    { new: true, runValidators: true }
   );
+
+  return result;
 };
 
 /**

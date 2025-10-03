@@ -66,6 +66,24 @@ export const EmploymentDetailsSection: React.FC<EmploymentDetailsSectionProps> =
         </div>
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-700">
+            Salary (Optional)
+          </label>
+          <input
+            type="number"
+            name="salary"
+            value={formData.salary || ''}
+            onChange={(e) => onSelectChange('salary', e.target.value ? Number(e.target.value) : undefined)}
+            placeholder="Annual salary"
+            min="0"
+            step="1000"
+            className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all text-gray-900 placeholder-gray-500"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700">
             Hourly Rate (Optional)
           </label>
           <input

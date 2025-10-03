@@ -57,7 +57,7 @@ export const ContactInfoSection: React.FC<ContactInfoSectionProps> = ({
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-700">
             City
@@ -84,6 +84,9 @@ export const ContactInfoSection: React.FC<ContactInfoSectionProps> = ({
             className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all text-gray-900 placeholder-gray-500"
           />
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-700">
             ZIP Code
@@ -94,6 +97,19 @@ export const ContactInfoSection: React.FC<ContactInfoSectionProps> = ({
             value={formData.zipCode || ''}
             onChange={onFieldChange}
             placeholder="ZIP Code"
+            className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all text-gray-900 placeholder-gray-500"
+          />
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700">
+            Country
+          </label>
+          <input
+            type="text"
+            name="country"
+            value={formData.country || ''}
+            onChange={onFieldChange}
+            placeholder="Country"
             className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all text-gray-900 placeholder-gray-500"
           />
         </div>

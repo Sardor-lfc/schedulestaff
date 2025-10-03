@@ -99,10 +99,14 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
   useEffect(() => {
     const fetchCompanies = async () => {
       try {
-        const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`);
+        const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`, {
+          credentials: 'include' // Include authentication cookies
+        });
         const data = await response.json();
+        console.log('Companies fetched from database:', data);
         if (Array.isArray(data)) {
           const companyNames = data.map(company => company.companyName);
+          console.log('Company names for dropdown:', companyNames);
           setAvailableCompanies(companyNames);
         }
       } catch (error) {
@@ -155,15 +159,34 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     try {
       const formDataToSend = new FormData();
 
+      // Send all fields including empty strings
       Object.keys(formData).forEach((key) => {
-        if (key !== '_id' && formData[key as keyof Employee]) {
-          formDataToSend.append(key, formData[key as keyof Employee] as string);
+        const value = formData[key as keyof Employee];
+        if (key !== '_id' && value !== undefined && value !== null) {
+          // Convert dates to ISO string, numbers to string, keep everything else
+          if (value instanceof Date) {
+            formDataToSend.append(key, value.toISOString());
+          } else if (typeof value === 'number') {
+            formDataToSend.append(key, value.toString());
+          } else if (typeof value === 'string' || typeof value === 'boolean') {
+            formDataToSend.append(key, value.toString());
+          } else if (!Array.isArray(value) && typeof value === 'object') {
+            // Skip complex objects like skills, certifications, etc. (handled separately)
+          } else {
+            formDataToSend.append(key, String(value));
+          }
         }
       });
 
       if (selectedFile) {
         formDataToSend.append('file', selectedFile);
       }
+
+      // Debug: Log what's being sent
+      console.log('Form data being sent:');
+      formDataToSend.forEach((value, key) => {
+        console.log(`${key}: ${value}`);
+      });
 
       const url = employee
         ? `${process.env.REACT_APP_SERVER_URL}/employees/${employee._id}`
@@ -180,6 +203,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
       }
 
       const newEmployee: Employee = await response.json();
+      console.log('Employee saved successfully:', newEmployee);
 
       setEmployees((prev) => {
         if (employee) {
