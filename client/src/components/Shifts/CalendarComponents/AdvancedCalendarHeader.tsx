@@ -7,7 +7,12 @@ import ViewSelector from '../HeaderComponents/ViewSelector';
 import StatsDisplay from '../HeaderComponents/StatsDisplay';
 import FiltersPanel from '../HeaderComponents/FiltersPanel';
 
-const AdvancedCalendarHeader: React.FC = () => {
+interface AdvancedCalendarHeaderProps {
+  activeTab?: string;
+  onTabChange?: (tab: string) => void;
+}
+
+const AdvancedCalendarHeader: React.FC<AdvancedCalendarHeaderProps> = ({ activeTab, onTabChange }) => {
   const {
     monthIndex,
     setMonthIndex,
@@ -105,13 +110,43 @@ const AdvancedCalendarHeader: React.FC = () => {
     <div className="p-6 space-y-6">
       {/* Main Header Row */}
       <div className="flex items-center justify-between">
-        {/* Date Navigation */}
-        <DateNavigation
-          dateDisplay={getDateDisplay()}
-          onPrevious={handlePrevious}
-          onNext={handleNext}
-          onToday={handleReset}
-        />
+        {/* Navigation Tabs */}
+        {onTabChange && (
+          <div className="flex space-x-6">
+            <button
+              onClick={() => onTabChange('calendar')}
+              className={`text-sm font-medium transition-colors ${
+                activeTab === 'calendar' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              Schedule
+            </button>
+            <button
+              onClick={() => onTabChange('templates')}
+              className={`text-sm font-medium transition-colors ${
+                activeTab === 'templates' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              Templates
+            </button>
+            <button
+              onClick={() => onTabChange('bulk')}
+              className={`text-sm font-medium transition-colors ${
+                activeTab === 'bulk' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              Bulk Actions
+            </button>
+            <button
+              onClick={() => onTabChange('availability')}
+              className={`text-sm font-medium transition-colors ${
+                activeTab === 'availability' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              Availability
+            </button>
+          </div>
+        )}
 
         {/* Header Actions */}
         <HeaderActions
@@ -122,15 +157,25 @@ const AdvancedCalendarHeader: React.FC = () => {
         />
       </div>
 
-      {/* View Selector and Stats */}
+      {/* Date Navigation and View Selector Row */}
       <div className="flex items-center justify-between">
+        {/* Date Navigation */}
+        <DateNavigation
+          dateDisplay={getDateDisplay()}
+          onPrevious={handlePrevious}
+          onNext={handleNext}
+          onToday={handleReset}
+        />
+
         {/* View Selector */}
         <ViewSelector
           calendarView={calendarView}
           onViewChange={setCalendarView}
         />
+      </div>
 
-        {/* Stats Display */}
+      {/* Stats Display */}
+      <div className="flex items-center justify-between">
         <StatsDisplay
           totalShifts={savedEvents.length}
           todayShifts={todaysShifts}

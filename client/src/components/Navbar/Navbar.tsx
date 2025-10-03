@@ -96,9 +96,9 @@ function Navbar() {
     <>
       {/* Main Navbar */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200 shadow-sm font-['Inter']">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
-            {/* Logo */}
+            {/* Logo - Left */}
             <Link
               to="/"
               className="flex items-center space-x-3 group"
@@ -111,8 +111,8 @@ function Navbar() {
               </span>
             </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center space-x-2">
+            {/* Desktop Navigation - Center */}
+            <div className="hidden lg:flex items-center space-x-2 flex-1 justify-center mx-8">
               {userInfo && navLinks.map((link) => {
                 const Icon = link.icon;
                 return (
@@ -132,7 +132,7 @@ function Navbar() {
               })}
             </div>
 
-            {/* Right Side */}
+            {/* Right Side - User Section */}
             <div className="flex items-center gap-3">
               {/* Mobile Menu Button */}
               <button
@@ -150,10 +150,10 @@ function Navbar() {
                   </span>
                   <button
                     onClick={logout}
-                    className="flex items-center gap-2 px-5 py-2.5 text-base font-semibold text-red-600 hover:bg-red-50 rounded-xl transition-all border border-red-200 hover:border-red-300"
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-all border border-red-200 hover:border-red-300"
                   >
-                    <LogOut className="w-5 h-5" />
-                    <span className="hidden sm:inline">Sign Out</span>
+                    <LogOut className="w-4 h-4" />
+                    <span className="hidden sm:inline">Log Out</span>
                   </button>
                 </div>
               ) : (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Employee } from '../../../../types/employee';
 import {
   User,
@@ -41,12 +41,41 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
   readOnly = false
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
+  const [localEmployee, setLocalEmployee] = useState<Employee>(employee);
+  const [isSaving, setIsSaving] = useState(false);
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    setLocalEmployee(employee);
+  }, [employee]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleFieldUpdate = (field: keyof Employee, value: any) => {
-    onEmployeeUpdate({
-      ...employee,
+    const updatedEmployee = {
+      ...localEmployee,
       [field]: value
-    });
+    };
+    setLocalEmployee(updatedEmployee);
+
+    // Clear existing timeout
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    // Set new timeout to save after 1 second of inactivity
+    setIsSaving(true);
+    saveTimeoutRef.current = setTimeout(() => {
+      onEmployeeUpdate(updatedEmployee);
+      setIsSaving(false);
+    }, 1000);
   };
 
   const formatDate = (date?: Date) => {
@@ -81,10 +110,10 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
           <div className="flex items-center justify-between p-6 border-b border-gray-100">
             <div className="flex items-center space-x-4">
               <div className="w-16 h-16 rounded-full bg-gray-100 overflow-hidden flex items-center justify-center">
-                {employee.picture ? (
+                {localEmployee.picture ? (
                   <img
-                    src={employee.picture ? `${process.env.REACT_APP_SERVER_URL}/${employee.picture}` : '/default-avatar.png'}
-                    alt={employee.name}
+                    src={localEmployee.picture ? `${process.env.REACT_APP_SERVER_URL}/${localEmployee.picture}` : '/default-avatar.png'}
+                    alt={localEmployee.name}
                     className="w-full h-full object-cover"
                     onError={(e) => {
                       e.currentTarget.src = '/default-avatar.png';
@@ -92,18 +121,23 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
                   />
                 ) : (
                   <span className="text-gray-600 font-semibold text-2xl">
-                    {employee.name?.charAt(0)?.toUpperCase() || 'U'}
+                    {localEmployee.name?.charAt(0)?.toUpperCase() || 'U'}
                   </span>
                 )}
               </div>
               <div>
-                <h2 className="text-2xl font-semibold text-gray-900">{employee.name}</h2>
-                <p className="text-gray-600">{employee.position}</p>
+                <h2 className="text-2xl font-semibold text-gray-900">{localEmployee.name}</h2>
+                <p className="text-gray-600">{localEmployee.position}</p>
                 <div className="flex items-center space-x-2 mt-1">
-                  <span className={`px-2 py-1 text-xs font-medium rounded-full ${getEmploymentStatusColor(employee.employmentStatus)}`}>
-                    {employee.employmentStatus}
+                  <span className={`px-2 py-1 text-xs font-medium rounded-full ${getEmploymentStatusColor(localEmployee.employmentStatus)}`}>
+                    {localEmployee.employmentStatus}
                   </span>
-                  <span className="text-sm text-gray-500">ID: {employee.employeeId || employee._id.slice(0, 8)}</span>
+                  <span className="text-sm text-gray-500">ID: {localEmployee.employeeId || localEmployee._id.slice(0, 8)}</span>
+                  {isSaving && (
+                    <span className="text-xs text-blue-600 flex items-center">
+                      <span className="animate-pulse">● Saving...</span>
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -149,110 +183,160 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
           {/* Tab Content */}
           <div className="p-6 overflow-y-auto" style={{ maxHeight: 'calc(90vh - 200px)' }}>
             {activeTab === 'overview' && (
-              <div className="space-y-6">
-                {/* Basic Information */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-medium text-gray-900">Contact Information</h3>
-                    <div className="space-y-3">
-                      <div className="flex items-center space-x-3">
-                        <Mail className="w-4 h-4 text-gray-400" />
-                        <span className="text-gray-900">{employee.email}</span>
-                      </div>
-                      {employee.phone && (
-                        <div className="flex items-center space-x-3">
-                          <Phone className="w-4 h-4 text-gray-400" />
-                          <span className="text-gray-900">{employee.phone}</span>
-                        </div>
-                      )}
-                      {employee.address && (
-                        <div className="flex items-center space-x-3">
-                          <MapPin className="w-4 h-4 text-gray-400" />
-                          <span className="text-gray-900">
-                            {employee.address}
-                            {employee.city && `, ${employee.city}`}
-                            {employee.state && `, ${employee.state}`}
-                            {employee.zipCode && ` ${employee.zipCode}`}
-                          </span>
-                        </div>
-                      )}
+              <div className="space-y-8">
+                {/* Quick Stats */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="bg-white border border-gray-200 p-4 rounded-lg">
+                    <div className="text-sm font-medium text-gray-500 uppercase mb-1">Skills</div>
+                    <div className="text-3xl font-semibold text-gray-900">{localEmployee.skills?.length || 0}</div>
+                  </div>
+                  <div className="bg-white border border-gray-200 p-4 rounded-lg">
+                    <div className="text-sm font-medium text-gray-500 uppercase mb-1">Certifications</div>
+                    <div className="text-3xl font-semibold text-gray-900">{localEmployee.certifications?.length || 0}</div>
+                  </div>
+                  <div className="bg-white border border-gray-200 p-4 rounded-lg">
+                    <div className="text-sm font-medium text-gray-500 uppercase mb-1">Contacts</div>
+                    <div className="text-3xl font-semibold text-gray-900">{localEmployee.emergencyContacts?.length || 0}</div>
+                  </div>
+                  <div className="bg-white border border-gray-200 p-4 rounded-lg">
+                    <div className="text-sm font-medium text-gray-500 uppercase mb-1">Rating</div>
+                    <div className="text-3xl font-semibold text-gray-900">{localEmployee.currentRating?.toFixed(1) || 'N/A'}</div>
+                  </div>
+                </div>
+
+                {/* Personal Information */}
+                <div className="bg-white border border-gray-200 rounded-lg p-6">
+                  <h3 className="text-base font-semibold text-gray-900 uppercase tracking-wide mb-4">Personal Information</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Full Name</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.name}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Email</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.email}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Gender</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.gender || 'Not specified'}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Employee ID</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.employeeId || localEmployee._id.slice(0, 8)}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Position</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.position}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Company</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.company}</span>
                     </div>
                   </div>
+                </div>
 
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-medium text-gray-900">Employment Details</h3>
-                    <div className="space-y-3">
-                      <div className="flex items-center space-x-3">
-                        <Building2 className="w-4 h-4 text-gray-400" />
-                        <span className="text-gray-900">{employee.company}</span>
-                      </div>
-                      {employee.department && (
-                        <div className="flex items-center space-x-3">
-                          <Settings className="w-4 h-4 text-gray-400" />
-                          <span className="text-gray-900">{employee.department}</span>
-                        </div>
-                      )}
-                      {employee.hireDate && (
-                        <div className="flex items-center space-x-3">
-                          <Calendar className="w-4 h-4 text-gray-400" />
-                          <span className="text-gray-900">Hired: {formatDate(employee.hireDate)}</span>
-                        </div>
-                      )}
-                      <div className="flex items-center space-x-3">
-                        <Clock className="w-4 h-4 text-gray-400" />
-                        <span className="text-gray-900">{employee.workType}</span>
-                      </div>
+                {/* Contact Information */}
+                <div className="bg-white border border-gray-200 rounded-lg p-6">
+                  <h3 className="text-base font-semibold text-gray-900 uppercase tracking-wide mb-4">Contact Information</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Phone</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.phone || 'Not provided'}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Department</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.department || 'Not assigned'}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Address</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.address || 'Not provided'}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">City</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.city || 'Not provided'}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">State</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.state || 'Not provided'}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">ZIP Code</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.zipCode || 'Not provided'}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100 md:col-span-2">
+                      <span className="text-base text-gray-600">Country</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.country || 'Not provided'}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Employment Details */}
+                <div className="bg-white border border-gray-200 rounded-lg p-6">
+                  <h3 className="text-base font-semibold text-gray-900 uppercase tracking-wide mb-4">Employment Details</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Employment Status</span>
+                      <span className={`text-base font-medium px-2 py-0.5 rounded ${getEmploymentStatusColor(localEmployee.employmentStatus)}`}>
+                        {localEmployee.employmentStatus}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Work Type</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.workType}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Hire Date</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.hireDate ? formatDate(localEmployee.hireDate) : 'Not set'}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Salary</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.salary ? `$${localEmployee.salary.toLocaleString()}` : 'Not set'}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Hourly Rate</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.hourlyRate ? `$${localEmployee.hourlyRate}/hr` : 'Not set'}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Available for Shifts</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.isAvailable ? 'Yes' : 'No'}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* System Information */}
+                <div className="bg-white border border-gray-200 rounded-lg p-6">
+                  <h3 className="text-base font-semibold text-gray-900 uppercase tracking-wide mb-4">System Information</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Created At</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.createdAt ? formatDate(localEmployee.createdAt) : 'Not available'}</span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-gray-100">
+                      <span className="text-base text-gray-600">Last Updated</span>
+                      <span className="text-base font-medium text-gray-900">{localEmployee.updatedAt ? formatDate(localEmployee.updatedAt) : 'Not available'}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Additional Information */}
-                {employee.notes && (
-                  <div className="space-y-2">
-                    <h3 className="text-lg font-medium text-gray-900">Notes</h3>
-                    <p className="text-gray-700 bg-gray-50 p-3 rounded-lg">{employee.notes}</p>
+                {localEmployee.notes && (
+                  <div className="bg-white border border-gray-200 rounded-lg p-6">
+                    <h3 className="text-base font-semibold text-gray-900 uppercase tracking-wide mb-4">Notes</h3>
+                    <p className="text-base text-gray-700 leading-relaxed">{localEmployee.notes}</p>
                   </div>
                 )}
-
-                {/* Quick Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <div className="bg-blue-50 p-4 rounded-lg text-center">
-                    <div className="text-2xl font-bold text-blue-600">
-                      {employee.skills?.length || 0}
-                    </div>
-                    <div className="text-sm text-blue-800">Skills</div>
-                  </div>
-                  <div className="bg-green-50 p-4 rounded-lg text-center">
-                    <div className="text-2xl font-bold text-green-600">
-                      {employee.certifications?.length || 0}
-                    </div>
-                    <div className="text-sm text-green-800">Certifications</div>
-                  </div>
-                  <div className="bg-purple-50 p-4 rounded-lg text-center">
-                    <div className="text-2xl font-bold text-purple-600">
-                      {employee.emergencyContacts?.length || 0}
-                    </div>
-                    <div className="text-sm text-purple-800">Emergency Contacts</div>
-                  </div>
-                  <div className="bg-orange-50 p-4 rounded-lg text-center">
-                    <div className="text-2xl font-bold text-orange-600">
-                      {employee.currentRating?.toFixed(1) || 'N/A'}
-                    </div>
-                    <div className="text-sm text-orange-800">Performance Rating</div>
-                  </div>
-                </div>
               </div>
             )}
 
             {activeTab === 'skills' && (
               <div className="space-y-8">
                 <SkillsManager
-                  skills={employee.skills || []}
+                  skills={localEmployee.skills || []}
                   onSkillsChange={(skills) => handleFieldUpdate('skills', skills)}
                   readOnly={readOnly}
                 />
                 <CertificationsManager
-                  certifications={employee.certifications || []}
+                  certifications={localEmployee.certifications || []}
                   onCertificationsChange={(certifications) => handleFieldUpdate('certifications', certifications)}
                   readOnly={readOnly}
                 />
@@ -261,7 +345,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
 
             {activeTab === 'availability' && (
               <AvailabilityManager
-                availabilityPreferences={employee.availabilityPreferences || []}
+                availabilityPreferences={localEmployee.availabilityPreferences || []}
                 onAvailabilityChange={(preferences) => handleFieldUpdate('availabilityPreferences', preferences)}
                 readOnly={readOnly}
               />
@@ -269,7 +353,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
 
             {activeTab === 'contacts' && (
               <EmergencyContactsManager
-                emergencyContacts={employee.emergencyContacts || []}
+                emergencyContacts={localEmployee.emergencyContacts || []}
                 onContactsChange={(contacts) => handleFieldUpdate('emergencyContacts', contacts)}
                 readOnly={readOnly}
               />
@@ -277,8 +361,8 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
 
             {activeTab === 'performance' && (
               <PerformanceTracker
-                performanceReviews={employee.performanceReviews || []}
-                currentRating={employee.currentRating}
+                performanceReviews={localEmployee.performanceReviews || []}
+                currentRating={localEmployee.currentRating}
                 onReviewsChange={(reviews) => handleFieldUpdate('performanceReviews', reviews)}
                 onRatingChange={(rating) => handleFieldUpdate('currentRating', rating)}
                 readOnly={readOnly}
@@ -287,7 +371,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
 
             {activeTab === 'documents' && (
               <DocumentManager
-                documents={employee.documents || []}
+                documents={localEmployee.documents || []}
                 onDocumentsChange={(documents) => handleFieldUpdate('documents', documents)}
                 readOnly={readOnly}
               />

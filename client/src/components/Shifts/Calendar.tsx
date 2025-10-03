@@ -9,7 +9,12 @@ import GlobalContext from "./context/GlobalContext";
 import EventModal from "./CalendarComponents/EventModal";
 import dayjs from "dayjs";
 
-function Calendar() {
+interface CalendarProps {
+	activeTab?: string;
+	onTabChange?: (tab: string) => void;
+}
+
+function Calendar({ activeTab, onTabChange }: CalendarProps) {
 	const [currenMonth, setCurrentMonth] = useState(getMonth());
 	const { monthIndex, showEventModal, calendarView } = useContext(GlobalContext);
 
@@ -61,7 +66,7 @@ function Calendar() {
 			<div className="p-4 sm:p-6 max-w-[1600px] mx-auto space-y-6">
 				{/* Header - Minimalist */}
 				<div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
-					<AdvancedCalendarHeader />
+					<AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
 				</div>
 
 				{/* Calendar Content - Clean Layout */}

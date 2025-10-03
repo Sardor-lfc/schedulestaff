@@ -1,5 +1,6 @@
 import React, { useState, useContext } from 'react';
 import GlobalContext, { ShiftTemplate } from '../context/GlobalContext';
+import AdvancedCalendarHeader from '../CalendarComponents/AdvancedCalendarHeader';
 import {
   Plus,
   Edit,
@@ -13,7 +14,12 @@ import {
   Tag
 } from 'lucide-react';
 
-const ShiftTemplates: React.FC = () => {
+interface ShiftTemplatesProps {
+  activeTab?: string;
+  onTabChange?: (tab: string) => void;
+}
+
+const ShiftTemplates: React.FC<ShiftTemplatesProps> = ({ activeTab, onTabChange }) => {
   const { shiftTemplates, setShiftTemplates } = useContext(GlobalContext);
   const [isCreating, setIsCreating] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<ShiftTemplate | null>(null);
@@ -100,17 +106,23 @@ const ShiftTemplates: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 p-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">Shift Templates</h1>
-          <p className="text-gray-600 mt-1">Create and manage reusable shift patterns</p>
-        </div>
-        <button
-          onClick={() => setIsCreating(true)}
-          className="inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-black hover:bg-gray-800 rounded-xl transition-all duration-200"
-        >
+    <div className="space-y-6 p-4 sm:p-6 max-w-[1600px] mx-auto">
+      {/* Header - Minimalist */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
+        <AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
+      </div>
+
+      {/* Content */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900 tracking-tight">Shift Templates</h2>
+            <p className="text-gray-600 mt-1 text-sm">Create and manage reusable shift patterns</p>
+          </div>
+          <button
+            onClick={() => setIsCreating(true)}
+            className="inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-black hover:bg-gray-800 rounded-xl transition-all duration-200"
+          >
           <Plus className="w-4 h-4 mr-2" />
           New Template
         </button>
@@ -338,26 +350,27 @@ const ShiftTemplates: React.FC = () => {
         ))}
       </div>
 
-      {shiftTemplates.length === 0 && !isCreating && (
-        <div className="bg-white rounded-xl border-2 border-dashed border-gray-200 p-12">
-          <div className="text-center">
-            <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <LayoutTemplate className="w-8 h-8 text-gray-400" />
+        {shiftTemplates.length === 0 && !isCreating && (
+          <div className="bg-white rounded-xl border-2 border-dashed border-gray-200 p-12">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <LayoutTemplate className="w-8 h-8 text-gray-400" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">No templates yet</h3>
+              <p className="text-gray-600 mb-6 max-w-sm mx-auto">
+                Create reusable shift templates to streamline your scheduling process and save time.
+              </p>
+              <button
+                onClick={() => setIsCreating(true)}
+                className="inline-flex items-center px-6 py-3 text-sm font-medium text-white bg-black hover:bg-gray-800 rounded-xl transition-all duration-200"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Create Your First Template
+              </button>
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No templates yet</h3>
-            <p className="text-gray-600 mb-6 max-w-sm mx-auto">
-              Create reusable shift templates to streamline your scheduling process and save time.
-            </p>
-            <button
-              onClick={() => setIsCreating(true)}
-              className="inline-flex items-center px-6 py-3 text-sm font-medium text-white bg-black hover:bg-gray-800 rounded-xl transition-all duration-200"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Create Your First Template
-            </button>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };

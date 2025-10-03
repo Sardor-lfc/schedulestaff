@@ -1,6 +1,7 @@
 import React, { useState, useContext, useEffect } from 'react';
 import GlobalContext, { CalendarEvent, ShiftTemplate } from '../context/GlobalContext';
 import { Employee } from '../../../types/employee';
+import AdvancedCalendarHeader from '../CalendarComponents/AdvancedCalendarHeader';
 import {
   Users,
   Calendar,
@@ -29,7 +30,12 @@ interface BulkShiftData {
   templateId?: number | string;
 }
 
-const BulkScheduling: React.FC = () => {
+interface BulkSchedulingProps {
+  activeTab?: string;
+  onTabChange?: (tab: string) => void;
+}
+
+const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange }) => {
   const {
     dispatchCalEvent,
     createRecurringShifts,
@@ -237,13 +243,19 @@ const BulkScheduling: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 p-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">Bulk Operations</h1>
-          <p className="text-gray-600 mt-1">Schedule multiple shifts efficiently</p>
-        </div>
+    <div className="space-y-6 p-4 sm:p-6 max-w-[1600px] mx-auto">
+      {/* Header - Minimalist */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
+        <AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
+      </div>
+
+      {/* Content */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900 tracking-tight">Bulk Operations</h2>
+            <p className="text-gray-600 mt-1 text-sm">Schedule multiple shifts efficiently</p>
+          </div>
 
         <div className="flex items-center space-x-3">
           <button
@@ -518,6 +530,7 @@ const BulkScheduling: React.FC = () => {
             </button>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

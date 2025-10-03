@@ -24,10 +24,10 @@ const EmployeeCard: React.FC<EmployeeCardProps> = memo(({
   return (
     <div
       key={employee._id}
-      className="bg-white border border-gray-100 rounded-lg p-6 hover:border-gray-200 transition-colors"
+      className="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-md hover:border-gray-300 transition-all"
     >
       <div className="flex items-start space-x-4">
-        <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+        <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center flex-shrink-0 shadow-sm">
           {employee.picture ? (
             <img
               src={employee.picture}
@@ -35,24 +35,24 @@ const EmployeeCard: React.FC<EmployeeCardProps> = memo(({
               className="w-full h-full object-cover rounded-full"
             />
           ) : (
-            <span className="text-gray-600 font-medium text-lg">
+            <span className="text-blue-700 font-semibold text-xl">
               {employee.name?.charAt(0)?.toUpperCase() || 'U'}
             </span>
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="text-base font-medium text-gray-900 truncate">{employee.name}</h4>
-          <p className="text-sm text-gray-600 truncate">{employee.position}</p>
-          <p className="text-sm text-gray-500 truncate mt-1">{employee.email}</p>
+          <h4 className="text-lg font-bold text-gray-900 truncate">{employee.name}</h4>
+          <p className="text-sm font-semibold text-gray-900 truncate">{employee.position}</p>
+          <p className="text-sm font-medium text-gray-900 truncate mt-1">{employee.email}</p>
         </div>
       </div>
 
-      <div className="mt-4 pt-4 border-t border-gray-100">
-        <div className="flex items-center space-x-2 text-sm text-gray-600 mb-2">
-          <Building2 className="w-4 h-4" />
+      <div className="mt-4 pt-4 border-t border-gray-200">
+        <div className="flex items-center space-x-2 text-sm font-semibold text-gray-900 mb-2">
+          <Building2 className="w-4 h-4 text-gray-700" />
           <span className="truncate">{employee.company}</span>
         </div>
-        <div className="flex items-center space-x-2 text-sm text-gray-600">
+        <div className="flex items-center space-x-2 text-sm font-semibold text-gray-900">
           <span className="truncate">{employee.gender}</span>
         </div>
       </div>
@@ -67,6 +67,7 @@ const EmployeeCard: React.FC<EmployeeCardProps> = memo(({
               e.stopPropagation();
               onViewProfile(employee);
             }}
+            className="font-semibold text-gray-900 border-2 border-gray-300 hover:bg-gray-100"
           >
             <Eye className="w-4 h-4 mr-1" />
             View
@@ -79,6 +80,7 @@ const EmployeeCard: React.FC<EmployeeCardProps> = memo(({
               e.stopPropagation();
               onSchedule(employee);
             }}
+            className="font-semibold text-gray-900 border-2 border-gray-300 hover:bg-gray-100"
           >
             <Calendar className="w-4 h-4 mr-1" />
             Schedule
@@ -91,6 +93,7 @@ const EmployeeCard: React.FC<EmployeeCardProps> = memo(({
               e.stopPropagation();
               onEdit(employee);
             }}
+            className="font-semibold text-gray-900 border-2 border-gray-300 hover:bg-gray-100"
           >
             <Edit3 className="w-4 h-4 mr-1" />
             Edit
@@ -105,7 +108,7 @@ const EmployeeCard: React.FC<EmployeeCardProps> = memo(({
             onDelete(employee._id);
           }}
           disabled={actionLoading === employee._id}
-          className="text-red-600 hover:text-red-700 hover:bg-red-50"
+          className="font-semibold text-red-600 hover:text-red-700 hover:bg-red-50"
         >
           {actionLoading === employee._id ? (
             <div className="w-4 h-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />

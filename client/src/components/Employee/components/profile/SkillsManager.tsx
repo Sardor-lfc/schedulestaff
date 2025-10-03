@@ -24,28 +24,28 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
   const handleAddSkill = () => {
     if (newSkill.name && newSkill.level) {
       const skill: Skill = {
-        _id: Date.now().toString(),
         name: newSkill.name,
         level: newSkill.level as Skill['level'],
         verified: false,
         dateAcquired: new Date()
       };
-      onSkillsChange([...skills, skill]);
+      const updatedSkills = [...skills, skill];
+      onSkillsChange(updatedSkills);
       setNewSkill({ name: '', level: 'Beginner', verified: false });
       setIsAdding(false);
     }
   };
 
-  const handleRemoveSkill = (skillId: string) => {
-    onSkillsChange(skills.filter(skill => skill._id !== skillId));
+  const handleRemoveSkill = (index: number) => {
+    const updatedSkills = skills.filter((_, i) => i !== index);
+    onSkillsChange(updatedSkills);
   };
 
-  const handleVerifySkill = (skillId: string) => {
-    onSkillsChange(
-      skills.map(skill =>
-        skill._id === skillId ? { ...skill, verified: !skill.verified } : skill
-      )
+  const handleVerifySkill = (index: number) => {
+    const updatedSkills = skills.map((skill, i) =>
+      i === index ? { ...skill, verified: !skill.verified } : skill
     );
+    onSkillsChange(updatedSkills);
   };
 
   const getLevelColor = (level: string) => {
@@ -132,8 +132,8 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
       )}
 
       <div className="space-y-3">
-        {skills.map((skill) => (
-          <div key={skill._id} className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg">
+        {skills.map((skill: Skill, index: number) => (
+          <div key={`${skill.name}-${index}`} className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg">
             <div className="flex items-center space-x-3">
               <div className="flex items-center space-x-2">
                 <span className="font-medium text-gray-900">{skill.name}</span>
@@ -152,7 +152,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => handleVerifySkill(skill._id!)}
+                  onClick={() => handleVerifySkill(index)}
                   className="text-green-600 hover:text-green-700"
                 >
                   {skill.verified ? 'Unverify' : 'Verify'}
@@ -160,7 +160,7 @@ export const SkillsManager: React.FC<SkillsManagerProps> = ({
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => handleRemoveSkill(skill._id!)}
+                  onClick={() => handleRemoveSkill(index)}
                   className="text-red-600 hover:text-red-700"
                 >
                   <X className="w-4 h-4" />

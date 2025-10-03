@@ -1,6 +1,7 @@
 import React, { useState, useContext, useEffect } from 'react';
 import GlobalContext, { EmployeeAvailability as AvailabilityType } from '../context/GlobalContext';
 import { Employee } from '../../../types/employee';
+import AdvancedCalendarHeader from '../CalendarComponents/AdvancedCalendarHeader';
 import {
   Users,
   Clock,
@@ -24,7 +25,12 @@ const daysOfWeek = [
   { value: 6, label: 'Saturday' }
 ];
 
-const EmployeeAvailability: React.FC = () => {
+interface EmployeeAvailabilityProps {
+  activeTab?: string;
+  onTabChange?: (tab: string) => void;
+}
+
+const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, onTabChange }) => {
   const { employeeAvailability, setEmployeeAvailability } = useContext(GlobalContext);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [selectedEmployee, setSelectedEmployee] = useState<string>('');
@@ -127,19 +133,23 @@ const EmployeeAvailability: React.FC = () => {
   const selectedEmployeeData = employees.find(emp => emp._id === selectedEmployee);
 
   return (
-    <div className="space-y-6 p-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="p-2 bg-black rounded-xl">
-            <Users className="w-6 h-6 text-white" />
-          </div>
-          <h2 className="text-2xl font-semibold text-gray-900 tracking-tight">Employee Availability</h2>
-        </div>
+    <div className="space-y-6 p-4 sm:p-6 max-w-[1600px] mx-auto">
+      {/* Header - Minimalist */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
+        <AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
       </div>
 
-      {/* Employee Selection */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      {/* Content */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
+        <div className="flex items-center space-x-3">
+          <div className="p-2 bg-black rounded-xl">
+            <Users className="w-5 h-5 text-white" />
+          </div>
+          <h2 className="text-xl font-semibold text-gray-900 tracking-tight">Employee Availability</h2>
+        </div>
+
+        {/* Employee Selection */}
+        <div className="bg-gray-50 rounded-xl p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-900 mb-3">
@@ -395,6 +405,7 @@ const EmployeeAvailability: React.FC = () => {
           </p>
         </div>
       )}
+      </div>
     </div>
   );
 };
