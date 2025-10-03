@@ -1,16 +1,20 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import BusinessIcon from '@mui/icons-material/Business'
-import LocationCityIcon from '@mui/icons-material/LocationCity'
-import PublicIcon from '@mui/icons-material/Public'
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday'
-import CategoryIcon from '@mui/icons-material/Category'
-import CloudUploadIcon from '@mui/icons-material/CloudUpload'
-import SaveIcon from '@mui/icons-material/Save'
-import CancelIcon from '@mui/icons-material/Cancel'
-import EditIcon from '@mui/icons-material/Edit'
-import ErrorIcon from '@mui/icons-material/Error'
-import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+import {
+  Building2,
+  MapPin,
+  Globe,
+  Calendar,
+  Tag,
+  Upload,
+  Save,
+  X,
+  Edit,
+  AlertCircle,
+  CheckCircle,
+  ImageIcon,
+  ArrowLeft
+} from 'lucide-react'
 import SuccessModal from './modals/SuccessModal'
 
 interface ValidationErrors {
@@ -172,7 +176,6 @@ function EditCompany() {
 
   const handleInputChange = (field: keyof typeof companyData, value: string) => {
     setCompanyData(prev => ({ ...prev, [field]: value }))
-    // Clear validation error for this field when user starts typing
     if (validationErrors[field as keyof ValidationErrors]) {
       setValidationErrors(prev => ({ ...prev, [field]: undefined }))
     }
@@ -230,10 +233,10 @@ function EditCompany() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-lg font-medium text-gray-700">Loading company data...</p>
+          <p className="text-lg font-medium text-slate-700">Loading company data...</p>
         </div>
       </div>
     )
@@ -241,14 +244,14 @@ function EditCompany() {
 
   if (error && !companyData.companyName) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="text-center max-w-md mx-auto p-6">
-          <ErrorIcon className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">Failed to Load Company</h2>
-          <p className="text-gray-600 mb-4">{error}</p>
+          <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-slate-800 mb-2">Failed to Load Company</h2>
+          <p className="text-slate-600 mb-4">{error}</p>
           <button
             onClick={() => navigate('/companyshow')}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
           >
             Back to Companies
           </button>
@@ -258,231 +261,268 @@ function EditCompany() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 font-['Inter'] antialiased">
-      <div className="max-w-2xl mx-auto px-4 py-12">
+    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
+      <div className="max-w-4xl mx-auto space-y-6">
         {/* Header Section */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-slate-900 mb-4">
-            <EditIcon className="w-6 h-6 text-white" />
+        <div className="flex items-center gap-4 mb-6">
+          <button
+            onClick={() => navigate('/companyshow')}
+            className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all hover:scale-[1.02]"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-blue-600 shadow-md flex items-center justify-center">
+              <Edit className="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <h1 className="text-4xl font-bold text-slate-900">
+                Edit Company
+              </h1>
+              <p className="text-base text-slate-500">
+                Update your company information
+              </p>
+            </div>
           </div>
-          <h1 className="text-3xl font-semibold text-slate-900 mb-2">
-            Edit Company
-          </h1>
-          <p className="text-slate-600 text-sm">
-            Update your company information
-          </p>
         </div>
 
         {/* Error Alert */}
         {error && (
-          <div className="mb-6">
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start space-x-3">
-              <div className="w-5 h-5 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <ErrorIcon className="w-3 h-3 text-red-600" />
-              </div>
-              <div>
-                <h3 className="text-sm font-medium text-red-800">Error</h3>
-                <p className="text-sm text-red-700 mt-1">{error}</p>
-              </div>
+          <div className="bg-red-50 border border-red-200 rounded-2xl p-4 flex items-start space-x-3 shadow-sm">
+            <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <h3 className="text-base font-semibold text-red-900">Error</h3>
+              <p className="text-sm text-red-700 mt-1">{error}</p>
             </div>
+            <button
+              onClick={() => setError(null)}
+              className="text-red-400 hover:text-red-600 hover:bg-red-100 rounded-lg p-1 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
         )}
 
         {/* Main Form Container */}
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-md">
+          <div className="p-6 border-b border-slate-200">
+            <h2 className="text-2xl font-semibold text-slate-900">
+              Company Information
+            </h2>
+            <p className="text-base text-slate-500 mt-1">
+              Update the details for {companyData.companyName}
+            </p>
+          </div>
 
           {/* Form */}
-          <form onSubmit={handleOnSubmitCompany} className="p-6 space-y-6">
-            {/* Company Name */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
-                Company Name
-              </label>
-              <input
-                type="text"
-                value={companyData.companyName}
-                onChange={(e) => handleInputChange('companyName', e.target.value)}
-                placeholder="Enter company name"
-                className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 ${
-                  validationErrors.companyName
-                    ? 'border-red-300 focus:ring-red-500'
-                    : 'border-slate-300 focus:ring-slate-500 focus:border-transparent'
-                }`}
-              />
-              {validationErrors.companyName && (
-                <p className="text-red-600 text-xs mt-1">
-                  {validationErrors.companyName}
-                </p>
-              )}
-            </div>
-
-            {/* Logo Upload */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
-                Company Logo
-              </label>
-              <div
-                className={`relative border-2 border-dashed rounded-lg p-6 text-center transition-all ${
-                  dragActive
-                    ? 'border-slate-400 bg-slate-50'
-                    : validationErrors.file
-                    ? 'border-red-300 bg-red-50'
-                    : 'border-slate-300 hover:border-slate-400'
-                }`}
-                onDragEnter={handleDrag}
-                onDragLeave={handleDrag}
-                onDragOver={handleDrag}
-                onDrop={handleDrop}
-              >
+          <form onSubmit={handleOnSubmitCompany}>
+            <div className="p-6 space-y-6">
+              {/* Company Name */}
+              <div className="space-y-2">
+                <label className="text-base font-medium text-slate-700 flex items-center gap-2">
+                  <Building2 className="w-5 h-5 text-slate-400" />
+                  Company Name
+                </label>
                 <input
-                  type="file"
-                  onChange={handleFileChange}
-                  accept="image/*"
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  type="text"
+                  value={companyData.companyName}
+                  onChange={(e) => handleInputChange('companyName', e.target.value)}
+                  placeholder="Enter company name"
+                  className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 text-slate-900 ${
+                    validationErrors.companyName
+                      ? 'border-red-300 focus:ring-red-500'
+                      : 'border-slate-300 focus:ring-blue-600 focus:border-transparent'
+                  }`}
                 />
-                {previewUrl ? (
-                  <div className="flex flex-col items-center space-y-3">
-                    <img src={previewUrl} alt="Preview" className="w-16 h-16 object-cover rounded-lg border border-slate-200" />
-                    <p className="text-sm text-slate-600">Logo preview</p>
-                    <p className="text-xs text-slate-500">Click to change</p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 mx-auto bg-slate-100 rounded-lg flex items-center justify-center">
-                      <CloudUploadIcon className="w-6 h-6 text-slate-400" />
+                {validationErrors.companyName && (
+                  <p className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                    <X className="w-3 h-3" />
+                    {validationErrors.companyName}
+                  </p>
+                )}
+              </div>
+
+              {/* Logo Upload */}
+              <div className="space-y-2">
+                <label className="text-base font-medium text-slate-700 flex items-center gap-2">
+                  <Upload className="w-5 h-5 text-slate-400" />
+                  Company Logo
+                </label>
+                <div
+                  className={`relative border-2 border-dashed rounded-2xl p-8 text-center transition-all duration-300 ${
+                    dragActive
+                      ? 'border-blue-600 bg-blue-50 scale-[1.02]'
+                      : validationErrors.file
+                      ? 'border-red-300 bg-red-50'
+                      : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                  }`}
+                  onDragEnter={handleDrag}
+                  onDragLeave={handleDrag}
+                  onDragOver={handleDrag}
+                  onDrop={handleDrop}
+                >
+                  <input
+                    type="file"
+                    onChange={handleFileChange}
+                    accept="image/*"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  />
+                  {previewUrl ? (
+                    <div className="space-y-4 animate-in fade-in-50 duration-300">
+                      <div className="relative inline-block">
+                        <img src={previewUrl} alt="Preview" className="w-24 h-24 object-cover rounded-2xl mx-auto border-2 border-slate-200 shadow-sm" />
+                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-green-600 rounded-full flex items-center justify-center shadow-md">
+                          <CheckCircle className="w-5 h-5 text-white" />
+                        </div>
+                      </div>
+                      <p className="text-base font-medium text-slate-600">Logo preview</p>
+                      <p className="text-sm text-slate-400">Click to change</p>
                     </div>
-                    <div>
-                      <p className="text-sm text-slate-600 font-medium">
-                        Drop your logo here or click to browse
-                      </p>
-                      <p className="text-xs text-slate-500 mt-1">
-                        JPG, PNG, GIF, WebP up to 10MB
-                      </p>
+                  ) : (
+                    <div className="space-y-4">
+                      <div className="w-16 h-16 mx-auto bg-slate-100 rounded-2xl flex items-center justify-center">
+                        <ImageIcon className="w-8 h-8 text-slate-400" />
+                      </div>
+                      <div>
+                        <p className="text-lg font-medium text-slate-700">
+                          Drop your logo here or click to browse
+                        </p>
+                        <p className="text-base text-slate-400 mt-1">
+                          JPG, PNG, GIF, WebP up to 10MB
+                        </p>
+                      </div>
                     </div>
+                  )}
+                </div>
+                {validationErrors.file && (
+                  <p className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                    <X className="w-3 h-3" />
+                    {validationErrors.file}
+                  </p>
+                )}
+              </div>
+
+              {/* Location Fields */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-slate-900">Location</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-base font-medium text-slate-700 flex items-center gap-2">
+                      <MapPin className="w-5 h-5 text-slate-400" />
+                      City
+                    </label>
+                    <input
+                      type="text"
+                      value={companyData.companyCity}
+                      onChange={(e) => handleInputChange('companyCity', e.target.value)}
+                      placeholder="Enter city"
+                      className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 text-slate-900 ${
+                        validationErrors.companyCity
+                          ? 'border-red-300 focus:ring-red-500'
+                          : 'border-slate-300 focus:ring-blue-600 focus:border-transparent'
+                      }`}
+                    />
+                    {validationErrors.companyCity && (
+                      <p className="text-red-600 text-sm mt-1">{validationErrors.companyCity}</p>
+                    )}
                   </div>
-                )}
-              </div>
-              {validationErrors.file && (
-                <p className="text-red-600 text-xs mt-1">
-                  {validationErrors.file}
-                </p>
-              )}
-            </div>
 
-            {/* City and Country Row */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">
-                  City
-                </label>
-                <input
-                  type="text"
-                  value={companyData.companyCity}
-                  onChange={(e) => handleInputChange('companyCity', e.target.value)}
-                  placeholder="Enter city"
-                  className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 ${
-                    validationErrors.companyCity
-                      ? 'border-red-300 focus:ring-red-500'
-                      : 'border-slate-300 focus:ring-slate-500 focus:border-transparent'
-                  }`}
-                />
-                {validationErrors.companyCity && (
-                  <p className="text-red-600 text-xs mt-1">
-                    {validationErrors.companyCity}
-                  </p>
-                )}
+                  <div className="space-y-2">
+                    <label className="text-base font-medium text-slate-700 flex items-center gap-2">
+                      <Globe className="w-5 h-5 text-slate-400" />
+                      Country
+                    </label>
+                    <input
+                      type="text"
+                      value={companyData.companyCountry}
+                      onChange={(e) => handleInputChange('companyCountry', e.target.value)}
+                      placeholder="Enter country"
+                      className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 text-slate-900 ${
+                        validationErrors.companyCountry
+                          ? 'border-red-300 focus:ring-red-500'
+                          : 'border-slate-300 focus:ring-blue-600 focus:border-transparent'
+                      }`}
+                    />
+                    {validationErrors.companyCountry && (
+                      <p className="text-red-600 text-sm mt-1">{validationErrors.companyCountry}</p>
+                    )}
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">
-                  Country
-                </label>
-                <input
-                  type="text"
-                  value={companyData.companyCountry}
-                  onChange={(e) => handleInputChange('companyCountry', e.target.value)}
-                  placeholder="Enter country"
-                  className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 ${
-                    validationErrors.companyCountry
-                      ? 'border-red-300 focus:ring-red-500'
-                      : 'border-slate-300 focus:ring-slate-500 focus:border-transparent'
-                  }`}
-                />
-                {validationErrors.companyCountry && (
-                  <p className="text-red-600 text-xs mt-1">
-                    {validationErrors.companyCountry}
-                  </p>
-                )}
-              </div>
-            </div>
+              {/* Details Fields */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-slate-900">Company Details</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-base font-medium text-slate-700 flex items-center gap-2">
+                      <Tag className="w-5 h-5 text-slate-400" />
+                      Category
+                    </label>
+                    <input
+                      type="text"
+                      value={companyData.companyCategory}
+                      onChange={(e) => handleInputChange('companyCategory', e.target.value)}
+                      placeholder="e.g., Technology, Healthcare"
+                      className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 text-slate-900 ${
+                        validationErrors.companyCategory
+                          ? 'border-red-300 focus:ring-red-500'
+                          : 'border-slate-300 focus:ring-blue-600 focus:border-transparent'
+                      }`}
+                    />
+                    {validationErrors.companyCategory && (
+                      <p className="text-red-600 text-sm mt-1">{validationErrors.companyCategory}</p>
+                    )}
+                  </div>
 
-            {/* Category and Date Row */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">
-                  Category
-                </label>
-                <input
-                  type="text"
-                  value={companyData.companyCategory}
-                  onChange={(e) => handleInputChange('companyCategory', e.target.value)}
-                  placeholder="e.g., Technology, Healthcare, Finance"
-                  className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 ${
-                    validationErrors.companyCategory
-                      ? 'border-red-300 focus:ring-red-500'
-                      : 'border-slate-300 focus:ring-slate-500 focus:border-transparent'
-                  }`}
-                />
-                {validationErrors.companyCategory && (
-                  <p className="text-red-600 text-xs mt-1">
-                    {validationErrors.companyCategory}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">
-                  Registration Date
-                </label>
-                <input
-                  type="date"
-                  value={companyData.companyDate}
-                  onChange={(e) => handleInputChange('companyDate', e.target.value)}
-                  className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 transition-all ${
-                    validationErrors.companyDate
-                      ? 'border-red-300 focus:ring-red-500'
-                      : 'border-slate-300 focus:ring-slate-500 focus:border-transparent'
-                  }`}
-                />
-                {validationErrors.companyDate && (
-                  <p className="text-red-600 text-xs mt-1">
-                    {validationErrors.companyDate}
-                  </p>
-                )}
+                  <div className="space-y-2">
+                    <label className="text-base font-medium text-slate-700 flex items-center gap-2">
+                      <Calendar className="w-5 h-5 text-slate-400" />
+                      Registration Date
+                    </label>
+                    <input
+                      type="date"
+                      value={companyData.companyDate}
+                      onChange={(e) => handleInputChange('companyDate', e.target.value)}
+                      className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all text-slate-900 ${
+                        validationErrors.companyDate
+                          ? 'border-red-300 focus:ring-red-500'
+                          : 'border-slate-300 focus:ring-blue-600 focus:border-transparent'
+                      }`}
+                    />
+                    {validationErrors.companyDate && (
+                      <p className="text-red-600 text-sm mt-1">{validationErrors.companyDate}</p>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-6 border-t border-slate-200">
+            <div className="flex justify-end gap-3 p-6 border-t border-slate-200 bg-slate-50 rounded-b-2xl">
               <button
                 type="button"
                 onClick={() => navigate('/companyshow')}
-                className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
+                className="flex items-center gap-2 px-8 py-3 text-base font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 hover:border-slate-400 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
+                <X className="w-5 h-5" />
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-slate-900 border border-transparent rounded-lg hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center gap-2 px-8 py-3 text-base font-medium text-white bg-blue-600 rounded-xl hover:bg-blue-700 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
-                  <span className="flex items-center justify-center">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                     Updating...
-                  </span>
+                  </>
                 ) : (
-                  'Update Company'
+                  <>
+                    <Save className="w-5 h-5" />
+                    Update Company
+                  </>
                 )}
               </button>
             </div>

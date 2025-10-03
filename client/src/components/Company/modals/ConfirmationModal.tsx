@@ -1,6 +1,5 @@
 import React from 'react';
-import DeleteIcon from '@mui/icons-material/Delete';
-import WarningIcon from '@mui/icons-material/Warning';
+import { AlertTriangle } from 'lucide-react';
 
 interface ConfirmationModalProps {
   open: boolean;
@@ -18,19 +17,19 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 font-['Inter'] antialiased">
-      <div className="relative w-full max-w-sm">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="relative w-full max-w-sm animate-in zoom-in-95 duration-200">
         {/* Main modal container */}
-        <div className="bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
           {/* Content */}
-          <div className="p-6 text-center">
-            <div className="w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
-              <WarningIcon className="w-6 h-6 text-red-600" />
+          <div className="p-8 text-center">
+            <div className="w-16 h-16 mx-auto mb-6 bg-red-50 rounded-2xl flex items-center justify-center">
+              <AlertTriangle className="w-8 h-8 text-red-600" />
             </div>
 
-            <h2 className="text-lg font-semibold text-slate-900 mb-2">Delete Company</h2>
+            <h2 className="text-xl font-semibold text-slate-900 mb-2">Delete Company</h2>
 
-            <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+            <p className="text-base text-slate-600 mb-6 leading-relaxed">
               Are you sure you want to delete{' '}
               <span className="font-semibold text-slate-900">
                 {companyName}
@@ -41,13 +40,13 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             <div className="flex flex-col-reverse sm:flex-row gap-3">
               <button
                 onClick={onClose}
-                className="flex-1 px-4 py-2 text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors text-sm font-medium"
+                className="flex-1 px-6 py-3 text-base font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 hover:border-slate-400 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
                 Cancel
               </button>
               <button
                 onClick={onConfirm}
-                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
+                className="flex-1 px-6 py-3 text-base font-medium bg-red-600 text-white rounded-xl hover:bg-red-700 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md"
               >
                 Delete
               </button>

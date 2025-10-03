@@ -319,27 +319,6 @@ code {
     font-family: var(--font-primary);
   }
 
-  [type="text"],
-  [type="email"],
-  [type="url"],
-  [type="password"],
-  [type="number"],
-  [type="date"],
-  [type="datetime-local"],
-  [type="month"],
-  [type="search"],
-  [type="tel"],
-  [type="time"],
-  [type="week"],
-  [multiple],
-  textarea,
-  select {
-    @apply w-full rounded-lg shadow-sm;
-    border-color: var(--border-color);
-    background-color: var(--bg-color);
-    color: var(--text-color);
-  }
-  
   [type="checkbox"],
   [type="radio"] {
     @apply rounded;

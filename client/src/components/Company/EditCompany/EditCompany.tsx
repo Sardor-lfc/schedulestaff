@@ -242,11 +242,11 @@ const EditCompany: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center">
-        <Card className="p-8">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <Card className="p-8 bg-white border-slate-200">
           <div className="flex items-center gap-4">
             <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-            <span className="text-lg font-medium">Loading company data...</span>
+            <span className="text-base font-medium text-slate-900">Loading company data...</span>
           </div>
         </Card>
       </div>
@@ -254,10 +254,10 @@ const EditCompany: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 p-4 md:p-8">
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
+        <div className="flex items-center gap-4 mb-6">
           <Button
             variant="ghost"
             onClick={() => navigate('/companyshow')}
@@ -269,13 +269,12 @@ const EditCompany: React.FC = () => {
         </div>
 
         <div className="text-center mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4">
+          <h1 className="text-3xl font-bold text-slate-900 mb-2">
             Edit Company
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-400 mb-4">
+          <p className="text-base text-slate-500">
             Update your company information
           </p>
-          <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 mx-auto rounded-full"></div>
         </div>
 
         {/* Error Alert */}
@@ -285,14 +284,14 @@ const EditCompany: React.FC = () => {
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
                 <div className="flex-1">
-                  <h3 className="text-sm font-medium text-red-800">Error</h3>
+                  <h3 className="text-sm font-semibold text-red-900">Error</h3>
                   <p className="text-sm text-red-700 mt-1">{error}</p>
                 </div>
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => setError(null)}
-                  className="text-red-600 hover:text-red-700"
+                  className="text-red-600 hover:text-red-700 hover:bg-red-100"
                 >
                   <X className="w-4 h-4" />
                 </Button>
@@ -302,15 +301,15 @@ const EditCompany: React.FC = () => {
         )}
 
         {/* Main Form */}
-        <Card className="backdrop-blur-xl bg-white/90 dark:bg-gray-900/90 shadow-2xl border-0">
-          <CardHeader className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-t-lg">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-white/20 rounded-xl">
-                <Building2 className="w-8 h-8" />
+        <Card className="bg-white border-slate-200">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="p-3 bg-blue-50 rounded-xl">
+                <Building2 className="w-6 h-6 text-blue-600" />
               </div>
               <div>
-                <CardTitle className="text-3xl text-white">Update Company</CardTitle>
-                <CardDescription className="text-blue-100">
+                <CardTitle className="text-xl font-semibold text-slate-900">Update Company</CardTitle>
+                <CardDescription className="text-sm text-slate-500">
                   Modify your company profile information
                 </CardDescription>
               </div>
@@ -318,7 +317,7 @@ const EditCompany: React.FC = () => {
           </CardHeader>
 
           <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-6 p-8">
+            <CardContent className="space-y-6 p-6">
               {/* Company Name */}
               <Input
                 label="Company Name"
@@ -337,10 +336,10 @@ const EditCompany: React.FC = () => {
                   Company Logo
                 </label>
                 <div
-                  className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300 ${
+                  className={`relative border-2 border-dashed rounded-2xl p-6 text-center transition-all duration-300 ${
                     dragActive
-                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20'
-                      : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
+                      ? 'border-blue-600 bg-blue-50'
+                      : 'border-slate-300 hover:border-slate-400'
                   }`}
                   onDragEnter={handleDrag}
                   onDragLeave={handleDrag}
@@ -359,23 +358,23 @@ const EditCompany: React.FC = () => {
                       <img
                         src={previewUrl}
                         alt="Preview"
-                        className="w-24 h-24 object-cover rounded-xl mx-auto border-2 border-gray-200 dark:border-gray-700"
+                        className="w-20 h-20 object-cover rounded-xl mx-auto border-2 border-slate-200"
                       />
-                      <p className="font-medium text-green-600 dark:text-green-400 flex items-center justify-center gap-2">
+                      <p className="text-sm font-medium text-green-600 flex items-center justify-center gap-2">
                         <CheckCircle className="w-4 h-4" />
                         Logo ready for upload!
                       </p>
                     </div>
                   ) : (
-                    <div className="space-y-4">
-                      <div className="w-16 h-16 mx-auto bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
-                        <ImageIcon className="w-8 h-8 text-white" />
+                    <div className="space-y-3">
+                      <div className="w-12 h-12 mx-auto bg-blue-50 rounded-xl flex items-center justify-center">
+                        <ImageIcon className="w-6 h-6 text-blue-600" />
                       </div>
                       <div>
-                        <p className="font-medium text-gray-700 dark:text-gray-300">
+                        <p className="text-sm font-medium text-slate-700">
                           Drop your logo here or click to browse
                         </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                        <p className="text-sm text-slate-500 mt-1">
                           Supports: JPG, PNG, GIF (Max 10MB)
                         </p>
                       </div>
@@ -432,29 +431,29 @@ const EditCompany: React.FC = () => {
               </div>
             </CardContent>
 
-            <CardFooter className="flex justify-center gap-4 p-8 border-t border-gray-200 dark:border-gray-700">
+            <CardFooter className="flex justify-end gap-3 p-6 border-t border-slate-200">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => navigate('/companyshow')}
-                className="flex items-center gap-2 px-8"
+                className="flex items-center gap-2"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center gap-2 px-8 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                className="flex items-center gap-2"
               >
                 {isSubmitting ? (
                   <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     Updating...
                   </>
                 ) : (
                   <>
-                    <Save className="w-5 h-5" />
+                    <Save className="w-4 h-4" />
                     Update Company
                   </>
                 )}

@@ -9,7 +9,8 @@ import {
   Upload,
   Save,
   X,
-  ImageIcon
+  ImageIcon,
+  CheckCircle
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../shared/ui/Card';
 import { Input } from '../shared/ui/Input';
@@ -193,59 +194,47 @@ const CompanyForm: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-slate-800 via-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4">
-            New Company
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-400 mb-4">
-            Expand your business portfolio
-          </p>
-          <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 mx-auto rounded-full"></div>
-        </div>
-
-        {/* Main Form */}
-        <Card className="backdrop-blur-xl bg-white/90 dark:bg-gray-900/90 shadow-2xl border-0">
-          <CardHeader className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-t-lg">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-white/20 rounded-xl">
-                <Building2 className="w-8 h-8" />
-              </div>
-              <div>
-                <CardTitle className="text-3xl text-white">Company Registration</CardTitle>
-                <CardDescription className="text-blue-100">
-                  Create a new company profile in your portfolio
-                </CardDescription>
-              </div>
-            </div>
+    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
+      <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in-50 duration-500">
+      
+        {/* Main Form Card */}
+        <Card className="bg-white border-slate-200 shadow-md hover:shadow-lg transition-shadow duration-300">
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-xl font-semibold text-slate-900">
+              Company Registration
+            </CardTitle>
+            <CardDescription className="text-sm text-slate-500">
+              Create a new company profile in your portfolio
+            </CardDescription>
           </CardHeader>
 
           <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-6 p-8">
+            <CardContent className="space-y-6 p-6">
               {/* Company Name */}
-              <Input
-                label="Company Name"
-                icon={<Building2 className="w-4 h-4" />}
-                value={formData.companyName}
-                onChange={handleInputChange('companyName')}
-                placeholder="Enter company name"
-                error={errors.companyName}
-                required
-              />
+              <div className="space-y-4">
+                <Input
+                  label="Company Name"
+                  icon={<Building2 className="w-4 h-4 text-slate-400" />}
+                  value={formData.companyName}
+                  onChange={handleInputChange('companyName')}
+                  placeholder="Enter company name"
+                  error={errors.companyName}
+                  required
+                  className="transition-all duration-200"
+                />
+              </div>
 
-              {/* Logo Upload */}
+              {/* Logo Upload Section */}
               <div className="space-y-2">
-                <label className="text-sm font-medium flex items-center gap-2">
-                  <Upload className="w-4 h-4" />
+                <label className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                  <Upload className="w-4 h-4 text-slate-400" />
                   Company Logo
                 </label>
                 <div
-                  className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300 ${
+                  className={`relative border-2 border-dashed rounded-2xl p-8 text-center transition-all duration-300 ${
                     dragActive
-                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20'
-                      : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
+                      ? 'border-blue-600 bg-blue-50 scale-[1.02]'
+                      : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                   }`}
                   onDragEnter={handleDrag}
                   onDragLeave={handleDrag}
@@ -260,26 +249,31 @@ const CompanyForm: React.FC = () => {
                   />
 
                   {previewUrl ? (
-                    <div className="space-y-4">
-                      <img
-                        src={previewUrl}
-                        alt="Preview"
-                        className="w-24 h-24 object-cover rounded-xl mx-auto border-2 border-gray-200 dark:border-gray-700"
-                      />
-                      <p className="font-medium text-green-600 dark:text-green-400">
+                    <div className="space-y-4 animate-in fade-in-50 duration-300">
+                      <div className="relative inline-block">
+                        <img
+                          src={previewUrl}
+                          alt="Preview"
+                          className="w-24 h-24 object-cover rounded-2xl mx-auto border-2 border-slate-200 shadow-sm"
+                        />
+                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-green-600 rounded-full flex items-center justify-center shadow-md">
+                          <CheckCircle className="w-5 h-5 text-white" />
+                        </div>
+                      </div>
+                      <p className="text-sm font-medium text-green-600">
                         Logo uploaded successfully!
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <div className="w-16 h-16 mx-auto bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
-                        <ImageIcon className="w-8 h-8 text-white" />
+                      <div className="w-16 h-16 mx-auto bg-slate-100 rounded-2xl flex items-center justify-center">
+                        <ImageIcon className="w-8 h-8 text-slate-400" />
                       </div>
                       <div>
-                        <p className="font-medium text-gray-700 dark:text-gray-300">
+                        <p className="text-base font-medium text-slate-700">
                           Drop your logo here or click to browse
                         </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                        <p className="text-sm text-slate-400 mt-1">
                           Supports: JPG, PNG, GIF (Max 10MB)
                         </p>
                       </div>
@@ -287,78 +281,87 @@ const CompanyForm: React.FC = () => {
                   )}
                 </div>
                 {errors.file && (
-                  <p className="text-sm text-destructive">{errors.file}</p>
+                  <p className="text-sm text-red-600 flex items-center gap-1">
+                    <X className="w-3 h-3" />
+                    {errors.file}
+                  </p>
                 )}
               </div>
 
               {/* Location Fields */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Input
-                  label="City"
-                  icon={<MapPin className="w-4 h-4" />}
-                  value={formData.companyCity}
-                  onChange={handleInputChange('companyCity')}
-                  placeholder="Enter city"
-                  error={errors.companyCity}
-                  required
-                />
-                <Input
-                  label="Country"
-                  icon={<Globe className="w-4 h-4" />}
-                  value={formData.companyCountry}
-                  onChange={handleInputChange('companyCountry')}
-                  placeholder="Enter country"
-                  error={errors.companyCountry}
-                  required
-                />
+              <div className="space-y-4">
+                <h3 className="text-base font-semibold text-slate-900">Location</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Input
+                    label="City"
+                    icon={<MapPin className="w-4 h-4 text-slate-400" />}
+                    value={formData.companyCity}
+                    onChange={handleInputChange('companyCity')}
+                    placeholder="Enter city"
+                    error={errors.companyCity}
+                    required
+                  />
+                  <Input
+                    label="Country"
+                    icon={<Globe className="w-4 h-4 text-slate-400" />}
+                    value={formData.companyCountry}
+                    onChange={handleInputChange('companyCountry')}
+                    placeholder="Enter country"
+                    error={errors.companyCountry}
+                    required
+                  />
+                </div>
               </div>
 
-              {/* Category and Date */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Input
-                  label="Category"
-                  icon={<Tag className="w-4 h-4" />}
-                  value={formData.companyCategory}
-                  onChange={handleInputChange('companyCategory')}
-                  placeholder="e.g., Technology, Healthcare, Finance"
-                  error={errors.companyCategory}
-                  required
-                />
-                <Input
-                  label="Registration Date"
-                  icon={<Calendar className="w-4 h-4" />}
-                  type="date"
-                  value={formData.companyDate}
-                  onChange={handleInputChange('companyDate')}
-                  error={errors.companyDate}
-                  required
-                />
+              {/* Details Fields */}
+              <div className="space-y-4">
+                <h3 className="text-base font-semibold text-slate-900">Company Details</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Input
+                    label="Category"
+                    icon={<Tag className="w-4 h-4 text-slate-400" />}
+                    value={formData.companyCategory}
+                    onChange={handleInputChange('companyCategory')}
+                    placeholder="e.g., Technology, Healthcare"
+                    error={errors.companyCategory}
+                    required
+                  />
+                  <Input
+                    label="Registration Date"
+                    icon={<Calendar className="w-4 h-4 text-slate-400" />}
+                    type="date"
+                    value={formData.companyDate}
+                    onChange={handleInputChange('companyDate')}
+                    error={errors.companyDate}
+                    required
+                  />
+                </div>
               </div>
             </CardContent>
 
-            <CardFooter className="flex justify-center gap-4 p-8 border-t border-gray-200 dark:border-gray-700">
+            <CardFooter className="flex justify-end gap-3 p-6 border-t border-slate-200 bg-slate-50">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => navigate('/companyshow')}
-                className="flex items-center gap-2 px-8"
+                className="flex items-center gap-2 hover:scale-[1.02] transition-transform"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center gap-2 px-8 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 hover:scale-[1.02] transition-all shadow-sm hover:shadow-md"
               >
                 {isSubmitting ? (
                   <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     Creating...
                   </>
                 ) : (
                   <>
-                    <Save className="w-5 h-5" />
+                    <Save className="w-4 h-4" />
                     Create Company
                   </>
                 )}

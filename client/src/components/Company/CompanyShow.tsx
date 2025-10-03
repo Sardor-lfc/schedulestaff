@@ -1,18 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
-import BusinessIcon from '@mui/icons-material/Business';
-import LocationCityIcon from '@mui/icons-material/LocationCity';
-import CategoryIcon from '@mui/icons-material/Category';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import AddBusinessIcon from '@mui/icons-material/AddBusiness';
-import TrendingUpIcon from '@mui/icons-material/TrendingUp';
-import PublicIcon from '@mui/icons-material/Public';
-import FilterListIcon from '@mui/icons-material/FilterList';
-import SearchIcon from '@mui/icons-material/Search';
-import MenuIcon from '@mui/icons-material/Menu';
-import CloseIcon from '@mui/icons-material/Close';
+import {
+  Trash2,
+  Edit,
+  Building2,
+  MapPin,
+  Tag,
+  Calendar,
+  Plus,
+  TrendingUp,
+  Globe,
+  Filter,
+  Search,
+  Menu,
+  X,
+  AlertCircle
+} from 'lucide-react';
 import ConfirmationModal from './modals/ConfirmationModal';
 
 interface Company {
@@ -124,76 +127,117 @@ function CompanyShow({ theme }: CompanyShowProps) {
     {
       title: "Total Companies",
       value: companyCount,
-      icon: BusinessIcon,
-      gradient: "from-blue-500 to-blue-600",
-      bgGradient: "from-blue-50 to-blue-100",
+      icon: Building2,
+      color: "text-blue-600",
+      bgColor: "bg-blue-50",
       change: "+12%",
       trend: "up"
     },
     {
       title: "Active Regions",
       value: Array.from(new Set(companies.map(comp => comp.companyCity))).length,
-      icon: PublicIcon,
-      gradient: "from-emerald-500 to-teal-600",
-      bgGradient: "from-emerald-50 to-teal-100",
+      icon: Globe,
+      color: "text-emerald-600",
+      bgColor: "bg-emerald-50",
       change: "+8%",
       trend: "up"
     },
     {
       title: "Categories",
       value: Array.from(new Set(companies.map(comp => comp.companyCategory))).length,
-      icon: CategoryIcon,
-      gradient: "from-purple-500 to-purple-600",
-      bgGradient: "from-purple-50 to-purple-100",
+      icon: Tag,
+      color: "text-purple-600",
+      bgColor: "bg-purple-50",
       change: "+5%",
       trend: "up"
     },
     {
       title: "Growth Rate",
       value: "18%",
-      icon: TrendingUpIcon,
-      gradient: "from-orange-500 to-amber-600",
-      bgGradient: "from-orange-50 to-amber-100",
+      icon: TrendingUp,
+      color: "text-orange-600",
+      bgColor: "bg-orange-50",
       change: "+15%",
       trend: "up"
     }
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 font-['Inter'] antialiased">
+    <div className="min-h-screen bg-slate-50 font-['Inter'] antialiased pt-16">
+      {/* Top Header */}
+      <div className="bg-white border-b border-slate-200 p-4 lg:p-6 shadow-sm">
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center space-x-4">
+            <div>
+              <h1 className="text-3xl lg:text-4xl font-bold text-slate-900">
+                Companies
+              </h1>
+              <p className="mt-1 text-base text-slate-500">Manage your business portfolio</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 flex-wrap">
+            {/* Filter Button */}
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="flex items-center gap-2 px-4 py-2.5 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all hover:scale-[1.02] text-base font-medium"
+            >
+              <Filter className="w-5 h-5" />
+              <span>Filters</span>
+            </button>
+
+            {/* Company Count */}
+            <div className="flex items-center space-x-2 px-4 py-2.5 bg-slate-100 rounded-xl">
+              <Building2 className="w-5 h-5 text-slate-600" />
+              <span className="text-slate-700 font-medium text-base">{filteredCompanies.length} Companies</span>
+            </div>
+
+            {/* Add Company Button */}
+            <Link
+              to="/form"
+              className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-all hover:scale-[1.02] hover:shadow-md text-base"
+            >
+              <Plus className="w-5 h-5" />
+              <span className="hidden sm:inline">Add Company</span>
+              <span className="sm:hidden">Add</span>
+            </Link>
+          </div>
+        </div>
+      </div>
 
       <div className="flex min-h-screen">
-        {/* Left Sidebar - Filters */}
-        <div className={`fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200 shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${
+        {/* Filter Sidebar - Slide in from left */}
+        <div className={`fixed inset-y-0 left-0 top-16 z-50 w-80 bg-white border-r border-slate-200 shadow-lg transform transition-transform duration-300 ease-in-out ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}>
           <div className="flex items-center justify-between p-6 border-b border-slate-200">
-            <h2 className="text-lg font-semibold text-slate-900 flex items-center">
-              <FilterListIcon className="w-5 h-5 mr-2 text-slate-600" />
-              Filters
+            <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+              <Filter className="w-5 h-5 text-slate-600" />
+              Filter Companies
             </h2>
             <button
               onClick={() => setSidebarOpen(false)}
-              className="lg:hidden p-1 text-slate-400 hover:text-slate-600 transition-colors"
+              className="p-1.5 text-slate-400 hover:text-slate-600 transition-colors rounded-lg hover:bg-slate-100"
             >
-              <CloseIcon className="w-5 h-5" />
+              <X className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="p-6 space-y-6">
+          <div className="p-6 space-y-6 overflow-y-auto" style={{ height: 'calc(100vh - 140px)' }}>
             {/* Search Filter */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-slate-700">
                 Search Companies
               </label>
               <div className="relative">
-                <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Search by name or city..."
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all placeholder:text-slate-400"
+                  className="w-full pl-11 pr-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all placeholder:text-slate-400 text-slate-900"
+                  style={{ color: '#000000' }}
                 />
               </div>
             </div>
@@ -207,10 +251,11 @@ function CompanyShow({ theme }: CompanyShowProps) {
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all"
+                  className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all text-slate-900"
+                  style={{ color: '#000000' }}
                 >
                   {uniqueCategories.map((option) => (
-                    <option key={option} value={option}>
+                    <option key={option} value={option} style={{ color: '#000000' }}>
                       {option}
                     </option>
                   ))}
@@ -224,10 +269,11 @@ function CompanyShow({ theme }: CompanyShowProps) {
                 <select
                   value={cityFilter}
                   onChange={(e) => setCityFilter(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all"
+                  className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all text-slate-900"
+                  style={{ color: '#000000' }}
                 >
                   {uniqueCities.map((option) => (
-                    <option key={option} value={option}>
+                    <option key={option} value={option} style={{ color: '#000000' }}>
                       {option}
                     </option>
                   ))}
@@ -242,7 +288,7 @@ function CompanyShow({ theme }: CompanyShowProps) {
                 setCategoryFilter('All');
                 setCityFilter('All');
               }}
-              className="w-full px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+              className="w-full px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
             >
               Reset Filters
             </button>
@@ -251,101 +297,42 @@ function CompanyShow({ theme }: CompanyShowProps) {
 
         {/* Overlay for mobile */}
         {sidebarOpen && (
-          <div 
-            className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          <div
+            className="fixed inset-0 bg-black bg-opacity-50 z-40 top-16"
             onClick={() => setSidebarOpen(false)}
           ></div>
         )}
 
         {/* Main Content */}
-        <div className="flex-1 lg:ml-0">
-          {/* Top Header */}
-          <div className="sticky top-0 z-30 bg-white/80 backdrop-blur-sm border-b border-slate-200 p-4 lg:p-6">
-            <div className="flex items-center justify-between flex-wrap gap-4">
-              <div className="flex items-center space-x-4">
-                <button
-                  onClick={() => setSidebarOpen(true)}
-                  className="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
-                >
-                  <MenuIcon className="w-5 h-5" />
-                </button>
-
-                <div>
-                  <h1 className="text-2xl lg:text-3xl font-semibold text-slate-900">
-                    Companies
-                  </h1>
-                  <p className="mt-1 text-sm text-slate-600">Manage your business portfolio</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="flex items-center space-x-2 px-3 py-1.5 bg-slate-100 rounded-lg">
-                  <BusinessIcon className="w-4 h-4 text-slate-600" />
-                  <span className="text-slate-700 font-medium text-sm">{filteredCompanies.length} Companies</span>
-                </div>
-
-                <Link
-                  to="/form"
-                  className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white font-medium rounded-lg hover:bg-slate-800 transition-colors text-sm"
-                >
-                  <AddBusinessIcon className="w-4 h-4" />
-                  <span className="hidden sm:inline">Add Company</span>
-                  <span className="sm:hidden">Add</span>
-                </Link>
-              </div>
-            </div>
-          </div>
+        <div className="flex-1 w-full">
 
           <div className="p-4 lg:p-6 space-y-6">
             {/* Error Alert */}
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start space-x-3">
-                <div className="w-5 h-5 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <span className="text-red-600 text-xs font-bold">!</span>
-                </div>
+              <div className="bg-red-50 border border-red-200 rounded-2xl p-4 flex items-start space-x-3 shadow-sm">
+                <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <h3 className="text-sm font-medium text-red-800">Error</h3>
+                  <h3 className="text-base font-semibold text-red-900">Error</h3>
                   <p className="text-sm text-red-700 mt-1">{error}</p>
                 </div>
                 <button
                   onClick={() => setError(null)}
-                  className="text-red-400 hover:text-red-600 transition-colors"
+                  className="text-red-400 hover:text-red-600 hover:bg-red-100 rounded-lg p-1 transition-colors"
                 >
-                  <CloseIcon className="w-4 h-4" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             )}
 
-            {/* Stats Section */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {stats.map((stat, index) => (
-                <div key={index} className="bg-white border border-slate-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="p-2 bg-slate-100 rounded-lg">
-                      <stat.icon className="w-5 h-5 text-slate-600" />
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs font-medium text-emerald-600">{stat.change}</p>
-                      <p className="text-xs text-slate-500">vs last month</p>
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-2xl font-semibold text-slate-900">{stat.value}</h3>
-                    <p className="text-sm text-slate-600">{stat.title}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
             {/* Companies Results */}
-            <div className="bg-white border border-slate-200 rounded-lg p-6">
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-slate-900">
+                <h3 className="text-xl font-semibold text-slate-900">
                   Directory ({filteredCompanies.length})
                 </h3>
-                <div className="flex items-center space-x-2 px-3 py-1.5 bg-slate-100 rounded-lg">
-                  <BusinessIcon className="w-4 h-4 text-slate-600" />
-                  <span className="text-slate-700 font-medium text-sm">{filteredCompanies.length} Active</span>
+                <div className="flex items-center space-x-2 px-4 py-2 bg-slate-100 rounded-xl">
+                  <Building2 className="w-5 h-5 text-slate-600" />
+                  <span className="text-slate-700 font-medium text-base">{filteredCompanies.length} Active</span>
                 </div>
               </div>
 
@@ -357,11 +344,11 @@ function CompanyShow({ theme }: CompanyShowProps) {
                   </div>
                 </div>
               ) : filteredCompanies.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4">
                   {filteredCompanies.map((company) => (
                     <div
                       key={company._id}
-                      className="bg-white border border-slate-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow"
+                      className="bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
                     >
                       {/* Company Header */}
                       <div className="p-4">
@@ -375,15 +362,15 @@ function CompanyShow({ theme }: CompanyShowProps) {
                                   className="w-full h-full object-cover"
                                 />
                               ) : (
-                                <BusinessIcon className="w-6 h-6 text-slate-400" />
+                                <Building2 className="w-6 h-6 text-slate-400" />
                               )}
                             </div>
-                            <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white"></div>
+                            <div className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white"></div>
                           </div>
                           <div className="flex-1 min-w-0">
                             <h4 className="text-base font-semibold text-slate-900 truncate">{company.companyName}</h4>
-                            <div className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 mt-1">
-                              <CategoryIcon className="w-3 h-3 mr-1" />
+                            <div className="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 mt-1">
+                              <Tag className="w-3 h-3 mr-1" />
                               {company.companyCategory}
                             </div>
                           </div>
@@ -391,33 +378,33 @@ function CompanyShow({ theme }: CompanyShowProps) {
                       </div>
 
                       {/* Company Details */}
-                      <div className="px-4 pb-4 space-y-2">
+                      <div className="px-4 pb-3 space-y-1.5">
                         <div className="flex items-center space-x-2 text-sm text-slate-600">
-                          <LocationCityIcon className="w-4 h-4" />
+                          <MapPin className="w-4 h-4" />
                           <span className="truncate">{company.companyCity}</span>
                         </div>
 
                         <div className="flex items-center space-x-2 text-sm text-slate-600">
-                          <CalendarTodayIcon className="w-4 h-4" />
+                          <Calendar className="w-4 h-4" />
                           <span>{company.companyDate || company.companyRegisteredDate}</span>
                         </div>
                       </div>
 
                       {/* Action Buttons */}
-                      <div className="px-4 pb-4 flex justify-between border-t border-slate-200 pt-3">
+                      <div className="px-4 pb-4 flex gap-2 border-t border-slate-200 pt-3">
                         <button
                           onClick={() => navigate(`/edit-company/${company._id}`)}
-                          className="flex items-center space-x-1 px-3 py-1.5 text-slate-700 hover:text-slate-900 hover:bg-slate-100 text-sm font-medium rounded-md transition-colors"
+                          className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-slate-300 text-sm font-medium rounded-lg transition-all hover:scale-[1.02]"
                         >
-                          <EditIcon className="w-4 h-4" />
+                          <Edit className="w-3.5 h-3.5" />
                           <span>Edit</span>
                         </button>
 
                         <button
                           onClick={() => handleOpenModal(company)}
-                          className="flex items-center space-x-1 px-3 py-1.5 text-red-600 hover:text-red-700 hover:bg-red-50 text-sm font-medium rounded-md transition-colors"
+                          className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 hover:border-red-300 text-sm font-medium rounded-lg transition-all hover:scale-[1.02]"
                         >
-                          <DeleteIcon className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
                           <span>Delete</span>
                         </button>
                       </div>
@@ -426,20 +413,20 @@ function CompanyShow({ theme }: CompanyShowProps) {
                 </div>
               ) : (
                 <div className="text-center py-12">
-                  <div className="w-16 h-16 mx-auto mb-4 bg-slate-100 rounded-full flex items-center justify-center">
-                    <BusinessIcon className="w-8 h-8 text-slate-400" />
+                  <div className="w-20 h-20 mx-auto mb-6 bg-slate-100 rounded-2xl flex items-center justify-center">
+                    <Building2 className="w-10 h-10 text-slate-400" />
                   </div>
-                  <h3 className="text-lg font-semibold text-slate-900 mb-2">No Companies Found</h3>
-                  <p className="text-slate-600 mb-6">
+                  <h3 className="text-xl font-semibold text-slate-900 mb-3">No Companies Found</h3>
+                  <p className="text-base text-slate-500 mb-8 max-w-md mx-auto">
                     {searchFilter || categoryFilter !== 'All' || cityFilter !== 'All'
                       ? 'Try adjusting your filters or add a new company.'
                       : 'Start building your company portfolio by adding your first company.'}
                   </p>
                   <Link
                     to="/form"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white font-medium rounded-lg hover:bg-slate-800 transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-all hover:scale-[1.02] hover:shadow-md"
                   >
-                    <AddBusinessIcon className="w-4 h-4" />
+                    <Plus className="w-5 h-5" />
                     Add First Company
                   </Link>
                 </div>

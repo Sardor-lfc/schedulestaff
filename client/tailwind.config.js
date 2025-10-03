@@ -85,5 +85,10 @@ module.exports = {
       },
     },
   },
-  plugins: [require('@tailwindcss/forms')],
+  plugins: [
+    require('@tailwindcss/forms')({
+      strategy: 'class', // Only apply form styles to elements with the 'form-*' class
+    }),
+    require('tailwindcss-animate'),
+  ],
 }

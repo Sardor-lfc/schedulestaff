@@ -96,7 +96,7 @@ function AppContent() {
           <Route path="/companyshow" element={<CompanyShow theme={''} />} />
           <Route path="/form" element={<CompanyForm />} />
           <Route path="/employee" element={<Employees />} />
-          <Route path="/edit/:id" element={<EditCompany />} />
+          <Route path="/edit-company/:companyId" element={<EditCompany />} />
           <Route path="/chat" element={<Chat />} />
           <Route path="/setting" element={<Setting />} />
           <Route path="/leave" element={<LeavePage />} />
