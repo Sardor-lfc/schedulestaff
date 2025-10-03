@@ -120,11 +120,11 @@ function Navbar() {
           to={link.path}
           startIcon={link.icon}
           sx={{
-            color: isActiveLink(link.path) ? '#3b82f6' : 'var(--text-color)',
-            backgroundColor: isActiveLink(link.path) ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
-            borderRadius: '10px',
-            px: 2.5,
-            py: 1.2,
+            color: isActiveLink(link.path) ? '#2563eb' : 'var(--text-color)',
+            backgroundColor: isActiveLink(link.path) ? 'rgba(37, 99, 235, 0.1)' : 'transparent',
+            borderRadius: '12px',
+            px: 3,
+            py: 1.5,
             mr: 1,
             minWidth: '120px',
             textTransform: 'none',
@@ -133,9 +133,9 @@ function Navbar() {
             fontWeight: isActiveLink(link.path) ? 600 : 500,
             letterSpacing: '-0.01em',
             '&:hover': {
-              backgroundColor: 'rgba(59, 130, 246, 0.08)',
-              color: '#3b82f6',
-              transform: 'translateY(-1px)',
+              backgroundColor: 'rgba(37, 99, 235, 0.1)',
+              color: '#2563eb',
+              transform: 'scale(1.02)',
             },
             transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
           }}
@@ -156,22 +156,22 @@ function Navbar() {
           to={link.path}
           onClick={() => setMobileMenuOpen(false)}
           sx={{
-            borderRadius: '8px',
+            borderRadius: '12px',
             mx: 2,
             mb: 1,
-            backgroundColor: isActiveLink(link.path) ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
+            backgroundColor: isActiveLink(link.path) ? 'rgba(37, 99, 235, 0.1)' : 'transparent',
             '&:hover': {
-              backgroundColor: 'rgba(59, 130, 246, 0.05)',
+              backgroundColor: 'rgba(37, 99, 235, 0.1)',
             },
           }}
         >
-          <ListItemIcon sx={{ color: isActiveLink(link.path) ? '#3b82f6' : 'var(--text-color)' }}>
+          <ListItemIcon sx={{ color: isActiveLink(link.path) ? '#2563eb' : 'var(--text-color)' }}>
             {link.icon}
           </ListItemIcon>
           <ListItemText
             primary={link.text}
             sx={{
-              color: isActiveLink(link.path) ? '#3b82f6' : 'var(--text-color)',
+              color: isActiveLink(link.path) ? '#2563eb' : 'var(--text-color)',
               '& .MuiListItemText-primary': {
                 fontFamily: 'Inter, sans-serif',
                 fontSize: '15px',
@@ -210,7 +210,7 @@ function Navbar() {
             textDecoration: 'none',
             fontSize: '1.75rem',
             letterSpacing: '-0.03em',
-            background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+            background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text',
@@ -264,10 +264,10 @@ function Navbar() {
                     `${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/${userInfo.avatar}` : 
                     undefined
                   }
-                  sx={{ 
-                    width: 36, 
-                    height: 36,
-                    bgcolor: '#3b82f6',
+                  sx={{
+                    width: 40,
+                    height: 40,
+                    bgcolor: '#2563eb',
                     fontSize: '0.875rem',
                     fontWeight: 600
                   }}
@@ -290,12 +290,13 @@ function Navbar() {
                   fontWeight: 600,
                   textTransform: 'none',
                   letterSpacing: '-0.01em',
-                  borderRadius: '8px',
-                  px: 2.5,
-                  py: 1,
+                  borderRadius: '12px',
+                  px: 3,
+                  py: 1.5,
                   '&:hover': {
-                    borderColor: '#3b82f6',
-                    backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.05)',
+                    transform: 'scale(1.02)',
                   },
                 }}
               >
@@ -306,17 +307,20 @@ function Navbar() {
                 to="/register"
                 variant="contained"
                 sx={{
-                  backgroundColor: '#3b82f6',
+                  backgroundColor: '#2563eb',
                   fontFamily: 'Inter, sans-serif',
                   fontSize: '14px',
                   fontWeight: 600,
                   textTransform: 'none',
                   letterSpacing: '-0.01em',
-                  borderRadius: '8px',
-                  px: 2.5,
-                  py: 1,
+                  borderRadius: '12px',
+                  px: 3,
+                  py: 1.5,
+                  boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
                   '&:hover': {
-                    backgroundColor: '#2563eb',
+                    backgroundColor: '#1d4ed8',
+                    boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                    transform: 'scale(1.02)',
                   },
                 }}
               >
@@ -391,17 +395,17 @@ function Navbar() {
 
           {userInfo && (
             <>
-              <Box sx={{ display: 'flex', alignItems: 'center', p: 2, mb: 2, borderRadius: '12px', backgroundColor: 'rgba(59, 130, 246, 0.05)' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', p: 2, mb: 2, borderRadius: '16px', backgroundColor: 'rgba(37, 99, 235, 0.1)' }}>
                 <Avatar
                   alt={userInfo?.fullName || userInfo?.username}
-                  src={userInfo?.avatar ? 
-                    `${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/${userInfo.avatar}` : 
+                  src={userInfo?.avatar ?
+                    `${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/${userInfo.avatar}` :
                     undefined
                   }
-                  sx={{ 
-                    width: 40, 
-                    height: 40,
-                    bgcolor: '#3b82f6',
+                  sx={{
+                    width: 48,
+                    height: 48,
+                    bgcolor: '#2563eb',
                     mr: 2
                   }}
                 >
@@ -435,7 +439,7 @@ function Navbar() {
                   button
                   onClick={logout}
                   sx={{
-                    borderRadius: '8px',
+                    borderRadius: '12px',
                     mx: 2,
                     color: '#ef4444',
                     '&:hover': {

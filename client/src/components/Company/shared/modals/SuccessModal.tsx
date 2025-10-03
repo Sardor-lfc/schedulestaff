@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle, Sparkles } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 
 interface SuccessModalProps {
@@ -28,28 +28,27 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
       />
 
       {/* Modal */}
-      <div className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 mx-4 max-w-md w-full animate-in zoom-in-95 duration-300">
+      <div className="relative bg-white rounded-2xl shadow-lg p-8 mx-4 max-w-md w-full animate-in zoom-in-95 duration-200">
         <div className="text-center">
           {/* Success Icon */}
-          <div className="mx-auto w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mb-6">
-            <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+          <div className="mx-auto w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center mb-6">
+            <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
 
           {/* Title */}
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2 flex items-center justify-center gap-2">
+          <h2 className="text-xl font-semibold text-slate-900 mb-2">
             {title}
-            <Sparkles className="w-6 h-6 text-yellow-500" />
           </h2>
 
           {/* Message */}
-          <p className="text-gray-600 dark:text-gray-300 mb-8">
+          <p className="text-sm text-slate-500 mb-6">
             {message}
           </p>
 
           {/* Button */}
           <Button
             onClick={handleClose}
-            className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold py-3 rounded-xl transition-all duration-300 transform hover:scale-105"
+            className="w-full bg-green-600 hover:bg-green-700 text-white font-medium"
           >
             {buttonText}
           </Button>
