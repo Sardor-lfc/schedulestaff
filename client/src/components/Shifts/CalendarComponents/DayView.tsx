@@ -1,7 +1,7 @@
 import React, { useContext, useMemo } from 'react';
 import GlobalContext, { CalendarEvent } from '../context/GlobalContext';
 import dayjs, { Dayjs } from 'dayjs';
-import { Clock, User, Building, MapPin, FileText, AlertTriangle } from 'lucide-react';
+import { Clock, User, Building, FileText, AlertTriangle } from 'lucide-react';
 
 interface DayViewProps {
   selectedDate: Dayjs;

@@ -87,7 +87,7 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
       const foundConflicts = checkConflicts(newEvent);
       setConflicts(foundConflicts.filter(conflict => conflict.id !== selectedEvent?.id));
     }
-  }, [selectedEmployee.name, time, timeEnd, eventDate, checkConflicts, selectedEvent?.id]);
+  }, [selectedEmployee.name, selectedEmployee.company, selectedEmployee.email, time, timeEnd, eventDate, checkConflicts, selectedEvent?.id]);
 
   const fetchEmployees = async () => {
     try {
@@ -141,17 +141,6 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
   const handleClose = () => {
     setShowEventModal(false);
     onClose();
-  };
-
-  const handleEmployeeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const employee = employees.find(emp => emp._id === event.target.value);
-    if (employee) {
-      setSelectedEmployee({
-        name: employee.name,
-        email: employee.email,
-        company: employee.company
-      });
-    }
   };
 
   const handleDelete = () => {

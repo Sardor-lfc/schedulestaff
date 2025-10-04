@@ -6,12 +6,10 @@ import {
   Edit,
   Trash2,
   Clock,
-  User,
   Building,
   Save,
   X,
-  LayoutTemplate,
-  Tag
+  LayoutTemplate
 } from 'lucide-react';
 
 interface ShiftTemplatesProps {

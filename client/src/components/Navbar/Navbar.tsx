@@ -11,9 +11,7 @@ import {
   Menu as MenuIcon,
   X as CloseIcon,
   CalendarCheck,
-  LogOut,
-  User,
-  ChevronDown
+  LogOut
 } from 'lucide-react';
 
 function Navbar() {
@@ -21,7 +19,6 @@ function Navbar() {
   const location = useLocation();
   const { pathname } = location;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   const isAuthPage = pathname === '/login' || pathname === '/register';
 
@@ -74,7 +71,6 @@ function Navbar() {
       if (response.ok) {
         setUserInfo(null);
       }
-      setProfileMenuOpen(false);
     } catch (error) {
       console.error('Error logging out:', error);
     }

@@ -1,57 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Moon, Sun, Save, RotateCcw, PaintBucket, Palette, Eye, Sparkles, Monitor, Check, ChevronRight } from 'lucide-react';
+import { Moon, Sun, Save, RotateCcw, PaintBucket, Palette, Eye, Monitor, Check } from 'lucide-react';
 
 const Appearance = () => {
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   const [textColor, setTextColor] = useState(() => localStorage.getItem('textColor') || '#1e293b');
   const [bgColor, setBgColor] = useState(() => localStorage.getItem('bgColor') || '#ffffff');
   const [borderColor, setBorderColor] = useState(() => localStorage.getItem('borderColor') || '#e2e8f0');
-
-  // Predefined theme presets
-  const themePresets = [
-    {
-      name: 'Light Mode',
-      theme: 'light',
-      textColor: '#1e293b',
-      bgColor: '#ffffff',
-      borderColor: '#e2e8f0'
-    },
-    {
-      name: 'Dark Mode',
-      theme: 'dark',
-      textColor: '#f8fafc',
-      bgColor: '#0f172a',
-      borderColor: '#334155'
-    },
-    {
-      name: 'Ocean Blue',
-      theme: 'dark',
-      textColor: '#e0f2fe',
-      bgColor: '#0c4a6e',
-      borderColor: '#0284c7'
-    },
-    {
-      name: 'Forest Green',
-      theme: 'dark',
-      textColor: '#f0fdf4',
-      bgColor: '#14532d',
-      borderColor: '#16a34a'
-    },
-    {
-      name: 'Royal Purple',
-      theme: 'dark',
-      textColor: '#faf5ff',
-      bgColor: '#581c87',
-      borderColor: '#a855f7'
-    },
-    {
-      name: 'Sunset Orange',
-      theme: 'dark',
-      textColor: '#fff7ed',
-      bgColor: '#9a3412',
-      borderColor: '#ea580c'
-    }
-  ];
 
   useEffect(() => {
     // Apply theme changes immediately
@@ -67,13 +21,6 @@ const Appearance = () => {
     document.documentElement.style.setProperty('--bg-color', bgColor);
     document.documentElement.style.setProperty('--border-color', borderColor);
   }, [theme, textColor, bgColor, borderColor]);
-
-  const handlePresetApply = (preset: typeof themePresets[0]) => {
-    setTheme(preset.theme);
-    setTextColor(preset.textColor);
-    setBgColor(preset.bgColor);
-    setBorderColor(preset.borderColor);
-  };
 
   const handleSave = () => {
     // Additional save operations if needed
