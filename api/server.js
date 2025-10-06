@@ -77,14 +77,13 @@ const _dirname = path.dirname('');
 const buildPath = path.join(_dirname, '../client/build');
 app.use(express.static(buildPath));
 
-// Routes
+app.use('/auth', authRoutes);
 app.use('/', userAuthRoutes);
 app.use('/', userProfileRoutes);
 app.use('/', companyRoutes);
 app.use('/employees', employeeRoutes);
 app.use('/leave', leaveRoutes);
 app.use('/ai', aiRoutes);
-app.use('/auth', authRoutes);
 app.use('/shifts', shiftRoutes);
 app.use('/shift-templates', shiftTemplateRoutes);
 app.use('/dashboard', dashboardRoutes);

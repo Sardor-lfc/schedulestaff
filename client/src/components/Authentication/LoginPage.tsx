@@ -198,7 +198,7 @@ export default function LoginPage() {
                         placeholder="Enter your email or username"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
-                        className="pl-10 h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500 transition-all duration-200"
+                        className="pl-10 h-12 bg-gray-50 border-gray-300 focus:border-blue-500 focus:ring-blue-500 transition-all duration-200"
                         disabled={loading}
                       />
                     </div>
@@ -217,7 +217,7 @@ export default function LoginPage() {
                         placeholder="Enter your password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="pl-10 pr-12 h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500 transition-all duration-200"
+                        className="pl-10 pr-12 h-12 bg-gray-50 border-gray-300 focus:border-blue-500 focus:ring-blue-500 transition-all duration-200"
                         disabled={loading}
                       />
                       <button
@@ -305,7 +305,7 @@ export default function LoginPage() {
                     className="h-16 border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 flex flex-col items-center justify-center space-y-1"
                   >
                     <GoogleIcon className="h-5 w-5 text-red-500" />
-                    <span className="text-xs font-medium">Google</span>
+                    <span className="text-sm font-medium text-gray-700">Google</span>
                   </Button>
 
                   <Button
@@ -316,7 +316,7 @@ export default function LoginPage() {
                     className="h-16 border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 flex flex-col items-center justify-center space-y-1"
                   >
                     <Github className="h-5 w-5 text-gray-700" />
-                    <span className="text-xs font-medium">GitHub</span>
+                    <span className="text-sm font-medium text-gray-700">GitHub</span>
                   </Button>
 
                   <Button
@@ -327,7 +327,7 @@ export default function LoginPage() {
                     className="h-16 border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 flex flex-col items-center justify-center space-y-1"
                   >
                     <Link className="h-5 w-5 text-purple-600" />
-                    <span className="text-xs font-medium">Magic Link</span>
+                    <span className="text-sm font-medium text-gray-700">Magic Link</span>
                   </Button>
 
                   <Button
@@ -338,7 +338,7 @@ export default function LoginPage() {
                     className="h-16 border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 flex flex-col items-center justify-center space-y-1"
                   >
                     <Smartphone className="h-5 w-5 text-green-600" />
-                    <span className="text-xs font-medium">Phone OTP</span>
+                    <span className="text-sm font-medium text-gray-700">Phone OTP</span>
                   </Button>
 
                   <Button
@@ -349,7 +349,7 @@ export default function LoginPage() {
                     className="h-16 border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 flex flex-col items-center justify-center space-y-1"
                   >
                     <PersonOutlineIcon className="h-5 w-5 text-gray-600" />
-                    <span className="text-xs font-medium">Guest</span>
+                    <span className="text-sm font-medium text-gray-700">Guest</span>
                   </Button>
                 </div>
 
