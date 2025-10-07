@@ -24,25 +24,46 @@ passport.use(new GoogleStrategy({
   },
   async (req, accessToken, refreshToken, profile, done) => {
     try {
+      // First, try to find user by googleId
       let user = await User.findOne({ googleId: profile.id });
 
       if (!user) {
-        // Parse the displayName to get firstName and lastName
-        const displayName = profile.displayName || '';
-        const nameParts = displayName.trim().split(' ');
-        const firstName = nameParts[0] || 'User';
-        const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : 'Unknown';
+        // If not found by googleId, check if user exists with this email
+        const email = profile.emails[0].value;
+        user = await User.findOne({ email: email });
 
-        user = await User.create({
-          username: profile.emails[0].value,
-          googleId: profile.id,
-          firstName: firstName,
-          lastName: lastName,
-          fullName: profile.displayName || `${firstName} ${lastName}`,
-          email: profile.emails[0].value,
-          authProvider: 'google',
-          profilePicture: profile.photos?.[0]?.value
-        });
+        if (user) {
+          // User exists with this email, link Google account to existing user
+          const displayName = profile.displayName || '';
+          const nameParts = displayName.trim().split(' ');
+          const firstName = nameParts[0] || 'User';
+          const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : 'Unknown';
+
+          user.googleId = profile.id;
+          user.firstName = user.firstName || firstName;
+          user.lastName = user.lastName || lastName;
+          user.fullName = user.fullName || profile.displayName || `${firstName} ${lastName}`;
+          user.authProvider = user.authProvider || 'google';
+          user.profilePicture = user.profilePicture || profile.photos?.[0]?.value;
+          await user.save();
+        } else {
+          // Create new user since email doesn't exist in database
+          const displayName = profile.displayName || '';
+          const nameParts = displayName.trim().split(' ');
+          const firstName = nameParts[0] || 'User';
+          const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : 'Unknown';
+
+          user = await User.create({
+            username: email,
+            googleId: profile.id,
+            firstName: firstName,
+            lastName: lastName,
+            fullName: profile.displayName || `${firstName} ${lastName}`,
+            email: email,
+            authProvider: 'google',
+            profilePicture: profile.photos?.[0]?.value
+          });
+        }
       }
 
       return done(null, user);
@@ -62,33 +83,53 @@ passport.use(new GitHubStrategy({
   },
   async function(accessToken, refreshToken, profile, done) {
     try {
-      // First try to find existing user
+      // First try to find user by githubId
       let user = await User.findOne({ githubId: profile.id });
 
       if (!user) {
-        // Create new user if doesn't exist
+        // If not found by githubId, check if user exists with this email
         const email = profile.emails?.[0]?.value;
-        const username = email || profile.username; // Use email as username if available
+        if (email) {
+          user = await User.findOne({ email: email });
+        }
 
-        // Parse the displayName to get firstName and lastName
-        const displayName = profile.displayName || profile.username || '';
-        const nameParts = displayName.trim().split(' ');
-        const firstName = nameParts[0] || profile.username || 'User';
-        const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : 'GitHub';
+        if (user) {
+          // User exists with this email, link GitHub account to existing user
+          const displayName = profile.displayName || profile.username || '';
+          const nameParts = displayName.trim().split(' ');
+          const firstName = nameParts[0] || profile.username || 'User';
+          const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : 'GitHub';
 
-        user = await User.create({
-          username: username,
-          githubId: profile.id,
-          firstName: firstName,
-          lastName: lastName,
-          fullName: profile.displayName || profile.username || `${firstName} ${lastName}`,
-          email: email,
-          profilePicture: profile.photos?.[0]?.value,
-          authProvider: 'github',
-          githubUsername: profile.username,
-          githubProfile: profile.profileUrl,
-          githubAccessToken: accessToken
-        });
+          user.githubId = profile.id;
+          user.firstName = user.firstName || firstName;
+          user.lastName = user.lastName || lastName;
+          user.fullName = user.fullName || profile.displayName || profile.username || `${firstName} ${lastName}`;
+          user.authProvider = user.authProvider || 'github';
+          user.profilePicture = user.profilePicture || profile.photos?.[0]?.value;
+          user.githubAccessToken = accessToken;
+          await user.save();
+        } else {
+          // Create new user since email doesn't exist in database
+          const username = email || profile.username;
+          const displayName = profile.displayName || profile.username || '';
+          const nameParts = displayName.trim().split(' ');
+          const firstName = nameParts[0] || profile.username || 'User';
+          const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : 'GitHub';
+
+          user = await User.create({
+            username: username,
+            githubId: profile.id,
+            firstName: firstName,
+            lastName: lastName,
+            fullName: profile.displayName || profile.username || `${firstName} ${lastName}`,
+            email: email,
+            profilePicture: profile.photos?.[0]?.value,
+            authProvider: 'github',
+            githubUsername: profile.username,
+            githubProfile: profile.profileUrl,
+            githubAccessToken: accessToken
+          });
+        }
       } else {
         // Update existing user's information
         const displayName = profile.displayName || profile.username || '';

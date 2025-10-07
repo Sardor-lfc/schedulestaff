@@ -52,14 +52,6 @@ function AuthCallback() {
         };
 
         if (userData.id && userData.username) {
-          // Add provider information to context
-          const userWithProvider = {
-            ...userData,
-            authProvider: userData.provider || 'unknown'
-          };
-
-          context.setUserInfo(userWithProvider);
-
           // Verify authentication with server to ensure session/cookie is valid
           try {
             const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/auth/check`, {
@@ -71,15 +63,13 @@ function AuthCallback() {
 
             if (response.ok) {
               const authData = await response.json();
-              if (authData.isAuthenticated) {
-                // Update context with server-verified user data
+              if (authData.isAuthenticated && authData.user) {
+                // Update context (this will auto-save to localStorage)
                 context.setUserInfo(authData.user);
                 setLoading(false);
 
-                // Add a small delay to show success state
-                setTimeout(() => {
-                  navigate('/dashboard', { replace: true });
-                }, 1000);
+                // Use window.location for full page reload to ensure fresh state
+                window.location.href = '/dashboard';
                 return;
               }
             }
@@ -87,12 +77,19 @@ function AuthCallback() {
             console.error('Auth verification error:', authError);
           }
 
-          // If server verification fails, still proceed but log the issue
-          console.warn('Server auth verification failed, proceeding with URL data');
+          // If server verification fails, use URL params as fallback
+          console.warn('Server auth verification failed, using URL data');
+          const userWithProvider = {
+            ...userData,
+            authProvider: userData.provider || 'unknown'
+          };
+
+          // Update context (this will auto-save to localStorage)
+          context.setUserInfo(userWithProvider);
           setLoading(false);
-          setTimeout(() => {
-            navigate('/dashboard', { replace: true });
-          }, 1000);
+
+          // Use window.location for full page reload
+          window.location.href = '/dashboard';
           return;
         }
 

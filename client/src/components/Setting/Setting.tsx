@@ -405,6 +405,32 @@ const SecuritySettings = () => {
   });
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState({ type: '', text: '' });
+  const [hasPassword, setHasPassword] = useState(true);
+  const [checkingPassword, setCheckingPassword] = useState(true);
+  const [authProvider, setAuthProvider] = useState('');
+
+  // Check if user has password on mount
+  useEffect(() => {
+    const checkUserPassword = async () => {
+      try {
+        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/profile`, {
+          credentials: 'include',
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          setHasPassword(data.hasPassword);
+          setAuthProvider(data.authProvider || '');
+        }
+      } catch (error) {
+        console.error('Error checking user password:', error);
+      } finally {
+        setCheckingPassword(false);
+      }
+    };
+
+    checkUserPassword();
+  }, []);
 
   const handlePasswordChange = (field: string, value: string) => {
     setPasswordData(prev => ({
@@ -432,6 +458,62 @@ const SecuritySettings = () => {
       return 'Password must contain at least one number';
     }
     return null;
+  };
+
+  const handleCreatePassword = async () => {
+    setPasswordLoading(true);
+    setPasswordMessage({ type: '', text: '' });
+
+    // Validation for creating password (no current password needed)
+    if (!passwordData.newPassword || !passwordData.confirmPassword) {
+      setPasswordMessage({ type: 'error', text: 'Both password fields are required' });
+      setPasswordLoading(false);
+      return;
+    }
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      setPasswordMessage({ type: 'error', text: 'Passwords do not match' });
+      setPasswordLoading(false);
+      return;
+    }
+
+    const passwordValidationError = validatePassword(passwordData.newPassword);
+    if (passwordValidationError) {
+      setPasswordMessage({ type: 'error', text: passwordValidationError });
+      setPasswordLoading(false);
+      return;
+    }
+
+    try {
+      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/profile/create-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          newPassword: passwordData.newPassword
+        }),
+        credentials: 'include',
+      });
+
+      if (response.ok) {
+        setPasswordMessage({ type: 'success', text: 'Password created successfully! You can now use it to log in.' });
+        setPasswordData({
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: ''
+        });
+        setHasPassword(true);
+      } else {
+        const errorData = await response.json();
+        setPasswordMessage({ type: 'error', text: errorData.error || 'Failed to create password' });
+      }
+    } catch (error) {
+      console.error('Error creating password:', error);
+      setPasswordMessage({ type: 'error', text: 'Network error while creating password' });
+    } finally {
+      setPasswordLoading(false);
+    }
   };
 
   const handlePasswordUpdate = async () => {
@@ -490,6 +572,17 @@ const SecuritySettings = () => {
     }
   };
 
+  if (checkingPassword) {
+    return (
+      <div className="p-6 space-y-6">
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          <span className="ml-3 text-gray-600 dark:text-gray-400 font-jakarta">Loading security settings...</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="p-6 space-y-6">
       {/* Section Header */}
@@ -501,11 +594,26 @@ const SecuritySettings = () => {
         <p className="text-lg text-gray-600 dark:text-gray-400 font-jakarta">Manage your password, two-factor authentication, and security preferences</p>
       </div>
 
+      {/* Show info banner for OAuth users without password */}
+      {!hasPassword && authProvider && (
+        <div className="p-4 rounded-lg bg-blue-50 border border-blue-200 dark:bg-blue-900/20 dark:border-blue-800">
+          <p className="text-blue-800 dark:text-blue-200 font-jakarta">
+            You signed up with {authProvider === 'google' ? 'Google' : 'GitHub'}. Create a password to enable login with email and password.
+          </p>
+        </div>
+      )}
+
       {/* Password Management */}
       <Card>
         <CardHeader>
-          <CardTitle className="font-manrope text-xl">Password</CardTitle>
-          <CardDescription className="font-jakarta text-base">Update your password to keep your account secure</CardDescription>
+          <CardTitle className="font-manrope text-xl">
+            {hasPassword ? 'Password' : 'Create Password'}
+          </CardTitle>
+          <CardDescription className="font-jakarta text-base">
+            {hasPassword
+              ? 'Update your password to keep your account secure'
+              : 'Set up a password to enable traditional login'}
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Password Message Display */}
@@ -519,49 +627,59 @@ const SecuritySettings = () => {
             </div>
           )}
 
+          {/* Show current password field only if user has password */}
+          {hasPassword && (
+            <div className="space-y-2">
+              <Label htmlFor="currentPassword" className="font-manrope text-base font-semibold">Current Password</Label>
+              <Input
+                id="currentPassword"
+                type="password"
+                placeholder="Enter current password"
+                value={passwordData.currentPassword}
+                onChange={(e) => handlePasswordChange('currentPassword', e.target.value)}
+              />
+            </div>
+          )}
+
           <div className="space-y-2">
-            <Label htmlFor="currentPassword" className="font-manrope text-base font-semibold">Current Password</Label>
-            <Input
-              id="currentPassword"
-              type="password"
-              placeholder="Enter current password"
-              value={passwordData.currentPassword}
-              onChange={(e) => handlePasswordChange('currentPassword', e.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="newPassword" className="font-manrope text-base font-semibold">New Password</Label>
+            <Label htmlFor="newPassword" className="font-manrope text-base font-semibold">
+              {hasPassword ? 'New Password' : 'Password'}
+            </Label>
             <Input
               id="newPassword"
               type="password"
-              placeholder="Enter new password"
+              placeholder={hasPassword ? 'Enter new password' : 'Create a password'}
               value={passwordData.newPassword}
               onChange={(e) => handlePasswordChange('newPassword', e.target.value)}
             />
             <p className="text-sm text-gray-500 dark:text-gray-400 font-jakarta">Must be at least 8 characters with uppercase, lowercase, and numbers</p>
           </div>
+
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword" className="font-manrope text-base font-semibold">Confirm New Password</Label>
+            <Label htmlFor="confirmPassword" className="font-manrope text-base font-semibold">
+              {hasPassword ? 'Confirm New Password' : 'Confirm Password'}
+            </Label>
             <Input
               id="confirmPassword"
               type="password"
-              placeholder="Confirm new password"
+              placeholder={hasPassword ? 'Confirm new password' : 'Confirm your password'}
               value={passwordData.confirmPassword}
               onChange={(e) => handlePasswordChange('confirmPassword', e.target.value)}
             />
           </div>
+
           <Button
-            onClick={handlePasswordUpdate}
+            onClick={hasPassword ? handlePasswordUpdate : handleCreatePassword}
             disabled={passwordLoading}
             className="bg-green-600 hover:bg-green-700 text-white rounded-xl font-manrope font-medium"
           >
             {passwordLoading ? (
               <>
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                Updating...
+                {hasPassword ? 'Updating...' : 'Creating...'}
               </>
             ) : (
-              'Update Password'
+              hasPassword ? 'Update Password' : 'Create Password'
             )}
           </Button>
         </CardContent>

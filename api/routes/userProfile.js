@@ -32,7 +32,9 @@ router.get('/profile', async (req, res) => {
       fullName: user.fullName,
       phone: user.phone,
       bio: user.bio,
-      profilePicture: user.profilePicture
+      profilePicture: user.profilePicture,
+      hasPassword: !!user.password,
+      authProvider: user.authProvider
     });
   } catch (err) {
     res.clearCookie('token');
@@ -59,6 +61,10 @@ router.put('/profile', async (req, res) => {
 
     // Check current password if provided and user wants to change password
     if (newPassword) {
+      // User must have existing password to update it
+      if (!user.password) {
+        return res.status(400).json({ error: 'Please use create password endpoint first' });
+      }
       if (!currentPassword) {
         return res.status(400).json({ error: 'Current password is required to set new password' });
       }
@@ -103,6 +109,55 @@ router.put('/profile', async (req, res) => {
     });
   } catch (err) {
     console.error('Profile update error:', err);
+    if (err.name === 'JsonWebTokenError') {
+      res.clearCookie('token');
+      return res.status(401).json({ error: 'Invalid token' });
+    }
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Create password for OAuth users
+router.post('/profile/create-password', async (req, res) => {
+  const { token } = req.cookies;
+
+  if (!token) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const { newPassword } = req.body;
+
+    if (!newPassword) {
+      return res.status(400).json({ error: 'New password is required' });
+    }
+
+    const user = await User.findById(decoded.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Check if user already has a password
+    if (user.password) {
+      return res.status(400).json({ error: 'User already has a password. Use update password instead.' });
+    }
+
+    // Validate password strength
+    if (newPassword.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters long' });
+    }
+
+    // Hash and save the new password
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    res.json({
+      message: 'Password created successfully',
+      hasPassword: true
+    });
+  } catch (err) {
+    console.error('Create password error:', err);
     if (err.name === 'JsonWebTokenError') {
       res.clearCookie('token');
       return res.status(401).json({ error: 'Invalid token' });

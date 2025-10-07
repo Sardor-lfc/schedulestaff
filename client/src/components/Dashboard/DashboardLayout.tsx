@@ -10,6 +10,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -21,22 +22,59 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, setActivePa
   const [activeTab, setActiveTab] = useState('Dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768);
     };
-    
+
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  // Update activeTab based on current route
+  useEffect(() => {
+    const path = location.pathname;
+    if (path === '/dashboard' || path === '/') {
+      setActiveTab('Dashboard');
+    } else if (path === '/employee') {
+      setActiveTab('Employees');
+    } else if (path === '/companyshow') {
+      setActiveTab('Companies');
+    } else if (path === '/shifts') {
+      setActiveTab('Shifts');
+    }
+  }, [location.pathname]);
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
     setActivePage(tab);
     if (isMobile) {
       setSidebarOpen(false);
+    }
+
+    // Navigate to actual routes
+    switch(tab) {
+      case 'Dashboard':
+        navigate('/dashboard');
+        break;
+      case 'Employees':
+        navigate('/employee');
+        break;
+      case 'Companies':
+        navigate('/companyshow');
+        break;
+      case 'Shifts':
+        navigate('/shifts');
+        break;
+      case 'Analytics':
+        // Keep analytics as internal state for now since no route exists
+        break;
+      default:
+        navigate('/dashboard');
     }
   };
 

@@ -1,5 +1,11 @@
 // Global error handling middleware
 const errorHandler = (err, req, res, next) => {
+  // Check if headers already sent
+  if (res.headersSent) {
+    console.error('Headers already sent, cannot send error response:', err);
+    return next(err);
+  }
+
   console.error(err.stack);
 
   // Handle different types of errors

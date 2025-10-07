@@ -1,16 +1,31 @@
 import React from 'react';
 import { Trash2, AlertTriangle, X, Download, Shield, AlertCircle, UserCheck } from 'lucide-react';
 import { useUserContext } from '../../UserContext';
+import { useNavigate } from 'react-router-dom';
 
 function DeleteAccount() {
   const context = useUserContext();
+  const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
-  const handleOpen = () => setOpen(true);
-  const handleClose = () => setOpen(false);
+  const [deleting, setDeleting] = React.useState(false);
+  const [error, setError] = React.useState('');
+
+  const handleOpen = () => {
+    setOpen(true);
+    setError('');
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+    setError('');
+  };
 
   const handleDelete = async () => {
+    setDeleting(true);
+    setError('');
+
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/auth/delete`, {
+      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/delete`, {
         method: 'DELETE',
         credentials: 'include',
         headers: {
@@ -19,21 +34,31 @@ function DeleteAccount() {
       });
 
       if (response.ok) {
+        // Clear user context and localStorage
         context.setUserInfo(null);
+
+        // Show success notification
         const notification = document.createElement('div');
-        notification.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
-        notification.textContent = 'Account deleted successfully!';
+        notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+        notification.textContent = 'Account deleted successfully! Redirecting...';
         document.body.appendChild(notification);
-        setTimeout(() => document.body.removeChild(notification), 3000);
+
+        // Wait a moment then redirect to login
+        setTimeout(() => {
+          if (document.body.contains(notification)) {
+            document.body.removeChild(notification);
+          }
+          window.location.href = '/login';
+        }, 2000);
       } else {
-        const notification = document.createElement('div');
-        notification.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
-        notification.textContent = 'Failed to delete account.';
-        document.body.appendChild(notification);
-        setTimeout(() => document.body.removeChild(notification), 3000);
+        const data = await response.json();
+        setError(data.error || 'Failed to delete account. Please try again.');
+        setDeleting(false);
       }
     } catch (error) {
       console.error('Error deleting account:', error);
+      setError('Network error. Please check your connection and try again.');
+      setDeleting(false);
     }
   };
 
@@ -186,23 +211,38 @@ function DeleteAccount() {
               </p>
             </div>
 
+            {/* Error Message */}
+            {error && (
+              <div className="bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 rounded-xl p-4 mb-4">
+                <p className="text-red-800 dark:text-red-300 text-sm">{error}</p>
+              </div>
+            )}
+
             <div className="flex space-x-3">
               <button
                 onClick={handleClose}
-                className="flex-1 flex items-center justify-center space-x-2 px-4 py-3 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-all duration-200"
+                disabled={deleting}
+                className="flex-1 flex items-center justify-center space-x-2 px-4 py-3 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <X className="w-4 h-4" />
                 <span>Cancel</span>
               </button>
               <button
-                onClick={() => {
-                  handleDelete();
-                  handleClose();
-                }}
-                className="flex-1 flex items-center justify-center space-x-2 px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl transition-all duration-200"
+                onClick={handleDelete}
+                disabled={deleting}
+                className="flex-1 flex items-center justify-center space-x-2 px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Trash2 className="w-4 h-4" />
-                <span>Delete</span>
+                {deleting ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4" />
+                    <span>Delete</span>
+                  </>
+                )}
               </button>
             </div>
           </div>

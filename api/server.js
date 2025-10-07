@@ -52,20 +52,33 @@ app.use(corsConfig);
 app.use('/uploads', express.static(__dirname + '/uploads'));
 
 // Session configuration
+const sessionStore = MongoStore.create({
+  mongoUrl: MONGODB_URI,
+  ttl: 30 * 24 * 60 * 60, // 30 days
+  touchAfter: 24 * 3600, // Only update session once per 24 hours (unless data changes)
+  autoRemove: 'native', // Let MongoDB handle expiration
+  crypto: {
+    secret: SESSION_SECRET
+  }
+});
+
+// Handle session store errors
+sessionStore.on('error', (error) => {
+  console.error('Session store error:', error);
+});
+
 app.use(session({
   secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
+  rolling: false, // Don't reset cookie expiration on every request
   cookie: {
     secure: NODE_ENV === 'production',
     httpOnly: true,
     maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
     sameSite: 'lax'
   },
-  store: MongoStore.create({
-    mongoUrl: MONGODB_URI,
-    ttl: 30 * 24 * 60 * 60 // 30 days
-  })
+  store: sessionStore
 }));
 
 // Passport configuration
