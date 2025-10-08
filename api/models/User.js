@@ -35,7 +35,15 @@ const UserSchema = new mongoose.Schema({
     }
   },
   resetPasswordToken: { type: String },
-  resetPasswordExpires: { type: Date }
+  resetPasswordExpires: { type: Date },
+  theme: {
+    type: String,
+    enum: ['light', 'dark', 'auto'],
+    default: 'light'
+  },
+  textColor: { type: String, default: '#1e293b' },
+  bgColor: { type: String, default: '#ffffff' },
+  borderColor: { type: String, default: '#e2e8f0' }
 }, {
   timestamps: true
 })

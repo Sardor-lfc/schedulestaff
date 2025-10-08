@@ -111,7 +111,7 @@ function CompanyForm() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
+    <div className="min-h-screen bg-slate-50 dark:bg-gray-900 p-6 md:p-8">
       <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in-50 duration-500">
         {/* Header Section */}
         <div className="space-y-4">
@@ -120,10 +120,10 @@ function CompanyForm() {
               <Building2 className="w-7 h-7 text-white" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold text-slate-900">
+              <h1 className="text-4xl font-bold text-slate-900 dark:text-white">
                 New Company
               </h1>
-              <p className="text-base text-slate-500">
+              <p className="text-base text-slate-500 dark:text-gray-400">
                 Expand your business portfolio
               </p>
             </div>
@@ -131,12 +131,12 @@ function CompanyForm() {
         </div>
 
         {/* Main Form Card */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-md hover:shadow-lg transition-shadow duration-300">
-          <div className="p-6 border-b border-slate-200">
-            <h2 className="text-2xl font-semibold text-slate-900">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 dark:border-gray-700 shadow-md hover:shadow-lg transition-shadow duration-300">
+          <div className="p-6 border-b border-slate-200 dark:border-gray-700">
+            <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
               Company Registration
             </h2>
-            <p className="text-base text-slate-500 mt-1">
+            <p className="text-base text-slate-500 dark:text-gray-400 mt-1">
               Create a new company profile in your portfolio
             </p>
           </div>
@@ -145,8 +145,8 @@ function CompanyForm() {
             <div className="p-6 space-y-6">
               {/* Company Name */}
               <div className="space-y-2">
-                <label className="text-base font-medium text-slate-700 flex items-center gap-2">
-                  <Building2 className="w-5 h-5 text-slate-400" />
+                <label className="text-base font-medium text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                  <Building2 className="w-5 h-5 text-slate-400 dark:text-gray-500" />
                   Company Name
                 </label>
                 <input
@@ -155,21 +155,21 @@ function CompanyForm() {
                   onChange={(e) => setCompanyName(e.target.value)}
                   placeholder="Enter company name"
                   required
-                  className="w-full px-4 py-3 text-base border border-slate-300 bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all duration-200 text-slate-900"
+                  className="w-full px-4 py-3 text-base border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all duration-200 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-gray-500"
                 />
               </div>
 
               {/* Logo Upload Section */}
               <div className="space-y-2">
-                <label className="text-base font-medium text-slate-700 flex items-center gap-2">
-                  <Upload className="w-5 h-5 text-slate-400" />
+                <label className="text-base font-medium text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                  <Upload className="w-5 h-5 text-slate-400 dark:text-gray-500" />
                   Company Logo
                 </label>
                 <div
                   className={`relative border-2 border-dashed rounded-2xl p-8 text-center transition-all duration-300 ${
                     dragActive
-                      ? 'border-blue-600 bg-blue-50 scale-[1.02]'
-                      : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                      ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20 scale-[1.02]'
+                      : 'border-slate-200 dark:border-gray-600 hover:border-slate-300 dark:hover:border-gray-500 hover:bg-slate-50 dark:hover:bg-gray-700/50'
                   }`}
                   onDragEnter={handleDrag}
                   onDragLeave={handleDrag}
@@ -201,14 +201,14 @@ function CompanyForm() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <div className="w-16 h-16 mx-auto bg-slate-100 rounded-2xl flex items-center justify-center">
-                        <ImageIcon className="w-8 h-8 text-slate-400" />
+                      <div className="w-16 h-16 mx-auto bg-slate-100 dark:bg-gray-700 rounded-2xl flex items-center justify-center">
+                        <ImageIcon className="w-8 h-8 text-slate-400 dark:text-gray-500" />
                       </div>
                       <div>
-                        <p className="text-lg font-medium text-slate-700">
+                        <p className="text-lg font-medium text-slate-700 dark:text-gray-300">
                           Drop your logo here or click to browse
                         </p>
-                        <p className="text-base text-slate-400 mt-1">
+                        <p className="text-base text-slate-400 dark:text-gray-500 mt-1">
                           Supports: JPG, PNG, GIF (Max 10MB)
                         </p>
                       </div>
@@ -219,11 +219,11 @@ function CompanyForm() {
 
               {/* Location Fields */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-slate-900">Location</h3>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Location</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-base font-medium text-slate-700 flex items-center gap-2">
-                      <MapPin className="w-5 h-5 text-slate-400" />
+                    <label className="text-base font-medium text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                      <MapPin className="w-5 h-5 text-slate-400 dark:text-gray-500" />
                       City
                     </label>
                     <input
@@ -232,13 +232,13 @@ function CompanyForm() {
                       onChange={(e) => setCompanyCity(e.target.value)}
                       placeholder="Enter city"
                       required
-                      className="w-full px-4 py-3 text-base border border-slate-300 bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all duration-200 text-slate-900"
+                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all duration-200 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-gray-500"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-base font-medium text-slate-700 flex items-center gap-2">
-                      <Globe className="w-5 h-5 text-slate-400" />
+                    <label className="text-base font-medium text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                      <Globe className="w-5 h-5 text-slate-400 dark:text-gray-500" />
                       Country
                     </label>
                     <input
@@ -247,7 +247,7 @@ function CompanyForm() {
                       onChange={(e) => setCompanyCountry(e.target.value)}
                       placeholder="Enter country"
                       required
-                      className="w-full px-4 py-3 text-base border border-slate-300 bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all duration-200 text-slate-900"
+                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all duration-200 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-gray-500"
                     />
                   </div>
                 </div>
@@ -255,11 +255,11 @@ function CompanyForm() {
 
               {/* Details Fields */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-slate-900">Company Details</h3>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Company Details</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-base font-medium text-slate-700 flex items-center gap-2">
-                      <Tag className="w-5 h-5 text-slate-400" />
+                    <label className="text-base font-medium text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                      <Tag className="w-5 h-5 text-slate-400 dark:text-gray-500" />
                       Category
                     </label>
                     <input
@@ -268,13 +268,13 @@ function CompanyForm() {
                       onChange={(e) => setCompanyCategory(e.target.value)}
                       placeholder="e.g., Technology, Healthcare"
                       required
-                      className="w-full px-4 py-3 text-base border border-slate-300 bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all duration-200 text-slate-900"
+                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all duration-200 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-gray-500"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-base font-medium text-slate-700 flex items-center gap-2">
-                      <Calendar className="w-5 h-5 text-slate-400" />
+                    <label className="text-base font-medium text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                      <Calendar className="w-5 h-5 text-slate-400 dark:text-gray-500" />
                       Registration Date
                     </label>
                     <input
@@ -282,18 +282,18 @@ function CompanyForm() {
                       value={companyDate}
                       onChange={(e) => setCompanyDate(e.target.value)}
                       required
-                      className="w-full px-4 py-3 text-base border border-slate-300 bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all duration-200 text-slate-900"
+                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all duration-200 text-slate-900 dark:text-white"
                     />
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 p-6 border-t border-slate-200 bg-slate-50 rounded-b-2xl">
+            <div className="flex justify-end gap-3 p-6 border-t border-slate-200 dark:border-gray-700 bg-slate-50 dark:bg-gray-900/50 rounded-b-2xl">
               <button
                 type="button"
                 onClick={() => navigate('/companyshow')}
-                className="flex items-center gap-2 px-8 py-3 text-base font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 hover:border-slate-400 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+                className="flex items-center gap-2 px-8 py-3 text-base font-medium text-slate-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-slate-300 dark:border-gray-600 rounded-xl hover:bg-slate-50 dark:hover:bg-gray-600 hover:border-slate-400 dark:hover:border-gray-500 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
                 <X className="w-5 h-5" />
                 Cancel

@@ -1,11 +1,53 @@
 import { useState, useEffect } from 'react';
 import { Moon, Sun, Save, RotateCcw, PaintBucket, Palette, Eye, Monitor, Check } from 'lucide-react';
+import { useUserContext } from '../../UserContext';
 
 const Appearance = () => {
+  const context = useUserContext();
+  const userInfo = context?.userInfo;
+
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   const [textColor, setTextColor] = useState(() => localStorage.getItem('textColor') || '#1e293b');
   const [bgColor, setBgColor] = useState(() => localStorage.getItem('bgColor') || '#ffffff');
   const [borderColor, setBorderColor] = useState(() => localStorage.getItem('borderColor') || '#e2e8f0');
+  const [loading, setLoading] = useState(false);
+
+  // Load preferences from user profile on mount
+  useEffect(() => {
+    const loadUserPreferences = async () => {
+      if (!userInfo) return;
+
+      try {
+        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/profile`, {
+          credentials: 'include'
+        });
+
+        if (response.ok) {
+          const userData = await response.json();
+          if (userData.theme) {
+            setTheme(userData.theme);
+            localStorage.setItem('theme', userData.theme);
+          }
+          if (userData.textColor) {
+            setTextColor(userData.textColor);
+            localStorage.setItem('textColor', userData.textColor);
+          }
+          if (userData.bgColor) {
+            setBgColor(userData.bgColor);
+            localStorage.setItem('bgColor', userData.bgColor);
+          }
+          if (userData.borderColor) {
+            setBorderColor(userData.borderColor);
+            localStorage.setItem('borderColor', userData.borderColor);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load user preferences:', error);
+      }
+    };
+
+    loadUserPreferences();
+  }, [userInfo]);
 
   useEffect(() => {
     // Apply theme changes immediately
@@ -13,7 +55,7 @@ const Appearance = () => {
     localStorage.setItem('textColor', textColor);
     localStorage.setItem('bgColor', bgColor);
     localStorage.setItem('borderColor', borderColor);
-    
+
     // Update CSS variables
     document.documentElement.classList.remove('light', 'dark');
     document.documentElement.classList.add(theme);
@@ -22,13 +64,52 @@ const Appearance = () => {
     document.documentElement.style.setProperty('--border-color', borderColor);
   }, [theme, textColor, bgColor, borderColor]);
 
-  const handleSave = () => {
-    // Additional save operations if needed
-    const notification = document.createElement('div');
-    notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
-    notification.textContent = 'Theme settings saved successfully!';
-    document.body.appendChild(notification);
-    setTimeout(() => document.body.removeChild(notification), 3000);
+  const handleSave = async () => {
+    if (!userInfo) {
+      // Show warning if user is not logged in
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-4 right-4 bg-yellow-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+      notification.textContent = 'Please login to save your preferences!';
+      document.body.appendChild(notification);
+      setTimeout(() => document.body.removeChild(notification), 3000);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/profile`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          theme,
+          textColor,
+          bgColor,
+          borderColor
+        })
+      });
+
+      if (response.ok) {
+        const notification = document.createElement('div');
+        notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+        notification.textContent = 'Theme settings saved to your account!';
+        document.body.appendChild(notification);
+        setTimeout(() => document.body.removeChild(notification), 3000);
+      } else {
+        throw new Error('Failed to save preferences');
+      }
+    } catch (error) {
+      console.error('Failed to save theme preferences:', error);
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+      notification.textContent = 'Failed to save preferences. Try again.';
+      document.body.appendChild(notification);
+      setTimeout(() => document.body.removeChild(notification), 3000);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleResetThemes = () => {
@@ -327,10 +408,11 @@ const Appearance = () => {
 
         <button
           onClick={handleSave}
-          className="flex items-center justify-center space-x-3 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105"
+          disabled={loading}
+          className="flex items-center justify-center space-x-3 px-8 py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
           <Save className="w-5 h-5" />
-          <span>Save Changes</span>
+          <span>{loading ? 'Saving...' : 'Save Changes'}</span>
         </button>
       </div>
     </div>

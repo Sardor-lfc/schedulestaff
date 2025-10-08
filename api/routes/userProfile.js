@@ -34,7 +34,11 @@ router.get('/profile', async (req, res) => {
       bio: user.bio,
       profilePicture: user.profilePicture,
       hasPassword: !!user.password,
-      authProvider: user.authProvider
+      authProvider: user.authProvider,
+      theme: user.theme || 'light',
+      textColor: user.textColor || '#1e293b',
+      bgColor: user.bgColor || '#ffffff',
+      borderColor: user.borderColor || '#e2e8f0'
     });
   } catch (err) {
     res.clearCookie('token');
@@ -52,7 +56,7 @@ router.put('/profile', async (req, res) => {
 
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    const { firstName, lastName, email, phone, bio, currentPassword, newPassword } = req.body;
+    const { firstName, lastName, email, phone, bio, currentPassword, newPassword, theme, textColor, bgColor, borderColor } = req.body;
 
     const user = await User.findById(decoded.id);
     if (!user) {
@@ -90,6 +94,12 @@ router.put('/profile', async (req, res) => {
     if (phone !== undefined) user.phone = phone;
     if (bio !== undefined) user.bio = bio;
 
+    // Update theme preferences
+    if (theme !== undefined) user.theme = theme;
+    if (textColor !== undefined) user.textColor = textColor;
+    if (bgColor !== undefined) user.bgColor = bgColor;
+    if (borderColor !== undefined) user.borderColor = borderColor;
+
     if (newPassword) {
       user.password = await bcrypt.hash(newPassword, 10);
     }
@@ -105,7 +115,11 @@ router.put('/profile', async (req, res) => {
       lastName: user.lastName,
       fullName: user.fullName,
       phone: user.phone,
-      bio: user.bio
+      bio: user.bio,
+      theme: user.theme,
+      textColor: user.textColor,
+      bgColor: user.bgColor,
+      borderColor: user.borderColor
     });
   } catch (err) {
     console.error('Profile update error:', err);

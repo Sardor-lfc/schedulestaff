@@ -233,10 +233,10 @@ function EditCompany() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-lg font-medium text-slate-700">Loading company data...</p>
+          <p className="text-lg font-medium text-slate-700 dark:text-gray-300">Loading company data...</p>
         </div>
       </div>
     )
@@ -244,11 +244,11 @@ function EditCompany() {
 
   if (error && !companyData.companyName) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center max-w-md mx-auto p-6">
           <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-slate-800 mb-2">Failed to Load Company</h2>
-          <p className="text-slate-600 mb-4">{error}</p>
+          <h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">Failed to Load Company</h2>
+          <p className="text-slate-600 dark:text-gray-400 mb-4">{error}</p>
           <button
             onClick={() => navigate('/companyshow')}
             className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
@@ -261,13 +261,13 @@ function EditCompany() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
+    <div className="min-h-screen bg-slate-50 dark:bg-gray-900 p-6 md:p-8">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header Section */}
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={() => navigate('/companyshow')}
-            className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all hover:scale-[1.02]"
+            className="p-2 text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-gray-700 rounded-xl transition-all hover:scale-[1.02]"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -276,10 +276,10 @@ function EditCompany() {
               <Edit className="w-7 h-7 text-white" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold text-slate-900">
+              <h1 className="text-4xl font-bold text-slate-900 dark:text-white">
                 Edit Company
               </h1>
-              <p className="text-base text-slate-500">
+              <p className="text-base text-slate-500 dark:text-gray-400">
                 Update your company information
               </p>
             </div>
@@ -304,12 +304,12 @@ function EditCompany() {
         )}
 
         {/* Main Form Container */}
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-md">
-          <div className="p-6 border-b border-slate-200">
-            <h2 className="text-2xl font-semibold text-slate-900">
+        <div className="bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-2xl shadow-md">
+          <div className="p-6 border-b border-slate-200 dark:border-gray-700">
+            <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
               Company Information
             </h2>
-            <p className="text-base text-slate-500 mt-1">
+            <p className="text-base text-slate-500 dark:text-gray-400 mt-1">
               Update the details for {companyData.companyName}
             </p>
           </div>
@@ -319,8 +319,8 @@ function EditCompany() {
             <div className="p-6 space-y-6">
               {/* Company Name */}
               <div className="space-y-2">
-                <label className="text-base font-medium text-slate-700 flex items-center gap-2">
-                  <Building2 className="w-5 h-5 text-slate-400" />
+                <label className="text-base font-medium text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                  <Building2 className="w-5 h-5 text-slate-400 dark:text-gray-500" />
                   Company Name
                 </label>
                 <input
@@ -328,10 +328,10 @@ function EditCompany() {
                   value={companyData.companyName}
                   onChange={(e) => handleInputChange('companyName', e.target.value)}
                   placeholder="Enter company name"
-                  className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 text-slate-900 ${
+                  className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 dark:placeholder:text-gray-500 text-slate-900 dark:text-white bg-white dark:bg-gray-700 ${
                     validationErrors.companyName
                       ? 'border-red-300 focus:ring-red-500'
-                      : 'border-slate-300 focus:ring-blue-600 focus:border-transparent'
+                      : 'border-slate-300 dark:border-gray-600 focus:ring-blue-600 focus:border-transparent'
                   }`}
                 />
                 {validationErrors.companyName && (
@@ -344,17 +344,17 @@ function EditCompany() {
 
               {/* Logo Upload */}
               <div className="space-y-2">
-                <label className="text-base font-medium text-slate-700 flex items-center gap-2">
-                  <Upload className="w-5 h-5 text-slate-400" />
+                <label className="text-base font-medium text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                  <Upload className="w-5 h-5 text-slate-400 dark:text-gray-500" />
                   Company Logo
                 </label>
                 <div
                   className={`relative border-2 border-dashed rounded-2xl p-8 text-center transition-all duration-300 ${
                     dragActive
-                      ? 'border-blue-600 bg-blue-50 scale-[1.02]'
+                      ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20 scale-[1.02]'
                       : validationErrors.file
-                      ? 'border-red-300 bg-red-50'
-                      : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                      ? 'border-red-300 bg-red-50 dark:bg-red-900/20'
+                      : 'border-slate-200 dark:border-gray-600 hover:border-slate-300 dark:hover:border-gray-500 hover:bg-slate-50 dark:hover:bg-gray-700/50'
                   }`}
                   onDragEnter={handleDrag}
                   onDragLeave={handleDrag}
@@ -375,19 +375,19 @@ function EditCompany() {
                           <CheckCircle className="w-5 h-5 text-white" />
                         </div>
                       </div>
-                      <p className="text-base font-medium text-slate-600">Logo preview</p>
-                      <p className="text-sm text-slate-400">Click to change</p>
+                      <p className="text-base font-medium text-slate-600 dark:text-gray-400">Logo preview</p>
+                      <p className="text-sm text-slate-400 dark:text-gray-500">Click to change</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <div className="w-16 h-16 mx-auto bg-slate-100 rounded-2xl flex items-center justify-center">
-                        <ImageIcon className="w-8 h-8 text-slate-400" />
+                      <div className="w-16 h-16 mx-auto bg-slate-100 dark:bg-gray-700 rounded-2xl flex items-center justify-center">
+                        <ImageIcon className="w-8 h-8 text-slate-400 dark:text-gray-500" />
                       </div>
                       <div>
-                        <p className="text-lg font-medium text-slate-700">
+                        <p className="text-lg font-medium text-slate-700 dark:text-gray-300">
                           Drop your logo here or click to browse
                         </p>
-                        <p className="text-base text-slate-400 mt-1">
+                        <p className="text-base text-slate-400 dark:text-gray-500 mt-1">
                           JPG, PNG, GIF, WebP up to 10MB
                         </p>
                       </div>
@@ -404,11 +404,11 @@ function EditCompany() {
 
               {/* Location Fields */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-slate-900">Location</h3>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Location</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-base font-medium text-slate-700 flex items-center gap-2">
-                      <MapPin className="w-5 h-5 text-slate-400" />
+                    <label className="text-base font-medium text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                      <MapPin className="w-5 h-5 text-slate-400 dark:text-gray-500" />
                       City
                     </label>
                     <input
@@ -416,10 +416,10 @@ function EditCompany() {
                       value={companyData.companyCity}
                       onChange={(e) => handleInputChange('companyCity', e.target.value)}
                       placeholder="Enter city"
-                      className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 text-slate-900 ${
+                      className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 dark:placeholder:text-gray-500 text-slate-900 dark:text-white bg-white dark:bg-gray-700 ${
                         validationErrors.companyCity
                           ? 'border-red-300 focus:ring-red-500'
-                          : 'border-slate-300 focus:ring-blue-600 focus:border-transparent'
+                          : 'border-slate-300 dark:border-gray-600 focus:ring-blue-600 focus:border-transparent'
                       }`}
                     />
                     {validationErrors.companyCity && (
@@ -428,8 +428,8 @@ function EditCompany() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-base font-medium text-slate-700 flex items-center gap-2">
-                      <Globe className="w-5 h-5 text-slate-400" />
+                    <label className="text-base font-medium text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                      <Globe className="w-5 h-5 text-slate-400 dark:text-gray-500" />
                       Country
                     </label>
                     <input
@@ -437,10 +437,10 @@ function EditCompany() {
                       value={companyData.companyCountry}
                       onChange={(e) => handleInputChange('companyCountry', e.target.value)}
                       placeholder="Enter country"
-                      className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 text-slate-900 ${
+                      className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 dark:placeholder:text-gray-500 text-slate-900 dark:text-white bg-white dark:bg-gray-700 ${
                         validationErrors.companyCountry
                           ? 'border-red-300 focus:ring-red-500'
-                          : 'border-slate-300 focus:ring-blue-600 focus:border-transparent'
+                          : 'border-slate-300 dark:border-gray-600 focus:ring-blue-600 focus:border-transparent'
                       }`}
                     />
                     {validationErrors.companyCountry && (
@@ -452,11 +452,11 @@ function EditCompany() {
 
               {/* Details Fields */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-slate-900">Company Details</h3>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Company Details</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-base font-medium text-slate-700 flex items-center gap-2">
-                      <Tag className="w-5 h-5 text-slate-400" />
+                    <label className="text-base font-medium text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                      <Tag className="w-5 h-5 text-slate-400 dark:text-gray-500" />
                       Category
                     </label>
                     <input
@@ -464,10 +464,10 @@ function EditCompany() {
                       value={companyData.companyCategory}
                       onChange={(e) => handleInputChange('companyCategory', e.target.value)}
                       placeholder="e.g., Technology, Healthcare"
-                      className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 text-slate-900 ${
+                      className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 dark:placeholder:text-gray-500 text-slate-900 dark:text-white bg-white dark:bg-gray-700 ${
                         validationErrors.companyCategory
                           ? 'border-red-300 focus:ring-red-500'
-                          : 'border-slate-300 focus:ring-blue-600 focus:border-transparent'
+                          : 'border-slate-300 dark:border-gray-600 focus:ring-blue-600 focus:border-transparent'
                       }`}
                     />
                     {validationErrors.companyCategory && (
@@ -476,18 +476,18 @@ function EditCompany() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-base font-medium text-slate-700 flex items-center gap-2">
-                      <Calendar className="w-5 h-5 text-slate-400" />
+                    <label className="text-base font-medium text-slate-700 dark:text-gray-300 flex items-center gap-2">
+                      <Calendar className="w-5 h-5 text-slate-400 dark:text-gray-500" />
                       Registration Date
                     </label>
                     <input
                       type="date"
                       value={companyData.companyDate}
                       onChange={(e) => handleInputChange('companyDate', e.target.value)}
-                      className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all text-slate-900 ${
+                      className={`w-full px-4 py-3 text-base border rounded-xl focus:outline-none focus:ring-2 transition-all text-slate-900 dark:text-white bg-white dark:bg-gray-700 ${
                         validationErrors.companyDate
                           ? 'border-red-300 focus:ring-red-500'
-                          : 'border-slate-300 focus:ring-blue-600 focus:border-transparent'
+                          : 'border-slate-300 dark:border-gray-600 focus:ring-blue-600 focus:border-transparent'
                       }`}
                     />
                     {validationErrors.companyDate && (
@@ -499,11 +499,11 @@ function EditCompany() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end gap-3 p-6 border-t border-slate-200 bg-slate-50 rounded-b-2xl">
+            <div className="flex justify-end gap-3 p-6 border-t border-slate-200 dark:border-gray-700 bg-slate-50 dark:bg-gray-900/50 rounded-b-2xl">
               <button
                 type="button"
                 onClick={() => navigate('/companyshow')}
-                className="flex items-center gap-2 px-8 py-3 text-base font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 hover:border-slate-400 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+                className="flex items-center gap-2 px-8 py-3 text-base font-medium text-slate-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-slate-300 dark:border-gray-600 rounded-xl hover:bg-slate-50 dark:hover:bg-gray-600 hover:border-slate-400 dark:hover:border-gray-500 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
                 <X className="w-5 h-5" />
                 Cancel

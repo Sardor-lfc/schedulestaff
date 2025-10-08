@@ -88,7 +88,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
   const uniqueCompaniesCount = new Set(employees.map(emp => emp.company)).size;
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white dark:bg-gray-900">
       <div className="flex min-h-screen relative mt-2.5">
         <EmployeeFilters
           filters={filters}
@@ -116,7 +116,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
           />
 
           <div className="p-4 lg:p-6 space-y-6">
-            <div className="bg-white rounded-lg border border-gray-100">
+            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700">
               <div className="p-6">
                 <EmployeeGrid
                   employees={employees}
