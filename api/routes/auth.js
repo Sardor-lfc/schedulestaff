@@ -154,58 +154,14 @@ passport.use(new GitHubStrategy({
   }
 ));
 
-// Guest Authentication
-router.post('/guest', async (req, res) => {
-  try {
-    // Generate random guest username
-    const guestId = Math.random().toString(36).substring(2, 8);
-    const username = `guest_${guestId}`;
-    const fullName = `Guest User ${guestId}`;
+// Guest Authentication - In-memory only (no database)
+const { guestLogin, guestLogout } = require('../controllers/guestAuthController');
 
-    // Create guest user
-    const guestUser = await User.create({
-      username,
-      fullName,
-      authProvider: 'guest',
-      isGuest: true,
-      email: `${username}@guest.com`,
-      profilePicture: 'https://ui-avatars.com/api/?name=Guest+User'
-    });
+// Guest login - Creates temporary in-memory session (expires in 30 minutes)
+router.post('/guest', guestLogin);
 
-    // Create JWT token
-    const token = jwt.sign(
-      {
-        id: guestUser._id,
-        username: guestUser.username,
-        fullName: guestUser.fullName,
-        email: guestUser.email,
-        profilePicture: guestUser.profilePicture,
-        isGuest: true
-      },
-      process.env.JWT_SECRET || 'your-secret-key',
-      { expiresIn: '24h' }
-    );
-
-    // Send response with cookie
-    res.cookie('token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
-    }).json({
-      id: guestUser._id,
-      username: guestUser.username,
-      fullName: guestUser.fullName,
-      email: guestUser.email,
-      profilePicture: guestUser.profilePicture,
-      isGuest: true
-    });
-
-  } catch (error) {
-    console.error('Guest login error:', error);
-    res.status(500).json({ error: 'Failed to create guest account' });
-  }
-});
+// Guest logout - Manually end guest session
+router.post('/guest/logout', guestLogout);
 
 // Google Auth Routes
 router.get('/google',
@@ -411,20 +367,42 @@ router.get('/check', async (req, res) => {
   }
 });
 
-// Add logout endpoint
-router.post('/logout', (req, res) => {
-  req.logout((err) => {
-    if (err) {
-      return res.status(500).json({ error: 'Error logging out' });
-    }
-    res.clearCookie('token');
-    req.session.destroy((err) => {
-      if (err) {
-        return res.status(500).json({ error: 'Error destroying session' });
+// Added logout endpoint - handles both regular and guest users
+const { authenticateToken } = require('../middleware/auth');
+
+router.post('/logout', authenticateToken, async (req, res) => {
+  try {
+    const userId = req.user?.id;
+
+    // Check if this is a guest user
+    if (userId) {
+      const User = require('../models/User');
+      const user = await User.findById(userId);
+
+      if (user && user.isGuest) {
+        // Guest user - delete everything
+        const { guestLogout } = require('../controllers/guestAuthController');
+        return guestLogout(req, res);
       }
-      res.json({ success: true });
+    }
+
+    // Regular user logout
+    req.logout((err) => {
+      if (err) {
+        return res.status(500).json({ error: 'Error logging out' });
+      }
+      res.clearCookie('token');
+      req.session.destroy((err) => {
+        if (err) {
+          return res.status(500).json({ error: 'Error destroying session' });
+        }
+        res.json({ success: true });
+      });
     });
-  });
+  } catch (error) {
+    console.error('Logout error:', error);
+    res.status(500).json({ error: 'Logout failed' });
+  }
 });
 
 module.exports = router; 
