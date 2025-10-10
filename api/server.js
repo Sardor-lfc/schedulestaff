@@ -34,9 +34,6 @@ const shiftRoutes = require('./routes/shift');
 const shiftTemplateRoutes = require('./routes/shiftTemplate');
 const dashboardRoutes = require('./routes/dashboard');
 
-// Import services
-const { createApolloServer } = require('./services/graphql');
-
 const app = express();
 
 // Connect to database
@@ -106,28 +103,7 @@ if (NODE_ENV !== 'production') {
   app.use('/', debugRoutes);
 }
 
-// GraphQL setup
-async function startServer() {
-  try {
-    const apolloServer = createApolloServer();
-    await apolloServer.start();
-    apolloServer.applyMiddleware({ app });
-
-    // Error handling middleware (must be last)
-    app.use(notFound);
-    app.use(errorHandler);
-
-    app.listen(PORT, () => {
-      console.log(`Server is running on http://localhost:${PORT}`);
-      console.log(`GraphQL server is running at http://localhost:${PORT}${apolloServer.graphqlPath}`);
-    });
-  } catch (error) {
-    console.error('Failed to start server:', error);
-    process.exit(1);
-  }
-}
-
-// Add a test route to verify server is working (before starting server)
+// Add a test route to verify server is working
 app.get('/test', (req, res) => {
   res.json({
     message: 'Server is working!',
@@ -140,5 +116,11 @@ if (process.env.NODE_ENV !== 'production') {
   console.log('Test route available at /test');
 }
 
+// Error handling middleware (must be last)
+app.use(notFound);
+app.use(errorHandler);
+
 // Start the server
-startServer();
+app.listen(PORT, () => {
+  console.log(`Server is running on http://localhost:${PORT}`);
+});
