@@ -1,15 +1,59 @@
 import { useState, useEffect } from 'react';
 import { Moon, Sun, Save, RotateCcw, PaintBucket, Palette, Eye, Monitor, Check } from 'lucide-react';
 import { useUserContext } from '../../UserContext';
+import { apiGet, apiPut } from '../../utils/api';
+import { showNotification } from './settingsHelpers';
+import { API_ENDPOINTS, MESSAGES, THEME_DEFAULTS } from './settingsConstants';
+
+// Theme options for selection
+const THEME_OPTIONS = [
+  {
+    id: 'light',
+    label: 'Light Mode',
+    description: 'Clean and bright interface',
+    icon: Sun,
+    iconBg: 'bg-yellow-100',
+    iconColor: 'text-yellow-600',
+    previewBg: 'bg-gray-50',
+    previewBars: ['bg-gray-200', 'bg-gray-300 w-3/4', 'bg-blue-200 w-1/2'],
+    containerStyle: 'border-gray-200 bg-white hover:border-gray-300',
+  },
+  {
+    id: 'dark',
+    label: 'Dark Mode',
+    description: 'Easy on the eyes',
+    icon: Moon,
+    iconBg: 'bg-blue-900',
+    iconColor: 'text-blue-400',
+    previewBg: 'bg-gray-700',
+    previewBars: ['bg-gray-600', 'bg-gray-500 w-3/4', 'bg-blue-600 w-1/2'],
+    containerStyle: 'border-gray-600 bg-gray-800 hover:border-gray-500',
+  },
+  {
+    id: 'auto',
+    label: 'System',
+    description: 'Match device settings',
+    icon: Monitor,
+    iconBg: 'bg-gradient-to-r from-yellow-100 to-blue-900',
+    iconColor: 'text-gray-700',
+    previewBg: 'bg-gradient-to-r from-gray-100 to-gray-700',
+    previewBars: [
+      'bg-gradient-to-r from-gray-300 to-gray-600',
+      'bg-gradient-to-r from-gray-400 to-gray-500 w-3/4',
+      'bg-gradient-to-r from-blue-300 to-blue-600 w-1/2',
+    ],
+    containerStyle: 'border-gray-300 bg-gradient-to-br from-white to-gray-800 hover:border-gray-400',
+  },
+];
 
 const Appearance = () => {
   const context = useUserContext();
   const userInfo = context?.userInfo;
 
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
-  const [textColor, setTextColor] = useState(() => localStorage.getItem('textColor') || '#1e293b');
-  const [bgColor, setBgColor] = useState(() => localStorage.getItem('bgColor') || '#ffffff');
-  const [borderColor, setBorderColor] = useState(() => localStorage.getItem('borderColor') || '#e2e8f0');
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || THEME_DEFAULTS.light.theme);
+  const [textColor, setTextColor] = useState(() => localStorage.getItem('textColor') || THEME_DEFAULTS.light.textColor);
+  const [bgColor, setBgColor] = useState(() => localStorage.getItem('bgColor') || THEME_DEFAULTS.light.bgColor);
+  const [borderColor, setBorderColor] = useState(() => localStorage.getItem('borderColor') || THEME_DEFAULTS.light.borderColor);
   const [loading, setLoading] = useState(false);
 
   // Load preferences from user profile on mount
@@ -18,28 +62,24 @@ const Appearance = () => {
       if (!userInfo) return;
 
       try {
-        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/profile`, {
-          credentials: 'include'
-        });
+        const userData = await apiGet(API_ENDPOINTS.profile);
 
-        if (response.ok) {
-          const userData = await response.json();
-          if (userData.theme) {
-            setTheme(userData.theme);
-            localStorage.setItem('theme', userData.theme);
-          }
-          if (userData.textColor) {
-            setTextColor(userData.textColor);
-            localStorage.setItem('textColor', userData.textColor);
-          }
-          if (userData.bgColor) {
-            setBgColor(userData.bgColor);
-            localStorage.setItem('bgColor', userData.bgColor);
-          }
-          if (userData.borderColor) {
-            setBorderColor(userData.borderColor);
-            localStorage.setItem('borderColor', userData.borderColor);
-          }
+        // Apply loaded preferences
+        if (userData.theme) {
+          setTheme(userData.theme);
+          localStorage.setItem('theme', userData.theme);
+        }
+        if (userData.textColor) {
+          setTextColor(userData.textColor);
+          localStorage.setItem('textColor', userData.textColor);
+        }
+        if (userData.bgColor) {
+          setBgColor(userData.bgColor);
+          localStorage.setItem('bgColor', userData.bgColor);
+        }
+        if (userData.borderColor) {
+          setBorderColor(userData.borderColor);
+          localStorage.setItem('borderColor', userData.borderColor);
         }
       } catch (error) {
         console.error('Failed to load user preferences:', error);
@@ -56,9 +96,17 @@ const Appearance = () => {
     localStorage.setItem('bgColor', bgColor);
     localStorage.setItem('borderColor', borderColor);
 
-    // Update CSS variables
+    // Determine the actual theme to apply
+    let appliedTheme = theme;
+    if (theme === 'auto') {
+      // Check system preference
+      const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      appliedTheme = isDarkMode ? 'dark' : 'light';
+    }
+
+    // Update CSS variables and classes
     document.documentElement.classList.remove('light', 'dark');
-    document.documentElement.classList.add(theme);
+    document.documentElement.classList.add(appliedTheme);
     document.documentElement.style.setProperty('--text-color', textColor);
     document.documentElement.style.setProperty('--bg-color', bgColor);
     document.documentElement.style.setProperty('--border-color', borderColor);
@@ -66,57 +114,34 @@ const Appearance = () => {
 
   const handleSave = async () => {
     if (!userInfo) {
-      // Show warning if user is not logged in
-      const notification = document.createElement('div');
-      notification.className = 'fixed top-4 right-4 bg-yellow-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
-      notification.textContent = 'Please login to save your preferences!';
-      document.body.appendChild(notification);
-      setTimeout(() => document.body.removeChild(notification), 3000);
+      showNotification(MESSAGES.loginRequired, 'warning');
       return;
     }
 
     setLoading(true);
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/profile`, {
-        method: 'PUT',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          theme,
-          textColor,
-          bgColor,
-          borderColor
-        })
+      await apiPut(API_ENDPOINTS.profile, {
+        theme,
+        textColor,
+        bgColor,
+        borderColor,
       });
 
-      if (response.ok) {
-        const notification = document.createElement('div');
-        notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
-        notification.textContent = 'Theme settings saved to your account!';
-        document.body.appendChild(notification);
-        setTimeout(() => document.body.removeChild(notification), 3000);
-      } else {
-        throw new Error('Failed to save preferences');
-      }
+      showNotification(MESSAGES.themesSaved, 'success');
     } catch (error) {
       console.error('Failed to save theme preferences:', error);
-      const notification = document.createElement('div');
-      notification.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
-      notification.textContent = 'Failed to save preferences. Try again.';
-      document.body.appendChild(notification);
-      setTimeout(() => document.body.removeChild(notification), 3000);
+      showNotification(MESSAGES.themesSaveFailed, 'error');
     } finally {
       setLoading(false);
     }
   };
 
   const handleResetThemes = () => {
-    setTheme('light');
-    setTextColor('#1e293b');
-    setBgColor('#ffffff');
-    setBorderColor('#e2e8f0');
+    const defaults = THEME_DEFAULTS.light;
+    setTheme(defaults.theme);
+    setTextColor(defaults.textColor);
+    setBgColor(defaults.bgColor);
+    setBorderColor(defaults.borderColor);
   };
 
   // Live Preview Component
@@ -201,95 +226,46 @@ const Appearance = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-          {/* Light Theme */}
-          <button
-            onClick={() => setTheme('light')}
-            className={`relative p-6 rounded-2xl border-2 transition-all duration-300 hover:scale-105 ${
-              theme === 'light'
-                ? 'border-blue-500 bg-white shadow-lg ring-4 ring-blue-100'
-                : 'border-gray-200 bg-white hover:border-gray-300'
-            }`}
-          >
-            {theme === 'light' && (
-              <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
-                <Check className="w-4 h-4 text-white" />
-              </div>
-            )}
-            <div className="text-center space-y-4">
-              <div className="w-16 h-16 mx-auto bg-yellow-100 rounded-2xl flex items-center justify-center">
-                <Sun className="w-8 h-8 text-yellow-600" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">Light Mode</h3>
-                <p className="text-sm text-gray-600 mt-1">Clean and bright interface</p>
-              </div>
-              <div className="bg-gray-50 rounded-xl p-3 space-y-2">
-                <div className="h-2 bg-gray-200 rounded"></div>
-                <div className="h-2 bg-gray-300 rounded w-3/4"></div>
-                <div className="h-2 bg-blue-200 rounded w-1/2"></div>
-              </div>
-            </div>
-          </button>
+          {THEME_OPTIONS.map((option) => {
+            const IconComponent = option.icon;
+            const isActive = theme === option.id;
 
-          {/* Dark Theme */}
-          <button
-            onClick={() => setTheme('dark')}
-            className={`relative p-6 rounded-2xl border-2 transition-all duration-300 hover:scale-105 ${
-              theme === 'dark'
-                ? 'border-blue-500 bg-gray-800 shadow-lg ring-4 ring-blue-100 dark:ring-blue-900/50'
-                : 'border-gray-600 bg-gray-800 hover:border-gray-500'
-            }`}
-          >
-            {theme === 'dark' && (
-              <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
-                <Check className="w-4 h-4 text-white" />
-              </div>
-            )}
-            <div className="text-center space-y-4">
-              <div className="w-16 h-16 mx-auto bg-blue-900 rounded-2xl flex items-center justify-center">
-                <Moon className="w-8 h-8 text-blue-400" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-white">Dark Mode</h3>
-                <p className="text-sm text-gray-400 mt-1">Easy on the eyes</p>
-              </div>
-              <div className="bg-gray-700 rounded-xl p-3 space-y-2">
-                <div className="h-2 bg-gray-600 rounded"></div>
-                <div className="h-2 bg-gray-500 rounded w-3/4"></div>
-                <div className="h-2 bg-blue-600 rounded w-1/2"></div>
-              </div>
-            </div>
-          </button>
-
-          {/* Auto Theme */}
-          <button
-            onClick={() => setTheme('auto')}
-            className={`relative p-6 rounded-2xl border-2 transition-all duration-300 hover:scale-105 ${
-              theme === 'auto'
-                ? 'border-blue-500 bg-gradient-to-br from-white to-gray-800 shadow-lg ring-4 ring-blue-100'
-                : 'border-gray-300 bg-gradient-to-br from-white to-gray-800 hover:border-gray-400'
-            }`}
-          >
-            {theme === 'auto' && (
-              <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
-                <Check className="w-4 h-4 text-white" />
-              </div>
-            )}
-            <div className="text-center space-y-4">
-              <div className="w-16 h-16 mx-auto bg-gradient-to-r from-yellow-100 to-blue-900 rounded-2xl flex items-center justify-center">
-                <Monitor className="w-8 h-8 text-gray-700" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">System</h3>
-                <p className="text-sm text-gray-600 mt-1">Match device settings</p>
-              </div>
-              <div className="bg-gradient-to-r from-gray-100 to-gray-700 rounded-xl p-3 space-y-2">
-                <div className="h-2 bg-gradient-to-r from-gray-300 to-gray-600 rounded"></div>
-                <div className="h-2 bg-gradient-to-r from-gray-400 to-gray-500 rounded w-3/4"></div>
-                <div className="h-2 bg-gradient-to-r from-blue-300 to-blue-600 rounded w-1/2"></div>
-              </div>
-            </div>
-          </button>
+            return (
+              <button
+                key={option.id}
+                onClick={() => setTheme(option.id)}
+                className={`relative p-6 rounded-2xl border-2 transition-all duration-300 hover:scale-105 ${
+                  isActive
+                    ? 'border-blue-500 shadow-lg ring-4 ring-blue-100 dark:ring-blue-900/50'
+                    : option.containerStyle
+                } ${option.id === 'dark' ? 'bg-gray-800' : ''}`}
+              >
+                {isActive && (
+                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
+                    <Check className="w-4 h-4 text-white" />
+                  </div>
+                )}
+                <div className="text-center space-y-4">
+                  <div className={`w-16 h-16 mx-auto ${option.iconBg} rounded-2xl flex items-center justify-center`}>
+                    <IconComponent className={`w-8 h-8 ${option.iconColor}`} />
+                  </div>
+                  <div>
+                    <h3 className={`text-lg font-semibold ${option.id === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      {option.label}
+                    </h3>
+                    <p className={`text-sm mt-1 ${option.id === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                      {option.description}
+                    </p>
+                  </div>
+                  <div className={`${option.previewBg} rounded-xl p-3 space-y-2`}>
+                    {option.previewBars.map((barClass, idx) => (
+                      <div key={idx} className={`h-2 ${barClass} rounded`}></div>
+                    ))}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 

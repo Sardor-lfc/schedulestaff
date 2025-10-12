@@ -7,6 +7,10 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Switch } from '../ui/switch';
+import { Message } from './Message';
+import { apiGet, apiPut, apiPost } from '../../utils/api';
+import { validatePassword, getPasswordRequirements } from './settingsHelpers';
+import { API_ENDPOINTS, MESSAGES } from './settingsConstants';
 
 const Setting = () => {
   const [activeTab, setActiveTab] = useState('account');
@@ -213,25 +217,17 @@ const AccountSettings = () => {
 
   const fetchUserData = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/profile`, {
-        credentials: 'include',
+      const data = await apiGet(API_ENDPOINTS.profile);
+      setUserData({
+        firstName: data.firstName || '',
+        lastName: data.lastName || '',
+        email: data.email || '',
+        phone: data.phone || '',
+        bio: data.bio || ''
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        setUserData({
-          firstName: data.firstName || '',
-          lastName: data.lastName || '',
-          email: data.email || '',
-          phone: data.phone || '',
-          bio: data.bio || ''
-        });
-      } else {
-        setMessage({ type: 'error', text: 'Failed to load profile data' });
-      }
     } catch (error) {
       console.error('Error fetching user data:', error);
-      setMessage({ type: 'error', text: 'Network error while loading profile' });
+      setMessage({ type: 'error', text: MESSAGES.profileLoadFailed });
     } finally {
       setLoading(false);
     }
@@ -249,32 +245,18 @@ const AccountSettings = () => {
     setMessage({ type: '', text: '' });
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/profile`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(userData),
-        credentials: 'include',
+      const updatedData = await apiPut(API_ENDPOINTS.profile, userData);
+      setUserData({
+        firstName: updatedData.firstName || '',
+        lastName: updatedData.lastName || '',
+        email: updatedData.email || '',
+        phone: updatedData.phone || '',
+        bio: updatedData.bio || ''
       });
-
-      if (response.ok) {
-        const updatedData = await response.json();
-        setUserData({
-          firstName: updatedData.firstName || '',
-          lastName: updatedData.lastName || '',
-          email: updatedData.email || '',
-          phone: updatedData.phone || '',
-          bio: updatedData.bio || ''
-        });
-        setMessage({ type: 'success', text: 'Profile updated successfully!' });
-      } else {
-        const errorData = await response.json();
-        setMessage({ type: 'error', text: errorData.error || 'Failed to update profile' });
-      }
+      setMessage({ type: 'success', text: MESSAGES.profileUpdated });
     } catch (error) {
       console.error('Error updating profile:', error);
-      setMessage({ type: 'error', text: 'Network error while saving profile' });
+      setMessage({ type: 'error', text: error instanceof Error ? error.message : MESSAGES.profileUpdateFailed });
     } finally {
       setSaving(false);
     }
@@ -303,15 +285,7 @@ const AccountSettings = () => {
       </div>
 
       {/* Message Display */}
-      {message.text && (
-        <div className={`p-4 rounded-lg ${
-          message.type === 'success'
-            ? 'bg-green-50 border border-green-200 text-green-800'
-            : 'bg-red-50 border border-red-200 text-red-800'
-        }`}>
-          <p className="font-jakarta">{message.text}</p>
-        </div>
-      )}
+      {message.text && <Message type={message.type as 'success' | 'error'} text={message.text} />}
 
       {/* Profile Information */}
       <Card>
@@ -413,15 +387,9 @@ const SecuritySettings = () => {
   useEffect(() => {
     const checkUserPassword = async () => {
       try {
-        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/profile`, {
-          credentials: 'include',
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          setHasPassword(data.hasPassword);
-          setAuthProvider(data.authProvider || '');
-        }
+        const data = await apiGet(API_ENDPOINTS.profile);
+        setHasPassword(data.hasPassword);
+        setAuthProvider(data.authProvider || '');
       } catch (error) {
         console.error('Error checking user password:', error);
       } finally {
@@ -439,26 +407,6 @@ const SecuritySettings = () => {
     }));
   };
 
-  const validatePassword = (password: string) => {
-    const minLength = 8;
-    const hasUpperCase = /[A-Z]/.test(password);
-    const hasLowerCase = /[a-z]/.test(password);
-    const hasNumbers = /\d/.test(password);
-
-    if (password.length < minLength) {
-      return 'Password must be at least 8 characters long';
-    }
-    if (!hasUpperCase) {
-      return 'Password must contain at least one uppercase letter';
-    }
-    if (!hasLowerCase) {
-      return 'Password must contain at least one lowercase letter';
-    }
-    if (!hasNumbers) {
-      return 'Password must contain at least one number';
-    }
-    return null;
-  };
 
   const handleCreatePassword = async () => {
     setPasswordLoading(true);
@@ -472,7 +420,7 @@ const SecuritySettings = () => {
     }
 
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setPasswordMessage({ type: 'error', text: 'Passwords do not match' });
+      setPasswordMessage({ type: 'error', text: MESSAGES.passwordsDoNotMatch });
       setPasswordLoading(false);
       return;
     }
@@ -485,32 +433,20 @@ const SecuritySettings = () => {
     }
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/profile/create-password`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          newPassword: passwordData.newPassword
-        }),
-        credentials: 'include',
+      await apiPost(API_ENDPOINTS.createPassword, {
+        newPassword: passwordData.newPassword
       });
 
-      if (response.ok) {
-        setPasswordMessage({ type: 'success', text: 'Password created successfully! You can now use it to log in.' });
-        setPasswordData({
-          currentPassword: '',
-          newPassword: '',
-          confirmPassword: ''
-        });
-        setHasPassword(true);
-      } else {
-        const errorData = await response.json();
-        setPasswordMessage({ type: 'error', text: errorData.error || 'Failed to create password' });
-      }
+      setPasswordMessage({ type: 'success', text: MESSAGES.passwordCreated });
+      setPasswordData({
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: ''
+      });
+      setHasPassword(true);
     } catch (error) {
       console.error('Error creating password:', error);
-      setPasswordMessage({ type: 'error', text: 'Network error while creating password' });
+      setPasswordMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to create password' });
     } finally {
       setPasswordLoading(false);
     }
@@ -522,13 +458,13 @@ const SecuritySettings = () => {
 
     // Validation
     if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
-      setPasswordMessage({ type: 'error', text: 'All password fields are required' });
+      setPasswordMessage({ type: 'error', text: MESSAGES.allFieldsRequired });
       setPasswordLoading(false);
       return;
     }
 
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setPasswordMessage({ type: 'error', text: 'New passwords do not match' });
+      setPasswordMessage({ type: 'error', text: MESSAGES.passwordsDoNotMatch });
       setPasswordLoading(false);
       return;
     }
@@ -541,32 +477,20 @@ const SecuritySettings = () => {
     }
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/profile`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          currentPassword: passwordData.currentPassword,
-          newPassword: passwordData.newPassword
-        }),
-        credentials: 'include',
+      await apiPut(API_ENDPOINTS.profile, {
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword
       });
 
-      if (response.ok) {
-        setPasswordMessage({ type: 'success', text: 'Password updated successfully!' });
-        setPasswordData({
-          currentPassword: '',
-          newPassword: '',
-          confirmPassword: ''
-        });
-      } else {
-        const errorData = await response.json();
-        setPasswordMessage({ type: 'error', text: errorData.error || 'Failed to update password' });
-      }
+      setPasswordMessage({ type: 'success', text: MESSAGES.passwordUpdated });
+      setPasswordData({
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: ''
+      });
     } catch (error) {
       console.error('Error updating password:', error);
-      setPasswordMessage({ type: 'error', text: 'Network error while updating password' });
+      setPasswordMessage({ type: 'error', text: error instanceof Error ? error.message : MESSAGES.passwordUpdateFailed });
     } finally {
       setPasswordLoading(false);
     }
@@ -617,15 +541,7 @@ const SecuritySettings = () => {
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Password Message Display */}
-          {passwordMessage.text && (
-            <div className={`p-4 rounded-lg ${
-              passwordMessage.type === 'success'
-                ? 'bg-green-50 border border-green-200 text-green-800'
-                : 'bg-red-50 border border-red-200 text-red-800'
-            }`}>
-              <p className="font-jakarta">{passwordMessage.text}</p>
-            </div>
-          )}
+          {passwordMessage.text && <Message type={passwordMessage.type as 'success' | 'error'} text={passwordMessage.text} />}
 
           {/* Show current password field only if user has password */}
           {hasPassword && (
@@ -652,7 +568,7 @@ const SecuritySettings = () => {
               value={passwordData.newPassword}
               onChange={(e) => handlePasswordChange('newPassword', e.target.value)}
             />
-            <p className="text-sm text-gray-500 dark:text-gray-400 font-jakarta">Must be at least 8 characters with uppercase, lowercase, and numbers</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 font-jakarta">{getPasswordRequirements()}</p>
           </div>
 
           <div className="space-y-2">

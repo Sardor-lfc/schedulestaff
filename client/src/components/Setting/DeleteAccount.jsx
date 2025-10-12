@@ -2,6 +2,36 @@ import React from 'react';
 import { Trash2, AlertTriangle, X, Download, Shield, AlertCircle, UserCheck } from 'lucide-react';
 import { useUserContext } from '../../UserContext';
 import { useNavigate } from 'react-router-dom';
+import { apiDelete } from '../../utils/api';
+import { showNotification } from './settingsHelpers';
+import { API_ENDPOINTS, MESSAGES } from './settingsConstants';
+
+// Features displayed in security section
+const SECURITY_FEATURES = [
+  {
+    title: 'Data Backup',
+    description: 'Download all your important information before proceeding',
+    icon: Download,
+  },
+  {
+    title: 'Identity Verification',
+    description: 'Multi-step authentication required for security',
+    icon: UserCheck,
+  },
+  {
+    title: 'Privacy Protection',
+    description: 'Complete data removal within 30 days',
+    icon: Shield,
+  },
+];
+
+// Warning messages for account deletion
+const DELETION_WARNINGS = [
+  'All personal data will be permanently deleted',
+  'Active subscriptions will be cancelled immediately',
+  "You'll lose access to all saved content and settings",
+  'This action cannot be undone or reversed',
+];
 
 function DeleteAccount() {
   const context = useUserContext();
@@ -25,67 +55,24 @@ function DeleteAccount() {
     setError('');
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/delete`, {
-        method: 'DELETE',
-        credentials: 'include',
-        headers: {
-          'Accept': 'application/json',
-        }
-      });
+      await apiDelete(API_ENDPOINTS.deleteAccount);
 
-      if (response.ok) {
-        // Clear user context and localStorage
-        context.setUserInfo(null);
+      // Clear user context
+      context.setUserInfo(null);
 
-        // Show success notification
-        const notification = document.createElement('div');
-        notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
-        notification.textContent = 'Account deleted successfully! Redirecting...';
-        document.body.appendChild(notification);
+      // Show success notification and redirect
+      showNotification(MESSAGES.accountDeleted, 'success');
 
-        // Wait a moment then redirect to login
-        setTimeout(() => {
-          if (document.body.contains(notification)) {
-            document.body.removeChild(notification);
-          }
-          window.location.href = '/login';
-        }, 2000);
-      } else {
-        const data = await response.json();
-        setError(data.error || 'Failed to delete account. Please try again.');
-        setDeleting(false);
-      }
+      setTimeout(() => {
+        window.location.href = '/login';
+      }, 2000);
     } catch (error) {
       console.error('Error deleting account:', error);
-      setError('Network error. Please check your connection and try again.');
+      setError(error instanceof Error ? error.message : MESSAGES.accountDeleteFailed);
       setDeleting(false);
     }
   };
 
-  const securityFeatures = [
-    {
-      title: 'Data Backup',
-      description: 'Download all your important information before proceeding',
-      icon: Download
-    },
-    {
-      title: 'Identity Verification',
-      description: 'Multi-step authentication required for security',
-      icon: UserCheck
-    },
-    {
-      title: 'Privacy Protection',
-      description: 'Complete data removal within 30 days',
-      icon: Shield
-    }
-  ];
-
-  const warningPoints = [
-    'All personal data will be permanently deleted',
-    'Active subscriptions will be cancelled immediately',
-    'You\'ll lose access to all saved content and settings',
-    'This action cannot be undone or reversed'
-  ];
 
   return (
     <div className="space-y-6">
@@ -101,7 +88,7 @@ function DeleteAccount() {
 
       {/* Security Features Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {securityFeatures.map((feature, index) => {
+        {SECURITY_FEATURES.map((feature, index) => {
           const IconComponent = feature.icon;
           return (
             <div
@@ -144,7 +131,7 @@ function DeleteAccount() {
             What happens when you delete your account:
           </h4>
           <ul className="space-y-2">
-            {warningPoints.map((point, index) => (
+            {DELETION_WARNINGS.map((point, index) => (
               <li
                 key={index}
                 className="flex items-start space-x-3 text-red-700 dark:text-red-400"
