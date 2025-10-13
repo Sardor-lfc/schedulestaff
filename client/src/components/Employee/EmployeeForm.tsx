@@ -7,13 +7,9 @@ import { BasicInfoSection } from './components/form/BasicInfoSection';
 import { ContactInfoSection } from './components/form/ContactInfoSection';
 import { EmploymentDetailsSection } from './components/form/EmploymentDetailsSection';
 import { FileUploadSection } from './components/form/FileUploadSection';
-
-interface EmployeeFormProps {
-  open: boolean;
-  onClose: () => void;
-  employee: Employee | null;
-  setEmployees: React.Dispatch<React.SetStateAction<Employee[]>>;
-}
+import { EmployeeService } from './services';
+import { DEFAULT_EMPLOYEE_FORM_DATA } from './constants';
+import { EmployeeFormProps } from './types';
 
 const EmployeeForm: React.FC<EmployeeFormProps> = ({
   open,
@@ -21,37 +17,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
   employee,
   setEmployees
 }) => {
-  const [formData, setFormData] = useState<Employee>({
-    _id: '',
-    name: '',
-    position: '',
-    company: '',
-    gender: '',
-    email: '',
-    picture: '',
-    phone: '',
-    address: '',
-    city: '',
-    state: '',
-    zipCode: '',
-    country: '',
-    employeeId: '',
-    department: '',
-    hireDate: undefined,
-    employmentStatus: 'Active',
-    workType: 'Full-time',
-    salary: undefined,
-    hourlyRate: undefined,
-    skills: [],
-    certifications: [],
-    emergencyContacts: [],
-    performanceReviews: [],
-    currentRating: undefined,
-    availabilityPreferences: [],
-    isAvailable: true,
-    documents: [],
-    notes: ''
-  });
+  const [formData, setFormData] = useState<Employee>(DEFAULT_EMPLOYEE_FORM_DATA as any);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [availableCompanies, setAvailableCompanies] = useState<string[]>([]);
@@ -62,53 +28,16 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     if (employee) {
       setFormData(employee);
     } else {
-      setFormData({
-        _id: '',
-        name: '',
-        position: '',
-        company: '',
-        gender: '',
-        email: '',
-        picture: '',
-        phone: '',
-        address: '',
-        city: '',
-        state: '',
-        zipCode: '',
-        country: '',
-        employeeId: '',
-        department: '',
-        hireDate: undefined,
-        employmentStatus: 'Active',
-        workType: 'Full-time',
-        salary: undefined,
-        hourlyRate: undefined,
-        skills: [],
-        certifications: [],
-        emergencyContacts: [],
-        performanceReviews: [],
-        currentRating: undefined,
-        availabilityPreferences: [],
-        isAvailable: true,
-        documents: [],
-        notes: ''
-      });
+      setFormData(DEFAULT_EMPLOYEE_FORM_DATA as any);
     }
   }, [employee]);
 
   useEffect(() => {
     const fetchCompanies = async () => {
       try {
-        const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`, {
-          credentials: 'include' // Include authentication cookies
-        });
-        const data = await response.json();
-        console.log('Companies fetched from database:', data);
-        if (Array.isArray(data)) {
-          const companyNames = data.map(company => company.companyName);
-          console.log('Company names for dropdown:', companyNames);
-          setAvailableCompanies(companyNames);
-        }
+        const companyNames = await EmployeeService.fetchCompanies();
+        console.log('Companies fetched from database:', companyNames);
+        setAvailableCompanies(companyNames);
       } catch (error) {
         console.error('Error fetching companies:', error);
       }
@@ -157,52 +86,10 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     setIsSubmitting(true);
 
     try {
-      const formDataToSend = new FormData();
+      const newEmployee = employee
+        ? await EmployeeService.updateEmployee(employee._id, formData, selectedFile)
+        : await EmployeeService.createEmployee(formData, selectedFile);
 
-      // Send all fields including empty strings
-      Object.keys(formData).forEach((key) => {
-        const value = formData[key as keyof Employee];
-        if (key !== '_id' && value !== undefined && value !== null) {
-          // Convert dates to ISO string, numbers to string, keep everything else
-          if (value instanceof Date) {
-            formDataToSend.append(key, value.toISOString());
-          } else if (typeof value === 'number') {
-            formDataToSend.append(key, value.toString());
-          } else if (typeof value === 'string' || typeof value === 'boolean') {
-            formDataToSend.append(key, value.toString());
-          } else if (!Array.isArray(value) && typeof value === 'object') {
-            // Skip complex objects like skills, certifications, etc. (handled separately)
-          } else {
-            formDataToSend.append(key, String(value));
-          }
-        }
-      });
-
-      if (selectedFile) {
-        formDataToSend.append('file', selectedFile);
-      }
-
-      // Debug: Log what's being sent
-      console.log('Form data being sent:');
-      formDataToSend.forEach((value, key) => {
-        console.log(`${key}: ${value}`);
-      });
-
-      const url = employee
-        ? `${process.env.REACT_APP_SERVER_URL}/employees/${employee._id}`
-        : `${process.env.REACT_APP_SERVER_URL}/employees`;
-
-      const response = await fetch(url, {
-        method: employee ? 'PUT' : 'POST',
-        body: formDataToSend,
-        credentials: 'include', // Include authentication cookies
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const newEmployee: Employee = await response.json();
       console.log('Employee saved successfully:', newEmployee);
 
       setEmployees((prev) => {

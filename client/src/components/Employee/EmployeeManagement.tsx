@@ -3,6 +3,7 @@ import { Employee } from '../../types/employee';
 import { EmployeeList } from './EmployeeList';
 import { EmployeeProfile } from './components/profile/EmployeeProfile';
 import EmployeeForm from './EmployeeForm';
+import { EmployeeService } from './services';
 
 export const EmployeeManagement: React.FC = () => {
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -24,18 +25,9 @@ export const EmployeeManagement: React.FC = () => {
   const handleOpenProfileModal = async (employee: Employee) => {
     // Fetch the latest employee data from the server
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees/${employee._id}`, {
-        credentials: 'include',
-      });
-
-      if (response.ok) {
-        const latestEmployee = await response.json();
-        console.log('Employee data fetched from database:', latestEmployee);
-        setProfileEmployee(latestEmployee);
-      } else {
-        console.error('Failed to fetch employee:', response.status);
-        setProfileEmployee(employee);
-      }
+      const latestEmployee = await EmployeeService.fetchEmployeeById(employee._id);
+      console.log('Employee data fetched from database:', latestEmployee);
+      setProfileEmployee(latestEmployee);
     } catch (error) {
       console.error('Error fetching employee:', error);
       setProfileEmployee(employee);
@@ -50,20 +42,10 @@ export const EmployeeManagement: React.FC = () => {
 
   const handleEmployeeUpdate = async (updatedEmployee: Employee) => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees/${updatedEmployee._id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify(updatedEmployee),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to update employee');
-      }
-
-      const savedEmployee = await response.json();
+      const savedEmployee = await EmployeeService.updateEmployeeJSON(
+        updatedEmployee._id,
+        updatedEmployee
+      );
 
       setEmployees(prev =>
         prev.map(emp => emp._id === savedEmployee._id ? savedEmployee : emp)

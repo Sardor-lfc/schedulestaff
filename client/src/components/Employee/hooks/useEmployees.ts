@@ -1,54 +1,34 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Employee } from '../../../types/employee';
+import { EmployeeService } from '../services';
+import { extractUniqueFilterOptions } from '../utils';
+import { EmployeeFilters, FilterOptions, UseEmployeesReturn } from '../types';
+import { API_DEBOUNCE_DELAY, FILTER_ALL } from '../constants';
 
-interface FilterState {
-  company: string;
-  gender: string;
-  role: string;
-}
-
-interface FilterOptions {
-  companies: string[];
-  genders: string[];
-  roles: string[];
-}
-
-export const useEmployees = () => {
+// Manages employee state and operations
+export const useEmployees = (): UseEmployeesReturn => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [employeeCount, setEmployeeCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState<FilterState>({
-    company: 'All',
-    gender: 'All',
-    role: 'All',
+  const [filters, setFilters] = useState<EmployeeFilters>({
+    company: FILTER_ALL,
+    gender: FILTER_ALL,
+    role: FILTER_ALL,
   });
   const [filterOptions, setFilterOptions] = useState<FilterOptions>({
-    companies: ['All'],
-    genders: ['All'],
-    roles: ['All'],
+    companies: [FILTER_ALL],
+    genders: [FILTER_ALL],
+    roles: [FILTER_ALL],
   });
   const [availableCompanies, setAvailableCompanies] = useState<string[]>([]);
 
-  // Memoize getAllEmployees to prevent infinite loops
+  // Fetches employees with filters applied
   const getAllEmployees = useCallback(async () => {
     const controller = new AbortController();
     setLoading(true);
+
     try {
-      let url = `${process.env.REACT_APP_SERVER_URL}/employees`;
-      const params = new URLSearchParams();
-
-      if (filters.company !== 'All') params.append('company', filters.company);
-      if (filters.gender !== 'All') params.append('gender', filters.gender);
-      if (filters.role !== 'All') params.append('position', filters.role);
-
-      if (params.toString()) url += `?${params.toString()}`;
-
-      const response = await fetch(url, {
-        signal: controller.signal,
-        credentials: 'include', // Include authentication cookies
-      });
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-      const data: Employee[] = await response.json();
+      const data = await EmployeeService.fetchEmployees(filters);
 
       if (!controller.signal.aborted) {
         setEmployees(data);
@@ -65,82 +45,59 @@ export const useEmployees = () => {
         setLoading(false);
       }
     }
+  }, [filters.company, filters.gender, filters.role]);
 
-    return () => controller.abort();
-  }, [filters.company, filters.gender, filters.role]); // Only depends on filter values
-
+  // Updates filter dropdowns from loaded data
   const updateFilterOptions = (employees: Employee[]) => {
-    const newFilterOptions = employees.reduce(
-      (acc, employee) => {
-        acc.genders.add(employee.gender || 'Unknown');
-        acc.roles.add(employee.position || 'Unknown');
-        return acc;
-      },
-      {
-        companies: new Set(availableCompanies),
-        genders: new Set(['All']),
-        roles: new Set(['All']),
-      }
-    );
-
-    setFilterOptions({
-      companies: Array.from(newFilterOptions.companies),
-      genders: Array.from(newFilterOptions.genders),
-      roles: Array.from(newFilterOptions.roles),
-    });
+    const options = extractUniqueFilterOptions(employees, availableCompanies);
+    setFilterOptions(options);
   };
 
-  const deleteEmployee = async (employeeId: string) => {
+  // Deletes employee and updates list
+  const deleteEmployee = async (employeeId: string): Promise<boolean> => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees/${employeeId}`, {
-        method: 'DELETE',
-        credentials: 'include', // Include authentication cookies
-      });
-      if (response.ok) {
+      const success = await EmployeeService.deleteEmployee(employeeId);
+
+      if (success) {
         setEmployees((prevEmployees) =>
-          prevEmployees.filter((emp) => emp._id !== employeeId),
+          prevEmployees.filter((emp) => emp._id !== employeeId)
         );
         setEmployeeCount((prevCount) => prevCount - 1);
-        return true;
-      } else {
-        throw new Error('Failed to delete employee');
       }
+
+      return success;
     } catch (error) {
       console.error('Error deleting employee:', error);
       return false;
     }
   };
 
+  // Loads companies for filter dropdown
   const fetchCompanies = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`, {
-        credentials: 'include', // Include authentication cookies
-      });
-      const data = await response.json();
-      if (Array.isArray(data)) {
-        const companyNames = data.map(company => company.companyName);
-        setAvailableCompanies(['All', ...companyNames]);
-        setFilterOptions(prev => ({
-          ...prev,
-          companies: ['All', ...companyNames]
-        }));
-      }
+      const companyNames = await EmployeeService.fetchCompanies();
+      setAvailableCompanies([FILTER_ALL, ...companyNames]);
+      setFilterOptions(prev => ({
+        ...prev,
+        companies: [FILTER_ALL, ...companyNames]
+      }));
     } catch (error) {
       console.error('Error fetching companies:', error);
     }
   };
 
-  // Debounce the employee fetch to avoid excessive API calls when filters change rapidly
+  // Debounces fetch when filters change
   useEffect(() => {
     const debounceTimer = setTimeout(() => {
       getAllEmployees();
-    }, 300); // 300ms debounce delay
+    }, API_DEBOUNCE_DELAY);
 
     return () => {
-      clearTimeout(debounceTimer); // Cleanup on unmount or filter change
+      clearTimeout(debounceTimer);
     };
-  }, [getAllEmployees]); // Now safe because getAllEmployees is memoized
+  }, [getAllEmployees]);
 
+  // Loads companies on mount
   useEffect(() => {
     fetchCompanies();
   }, []);
