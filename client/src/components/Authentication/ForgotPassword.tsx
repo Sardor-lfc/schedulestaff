@@ -5,6 +5,9 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Loader2, Mail, ArrowLeft, Send, CheckCircle, LockKeyhole } from 'lucide-react';
+import { AuthService } from './services';
+import { AUTH_ROUTES, RESET_LINK_EXPIRY_HOURS } from './constants';
+import { validateRequiredFields } from './utils';
 
 // Import beautiful fonts
 import '@fontsource/geist-sans/400.css';
@@ -35,7 +38,7 @@ export default function ForgotPassword() {
     setError('');
     setMessage('');
 
-    if (!email) {
+    if (!validateRequiredFields({ email })) {
       setError('Email is required');
       return;
     }
@@ -43,25 +46,12 @@ export default function ForgotPassword() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/forgot-password`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setMessage(data.message);
-        setEmailSent(true);
-      } else {
-        setError(data.message || 'Failed to send reset email');
-      }
+      const data = await AuthService.forgotPassword(email);
+      setMessage(data.message);
+      setEmailSent(true);
     } catch (error) {
       console.error('Forgot password error:', error);
-      setError('Network error. Please check your connection.');
+      setError(error instanceof Error ? error.message : 'Network error. Please check your connection.');
     } finally {
       setLoading(false);
     }
@@ -124,7 +114,7 @@ export default function ForgotPassword() {
                   </Button>
 
                   <Button
-                    onClick={() => navigate('/login')}
+                    onClick={() => navigate(AUTH_ROUTES.LOGIN)}
                     className="flex-1 h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white transition-all duration-300 shadow-lg"
                   >
                     <ArrowLeft className="mr-2 h-4 w-4" />
@@ -233,7 +223,7 @@ export default function ForgotPassword() {
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => navigate('/login')}
+                  onClick={() => navigate(AUTH_ROUTES.LOGIN)}
                   className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all duration-300"
                 >
                   <ArrowLeft className="mr-2 h-4 w-4" />
@@ -249,7 +239,7 @@ export default function ForgotPassword() {
           <h3 className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-3 transition-colors duration-300">Need Help?</h3>
           <div className="space-y-2 text-sm text-blue-800 dark:text-blue-400 transition-colors duration-300">
             <p>• Make sure to check your spam/junk folder</p>
-            <p>• The reset link will expire in 1 hour</p>
+            <p>• The reset link will expire in {RESET_LINK_EXPIRY_HOURS} hour</p>
             <p>• If you still can't access your account, contact support</p>
           </div>
         </div>

@@ -5,6 +5,9 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Loader2, Lock, Eye, EyeOff, CheckCircle, KeyRound, ArrowRight } from 'lucide-react';
+import { AuthService } from './services';
+import { AUTH_ROUTES, PASSWORD_MIN_LENGTH } from './constants';
+import { isValidPassword, passwordsMatch, validateRequiredFields } from './utils';
 
 // Import beautiful fonts
 import '@fontsource/geist-sans/400.css';
@@ -45,17 +48,17 @@ export default function ResetPassword() {
     event.preventDefault();
     setError('');
 
-    if (!password || !confirmPassword) {
+    if (!validateRequiredFields({ password, confirmPassword })) {
       setError('Both password fields are required');
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters long');
+    if (!isValidPassword(password)) {
+      setError(`Password must be at least ${PASSWORD_MIN_LENGTH} characters long`);
       return;
     }
 
-    if (password !== confirmPassword) {
+    if (!passwordsMatch(password, confirmPassword)) {
       setError('Passwords do not match');
       return;
     }
@@ -68,24 +71,11 @@ export default function ResetPassword() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/reset-password`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ token, newPassword: password }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setSuccess(true);
-      } else {
-        setError(data.message || 'Failed to reset password');
-      }
+      await AuthService.resetPassword(token, password);
+      setSuccess(true);
     } catch (error) {
       console.error('Reset password error:', error);
-      setError('Network error. Please check your connection.');
+      setError(error instanceof Error ? error.message : 'Network error. Please check your connection.');
     } finally {
       setLoading(false);
     }
@@ -129,7 +119,7 @@ export default function ResetPassword() {
               </div>
 
               <Button
-                onClick={() => navigate('/login')}
+                onClick={() => navigate(AUTH_ROUTES.LOGIN)}
                 className="w-full h-12 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold transition-all duration-300 shadow-lg"
               >
                 Continue to Login
@@ -215,7 +205,7 @@ export default function ResetPassword() {
                     )}
                   </button>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 transition-colors duration-300">Password must be at least 6 characters long</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 transition-colors duration-300">Password must be at least {PASSWORD_MIN_LENGTH} characters long</p>
               </div>
 
               {/* Confirm Password Field */}
@@ -282,7 +272,7 @@ export default function ResetPassword() {
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => navigate('/login')}
+                  onClick={() => navigate(AUTH_ROUTES.LOGIN)}
                   className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all duration-300"
                 >
                   Back to Login
@@ -296,7 +286,7 @@ export default function ResetPassword() {
         <div className="mt-8 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6 transition-colors duration-300">
           <h3 className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-3 transition-colors duration-300">Security Tips</h3>
           <div className="space-y-2 text-sm text-blue-800 dark:text-blue-400 transition-colors duration-300">
-            <p>• Use a strong password with at least 6 characters</p>
+            <p>• Use a strong password with at least {PASSWORD_MIN_LENGTH} characters</p>
             <p>• Include a mix of letters, numbers, and symbols</p>
             <p>• Don't reuse passwords from other accounts</p>
           </div>

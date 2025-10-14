@@ -5,6 +5,9 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Loader2, User, Mail, Lock, ArrowRight, CheckCircle, AlertCircle, Phone, FileText } from 'lucide-react';
+import { AuthService } from './services';
+import { AUTH_ROUTES, PASSWORD_MIN_LENGTH } from './constants';
+import { isValidEmail, isValidPassword, passwordsMatch, validateRequiredFields } from './utils';
 
 // Import beautiful fonts
 import '@fontsource/geist-sans/400.css';
@@ -39,24 +42,22 @@ export default function RegisterPage() {
     event.preventDefault();
     setError('');
 
-    if (!firstName || !lastName || !email || !password || !confirmPassword) {
+    if (!validateRequiredFields({ firstName, lastName, email, password, confirmPassword })) {
       setError('All required fields must be filled');
       return;
     }
 
-    if (password !== confirmPassword) {
+    if (!passwordsMatch(password, confirmPassword)) {
       setError('Passwords do not match');
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters long');
+    if (!isValidPassword(password)) {
+      setError(`Password must be at least ${PASSWORD_MIN_LENGTH} characters long`);
       return;
     }
 
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!isValidEmail(email)) {
       setError('Please enter a valid email address');
       return;
     }
@@ -64,37 +65,19 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const fullName = `${firstName} ${lastName}`;
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/register`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          firstName,
-          lastName,
-          fullName,
-          email,
-          phone,
-          bio,
-          username: email,
-          password,
-          authProvider: 'local'
-        }),
-        credentials: 'include',
+      const data = await AuthService.register({
+        firstName,
+        lastName,
+        email,
+        phone,
+        bio,
+        password
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        console.log('Registration successful', data);
-        setShowSuccess(true);
-      } else {
-        const errorData = await response.json();
-        setError(errorData.message || 'Registration failed');
-      }
+      console.log('Registration successful', data);
+      setShowSuccess(true);
     } catch (error) {
       console.error('Registration error:', error);
-      setError('Network error. Please check your connection.');
+      setError(error instanceof Error ? error.message : 'Network error. Please check your connection.');
     } finally {
       setLoading(false);
     }
@@ -102,7 +85,7 @@ export default function RegisterPage() {
 
   function closeModalAndNavigate() {
     setShowSuccess(false);
-    navigate('/login');
+    navigate(AUTH_ROUTES.LOGIN);
   }
 
   return (
@@ -317,7 +300,7 @@ export default function RegisterPage() {
                   Already have an account?{' '}
                   <button
                     type="button"
-                    onClick={() => navigate('/login')}
+                    onClick={() => navigate(AUTH_ROUTES.LOGIN)}
                     className="font-manrope font-semibold text-slate-900 dark:text-white hover:text-slate-700 dark:hover:text-gray-300 transition-colors duration-300"
                   >
                     Sign in here

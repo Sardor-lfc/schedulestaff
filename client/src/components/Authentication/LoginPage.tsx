@@ -9,6 +9,9 @@ import { Loader2, Mail, Lock, Github, Eye, EyeOff, Link, Smartphone } from 'luci
 import GoogleIcon from '@mui/icons-material/Google';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import { initializeUserSession } from '../../utils/clearLocalStorage';
+import { AuthService } from './services';
+import { OAUTH_ERROR_TYPES, OAUTH_ERROR_MESSAGES, AUTH_ROUTES } from './constants';
+import { getOAuthErrorFromUrl, clearUrlParams, validateRequiredFields } from './utils';
 
 // Import beautiful fonts
 import '@fontsource/geist-sans/400.css';
@@ -35,33 +38,13 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const userContext = useUserContext();
 
-  // Check for OAuth error messages in URL parameters
+  // Checks for OAuth error messages in URL
   React.useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const error = params.get('error');
+    const error = getOAuthErrorFromUrl();
     if (error) {
-      let errorMessage;
-      switch (error) {
-        case 'google_auth_failed':
-          errorMessage = 'Google authentication failed. Please try again.';
-          break;
-        case 'github_auth_failed':
-          errorMessage = 'GitHub authentication failed. Please try again.';
-          break;
-        case 'no_user_found':
-          errorMessage = 'Authentication completed but no user data found.';
-          break;
-        case 'callback_error':
-          errorMessage = 'An error occurred during authentication.';
-          break;
-        default:
-          errorMessage = 'Authentication failed. Please try again.';
-      }
+      const errorMessage = OAUTH_ERROR_MESSAGES[error as keyof typeof OAUTH_ERROR_MESSAGES] || OAUTH_ERROR_MESSAGES.default;
       setLoginError(errorMessage);
-
-      // Clear the error from URL
-      const newUrl = window.location.pathname;
-      window.history.replaceState({}, '', newUrl);
+      clearUrlParams();
     }
   }, []);
 
@@ -72,7 +55,7 @@ export default function LoginPage() {
     event.preventDefault();
     setLoginError('');
 
-    if (!username || !password) {
+    if (!validateRequiredFields({ username, password })) {
       setLoginError('Username and password are required');
       return;
     }
@@ -80,35 +63,20 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username, password }),
-        credentials: 'include',
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        // Clear any old localStorage data when user logs in
-        initializeUserSession();
-        setUserInfo(data);
-        navigate('/dashboard');
-      } else {
-        setLoginError(data.message || 'Login failed');
-      }
+      const data = await AuthService.login(username, password);
+      initializeUserSession();
+      setUserInfo(data);
+      navigate(AUTH_ROUTES.DASHBOARD);
     } catch (error) {
       console.error('Login error:', error);
-      setLoginError('Network error. Please check your connection.');
+      setLoginError(error instanceof Error ? error.message : 'Network error. Please check your connection.');
     } finally {
       setLoading(false);
     }
   }
 
   const handleGoogleLogin = () => {
-    window.location.href = `${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/auth/google`;
+    AuthService.redirectToGoogle();
   };
 
   const handleGuestLogin = async () => {
@@ -116,22 +84,10 @@ export default function LoginPage() {
       setLoading(true);
       setLoginError('');
 
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/auth/guest`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('Guest login failed');
-      }
-
-      const data = await response.json();
+      const data = await AuthService.guestLogin();
       setUserInfo(data);
-      navigate('/dashboard');
-      
+      navigate(AUTH_ROUTES.DASHBOARD);
+
     } catch (error) {
       console.error('Guest login error:', error);
       setLoginError('Failed to login as guest. Please try again.');
@@ -141,7 +97,7 @@ export default function LoginPage() {
   };
 
   const handleGithubLogin = () => {
-    window.location.href = `${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/auth/github`;
+    AuthService.redirectToGithub();
   };
 
   const handleMagicLinkLogin = () => {
