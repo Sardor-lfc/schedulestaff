@@ -1,7 +1,5 @@
 interface DashboardLayoutProps {
   children: React.ReactNode;
-  setActivePage: (page: string) => void;
-  activePage: string;
 }
 
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
