@@ -270,16 +270,7 @@ code {
     --radius: 0.5rem;
   }
 
-  html.light {
-    --text-color: #1A1A1D;
-    --bg-color: #F5F5F5;
-    --border-color: #D1D5DB;
-  }
-
   html.dark {
-    --text-color: #EEEEEE;
-    --bg-color: #1A1A1D;
-    --border-color: #536493;
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
     --card: 222.2 84% 4.9%;
@@ -327,9 +318,5 @@ code {
 
   * {
     @apply border-border;
-  }
-
-  body {
-    @apply bg-background text-foreground;
   }
 }

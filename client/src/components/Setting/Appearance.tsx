@@ -55,16 +55,17 @@ const Appearance = () => {
   const [bgColor, setBgColor] = useState(() => localStorage.getItem('bgColor') || THEME_DEFAULTS.light.bgColor);
   const [borderColor, setBorderColor] = useState(() => localStorage.getItem('borderColor') || THEME_DEFAULTS.light.borderColor);
   const [loading, setLoading] = useState(false);
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
 
-  // Load preferences from user profile on mount
+  // Load preferences from user profile on mount (only once)
   useEffect(() => {
     const loadUserPreferences = async () => {
-      if (!userInfo) return;
+      if (!userInfo || preferencesLoaded) return;
 
       try {
         const userData = await apiGet(API_ENDPOINTS.profile);
 
-        // Apply loaded preferences
+        // Apply loaded preferences only if they exist
         if (userData.theme) {
           setTheme(userData.theme);
           localStorage.setItem('theme', userData.theme);
@@ -81,13 +82,35 @@ const Appearance = () => {
           setBorderColor(userData.borderColor);
           localStorage.setItem('borderColor', userData.borderColor);
         }
+
+        setPreferencesLoaded(true);
       } catch (error) {
         console.error('Failed to load user preferences:', error);
+        setPreferencesLoaded(true);
       }
     };
 
     loadUserPreferences();
-  }, [userInfo]);
+  }, [userInfo, preferencesLoaded]);
+
+  // Update colors when theme changes
+  useEffect(() => {
+    if (theme === 'light') {
+      setTextColor(THEME_DEFAULTS.light.textColor);
+      setBgColor(THEME_DEFAULTS.light.bgColor);
+      setBorderColor(THEME_DEFAULTS.light.borderColor);
+    } else if (theme === 'dark') {
+      setTextColor(THEME_DEFAULTS.dark.textColor);
+      setBgColor(THEME_DEFAULTS.dark.bgColor);
+      setBorderColor(THEME_DEFAULTS.dark.borderColor);
+    } else if (theme === 'auto') {
+      const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const defaults = isDarkMode ? THEME_DEFAULTS.dark : THEME_DEFAULTS.light;
+      setTextColor(defaults.textColor);
+      setBgColor(defaults.bgColor);
+      setBorderColor(defaults.borderColor);
+    }
+  }, [theme]);
 
   useEffect(() => {
     // Apply theme changes immediately

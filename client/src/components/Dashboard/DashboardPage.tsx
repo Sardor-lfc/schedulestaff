@@ -32,7 +32,17 @@ const DashboardPage = () => {
   
   const getAllCompany = async (signal: AbortSignal) => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`, { signal });
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`, {
+        signal,
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        if (response.status === 401) {
+          console.error('Unauthorized - please login');
+          return;
+        }
+        throw new Error('Failed to fetch companies');
+      }
       const data = await response.json();
       if (Array.isArray(data)) {
         setCompany(data);
@@ -47,8 +57,17 @@ const DashboardPage = () => {
 
   const getAllEmployees = async (signal: AbortSignal) => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, { signal });
-      if (!response.ok) throw new Error('Network response was not ok');
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, {
+        signal,
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        if (response.status === 401) {
+          console.error('Unauthorized - please login');
+          return;
+        }
+        throw new Error('Network response was not ok');
+      }
       const data: Employee[] = await response.json();
       setEmployees(data);
       setEmployeeCount(data.length);

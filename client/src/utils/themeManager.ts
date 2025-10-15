@@ -1,9 +1,9 @@
 export const initializeTheme = () => {
   // Get saved values from localStorage or use defaults
   const theme = localStorage.getItem('theme') || 'light';
-  const textColor = localStorage.getItem('textColor') || '#EEEEEE';
-  const bgColor = localStorage.getItem('bgColor') || '#1A1A1D';
-  const borderColor = localStorage.getItem('borderColor') || '#536493';
+  const textColor = localStorage.getItem('textColor') || '#1e293b';
+  const bgColor = localStorage.getItem('bgColor') || '#ffffff';
+  const borderColor = localStorage.getItem('borderColor') || '#e2e8f0';
 
   // Determine the actual theme to apply
   let appliedTheme = theme;
