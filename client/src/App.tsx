@@ -4,7 +4,7 @@ import { Route, Routes } from 'react-router-dom';
 import Dashboard from './components/Dashboard/Dashboard';
 import Shifts from './components/Shifts/Shifts';
 import Employees from './components/Employee/Employees';
-import Chat from './components/Chat/Chat';
+import ChatPage from './components/Chat/ChatPage';
 import Setting from './components/Setting/Setting';
 import LoginPage from './components/Authentication/LoginPage';
 import RegisterPage from './components/Authentication/RegisterPage';
@@ -97,7 +97,7 @@ function AppContent() {
           <Route path="/form" element={<CompanyForm />} />
           <Route path="/employee" element={<Employees />} />
           <Route path="/edit-company/:companyId" element={<EditCompany />} />
-          <Route path="/chat" element={<Chat />} />
+          <Route path="/chat" element={<ChatPage />} />
           <Route path="/setting" element={<Setting />} />
           <Route path="/leave" element={<LeavePage />} />
           <Route path="/profile" element={<Profile />} />

@@ -120,7 +120,15 @@ if (process.env.NODE_ENV !== 'production') {
 app.use(notFound);
 app.use(errorHandler);
 
-// Start the server
+// Start the Express server
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
+
+// Start tRPC servers for real-time chat
+try {
+  const { startTRPCServers } = require('./trpcServer');
+  startTRPCServers();
+} catch (error) {
+  console.error('Failed to start tRPC servers:', error);
+}
