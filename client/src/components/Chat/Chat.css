@@ -13,6 +13,12 @@
   position: relative;
 }
 
+/* Dark mode for container */
+.dark .chat-container {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
 /* Chat Header */
 .chat-header {
   padding: 16px;
@@ -22,6 +28,11 @@
   flex-shrink: 0;
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
+}
+
+.dark .chat-header {
+  background-color: #2563eb;
+  border-bottom-color: #1e40af;
 }
 
 .chat-header h2 {
@@ -40,12 +51,23 @@
   color: #666;
 }
 
+.dark .chat-loading,
+.dark .chat-empty {
+  color: #94a3b8;
+}
+
 .chat-error {
   background-color: #fee;
   color: #c33;
   border: 1px solid #fcc;
   margin: 10px;
   border-radius: 4px;
+}
+
+.dark .chat-error {
+  background-color: #7f1d1d;
+  color: #fca5a5;
+  border-color: #991b1b;
 }
 
 /* Messages Container */
@@ -60,6 +82,10 @@
   gap: 12px;
   min-height: 200px;
   max-height: calc(100% - 140px);
+}
+
+.dark .chat-messages {
+  background-color: #0f172a;
 }
 
 /* Individual Message */
@@ -78,10 +104,19 @@
   color: white;
 }
 
+.dark .chat-message-own {
+  background-color: #2563eb;
+}
+
 .chat-message-other {
   align-self: flex-start;
   background-color: #fff;
   color: #333;
+}
+
+.dark .chat-message-other {
+  background-color: #334155;
+  color: #e2e8f0;
 }
 
 /* Message Header (sender + time) */
@@ -121,6 +156,11 @@
   border-bottom-right-radius: 8px;
 }
 
+.dark .chat-input-form {
+  background-color: #1e293b;
+  border-top-color: #334155;
+}
+
 .chat-input {
   flex: 1;
   padding: 10px 14px;
@@ -133,12 +173,26 @@
   background-color: #fff;  /* White background */
 }
 
+.dark .chat-input {
+  background-color: #334155;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
 .chat-input:focus {
   border-color: #4a90e2;
 }
 
+.dark .chat-input:focus {
+  border-color: #2563eb;
+}
+
 .chat-input::placeholder {
   color: #999;  /* Gray placeholder text */
+}
+
+.dark .chat-input::placeholder {
+  color: #64748b;
 }
 
 .chat-send-button {
@@ -181,11 +235,23 @@
   background: #f1f1f1;
 }
 
+.dark .chat-messages::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+
 .chat-messages::-webkit-scrollbar-thumb {
   background: #888;
   border-radius: 3px;
 }
 
+.dark .chat-messages::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
 .chat-messages::-webkit-scrollbar-thumb:hover {
   background: #555;
+}
+
+.dark .chat-messages::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
 }
