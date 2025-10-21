@@ -7,6 +7,27 @@ const { createUserScopedRecord } = require('../middleware/userScoping');
 
 const router = express.Router();
 
+// Simple in-memory rate limiting to prevent excessive API calls
+const rateLimitMap = new Map();
+const RATE_LIMIT_WINDOW = 60000; // 1 minute
+const MAX_REQUESTS_PER_WINDOW = 10; // 10 requests per minute per user
+
+function checkRateLimit(userId) {
+  const now = Date.now();
+  const userRequests = rateLimitMap.get(userId) || [];
+
+  // Remove old requests outside the window
+  const recentRequests = userRequests.filter(time => now - time < RATE_LIMIT_WINDOW);
+
+  if (recentRequests.length >= MAX_REQUESTS_PER_WINDOW) {
+    return false; // Rate limit exceeded
+  }
+
+  recentRequests.push(now);
+  rateLimitMap.set(userId, recentRequests);
+  return true;
+}
+
 // Apply authentication to all routes
 router.use(authenticateToken);
 
@@ -19,50 +40,128 @@ const openai = new OpenAI({
 router.post('/chat', async (req, res) => {
   const { messages } = req.body;
 
+  // Check rate limit first
+  if (!checkRateLimit(req.user.id)) {
+    return res.status(429).json({
+      error: 'Too many requests. Please wait a minute before sending more messages.'
+    });
+  }
+
+  // Validate request
+  if (!messages || !Array.isArray(messages)) {
+    return res.status(400).json({ error: 'Invalid request: messages array is required' });
+  }
+
+  // Validate all messages have valid content (not null or empty)
+  const invalidMessage = messages.find(msg => !msg.content || typeof msg.content !== 'string' || msg.content.trim() === '');
+  if (invalidMessage) {
+    console.error('Invalid message found:', invalidMessage);
+    return res.status(400).json({ error: 'All messages must have valid non-empty content' });
+  }
+
+  // Check if OpenAI API key is configured
+  if (!process.env.OPENAI_API_KEY) {
+    console.error('OPENAI_API_KEY is not configured');
+    return res.status(500).json({ error: 'AI service is not configured. Please contact administrator.' });
+  }
+
   try {
+    // Log the messages for debugging
+    console.log('AI Chat Request - Number of messages:', messages.length);
+    console.log('Last user message:', messages[messages.length - 1]);
+
+    // Limit conversation history to prevent excessive token usage
+    const recentMessages = messages.slice(-5); // Only keep last 5 messages
+
     // Define system prompt
     const systemPrompt = `You are an AI assistant for an employee management system. You can help with:
     - Scheduling employee shifts
-    - Booking time off
+    - Booking time off (leave/vacation)
     - Managing employee details
     - Answering HR questions
 
-    When booking shifts, use the following format:
+    IMPORTANT: When a user asks to book leave/vacation for an employee, you MUST respond with the exact format below.
+
+    For booking leave, use this EXACT format:
+    BOOK_LEAVE(employeeName|startDate|endDate|type|description)
+
+    Examples:
+    - User: "Put Tom Cruise on leave for 12 days"
+      Response: "I'll book leave for Tom Cruise. BOOK_LEAVE(Tom Cruise|2025-10-21|2025-11-01|vacation|12 days leave)"
+
+    - User: "Book 5 days vacation for John from next Monday"
+      Response: "I'll book vacation for John. BOOK_LEAVE(John|2025-10-27|2025-10-31|vacation|5 days vacation)"
+
+    For booking shifts, use this EXACT format:
     BOOK_SHIFT(employeeName|date|startTime|endTime|email)
 
-    When booking leave, use the following format:
-    BOOK_LEAVE(employeeName|startDate|endDate|type|description)
+    RULES:
+    1. Always use today's date as reference: ${new Date().toISOString().split('T')[0]}
+    2. Calculate start and end dates based on the number of days requested
+    3. Use format YYYY-MM-DD for all dates
+    4. If no specific dates given, start from tomorrow
+    5. Always include the BOOK_LEAVE() or BOOK_SHIFT() command in your response
+    6. Be conversational but always include the command
 
     Always respond in a professional and helpful manner.`;
 
+    // Use gpt-4o-mini for faster and cheaper responses, or gpt-4 for better quality
     const chatCompletion = await openai.chat.completions.create({
-      model: 'gpt-4',
+      model: 'gpt-4o-mini', // Changed from 'gpt-4' to 'gpt-4o-mini' for better availability
       messages: [
         { role: 'system', content: systemPrompt },
-        ...messages
+        ...recentMessages // Use limited message history
       ],
       temperature: 0.7,
+      max_tokens: 300, // Reduced from 500 to save costs
     });
 
     const response = chatCompletion.choices[0].message.content;
+
+    // Log token usage for cost monitoring
+    console.log('Token usage:', {
+      prompt_tokens: chatCompletion.usage?.prompt_tokens || 0,
+      completion_tokens: chatCompletion.usage?.completion_tokens || 0,
+      total_tokens: chatCompletion.usage?.total_tokens || 0,
+      estimated_cost: ((chatCompletion.usage?.total_tokens || 0) / 1000000 * 0.15).toFixed(6) + ' USD'
+    });
 
     // Parse the response for actionable commands
     if (response.includes('BOOK_LEAVE')) {
       try {
         // Extract details and create leave request
-        const [employeeName, startDate, endDate, type, description] = response
-          .match(/BOOK_LEAVE\((.*?)\)/)[1]
-          .split('|');
+        const match = response.match(/BOOK_LEAVE\((.*?)\)/);
+        if (!match) {
+          return res.json({ message: response });
+        }
 
-        // Find the employee by name (user-scoped)
+        const parts = match[1].split('|');
+        const employeeName = parts[0]?.trim();
+        const startDate = parts[1]?.trim();
+        const endDate = parts[2]?.trim();
+        const type = parts[3]?.trim() || 'vacation';
+        const description = parts[4]?.trim() || '';
+
+        if (!employeeName || !startDate || !endDate) {
+          return res.json({ message: 'Missing required information for booking leave. Please provide employee name, start date, and end date.' });
+        }
+
+        // Find the employee by name (user-scoped) - handle partial matches
         const employee = await EmployeeModel.findOne({
-          name: { $regex: new RegExp(employeeName, 'i') },
+          name: { $regex: new RegExp(employeeName.replace(/\s+/g, '\\s+'), 'i') },
           userId: req.user.id
         });
 
         if (!employee) {
-          return res.json({ message: `Employee ${employeeName} not found. Please check the name and try again.` });
+          // Try to list available employees to help the user
+          const availableEmployees = await EmployeeModel.find({ userId: req.user.id }).select('name').limit(5);
+          const employeeList = availableEmployees.map(e => e.name).join(', ');
+          return res.json({
+            message: `Employee "${employeeName}" not found. Available employees: ${employeeList}. Please use the exact name.`
+          });
         }
+
+        console.log(`Booking leave for employee: ${employee.name} (${employee._id})`);
 
         // Calculate used days
         const start = new Date(startDate);
@@ -147,7 +246,29 @@ router.post('/chat', async (req, res) => {
     res.json({ message: response });
   } catch (error) {
     console.error('AI Error:', error);
-    res.status(500).json({ error: 'AI processing failed' });
+
+    // Provide more detailed error messages
+    let errorMessage = 'AI processing failed';
+
+    if (error.response) {
+      // OpenAI API error
+      console.error('OpenAI API Error:', error.response.data);
+      if (error.response.status === 401) {
+        errorMessage = 'OpenAI API authentication failed. Please check API key.';
+      } else if (error.response.status === 429) {
+        errorMessage = 'OpenAI API rate limit exceeded. Please try again later.';
+      } else if (error.response.status === 400) {
+        errorMessage = 'Invalid request to OpenAI API.';
+      } else {
+        errorMessage = `OpenAI API error: ${error.response.data?.error?.message || 'Unknown error'}`;
+      }
+    } else if (error.code === 'ENOTFOUND' || error.code === 'ECONNREFUSED') {
+      errorMessage = 'Cannot connect to OpenAI API. Please check internet connection.';
+    } else if (error.message) {
+      errorMessage = error.message;
+    }
+
+    res.status(500).json({ error: errorMessage });
   }
 });
 

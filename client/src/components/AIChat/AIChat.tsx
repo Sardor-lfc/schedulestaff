@@ -42,6 +42,7 @@ const AIChat = (props: Props) => {
     try {
       const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/ai/chat`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -50,11 +51,26 @@ const AIChat = (props: Props) => {
         }),
       });
 
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+        throw new Error(errorData.error || `Server error: ${response.status}`);
+      }
+
       const data = await response.json();
+
+      if (!data.message) {
+        throw new Error('Invalid response from server');
+      }
+
       setMessages(prev => [...prev, { role: 'assistant', content: data.message }]);
 
+      // Check if leave was booked and trigger refresh
       if (data.message.includes('Leave booked successfully')) {
-        props.onLeaveBooked();
+        console.log('Leave booked! Refreshing leave data...');
+        // Small delay to ensure backend has saved the data
+        setTimeout(() => {
+          props.onLeaveBooked();
+        }, 500);
       }
 
       if (data.message.includes('Shift booked successfully') && data.shiftEvent) {
@@ -66,11 +82,12 @@ const AIChat = (props: Props) => {
           props.onShiftBooked(data.shiftEvent);
         }
       }
-    } catch (error) {
-      console.error('Error:', error);
+    } catch (error: any) {
+      console.error('AI Chat Error:', error);
+      const errorMessage = error.message || 'Sorry, I encountered an error. Please try again.';
       setMessages(prev => [...prev, {
         role: 'assistant',
-        content: 'Sorry, I encountered an error. Please try again.'
+        content: `Error: ${errorMessage}`
       }]);
     } finally {
       setLoading(false);
