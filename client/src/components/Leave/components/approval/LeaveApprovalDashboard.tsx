@@ -43,17 +43,33 @@ const LeaveApprovalDashboard: React.FC<LeaveApprovalDashboardProps> = ({ current
     try {
       setLoading(true);
       const [pendingResponse, allResponse] = await Promise.all([
-        fetch(`${process.env.REACT_APP_SERVER_URL}/leave/pending`),
-        fetch(`${process.env.REACT_APP_SERVER_URL}/leave`)
+        fetch(`${process.env.REACT_APP_SERVER_URL}/leave/pending`, {
+          credentials: 'include'
+        }),
+        fetch(`${process.env.REACT_APP_SERVER_URL}/leave`, {
+          credentials: 'include'
+        })
       ]);
+
+      // Check if responses are ok before parsing
+      if (!pendingResponse.ok || !allResponse.ok) {
+        console.error('API error:', pendingResponse.status, allResponse.status);
+        setPendingRequests([]);
+        setAllRequests([]);
+        return;
+      }
 
       const pendingData = await pendingResponse.json();
       const allData = await allResponse.json();
 
-      setPendingRequests(pendingData);
-      setAllRequests(allData);
+      // Make sure we got arrays back, not error objects
+      setPendingRequests(Array.isArray(pendingData) ? pendingData : []);
+      setAllRequests(Array.isArray(allData) ? allData : []);
     } catch (error) {
       console.error('Error fetching leave requests:', error);
+      // Set to empty arrays on error to prevent filter crashes
+      setPendingRequests([]);
+      setAllRequests([]);
     } finally {
       setLoading(false);
     }
@@ -66,11 +82,15 @@ const LeaveApprovalDashboard: React.FC<LeaveApprovalDashboardProps> = ({ current
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ approvedBy }),
+        credentials: 'include',
+        // Don't send approvedBy if it's a fake ID - let the backend handle it
+        body: JSON.stringify({}),
       });
 
       if (response.ok) {
         await fetchLeaveRequests();
+      } else {
+        console.error('Failed to approve leave:', response.status, await response.text());
       }
     } catch (error) {
       console.error('Error approving leave request:', error);
@@ -84,11 +104,15 @@ const LeaveApprovalDashboard: React.FC<LeaveApprovalDashboardProps> = ({ current
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ approvedBy, rejectionReason }),
+        credentials: 'include',
+        // Don't send approvedBy if it's a fake ID - just send the reason
+        body: JSON.stringify({ rejectionReason }),
       });
 
       if (response.ok) {
         await fetchLeaveRequests();
+      } else {
+        console.error('Failed to reject leave:', response.status, await response.text());
       }
     } catch (error) {
       console.error('Error rejecting leave request:', error);

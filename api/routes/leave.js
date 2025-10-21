@@ -129,23 +129,26 @@ router.put('/approve/:leaveId', checkOwnership('leave', 'leaveId'), async (req, 
     const { leaveId } = req.params;
     const { approvedBy } = req.body;
 
-    // Verify approvedBy employee belongs to user if provided
+    // Build update object
+    const updateData = {
+      status: 'approved',
+      approvedAt: new Date()
+    };
+
+    // Only verify and add approvedBy if it's provided
     if (approvedBy) {
       const approver = await EmployeeModel.findOne({ _id: approvedBy, userId: req.user.id });
       if (!approver) {
         return res.status(403).json({ error: 'Approver employee not found or does not belong to you' });
       }
+      updateData.approvedBy = approvedBy;
     }
 
     const leave = await updateUserScopedRecord(
       LeaveModel,
       req.user.id,
       leaveId,
-      {
-        status: 'approved',
-        approvedBy,
-        approvedAt: new Date()
-      }
+      updateData
     );
 
     // Populate employee data
@@ -169,24 +172,27 @@ router.put('/reject/:leaveId', checkOwnership('leave', 'leaveId'), async (req, r
     const { leaveId } = req.params;
     const { approvedBy, rejectionReason } = req.body;
 
-    // Verify approvedBy employee belongs to user if provided
+    // Build update object
+    const updateData = {
+      status: 'rejected',
+      approvedAt: new Date(),
+      rejectionReason
+    };
+
+    // Only verify and add approvedBy if it's provided
     if (approvedBy) {
       const approver = await EmployeeModel.findOne({ _id: approvedBy, userId: req.user.id });
       if (!approver) {
         return res.status(403).json({ error: 'Approver employee not found or does not belong to you' });
       }
+      updateData.approvedBy = approvedBy;
     }
 
     const leave = await updateUserScopedRecord(
       LeaveModel,
       req.user.id,
       leaveId,
-      {
-        status: 'rejected',
-        approvedBy,
-        approvedAt: new Date(),
-        rejectionReason
-      }
+      updateData
     );
 
     // Populate employee data

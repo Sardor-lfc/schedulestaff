@@ -178,7 +178,10 @@ const LeavePage = () => {
           }}
         />
 
-        <AIChat onLeaveBooked={handleRefreshData} />
+        <AIChat onLeaveBooked={() => {
+          console.log('onLeaveBooked callback triggered!');
+          handleRefreshData();
+        }} />
       </div>
     </div>
   );
