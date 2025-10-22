@@ -73,11 +73,11 @@ const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
 
   const getTypeColor = (type: string) => {
     switch (type.toLowerCase()) {
-      case 'vacation': return 'bg-blue-100 text-blue-800';
-      case 'sick': return 'bg-red-100 text-red-800';
-      case 'personal': return 'bg-green-100 text-green-800';
-      case 'emergency': return 'bg-orange-100 text-orange-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'vacation': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400';
+      case 'sick': return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
+      case 'personal': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
+      case 'emergency': return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400';
+      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
     }
   };
 
@@ -87,13 +87,13 @@ const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
       onClose={onClose}
       className="flex items-center justify-center p-4"
     >
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-md border border-gray-200">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-md border border-gray-200 dark:border-gray-700">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <h2 className="text-xl font-semibold text-gray-900">Leave Request Review</h2>
+        <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-700">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Leave Request Review</h2>
           <button
             onClick={onClose}
-            className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+            className="p-2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -103,33 +103,33 @@ const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
         <div className="p-6 space-y-6">
           {/* Employee Info */}
           <div className="flex items-center space-x-4">
-            <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-              <User className="w-6 h-6 text-gray-600" />
+            <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
+              <User className="w-6 h-6 text-gray-600 dark:text-gray-400" />
             </div>
             <div>
-              <h3 className="font-medium text-gray-900">{leaveRequest.employeeId?.name || 'Unknown Employee'}</h3>
-              <p className="text-sm text-gray-500">{leaveRequest.employeeId?.position || 'N/A'}</p>
-              <p className="text-sm text-gray-500">{leaveRequest.employeeId?.email || 'N/A'}</p>
+              <h3 className="font-medium text-gray-900 dark:text-white">{leaveRequest.employeeId?.name || 'Unknown Employee'}</h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{leaveRequest.employeeId?.position || 'N/A'}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{leaveRequest.employeeId?.email || 'N/A'}</p>
             </div>
           </div>
 
           {/* Leave Details */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-gray-700">Type</span>
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Type</span>
               <span className={`px-2 py-1 rounded-full text-xs font-medium ${getTypeColor(leaveRequest.type || 'general')}`}>
                 {(leaveRequest.type || 'general').charAt(0).toUpperCase() + (leaveRequest.type || 'general').slice(1)}
               </span>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-gray-700">Duration</span>
-              <span className="text-sm text-gray-900 font-medium">{calculateDays()} days</span>
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Duration</span>
+              <span className="text-sm text-gray-900 dark:text-white font-medium">{calculateDays()} days</span>
             </div>
 
             <div className="space-y-2">
-              <span className="text-sm font-medium text-gray-700">Dates</span>
-              <div className="flex items-center space-x-2 text-sm text-gray-600">
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Dates</span>
+              <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
                 <Calendar className="w-4 h-4" />
                 <span>{formatDate(leaveRequest.startDate)} - {formatDate(leaveRequest.endDate)}</span>
               </div>
@@ -137,14 +137,14 @@ const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
 
             {leaveRequest.description && (
               <div className="space-y-2">
-                <span className="text-sm font-medium text-gray-700">Description</span>
-                <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Description</span>
+                <p className="text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-700/50 p-3 rounded-lg">
                   {leaveRequest.description}
                 </p>
               </div>
             )}
 
-            <div className="flex items-center space-x-2 text-xs text-gray-500">
+            <div className="flex items-center space-x-2 text-xs text-gray-500 dark:text-gray-400">
               <Clock className="w-3 h-3" />
               <span>Submitted {formatDate(leaveRequest.createdAt)}</span>
             </div>
@@ -152,8 +152,8 @@ const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
 
           {/* Rejection Form */}
           {showRejectForm && (
-            <div className="space-y-3 p-4 bg-red-50 rounded-lg border border-red-200">
-              <label className="text-sm font-medium text-red-800">
+            <div className="space-y-3 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
+              <label className="text-sm font-medium text-red-800 dark:text-red-400">
                 Reason for rejection *
               </label>
               <textarea
@@ -161,7 +161,7 @@ const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
                 onChange={(e) => setRejectionReason(e.target.value)}
                 placeholder="Please provide a reason for rejecting this leave request..."
                 rows={3}
-                className="w-full px-3 py-2 border border-red-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none text-sm"
+                className="w-full px-3 py-2 border border-red-300 dark:border-red-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400 focus:border-transparent resize-none text-sm"
               />
             </div>
           )}

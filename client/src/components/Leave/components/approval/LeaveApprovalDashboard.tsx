@@ -136,20 +136,20 @@ const LeaveApprovalDashboard: React.FC<LeaveApprovalDashboardProps> = ({ current
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'approved': return 'bg-green-100 text-green-800';
-      case 'rejected': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'pending': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400';
+      case 'approved': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
+      case 'rejected': return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
+      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
     }
   };
 
   const getTypeColor = (type: string) => {
     switch (type.toLowerCase()) {
-      case 'vacation': return 'bg-blue-100 text-blue-800';
-      case 'sick': return 'bg-red-100 text-red-800';
-      case 'personal': return 'bg-green-100 text-green-800';
-      case 'emergency': return 'bg-orange-100 text-orange-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'vacation': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400';
+      case 'sick': return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
+      case 'personal': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
+      case 'emergency': return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400';
+      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
     }
   };
 
@@ -170,7 +170,7 @@ const LeaveApprovalDashboard: React.FC<LeaveApprovalDashboardProps> = ({ current
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-4 border-blue-600 dark:border-blue-400 border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -178,19 +178,19 @@ const LeaveApprovalDashboard: React.FC<LeaveApprovalDashboardProps> = ({ current
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-3">
-            <div className="p-3 bg-blue-100 rounded-lg">
-              <Bell className="w-6 h-6 text-blue-600" />
+            <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+              <Bell className="w-6 h-6 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">Leave Approvals</h2>
-              <p className="text-gray-600">Review and manage leave requests</p>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Leave Approvals</h2>
+              <p className="text-gray-600 dark:text-gray-400">Review and manage leave requests</p>
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <span className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium">
+            <span className="px-3 py-1 bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 rounded-full text-sm font-medium">
               {pendingRequests.length} Pending
             </span>
           </div>
@@ -199,13 +199,13 @@ const LeaveApprovalDashboard: React.FC<LeaveApprovalDashboardProps> = ({ current
         {/* Filters and Search */}
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 w-4 h-4" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by employee name or leave type..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:border-transparent"
             />
           </div>
           <div className="flex space-x-2">
@@ -215,8 +215,8 @@ const LeaveApprovalDashboard: React.FC<LeaveApprovalDashboardProps> = ({ current
                 onClick={() => setFilter(filterOption as any)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   filter === filterOption
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-blue-600 dark:bg-blue-500 text-white'
+                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                 }`}
               >
                 {filterOption.charAt(0).toUpperCase() + filterOption.slice(1)}
@@ -229,10 +229,10 @@ const LeaveApprovalDashboard: React.FC<LeaveApprovalDashboardProps> = ({ current
       {/* Leave Requests */}
       <div className="space-y-4">
         {filteredRequests.length === 0 ? (
-          <div className="bg-white rounded-xl p-12 text-center border border-gray-200">
-            <Clock className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No leave requests found</h3>
-            <p className="text-gray-600">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-12 text-center border border-gray-200 dark:border-gray-700">
+            <Clock className="w-16 h-16 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No leave requests found</h3>
+            <p className="text-gray-600 dark:text-gray-400">
               {filter === 'pending' ? 'All caught up! No pending requests to review.' : 'No requests match your current filter.'}
             </p>
           </div>
@@ -240,12 +240,12 @@ const LeaveApprovalDashboard: React.FC<LeaveApprovalDashboardProps> = ({ current
           filteredRequests.map((request) => (
             <div
               key={request._id}
-              className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 hover:shadow-md transition-shadow"
+              className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow"
             >
               <div className="flex items-center justify-between">
                 <div className="flex-1">
                   <div className="flex items-center space-x-3 mb-3">
-                    <h3 className="text-lg font-semibold text-gray-900">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                       {request.employeeId?.name || 'Unknown Employee'}
                     </h3>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(request.status || 'pending')}`}>
@@ -256,7 +256,7 @@ const LeaveApprovalDashboard: React.FC<LeaveApprovalDashboardProps> = ({ current
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600 dark:text-gray-400">
                     <div>
                       <span className="font-medium">Position:</span> {request.employeeId?.position || 'N/A'}
                     </div>
@@ -269,15 +269,15 @@ const LeaveApprovalDashboard: React.FC<LeaveApprovalDashboardProps> = ({ current
                   </div>
 
                   {request.description && (
-                    <p className="mt-3 text-sm text-gray-700 bg-gray-50 p-3 rounded-lg">
+                    <p className="mt-3 text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700/50 p-3 rounded-lg">
                       {request.description}
                     </p>
                   )}
 
                   {request.rejectionReason && (
-                    <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
-                      <span className="text-sm font-medium text-red-800">Rejection Reason:</span>
-                      <p className="text-sm text-red-700 mt-1">{request.rejectionReason}</p>
+                    <div className="mt-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                      <span className="text-sm font-medium text-red-800 dark:text-red-400">Rejection Reason:</span>
+                      <p className="text-sm text-red-700 dark:text-red-300 mt-1">{request.rejectionReason}</p>
                     </div>
                   )}
                 </div>
