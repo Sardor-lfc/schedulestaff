@@ -23,19 +23,19 @@ export default function Day({ day, rowIdx }) {
   function getCurrentDayClass() {
     return day.isSame(dayjs(), 'day')
       ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg'
-      : 'text-slate-700';
+      : 'text-slate-700 dark:text-gray-300';
   }
 
   function getDateHeaderClass() {
     return day.isSame(dayjs(), 'day')
       ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white'
-      : 'bg-white/80 text-slate-700';
+      : 'bg-white/80 dark:bg-gray-800/80 text-slate-700 dark:text-gray-200';
   }
 
   return (
-    <div className="bg-white/60 backdrop-blur-sm rounded-xl border border-white/50 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col min-h-[160px]">
+    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl border border-white/50 dark:border-gray-700/50 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col min-h-[160px]">
       {/* Day Header */}
-      <header className={`${getDateHeaderClass()} rounded-t-xl p-3 border-b border-white/50`}>
+      <header className={`${getDateHeaderClass()} rounded-t-xl p-3 border-b border-white/50 dark:border-gray-700/50`}>
         {rowIdx === 0 && (
           <p className="text-xs font-semibold text-center mb-2 opacity-80">
             {day.format('ddd').toUpperCase()}
@@ -50,15 +50,15 @@ export default function Day({ day, rowIdx }) {
 
       {/* Day Content */}
       <div
-        className="flex-1 p-3 cursor-pointer hover:bg-blue-50/50 transition-colors duration-200 relative group"
+        className="flex-1 p-3 cursor-pointer hover:bg-blue-50/50 dark:hover:bg-gray-700/50 transition-colors duration-200 relative group"
         onClick={() => {
           setDaySelected(day);
           setShowEventModal(true);
         }}
       >
         {/* Add shift button - shows on hover */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-blue-50/50 rounded-b-xl">
-          <div className="flex items-center space-x-2 text-blue-600 text-sm font-semibold">
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-blue-50/50 dark:bg-gray-700/50 rounded-b-xl">
+          <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 text-sm font-semibold">
             <AddIcon className="w-5 h-5" />
             <span>Add Shift</span>
           </div>
@@ -73,7 +73,7 @@ export default function Day({ day, rowIdx }) {
                 e.stopPropagation();
                 setSelectedEvent(evt);
               }}
-              className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-xs rounded-lg p-2 shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 cursor-pointer"
+              className="bg-gradient-to-r from-blue-500 to-indigo-600 dark:from-blue-600 dark:to-indigo-700 text-white text-xs rounded-lg p-2 shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 cursor-pointer"
             >
               <div className="flex items-center space-x-1 mb-1">
                 <AccessTimeIcon className="w-3 h-3" />
@@ -84,9 +84,9 @@ export default function Day({ day, rowIdx }) {
               </div>
             </div>
           ))}
-          
+
           {dayEvents.length > 4 && (
-            <div className="text-xs text-slate-500 font-semibold text-center py-1">
+            <div className="text-xs text-slate-500 dark:text-gray-400 font-semibold text-center py-1">
               +{dayEvents.length - 4} more
             </div>
           )}

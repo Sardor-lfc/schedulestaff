@@ -245,23 +245,23 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
   return (
     <div className="space-y-6 p-4 sm:p-6 max-w-[1600px] mx-auto">
       {/* Header - Minimalist */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
         <AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
       </div>
 
       {/* Content */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-8">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 space-y-8">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-gray-900 tracking-tight">Bulk Operations</h2>
-            <p className="text-gray-600 mt-1 text-sm">Schedule multiple shifts efficiently</p>
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white tracking-tight">Bulk Operations</h2>
+            <p className="text-gray-600 dark:text-gray-400 mt-1 text-sm">Schedule multiple shifts efficiently</p>
           </div>
 
         <div className="flex items-center space-x-3">
           <button
             onClick={exportToCSV}
             disabled={bulkShifts.length === 0}
-            className="inline-flex items-center px-4 py-2.5 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download className="w-4 h-4 mr-2" />
             Export
@@ -270,7 +270,7 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
           <button
             onClick={submitBulkShifts}
             disabled={bulkShifts.length === 0}
-            className="inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-black hover:bg-gray-800 disabled:bg-gray-300 rounded-xl transition-all duration-200 disabled:cursor-not-allowed"
+            className="inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 disabled:bg-gray-300 dark:disabled:bg-gray-600 rounded-xl transition-all duration-200 disabled:cursor-not-allowed"
           >
             <CheckCircle className="w-4 h-4 mr-2" />
             Schedule All ({bulkShifts.length})
@@ -279,16 +279,16 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
       </div>
 
       {/* Template-based Generation */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
-        <div className="p-6 border-b border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900">Generate from Template</h3>
-          <p className="text-sm text-gray-600 mt-1">Quickly create multiple shifts using a template</p>
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
+        <div className="p-6 border-b border-gray-100 dark:border-gray-700">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Generate from Template</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Quickly create multiple shifts using a template</p>
         </div>
 
         <div className="p-6 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="space-y-3">
-              <label className="block text-sm font-medium text-gray-900">
+              <label className="block text-sm font-medium text-gray-900 dark:text-white">
                 Template
               </label>
               <div className="relative">
@@ -298,7 +298,7 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
                     const template = shiftTemplates.find(t => t.id === Number(e.target.value));
                     setSelectedTemplate(template || null);
                   }}
-                  className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-black focus:border-black text-sm appearance-none"
+                  className="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400 text-sm text-gray-900 dark:text-white appearance-none"
                 >
                   <option value="">Select a template...</option>
                   {shiftTemplates.map((template) => (
@@ -312,31 +312,31 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
             </div>
 
             <div className="space-y-3">
-              <label className="block text-sm font-medium text-gray-900">
+              <label className="block text-sm font-medium text-gray-900 dark:text-white">
                 Start Date
               </label>
               <input
                 type="date"
                 value={dateRange.startDate}
                 onChange={(e) => setDateRange({ ...dateRange, startDate: e.target.value })}
-                className="w-full px-4 py-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-black focus:border-black"
+                className="w-full px-4 py-3 text-sm border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400"
               />
             </div>
 
             <div className="space-y-3">
-              <label className="block text-sm font-medium text-gray-900">
+              <label className="block text-sm font-medium text-gray-900 dark:text-white">
                 End Date
               </label>
               <input
                 type="date"
                 value={dateRange.endDate}
                 onChange={(e) => setDateRange({ ...dateRange, endDate: e.target.value })}
-                className="w-full px-4 py-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-black focus:border-black"
+                className="w-full px-4 py-3 text-sm border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400"
               />
             </div>
 
             <div className="space-y-3">
-              <label className="block text-sm font-medium text-gray-900">
+              <label className="block text-sm font-medium text-gray-900 dark:text-white">
                 Employees
               </label>
               <div className="relative">
@@ -344,7 +344,7 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
                   multiple
                   value={selectedEmployees}
                   onChange={(e) => setSelectedEmployees(Array.from(e.target.selectedOptions, option => option.value))}
-                  className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-black focus:border-black text-sm"
+                  className="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400 text-sm text-gray-900 dark:text-white"
                   size={3}
                 >
                   {employees.map((employee) => (
@@ -360,7 +360,7 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
           <button
             onClick={generateShiftsFromTemplate}
             disabled={!selectedTemplate || selectedEmployees.length === 0}
-            className="inline-flex items-center px-6 py-3 text-sm font-medium text-white bg-black hover:bg-gray-800 disabled:bg-gray-300 rounded-xl transition-all duration-200 disabled:cursor-not-allowed"
+            className="inline-flex items-center px-6 py-3 text-sm font-medium text-white bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 disabled:bg-gray-300 dark:disabled:bg-gray-600 rounded-xl transition-all duration-200 disabled:cursor-not-allowed"
           >
             <Plus className="w-4 h-4 mr-2" />
             Generate Shifts
@@ -369,16 +369,16 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
       </div>
 
       {/* Manual Bulk Entry */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
-        <div className="p-6 border-b border-gray-100">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
+        <div className="p-6 border-b border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">Manual Entry</h3>
-              <p className="text-sm text-gray-600 mt-1">Add individual shifts one by one</p>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Manual Entry</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Add individual shifts one by one</p>
             </div>
             <button
               onClick={addBulkShift}
-              className="inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-black hover:bg-gray-800 rounded-xl transition-all duration-200"
+              className="inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition-all duration-200"
             >
               <Plus className="w-4 h-4 mr-2" />
               Add Shift
@@ -391,39 +391,39 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-slate-200">
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700">
+                  <tr className="border-b border-slate-200 dark:border-gray-700">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
                       Employee
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
                       Company
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
                       Date
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
                       Time
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
                       Priority
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
                       Status
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-gray-700">
                   {bulkShifts.map((shift, index) => (
-                    <tr key={index} className="hover:bg-gray-50 transition-colors">
+                    <tr key={index} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                       <td className="py-3 px-4">
                         <div className="relative">
                           <select
                             value={shift.employee}
                             onChange={(e) => updateBulkShift(index, 'employee', e.target.value)}
-                            className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-black text-sm appearance-none min-w-[140px]"
+                            className="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400 text-sm text-gray-900 dark:text-white appearance-none min-w-[140px]"
                           >
                             <option value="">Select employee...</option>
                             {employees.map((employee) => (
@@ -440,7 +440,7 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
                           type="text"
                           value={shift.company}
                           onChange={(e) => updateBulkShift(index, 'company', e.target.value)}
-                          className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-black"
+                          className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400 placeholder-gray-500 dark:placeholder-gray-400"
                           placeholder="Company"
                         />
                       </td>
@@ -449,7 +449,7 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
                           type="date"
                           value={shift.date}
                           onChange={(e) => updateBulkShift(index, 'date', e.target.value)}
-                          className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-black"
+                          className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400"
                         />
                       </td>
                       <td className="py-3 px-4">
@@ -458,13 +458,13 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
                             type="time"
                             value={shift.startTime}
                             onChange={(e) => updateBulkShift(index, 'startTime', e.target.value)}
-                            className="w-24 px-2 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-black"
+                            className="w-24 px-2 py-2 text-sm border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400"
                           />
                           <input
                             type="time"
                             value={shift.endTime}
                             onChange={(e) => updateBulkShift(index, 'endTime', e.target.value)}
-                            className="w-24 px-2 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-black"
+                            className="w-24 px-2 py-2 text-sm border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400"
                           />
                         </div>
                       </td>
@@ -473,7 +473,7 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
                           <select
                             value={shift.priority}
                             onChange={(e) => updateBulkShift(index, 'priority', e.target.value)}
-                            className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-black appearance-none pr-8"
+                            className="px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400 appearance-none pr-8"
                           >
                             <option value="low">Low</option>
                             <option value="medium">Medium</option>
@@ -486,19 +486,19 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
                         {conflicts[index] && conflicts[index].length > 0 ? (
                           <div className="flex items-center space-x-2">
                             <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                            <span className="text-sm text-red-700 font-medium">Conflicts</span>
+                            <span className="text-sm text-red-700 dark:text-red-400 font-medium">Conflicts</span>
                           </div>
                         ) : (
                           <div className="flex items-center space-x-2">
                             <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                            <span className="text-sm text-green-700 font-medium">Valid</span>
+                            <span className="text-sm text-green-700 dark:text-green-400 font-medium">Valid</span>
                           </div>
                         )}
                       </td>
                       <td className="py-3 px-4">
                         <button
                           onClick={() => removeBulkShift(index)}
-                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200"
+                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-all duration-200"
                           title="Remove shift"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -514,16 +514,16 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
 
         {bulkShifts.length === 0 && (
           <div className="p-12 text-center">
-            <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-gray-50 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
               <Calendar className="w-8 h-8 text-gray-400" />
             </div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-2">No shifts added yet</h4>
-            <p className="text-gray-600 mb-6 max-w-sm mx-auto">
+            <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No shifts added yet</h4>
+            <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-sm mx-auto">
               Click "Add Shift" to start building your schedule manually, or use the template generator above.
             </p>
             <button
               onClick={addBulkShift}
-              className="inline-flex items-center px-6 py-3 text-sm font-medium text-white bg-black hover:bg-gray-800 rounded-xl transition-all duration-200"
+              className="inline-flex items-center px-6 py-3 text-sm font-medium text-white bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition-all duration-200"
             >
               <Plus className="w-4 h-4 mr-2" />
               Add Your First Shift

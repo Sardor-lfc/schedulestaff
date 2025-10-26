@@ -27,7 +27,7 @@ function Shifts() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/30 pt-20">
+    <div className="min-h-screen bg-gray-50/30 dark:bg-gray-900/30 pt-20">
       {/* Content Area - Spacious Layout */}
       <div className="flex-1">
         {renderContent()}

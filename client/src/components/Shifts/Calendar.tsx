@@ -28,29 +28,29 @@ function Calendar({ activeTab, onTabChange }: CalendarProps) {
 		switch (calendarView) {
 			case 'week':
 				return (
-					<div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+					<div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
 						<WeekView currentDate={currentDate} />
 					</div>
 				);
 			case 'day':
 				return (
-					<div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+					<div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
 						<DayView selectedDate={currentDate} />
 					</div>
 				);
 			default:
 				return (
-					<div className="grid grid-cols-1 lg:grid-cols-5 gap-6 h-full">
+					<div className="grid grid-cols-1 lg:grid-cols-5 gap-8 h-full">
 						{/* Sidebar - Compact */}
 						<div className="lg:col-span-1">
-							<div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
+							<div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
 								<Sidebar />
 							</div>
 						</div>
 
 						{/* Main Calendar - More Space */}
-						<div className="lg:col-span-4">
-							<div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+						<div className="lg:col-span-4 lg:pl-2">
+							<div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
 								<Month month={currenMonth} />
 							</div>
 						</div>
@@ -65,7 +65,7 @@ function Calendar({ activeTab, onTabChange }: CalendarProps) {
 
 			<div className="p-4 sm:p-6 max-w-[1600px] mx-auto space-y-6">
 				{/* Header - Minimalist */}
-				<div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
+				<div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
 					<AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
 				</div>
 
