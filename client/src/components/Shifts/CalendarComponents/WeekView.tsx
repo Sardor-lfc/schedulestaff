@@ -51,38 +51,38 @@ const WeekView: React.FC<WeekViewProps> = ({ currentDate }) => {
   const getPriorityColor = (priority?: string) => {
     switch (priority) {
       case 'high':
-        return 'bg-red-100 border-red-300 text-red-800';
+        return 'bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-800 dark:text-red-400';
       case 'medium':
-        return 'bg-yellow-100 border-yellow-300 text-yellow-800';
+        return 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-800 dark:text-yellow-400';
       case 'low':
-        return 'bg-green-100 border-green-300 text-green-800';
+        return 'bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700 text-green-800 dark:text-green-400';
       default:
-        return 'bg-blue-100 border-blue-300 text-blue-800';
+        return 'bg-blue-100 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700 text-blue-800 dark:text-blue-400';
     }
   };
 
   return (
     <div className="flex flex-col h-full">
       {/* Header with days */}
-      <div className="grid grid-cols-8 border-b border-gray-200">
+      <div className="grid grid-cols-8 border-b border-gray-200 dark:border-gray-700">
         {/* Time column header */}
-        <div className="p-4 border-r border-gray-200 bg-gray-50">
-          <span className="text-sm font-medium text-gray-600">Time</span>
+        <div className="p-4 border-r border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+          <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Time</span>
         </div>
 
         {/* Day headers */}
         {weekDays.map((day) => (
           <div
             key={day.format('YYYY-MM-DD')}
-            className="p-4 text-center border-r border-gray-200 bg-gray-50"
+            className="p-4 text-center border-r border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900"
           >
-            <div className="text-sm font-medium text-gray-900">
+            <div className="text-sm font-medium text-gray-900 dark:text-white">
               {day.format('ddd')}
             </div>
             <div className={`text-xl font-semibold mt-1 ${
               day.isSame(dayjs(), 'day')
-                ? 'text-blue-600'
-                : 'text-gray-900'
+                ? 'text-blue-600 dark:text-blue-400'
+                : 'text-gray-900 dark:text-white'
             }`}>
               {day.format('DD')}
             </div>
@@ -97,13 +97,13 @@ const WeekView: React.FC<WeekViewProps> = ({ currentDate }) => {
       <div className="flex-1 overflow-y-auto">
         <div className="grid grid-cols-8">
           {/* Time column */}
-          <div className="border-r border-gray-200">
+          <div className="border-r border-gray-200 dark:border-gray-700">
             {timeSlots.map((time) => (
               <div
                 key={time.hour()}
-                className="h-16 border-b border-gray-100 p-2 bg-gray-50"
+                className="h-16 border-b border-gray-100 dark:border-gray-700 p-2 bg-gray-50 dark:bg-gray-900"
               >
-                <span className="text-xs text-gray-600 font-medium">
+                <span className="text-xs text-gray-600 dark:text-gray-400 font-medium">
                   {formatTime(time.hour())}
                 </span>
               </div>
@@ -112,14 +112,14 @@ const WeekView: React.FC<WeekViewProps> = ({ currentDate }) => {
 
           {/* Day columns */}
           {weekDays.map((day) => (
-            <div key={day.format('YYYY-MM-DD')} className="border-r border-gray-200">
+            <div key={day.format('YYYY-MM-DD')} className="border-r border-gray-200 dark:border-gray-700">
               {timeSlots.map((time) => {
                 const events = getEventsForSlot(day, time.hour());
 
                 return (
                   <div
                     key={`${day.format('YYYY-MM-DD')}-${time.hour()}`}
-                    className="h-16 border-b border-gray-100 p-1 hover:bg-gray-50 cursor-pointer relative"
+                    className="h-16 border-b border-gray-100 dark:border-gray-700 p-1 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer relative"
                     onClick={() => handleCellClick(day, time.hour())}
                   >
                     {events.map((event, index) => (

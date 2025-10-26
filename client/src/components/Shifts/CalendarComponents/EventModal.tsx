@@ -91,8 +91,15 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
 
   const fetchEmployees = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`);
-      if (!response.ok) throw new Error('Failed to fetch employees');
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, {
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch employees: ${response.status} ${response.statusText}`);
+      }
       const data = await response.json();
       setEmployees(data);
     } catch (error) {
@@ -154,10 +161,10 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-md flex items-center justify-center z-50 p-4">
       <div className="relative w-full max-w-2xl max-h-[95vh] overflow-hidden">
         {/* Main modal container - Ultra clean */}
-        <div className="bg-white rounded-3xl shadow-2xl border border-gray-100/50 overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-gray-100/50 dark:border-gray-700/50 overflow-hidden">
           {/* Header */}
           <EventModalHeader
             selectedEvent={selectedEvent}
@@ -214,17 +221,17 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
               />
 
               {/* Action Buttons - Clean */}
-              <div className="flex justify-end space-x-4 pt-8 border-t border-gray-100/50">
+              <div className="flex justify-end space-x-4 pt-8 border-t border-gray-100/50 dark:border-gray-700/50">
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="px-8 py-3.5 text-sm font-semibold text-gray-600 bg-gray-50/80 hover:bg-gray-100/80 rounded-2xl transition-all duration-200 tracking-tight"
+                  className="px-8 py-3.5 text-sm font-semibold text-gray-600 dark:text-gray-400 bg-gray-50/80 dark:bg-gray-700/80 hover:bg-gray-100/80 dark:hover:bg-gray-600/80 rounded-2xl transition-all duration-200 tracking-tight"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center px-8 py-3.5 text-sm font-semibold text-white bg-black hover:bg-gray-800 rounded-2xl transition-all duration-200 shadow-sm tracking-tight"
+                  className="inline-flex items-center px-8 py-3.5 text-sm font-semibold text-white bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-2xl transition-all duration-200 shadow-sm tracking-tight"
                 >
                   <Save className="w-4 h-4 mr-2.5" />
                   {selectedEvent ? 'Update Shift' : 'Create Shift'}

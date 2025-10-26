@@ -44,7 +44,7 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
   const fetchEmployees = async () => {
     try {
       const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, {
-        credentials: 'include', // Include authentication cookies
+        credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to fetch employees');
       const data = await response.json();
@@ -135,31 +135,31 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
   return (
     <div className="space-y-6 p-4 sm:p-6 max-w-[1600px] mx-auto">
       {/* Header - Minimalist */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
         <AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
       </div>
 
       {/* Content */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 space-y-6">
         <div className="flex items-center space-x-3">
-          <div className="p-2 bg-black rounded-xl">
+          <div className="p-2 bg-black dark:bg-gray-700 rounded-xl">
             <Users className="w-5 h-5 text-white" />
           </div>
-          <h2 className="text-xl font-semibold text-gray-900 tracking-tight">Employee Availability</h2>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white tracking-tight">Employee Availability</h2>
         </div>
 
         {/* Employee Selection */}
-        <div className="bg-gray-50 rounded-xl p-6">
+        <div className="bg-gray-50 dark:bg-gray-900 rounded-xl p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-3">
+            <label className="block text-sm font-medium text-gray-900 dark:text-white mb-3">
               Select Employee
             </label>
             <div className="relative">
               <select
                 value={selectedEmployee}
                 onChange={(e) => setSelectedEmployee(e.target.value)}
-                className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-black focus:border-black text-sm appearance-none"
+                className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400 text-sm text-gray-900 dark:text-white appearance-none"
               >
                 <option value="">Choose an employee...</option>
                 {employees.map((employee) => (
@@ -174,15 +174,15 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
 
           {selectedEmployeeData && (
             <div>
-              <label className="block text-sm font-medium text-gray-900 mb-3">
+              <label className="block text-sm font-medium text-gray-900 dark:text-white mb-3">
                 Employee Details
               </label>
-              <div className="p-4 bg-gray-50/50 rounded-xl border border-gray-100">
+              <div className="p-4 bg-gray-50/50 dark:bg-gray-800/50 rounded-xl border border-gray-100 dark:border-gray-700">
                 <div className="flex items-center space-x-2 mb-2">
-                  <Building className="w-4 h-4 text-gray-500" />
-                  <span className="text-sm font-medium text-gray-900">{selectedEmployeeData.company}</span>
+                  <Building className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                  <span className="text-sm font-medium text-gray-900 dark:text-white">{selectedEmployeeData.company}</span>
                 </div>
-                <div className="text-sm text-gray-600">
+                <div className="text-sm text-gray-600 dark:text-gray-400">
                   {selectedEmployeeData.email}
                 </div>
               </div>
@@ -193,12 +193,12 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
 
       {/* Availability Schedule */}
       {selectedEmployee && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-gray-900">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
               Weekly Availability Schedule
             </h3>
-            <div className="flex items-center space-x-4 text-sm text-gray-600">
+            <div className="flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-400">
               <div className="flex items-center space-x-2">
                 <CheckCircle className="w-4 h-4 text-green-500" />
                 <span>Available</span>
@@ -218,17 +218,17 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
               return (
                 <div
                   key={day.value}
-                  className="flex items-center justify-between p-4 border border-gray-100 rounded-xl hover:bg-gray-50 transition-all duration-200"
+                  className="flex items-center justify-between p-4 border border-gray-100 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200"
                 >
                   <div className="flex items-center space-x-4">
-                    <div className="w-20 text-sm font-medium text-gray-900">
+                    <div className="w-20 text-sm font-medium text-gray-900 dark:text-white">
                       {day.label}
                     </div>
 
                     {availability ? (
                       <div className="flex items-center space-x-4">
                         <div className={`flex items-center space-x-2 ${
-                          availability.isAvailable ? 'text-green-600' : 'text-red-600'
+                          availability.isAvailable ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
                         }`}>
                           {availability.isAvailable ? (
                             <CheckCircle className="w-5 h-5" />
@@ -242,7 +242,7 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
 
                         {availability.isAvailable && (
                           <div className="flex items-center space-x-2">
-                            <Clock className="w-4 h-4 text-gray-500" />
+                            <Clock className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                             {isEditing ? (
                               <div className="flex items-center space-x-2">
                                 <input
@@ -251,20 +251,20 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
                                   onChange={(e) => setTempAvailability(prev =>
                                     prev ? { ...prev, startTime: e.target.value } : null
                                   )}
-                                  className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-black"
+                                  className="px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400"
                                 />
-                                <span className="text-gray-500">to</span>
+                                <span className="text-gray-500 dark:text-gray-400">to</span>
                                 <input
                                   type="time"
                                   value={tempAvailability?.endTime || ''}
                                   onChange={(e) => setTempAvailability(prev =>
                                     prev ? { ...prev, endTime: e.target.value } : null
                                   )}
-                                  className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-black"
+                                  className="px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-blue-400 focus:border-black dark:focus:border-blue-400"
                                 />
                               </div>
                             ) : (
-                              <span className="text-sm text-gray-600">
+                              <span className="text-sm text-gray-600 dark:text-gray-400">
                                 {availability.startTime} - {availability.endTime}
                               </span>
                             )}
@@ -272,7 +272,7 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
                         )}
                       </div>
                     ) : (
-                      <div className="text-sm text-gray-500">
+                      <div className="text-sm text-gray-500 dark:text-gray-400">
                         No availability set
                       </div>
                     )}
@@ -285,13 +285,13 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
                           <>
                             <button
                               onClick={saveEdit}
-                              className="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition-all duration-200"
+                              className="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 dark:hover:bg-green-900/30 rounded-lg transition-all duration-200"
                             >
                               <Save className="w-4 h-4" />
                             </button>
                             <button
                               onClick={cancelEdit}
-                              className="p-2 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-lg transition-all duration-200"
+                              className="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-all duration-200"
                             >
                               <X className="w-4 h-4" />
                             </button>
@@ -300,7 +300,7 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
                           <>
                             <button
                               onClick={() => startEditing(selectedEmployee, day.value)}
-                              className="p-2 text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-all duration-200"
+                              className="p-2 text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-all duration-200"
                             >
                               <Edit className="w-4 h-4" />
                             </button>
@@ -313,8 +313,8 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
                               )}
                               className={`p-2 rounded-lg transition-all duration-200 ${
                                 availability.isAvailable
-                                  ? 'text-red-600 hover:text-red-800 hover:bg-red-50'
-                                  : 'text-green-600 hover:text-green-800 hover:bg-green-50'
+                                  ? 'text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-900/30'
+                                  : 'text-green-600 hover:text-green-800 hover:bg-green-50 dark:hover:bg-green-900/30'
                               }`}
                             >
                               {availability.isAvailable ? (
@@ -329,7 +329,7 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
                     ) : (
                       <button
                         onClick={() => addAvailability(selectedEmployee, day.value)}
-                        className="px-4 py-2 text-sm bg-black hover:bg-gray-800 text-white rounded-lg transition-all duration-200"
+                        className="px-4 py-2 text-sm bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 text-white rounded-lg transition-all duration-200"
                       >
                         Set Available
                       </button>
@@ -344,28 +344,28 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
 
       {/* Summary */}
       {selectedEmployee && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Availability Summary
           </h3>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             <div>
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-green-600 dark:text-green-400">
                 {getEmployeeAvailability(selectedEmployee).filter(a => a.isAvailable).length}
               </div>
-              <div className="text-sm text-gray-600">Available Days</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400">Available Days</div>
             </div>
 
             <div>
-              <div className="text-2xl font-bold text-red-600">
+              <div className="text-2xl font-bold text-red-600 dark:text-red-400">
                 {getEmployeeAvailability(selectedEmployee).filter(a => !a.isAvailable).length}
               </div>
-              <div className="text-sm text-gray-600">Unavailable Days</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400">Unavailable Days</div>
             </div>
 
             <div>
-              <div className="text-2xl font-bold text-black">
+              <div className="text-2xl font-bold text-black dark:text-white">
                 {(() => {
                   const availableDays = getEmployeeAvailability(selectedEmployee).filter(a => a.isAvailable);
                   if (availableDays.length === 0) return '0';
@@ -379,14 +379,14 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
                   return Math.round(totalMinutes / 60);
                 })()}h
               </div>
-              <div className="text-sm text-gray-600">Total Hours/Week</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400">Total Hours/Week</div>
             </div>
 
             <div>
-              <div className="text-2xl font-bold text-gray-600">
+              <div className="text-2xl font-bold text-gray-600 dark:text-gray-400">
                 {Math.round((getEmployeeAvailability(selectedEmployee).filter(a => a.isAvailable).length / 7) * 100)}%
               </div>
-              <div className="text-sm text-gray-600">Availability Rate</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400">Availability Rate</div>
             </div>
           </div>
         </div>
@@ -394,13 +394,13 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
 
       {!selectedEmployee && (
         <div className="text-center py-12">
-          <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-20 h-20 bg-gray-50 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
             <Calendar className="w-10 h-10 text-gray-400" />
           </div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">
+          <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
             Select an Employee
           </h3>
-          <p className="text-gray-600">
+          <p className="text-gray-600 dark:text-gray-400">
             Choose an employee from the dropdown above to manage their availability schedule.
           </p>
         </div>

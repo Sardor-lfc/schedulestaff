@@ -8,13 +8,13 @@ interface ViewSelectorProps {
 
 const ViewSelector: React.FC<ViewSelectorProps> = ({ calendarView, onViewChange }) => {
   return (
-    <div className="flex items-center bg-gray-50/80 rounded-2xl p-1">
+    <div className="flex items-center bg-gray-50/80 dark:bg-gray-900/80 rounded-2xl p-1">
       <button
         onClick={() => onViewChange('month')}
         className={`inline-flex items-center px-5 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200 ${
           calendarView === 'month'
-            ? 'bg-white text-black shadow-sm'
-            : 'text-gray-500 hover:text-black'
+            ? 'bg-white dark:bg-gray-800 text-black dark:text-white shadow-sm'
+            : 'text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white'
         }`}
       >
         <Grid3X3 className="w-4 h-4 mr-2.5" />
@@ -24,8 +24,8 @@ const ViewSelector: React.FC<ViewSelectorProps> = ({ calendarView, onViewChange 
         onClick={() => onViewChange('week')}
         className={`inline-flex items-center px-5 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200 ${
           calendarView === 'week'
-            ? 'bg-white text-black shadow-sm'
-            : 'text-gray-500 hover:text-black'
+            ? 'bg-white dark:bg-gray-800 text-black dark:text-white shadow-sm'
+            : 'text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white'
         }`}
       >
         <CalendarDays className="w-4 h-4 mr-2.5" />
@@ -35,8 +35,8 @@ const ViewSelector: React.FC<ViewSelectorProps> = ({ calendarView, onViewChange 
         onClick={() => onViewChange('day')}
         className={`inline-flex items-center px-5 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200 ${
           calendarView === 'day'
-            ? 'bg-white text-black shadow-sm'
-            : 'text-gray-500 hover:text-black'
+            ? 'bg-white dark:bg-gray-800 text-black dark:text-white shadow-sm'
+            : 'text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white'
         }`}
       >
         <Calendar className="w-4 h-4 mr-2.5" />
