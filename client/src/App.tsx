@@ -37,13 +37,32 @@ function App() {
   });
 
   useEffect(() => {
+    // Migrate old theme values if they don't match the new standards
+    const currentBgColor = localStorage.getItem('bgColor');
+    const currentTheme = localStorage.getItem('theme');
+
+    // If user had old dark mode background color, update to new one
+    if (currentTheme === 'dark' && currentBgColor === '#1e293b') {
+      localStorage.setItem('bgColor', '#111827');
+      localStorage.setItem('textColor', '#ffffff');
+      localStorage.setItem('borderColor', '#374151');
+    }
+    // If user had old light mode text color, update to new one
+    if (currentTheme === 'light' && currentBgColor === '#ffffff') {
+      const currentTextColor = localStorage.getItem('textColor');
+      if (currentTextColor === '#1e293b') {
+        localStorage.setItem('textColor', '#000000');
+        localStorage.setItem('borderColor', '#E5E7EB');
+      }
+    }
+
     // Initialize theme from localStorage or defaults
     const themeData = initializeTheme();
     setThemeState(themeData);
 
     // Listen for storage events to sync changes across tabs
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'theme' || e.key === 'textColor' || 
+      if (e.key === 'theme' || e.key === 'textColor' ||
           e.key === 'bgColor' || e.key === 'borderColor') {
         const updatedTheme = initializeTheme();
         setThemeState(updatedTheme);

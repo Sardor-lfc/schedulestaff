@@ -4,15 +4,15 @@
 export const THEME_DEFAULTS = {
   light: {
     theme: 'light',
-    textColor: '#1e293b',
+    textColor: '#000000',
     bgColor: '#ffffff',
-    borderColor: '#e2e8f0',
+    borderColor: '#E5E7EB',
   },
   dark: {
     theme: 'dark',
-    textColor: '#f1f5f9',
-    bgColor: '#1e293b',
-    borderColor: '#334155',
+    textColor: '#ffffff',
+    bgColor: '#111827',
+    borderColor: '#374151',
   },
 } as const;
 
