@@ -1,26 +1,23 @@
-export const initializeTheme = () => {
-  // Get saved values from localStorage or use defaults
-  const theme = localStorage.getItem('theme') || 'light';
-  const textColor = localStorage.getItem('textColor') || '#000000';
-  const bgColor = localStorage.getItem('bgColor') || '#ffffff';
-  const borderColor = localStorage.getItem('borderColor') || '#E5E7EB';
+const THEME_DEFAULTS = {
+  light: { textColor: '#000000', bgColor: '#ffffff', borderColor: '#E5E7EB' },
+  dark: { textColor: '#ffffff', bgColor: '#111827', borderColor: '#374151' },
+};
 
-  // Determine the actual theme to apply
+export const initializeTheme = () => {
+  const theme = localStorage.getItem('theme') || 'light';
+
   let appliedTheme = theme;
   if (theme === 'auto') {
-    // Check system preference
-    const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    appliedTheme = isDarkMode ? 'dark' : 'light';
+    appliedTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
-  // Apply theme to document
+  const defaults = appliedTheme === 'dark' ? THEME_DEFAULTS.dark : THEME_DEFAULTS.light;
+
   document.documentElement.classList.remove('light', 'dark');
   document.documentElement.classList.add(appliedTheme);
+  document.documentElement.style.setProperty('--text-color', defaults.textColor);
+  document.documentElement.style.setProperty('--bg-color', defaults.bgColor);
+  document.documentElement.style.setProperty('--border-color', defaults.borderColor);
 
-  // Set CSS variables
-  document.documentElement.style.setProperty('--text-color', textColor);
-  document.documentElement.style.setProperty('--bg-color', bgColor);
-  document.documentElement.style.setProperty('--border-color', borderColor);
-
-  return { theme, textColor, bgColor, borderColor };
-}; 
+  return { theme, ...defaults };
+};

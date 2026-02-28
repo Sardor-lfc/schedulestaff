@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Moon, Sun, Save, RotateCcw, PaintBucket, Palette, Eye, Monitor, Check } from 'lucide-react';
+import { Moon, Sun, Save, RotateCcw, Palette, Monitor, Check } from 'lucide-react';
 import { useUserContext } from '../../UserContext';
 import { apiGet, apiPut } from '../../utils/api';
 import { showNotification } from './settingsHelpers';
 import { API_ENDPOINTS, MESSAGES, THEME_DEFAULTS } from './settingsConstants';
 
-// Theme options for selection
 const THEME_OPTIONS = [
   {
     id: 'light',
@@ -50,39 +49,21 @@ const Appearance = () => {
   const context = useUserContext();
   const userInfo = context?.userInfo;
 
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || THEME_DEFAULTS.light.theme);
-  const [textColor, setTextColor] = useState(() => localStorage.getItem('textColor') || THEME_DEFAULTS.light.textColor);
-  const [bgColor, setBgColor] = useState(() => localStorage.getItem('bgColor') || THEME_DEFAULTS.light.bgColor);
-  const [borderColor, setBorderColor] = useState(() => localStorage.getItem('borderColor') || THEME_DEFAULTS.light.borderColor);
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   const [loading, setLoading] = useState(false);
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
 
-  // Load preferences from user profile on mount (only once)
+  // Load saved theme from user profile
   useEffect(() => {
     const loadUserPreferences = async () => {
       if (!userInfo || preferencesLoaded) return;
 
       try {
         const userData = await apiGet(API_ENDPOINTS.profile);
-
-        // Apply loaded preferences only if they exist
         if (userData.theme) {
           setTheme(userData.theme);
           localStorage.setItem('theme', userData.theme);
         }
-        if (userData.textColor) {
-          setTextColor(userData.textColor);
-          localStorage.setItem('textColor', userData.textColor);
-        }
-        if (userData.bgColor) {
-          setBgColor(userData.bgColor);
-          localStorage.setItem('bgColor', userData.bgColor);
-        }
-        if (userData.borderColor) {
-          setBorderColor(userData.borderColor);
-          localStorage.setItem('borderColor', userData.borderColor);
-        }
-
         setPreferencesLoaded(true);
       } catch (error) {
         console.error('Failed to load user preferences:', error);
@@ -93,47 +74,29 @@ const Appearance = () => {
     loadUserPreferences();
   }, [userInfo, preferencesLoaded]);
 
-  // Update colors when theme changes
+  // Apply theme when it changes
   useEffect(() => {
-    if (theme === 'light') {
-      setTextColor(THEME_DEFAULTS.light.textColor);
-      setBgColor(THEME_DEFAULTS.light.bgColor);
-      setBorderColor(THEME_DEFAULTS.light.borderColor);
-    } else if (theme === 'dark') {
-      setTextColor(THEME_DEFAULTS.dark.textColor);
-      setBgColor(THEME_DEFAULTS.dark.bgColor);
-      setBorderColor(THEME_DEFAULTS.dark.borderColor);
-    } else if (theme === 'auto') {
-      const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const defaults = isDarkMode ? THEME_DEFAULTS.dark : THEME_DEFAULTS.light;
-      setTextColor(defaults.textColor);
-      setBgColor(defaults.bgColor);
-      setBorderColor(defaults.borderColor);
-    }
-  }, [theme]);
-
-  useEffect(() => {
-    // Apply theme changes immediately
     localStorage.setItem('theme', theme);
-    localStorage.setItem('textColor', textColor);
-    localStorage.setItem('bgColor', bgColor);
-    localStorage.setItem('borderColor', borderColor);
 
-    // Determine the actual theme to apply
+    const defaults = theme === 'dark' ? THEME_DEFAULTS.dark
+      : theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches ? THEME_DEFAULTS.dark
+      : THEME_DEFAULTS.light;
+
+    localStorage.setItem('textColor', defaults.textColor);
+    localStorage.setItem('bgColor', defaults.bgColor);
+    localStorage.setItem('borderColor', defaults.borderColor);
+
     let appliedTheme = theme;
     if (theme === 'auto') {
-      // Check system preference
-      const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      appliedTheme = isDarkMode ? 'dark' : 'light';
+      appliedTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
 
-    // Update CSS variables and classes
     document.documentElement.classList.remove('light', 'dark');
     document.documentElement.classList.add(appliedTheme);
-    document.documentElement.style.setProperty('--text-color', textColor);
-    document.documentElement.style.setProperty('--bg-color', bgColor);
-    document.documentElement.style.setProperty('--border-color', borderColor);
-  }, [theme, textColor, bgColor, borderColor]);
+    document.documentElement.style.setProperty('--text-color', defaults.textColor);
+    document.documentElement.style.setProperty('--bg-color', defaults.bgColor);
+    document.documentElement.style.setProperty('--border-color', defaults.borderColor);
+  }, [theme]);
 
   const handleSave = async () => {
     if (!userInfo) {
@@ -143,13 +106,7 @@ const Appearance = () => {
 
     setLoading(true);
     try {
-      await apiPut(API_ENDPOINTS.profile, {
-        theme,
-        textColor,
-        bgColor,
-        borderColor,
-      });
-
+      await apiPut(API_ENDPOINTS.profile, { theme });
       showNotification(MESSAGES.themesSaved, 'success');
     } catch (error) {
       console.error('Failed to save theme preferences:', error);
@@ -159,76 +116,13 @@ const Appearance = () => {
     }
   };
 
-  const handleResetThemes = () => {
-    const defaults = THEME_DEFAULTS.light;
-    setTheme(defaults.theme);
-    setTextColor(defaults.textColor);
-    setBgColor(defaults.bgColor);
-    setBorderColor(defaults.borderColor);
+  const handleReset = () => {
+    setTheme('light');
   };
-
-  // Live Preview Component
-  const LivePreview = () => (
-    <div className="space-y-4">
-      <div 
-        className="w-full rounded-2xl p-6 border-2 transition-all duration-300"
-        style={{ 
-          backgroundColor: bgColor, 
-          color: textColor, 
-          borderColor: borderColor 
-        }}
-      >
-        <div className="flex items-center space-x-3 mb-4">
-          <div 
-            className="w-10 h-10 rounded-lg flex items-center justify-center"
-            style={{ backgroundColor: borderColor + '40' }}
-          >
-            <Eye style={{ color: textColor }} />
-          </div>
-          <div>
-            <h4 className="text-lg font-bold" style={{ color: textColor }}>Live Preview</h4>
-            <p className="text-sm opacity-80" style={{ color: textColor }}>See your changes in real-time</p>
-          </div>
-        </div>
-        
-        <div className="space-y-3">
-          <div 
-            className="p-3 rounded-lg border"
-            style={{ borderColor: borderColor + '60', backgroundColor: borderColor + '20' }}
-          >
-            <p className="font-medium" style={{ color: textColor }}>Sample Content</p>
-            <p className="text-sm opacity-75" style={{ color: textColor }}>This is how your interface will appear</p>
-          </div>
-          
-          <div className="flex space-x-2">
-            <button 
-              className="px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:opacity-80"
-              style={{ 
-                backgroundColor: borderColor, 
-                color: theme === 'dark' ? '#ffffff' : '#000000'
-              }}
-            >
-              Primary Button
-            </button>
-            <button 
-              className="px-4 py-2 rounded-lg font-medium border transition-all duration-200 hover:opacity-80"
-              style={{ 
-                borderColor: borderColor, 
-                color: textColor,
-                backgroundColor: 'transparent'
-              }}
-            >
-              Secondary
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
-      {/* Header Section */}
+      {/* Header */}
       <div className="text-center space-y-3">
         <div className="flex items-center justify-center space-x-3 mb-4">
           <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-2xl">
@@ -237,11 +131,11 @@ const Appearance = () => {
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Appearance Settings</h1>
         </div>
         <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-          Customize your interface theme and visual preferences to create the perfect workspace experience
+          Choose a theme for your workspace
         </p>
       </div>
 
-      {/* Theme Mode Selection */}
+      {/* Theme Selection */}
       <div className="bg-gradient-to-r from-gray-50 to-blue-50 dark:from-gray-800 dark:to-blue-900/20 rounded-3xl p-8 border border-gray-200 dark:border-gray-700">
         <div className="text-center mb-8">
           <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">Choose Your Theme</h2>
@@ -292,113 +186,10 @@ const Appearance = () => {
         </div>
       </div>
 
-
-      {/* Custom Color Controls */}
-      <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-200 dark:border-gray-700 shadow-sm">
-        <div className="flex items-center space-x-3 mb-6">
-          <PaintBucket className="w-6 h-6 text-green-600 dark:text-green-400" />
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">Custom Colors</h2>
-        </div>
-        <p className="text-gray-600 dark:text-gray-400 mb-8">Fine-tune your interface with custom color choices</p>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Text Color */}
-          <div className="space-y-4">
-            <div className="flex items-center space-x-3">
-              <Palette className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Text Color</h3>
-            </div>
-            <div className="space-y-3">
-              <div className="flex items-center space-x-3">
-                <div
-                  className="w-12 h-12 rounded-xl border-2 border-gray-200 dark:border-gray-600 shadow-sm"
-                  style={{ backgroundColor: textColor }}
-                ></div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Current Color</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 font-mono">{textColor}</p>
-                </div>
-              </div>
-              <input
-                type="color"
-                value={textColor}
-                onChange={(e) => setTextColor(e.target.value)}
-                className="w-full h-12 rounded-xl cursor-pointer border-2 border-gray-200 dark:border-gray-600 hover:border-blue-300 transition-colors"
-              />
-            </div>
-          </div>
-
-          {/* Background Color */}
-          <div className="space-y-4">
-            <div className="flex items-center space-x-3">
-              <PaintBucket className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Background</h3>
-            </div>
-            <div className="space-y-3">
-              <div className="flex items-center space-x-3">
-                <div
-                  className="w-12 h-12 rounded-xl border-2 border-gray-200 dark:border-gray-600 shadow-sm"
-                  style={{ backgroundColor: bgColor }}
-                ></div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Current Color</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 font-mono">{bgColor}</p>
-                </div>
-              </div>
-              <input
-                type="color"
-                value={bgColor}
-                onChange={(e) => setBgColor(e.target.value)}
-                className="w-full h-12 rounded-xl cursor-pointer border-2 border-gray-200 dark:border-gray-600 hover:border-blue-300 transition-colors"
-              />
-            </div>
-          </div>
-
-          {/* Border Color */}
-          <div className="space-y-4">
-            <div className="flex items-center space-x-3">
-              <Palette className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Borders</h3>
-            </div>
-            <div className="space-y-3">
-              <div className="flex items-center space-x-3">
-                <div
-                  className="w-12 h-12 rounded-xl border-2 border-gray-200 dark:border-gray-600 shadow-sm"
-                  style={{ backgroundColor: borderColor }}
-                ></div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Current Color</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 font-mono">{borderColor}</p>
-                </div>
-              </div>
-              <input
-                type="color"
-                value={borderColor}
-                onChange={(e) => setBorderColor(e.target.value)}
-                className="w-full h-12 rounded-xl cursor-pointer border-2 border-gray-200 dark:border-gray-600 hover:border-blue-300 transition-colors"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Live Preview */}
-      <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-200 dark:border-gray-700 shadow-sm">
-        <div className="flex items-center space-x-3 mb-6">
-          <Eye className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">Live Preview</h2>
-        </div>
-        <p className="text-gray-600 dark:text-gray-400 mb-8">See how your customizations will look in real-time</p>
-
-        <div className="max-w-2xl mx-auto">
-          <LivePreview />
-        </div>
-      </div>
-
       {/* Action Buttons */}
       <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8">
         <button
-          onClick={handleResetThemes}
+          onClick={handleReset}
           className="flex items-center justify-center space-x-3 px-8 py-4 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold rounded-2xl transition-all duration-200 hover:shadow-md hover:scale-105"
         >
           <RotateCcw className="w-5 h-5" />
