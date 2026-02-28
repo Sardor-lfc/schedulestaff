@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
 import {
@@ -22,36 +22,7 @@ function Navbar() {
 
   const isAuthPage = pathname === '/login' || pathname === '/register';
 
-  useEffect(() => {
-    if (!context?.setUserInfo) return;
-
-    const fetchProfile = async () => {
-      try {
-        const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/auth/check`, {
-          credentials: 'include',
-          headers: {
-            'Accept': 'application/json',
-          }
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data.isAuthenticated) {
-            context.setUserInfo(data.user);
-          } else {
-            context.setUserInfo(null);
-          }
-        } else {
-          context.setUserInfo(null);
-        }
-      } catch (error) {
-        console.error('Error fetching profile:', error);
-        context.setUserInfo(null);
-      }
-    };
-
-    fetchProfile();
-  }, [context?.setUserInfo, context]);
+  // Auth check is already handled by UserContext, no need to duplicate it here
 
   if (!context) return null;
   const { userInfo, setUserInfo } = context;
@@ -60,7 +31,7 @@ function Navbar() {
 
   const logout = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_CLIENT_LOCALHOST_URL || 'http://localhost:4000'}/auth/logout`, {
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL || 'http://localhost:4000'}/auth/logout`, {
         method: 'POST',
         credentials: 'include',
         headers: {

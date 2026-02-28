@@ -53,6 +53,7 @@ const LeavePage = () => {
     try {
       const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/leave`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -81,6 +82,7 @@ const LeavePage = () => {
     try {
       const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/leave/allowance/${selectedEmployee}`, {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -114,6 +116,7 @@ const LeavePage = () => {
     try {
       const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/leave/${leaveId}`, {
         method: 'DELETE',
+        credentials: 'include',
       });
       if (response.ok) {
         handleRefreshData();

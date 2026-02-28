@@ -5,7 +5,7 @@ import { calculateHoursBetweenTimes } from '../../../utils/timeCalculations'
 
 // API helper function
 const apiCall = async (url, options = {}) => {
-  const response = await fetch(`${process.env.REACT_APP_API_URL || ''}${url}`, {
+  const response = await fetch(`${process.env.REACT_APP_SERVER_URL || ''}${url}`, {
     credentials: 'include', // Include cookies for authentication
     headers: {
       'Content-Type': 'application/json',
