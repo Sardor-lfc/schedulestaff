@@ -9,21 +9,6 @@ import { AuthService } from './services';
 import { AUTH_ROUTES, PASSWORD_MIN_LENGTH } from './constants';
 import { isValidPassword, passwordsMatch, validateRequiredFields } from './utils';
 
-// Import beautiful fonts
-import '@fontsource/geist-sans/400.css';
-import '@fontsource/geist-sans/500.css';
-import '@fontsource/geist-sans/600.css';
-import '@fontsource/geist-sans/700.css';
-import '@fontsource/outfit/400.css';
-import '@fontsource/outfit/500.css';
-import '@fontsource/outfit/600.css';
-import '@fontsource/outfit/700.css';
-import '@fontsource/plus-jakarta-sans/400.css';
-import '@fontsource/plus-jakarta-sans/500.css';
-import '@fontsource/plus-jakarta-sans/600.css';
-import '@fontsource/manrope/400.css';
-import '@fontsource/manrope/500.css';
-import '@fontsource/manrope/600.css';
 
 export default function ResetPassword() {
   const [password, setPassword] = useState('');
@@ -88,7 +73,7 @@ export default function ResetPassword() {
           {/* Header */}
           <div className="mb-8">
             <div className="flex items-center space-x-3 mb-6">
-              <div className="w-12 h-12 bg-gradient-to-br from-green-600 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg">
+              <div className="w-12 h-12 bg-green-600 dark:bg-green-500 rounded-xl flex items-center justify-center">
                 <span className="text-xl font-bold text-white">S</span>
               </div>
               <div>
@@ -120,7 +105,7 @@ export default function ResetPassword() {
 
               <Button
                 onClick={() => navigate(AUTH_ROUTES.LOGIN)}
-                className="w-full h-12 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold transition-all duration-300 shadow-lg"
+                className="w-full h-12 bg-green-600 hover:bg-green-700 text-white font-semibold"
               >
                 Continue to Login
                 <ArrowRight className="ml-2 h-4 w-4" />
@@ -149,7 +134,7 @@ export default function ResetPassword() {
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center space-x-3 mb-6">
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+            <div className="w-12 h-12 bg-gray-900 dark:bg-blue-600 rounded-xl flex items-center justify-center">
               <span className="text-xl font-bold text-white">S</span>
             </div>
             <div>
@@ -251,7 +236,7 @@ export default function ResetPassword() {
               {/* Reset Password Button */}
               <Button
                 type="submit"
-                className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold transition-all duration-300 shadow-lg"
+                className="w-full h-12 text-white font-semibold"
                 disabled={loading || !token}
               >
                 {loading ? (

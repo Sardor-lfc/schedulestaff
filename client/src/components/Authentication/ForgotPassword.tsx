@@ -9,21 +9,6 @@ import { AuthService } from './services';
 import { AUTH_ROUTES, RESET_LINK_EXPIRY_HOURS } from './constants';
 import { validateRequiredFields } from './utils';
 
-// Import beautiful fonts
-import '@fontsource/geist-sans/400.css';
-import '@fontsource/geist-sans/500.css';
-import '@fontsource/geist-sans/600.css';
-import '@fontsource/geist-sans/700.css';
-import '@fontsource/outfit/400.css';
-import '@fontsource/outfit/500.css';
-import '@fontsource/outfit/600.css';
-import '@fontsource/outfit/700.css';
-import '@fontsource/plus-jakarta-sans/400.css';
-import '@fontsource/plus-jakarta-sans/500.css';
-import '@fontsource/plus-jakarta-sans/600.css';
-import '@fontsource/manrope/400.css';
-import '@fontsource/manrope/500.css';
-import '@fontsource/manrope/600.css';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -64,7 +49,7 @@ export default function ForgotPassword() {
           {/* Header */}
           <div className="mb-8">
             <div className="flex items-center space-x-3 mb-6">
-              <div className="w-12 h-12 bg-gradient-to-br from-green-600 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg">
+              <div className="w-12 h-12 bg-green-600 dark:bg-green-500 rounded-xl flex items-center justify-center">
                 <span className="text-xl font-bold text-white">S</span>
               </div>
               <div>
@@ -115,7 +100,7 @@ export default function ForgotPassword() {
 
                   <Button
                     onClick={() => navigate(AUTH_ROUTES.LOGIN)}
-                    className="flex-1 h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white transition-all duration-300 shadow-lg"
+                    className="flex-1 h-12 text-white"
                   >
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to Login
@@ -146,7 +131,7 @@ export default function ForgotPassword() {
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center space-x-3 mb-6">
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+            <div className="w-12 h-12 bg-gray-900 dark:bg-blue-600 rounded-xl flex items-center justify-center">
               <span className="text-xl font-bold text-white">S</span>
             </div>
             <div>
