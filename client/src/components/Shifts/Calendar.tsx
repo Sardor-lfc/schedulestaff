@@ -15,7 +15,7 @@ interface CalendarProps {
 }
 
 function Calendar({ activeTab, onTabChange }: CalendarProps) {
-	const [currenMonth, setCurrentMonth] = useState(getMonth());
+	const [currentMonth, setCurrentMonth] = useState(getMonth());
 	const { monthIndex, showEventModal, calendarView } = useContext(GlobalContext);
 
 	useEffect(() => {
@@ -28,13 +28,13 @@ function Calendar({ activeTab, onTabChange }: CalendarProps) {
 		switch (calendarView) {
 			case 'week':
 				return (
-					<div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+					<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
 						<WeekView currentDate={currentDate} />
 					</div>
 				);
 			case 'day':
 				return (
-					<div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+					<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
 						<DayView selectedDate={currentDate} />
 					</div>
 				);
@@ -43,15 +43,15 @@ function Calendar({ activeTab, onTabChange }: CalendarProps) {
 					<div className="grid grid-cols-1 lg:grid-cols-5 gap-8 h-full">
 						{/* Sidebar - Compact */}
 						<div className="lg:col-span-1">
-							<div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
+							<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
 								<Sidebar />
 							</div>
 						</div>
 
 						{/* Main Calendar - More Space */}
 						<div className="lg:col-span-4 lg:pl-2">
-							<div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
-								<Month month={currenMonth} />
+							<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+								<Month month={currentMonth} />
 							</div>
 						</div>
 					</div>
@@ -61,11 +61,12 @@ function Calendar({ activeTab, onTabChange }: CalendarProps) {
 
 	return (
 		<React.Fragment>
-			{showEventModal && <EventModal onClose={() => {}} />}
+			{/* onClose is required by EventModal's interface but modal handles its own closing */}
+		{showEventModal && <EventModal onClose={() => {}} />}
 
 			<div className="p-4 sm:p-6 max-w-[1600px] mx-auto space-y-6">
 				{/* Header - Minimalist */}
-				<div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
+				<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
 					<AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
 				</div>
 

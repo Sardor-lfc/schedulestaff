@@ -2,8 +2,7 @@ import dayjs from 'dayjs'
 import React, { useContext, useEffect, useState } from 'react'
 import GlobalContext from '../context/GlobalContext'
 import { getMonth } from '../util'
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import { ChevronRight, ChevronLeft } from 'lucide-react'
 
 export default function SmallCalendar() {
   const [currentMonthIdx, setCurrentMonthIdx] = useState(dayjs().month())
@@ -50,21 +49,21 @@ export default function SmallCalendar() {
   return (
     <div className="space-y-4">
       <header className="flex justify-between items-center">
-        <h4 className="text-base font-bold text-slate-700">
+        <h4 className="text-base font-bold text-gray-700">
           {dayjs(new Date(dayjs().year(), currentMonthIdx)).format('MMMM YYYY')}
         </h4>
         <div className="flex items-center bg-white/60 backdrop-blur-sm rounded-lg p-0.5">
           <button 
             onClick={handlePrevMonth}
-            className="p-2 text-slate-600 hover:bg-white/80 rounded-md transition-colors duration-200"
+            className="p-2 text-gray-600 hover:bg-white/80 rounded-md transition-colors duration-200"
           >
-            <ArrowBackIcon className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4" />
           </button>
           <button 
             onClick={handleNextMonth}
-            className="p-2 text-slate-600 hover:bg-white/80 rounded-md transition-colors duration-200"
+            className="p-2 text-gray-600 hover:bg-white/80 rounded-md transition-colors duration-200"
           >
-            <ArrowForwardIcon className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </header>
@@ -72,7 +71,7 @@ export default function SmallCalendar() {
       <div className="grid grid-cols-7 gap-2">
         {/* Day headers */}
         {currentMonth[0].map((day, i) => (
-          <div key={i} className="text-xs font-semibold text-slate-500 text-center py-2">
+          <div key={i} className="text-xs font-semibold text-gray-500 text-center py-2">
             {day.format('dd').charAt(0)}
           </div>
         ))}

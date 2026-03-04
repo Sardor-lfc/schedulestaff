@@ -1,7 +1,6 @@
 import dayjs from 'dayjs';
 import React, { useContext, useState, useEffect } from 'react';
-import AddIcon from '@mui/icons-material/Add';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import { Plus, Clock } from 'lucide-react';
 import GlobalContext from '../context/GlobalContext';
 
 export default function Day({ day, rowIdx }) {
@@ -23,13 +22,13 @@ export default function Day({ day, rowIdx }) {
   function getCurrentDayClass() {
     return day.isSame(dayjs(), 'day')
       ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg'
-      : 'text-slate-700 dark:text-gray-300';
+      : 'text-gray-700 dark:text-gray-300';
   }
 
   function getDateHeaderClass() {
     return day.isSame(dayjs(), 'day')
       ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white'
-      : 'bg-white/80 dark:bg-gray-800/80 text-slate-700 dark:text-gray-200';
+      : 'bg-white/80 dark:bg-gray-800/80 text-gray-700 dark:text-gray-200';
   }
 
   return (
@@ -59,7 +58,7 @@ export default function Day({ day, rowIdx }) {
         {/* Add shift button - shows on hover */}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-blue-50/50 dark:bg-gray-700/50 rounded-b-xl">
           <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 text-sm font-semibold">
-            <AddIcon className="w-5 h-5" />
+            <Plus className="w-5 h-5" />
             <span>Add Shift</span>
           </div>
         </div>
@@ -76,7 +75,7 @@ export default function Day({ day, rowIdx }) {
               className="bg-gradient-to-r from-blue-500 to-indigo-600 dark:from-blue-600 dark:to-indigo-700 text-white text-xs rounded-lg p-2 shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 cursor-pointer"
             >
               <div className="flex items-center space-x-1 mb-1">
-                <AccessTimeIcon className="w-3 h-3" />
+                <Clock className="w-3 h-3" />
                 <span className="font-semibold truncate">{evt.title}</span>
               </div>
               <div className="text-xs opacity-90">
@@ -86,7 +85,7 @@ export default function Day({ day, rowIdx }) {
           ))}
 
           {dayEvents.length > 4 && (
-            <div className="text-xs text-slate-500 dark:text-gray-400 font-semibold text-center py-1">
+            <div className="text-xs text-gray-500 dark:text-gray-400 font-semibold text-center py-1">
               +{dayEvents.length - 4} more
             </div>
           )}
