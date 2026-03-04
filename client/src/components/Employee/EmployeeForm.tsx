@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Modal } from '@mui/material';
 import { Employee } from '../../types/employee';
 import { Plus, Edit3, X } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -36,7 +35,6 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     const fetchCompanies = async () => {
       try {
         const companyNames = await EmployeeService.fetchCompanies();
-        console.log('Companies fetched from database:', companyNames);
         setAvailableCompanies(companyNames);
       } catch (error) {
         console.error('Error fetching companies:', error);
@@ -90,8 +88,6 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
         ? await EmployeeService.updateEmployee(employee._id, formData, selectedFile)
         : await EmployeeService.createEmployee(formData, selectedFile);
 
-      console.log('Employee saved successfully:', newEmployee);
-
       setEmployees((prev) => {
         if (employee) {
           return prev.map((emp) => (emp._id === newEmployee._id ? newEmployee : emp));
@@ -107,15 +103,14 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     }
   };
 
+  if (!open) return null;
+
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      className="flex items-center justify-center p-4"
-    >
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-700">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="fixed inset-0 bg-black/50" onClick={onClose} />
+      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto z-10">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+          <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
             <div>
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                 {employee ? 'Edit Team Member' : 'Add Team Member'}
@@ -160,7 +155,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
             />
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Notes (Optional)
               </label>
               <textarea
@@ -169,11 +164,11 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 placeholder="Additional notes or comments"
                 rows={3}
-                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all text-gray-900 placeholder-gray-500 resize-none"
+                className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 resize-none"
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-6 border-t border-gray-100">
+            <div className="flex justify-end gap-3 pt-6 border-t border-gray-200 dark:border-gray-700">
               <Button
                 type="button"
                 variant="outline"
@@ -184,7 +179,6 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-gray-900 hover:bg-gray-800"
               >
                 {isSubmitting ? (
                   <div className="flex items-center space-x-2">
@@ -202,7 +196,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
           </form>
         </div>
       </div>
-    </Modal>
+    </div>
   );
 };
 

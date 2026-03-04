@@ -23,10 +23,9 @@ export const EmployeeManagement: React.FC = () => {
   };
 
   const handleOpenProfileModal = async (employee: Employee) => {
-    // Fetch the latest employee data from the server
+    // get fresh data from the server
     try {
       const latestEmployee = await EmployeeService.fetchEmployeeById(employee._id);
-      console.log('Employee data fetched from database:', latestEmployee);
       setProfileEmployee(latestEmployee);
     } catch (error) {
       console.error('Error fetching employee:', error);

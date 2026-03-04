@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Modal } from '@mui/material';
 import EventModal from '../Shifts/CalendarComponents/EventModal';
 import { Employee } from '../../types/employee';
 import { useEmployees } from './hooks/useEmployees';
@@ -34,13 +33,6 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
   const [showEventModal, setShowEventModal] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
-
-  useEffect(() => {
-    return () => {
-      setOpenDeleteModal(false);
-      setShowEventModal(false);
-    };
-  }, []);
 
   const handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -103,7 +95,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
 
         {sidebarOpen && (
           <div
-            className="fixed inset-0 bg-black bg-opacity-25 z-40 lg:hidden"
+            className="fixed inset-0 bg-black/25 z-40 lg:hidden"
             onClick={() => setSidebarOpen(false)}
           ></div>
         )}
@@ -116,7 +108,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
           />
 
           <div className="p-4 lg:p-6 space-y-6">
-            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700">
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
               <div className="p-6">
                 <EmployeeGrid
                   employees={employees}
@@ -134,19 +126,17 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
         </div>
       </div>
 
+      {/* Event Modal - Tailwind based */}
       {showEventModal && selectedEmployee && (
-        <Modal
-          open={showEventModal}
-          onClose={handleCloseEventModal}
-          className="overflow-y-auto"
-        >
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto">
+          <div className="fixed inset-0 bg-black/50" onClick={handleCloseEventModal} />
+          <div className="relative w-full max-w-xl z-10">
             <EventModal
               initialEmployee={selectedEmployee}
               onClose={handleCloseEventModal}
             />
           </div>
-        </Modal>
+        </div>
       )}
 
       <DeleteConfirmationModal
