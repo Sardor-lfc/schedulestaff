@@ -52,16 +52,8 @@ module.exports = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ['Geist Sans', 'Inter', 'system-ui', 'sans-serif'],
-        display: ['Outfit', 'Geist Sans', 'sans-serif'],
-        body: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['Geist Mono', 'ui-monospace', 'monospace'],
-        inter: ['Inter', 'sans-serif'],
-        poppins: ['Poppins', 'sans-serif'],
-        geist: ['Geist Sans', 'sans-serif'],
-        outfit: ['Outfit', 'sans-serif'],
-        jakarta: ['Plus Jakarta Sans', 'sans-serif'],
-        manrope: ['Manrope', 'sans-serif'],
       },
       keyframes: {
         shake: {
