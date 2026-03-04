@@ -15,7 +15,7 @@ const MongoStore = require('connect-mongo');
 const { PORT, NODE_ENV, SESSION_SECRET, MONGODB_URI } = require('./config/constants');
 const corsConfig = require('./config/cors');
 const { connectDatabase } = require('./config/database');
-const sessionConfig = require('./config/session');
+// session config is built inline below
 
 // Import middleware
 const { errorHandler, notFound } = require('./middleware/error');
@@ -39,8 +39,7 @@ const app = express();
 // Connect to database
 connectDatabase();
 
-// Middleware setup
-app.use(express.static('client'));
+// middleware setup
 app.set('view engine', 'ejs');
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -82,9 +81,8 @@ app.use(session({
 app.use(passport.initialize());
 app.use(passport.session());
 
-// Static files
-const _dirname = path.dirname('');
-const buildPath = path.join(_dirname, '../client/build');
+// serve the React build folder in production
+const buildPath = path.join(__dirname, '../client/build');
 app.use(express.static(buildPath));
 
 app.use('/auth', authRoutes);

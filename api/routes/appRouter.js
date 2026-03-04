@@ -5,7 +5,6 @@ const t = initTRPC.create();
 
 const appRouter = t.router({
   chat: chatRouter,
-  // ...your other routers
 });
 
 module.exports = { appRouter };

@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-require('dotenv').config();
 
 const connectDatabase = async () => {
   try {
@@ -10,10 +9,8 @@ const connectDatabase = async () => {
     }
 
     await mongoose.connect(MONGODB_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-      serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
-      family: 4 // Use IPv4, skip trying IPv6
+      serverSelectionTimeoutMS: 5000,
+      family: 4
     });
   } catch (err) {
     console.error('❌ Database connection error:', err);

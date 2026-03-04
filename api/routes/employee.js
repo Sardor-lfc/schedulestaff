@@ -53,7 +53,6 @@ router.post('/', attachUserId, uploadMiddleware.single('file'), async (req, res)
     notes
   } = req.body;
 
-  console.log('CREATE Employee - Received data:', req.body);
 
   try {
     const employeeData = {
@@ -86,11 +85,7 @@ router.post('/', attachUserId, uploadMiddleware.single('file'), async (req, res)
     if (hourlyRate !== undefined && hourlyRate !== null && hourlyRate !== '') employeeData.hourlyRate = Number(hourlyRate);
     if (notes !== undefined && notes !== null) employeeData.notes = notes;
 
-    console.log('CREATE Employee - Data to save:', employeeData);
-
     const employeeDoc = await createUserScopedRecord(EmployeeModel, req.user.id, employeeData);
-
-    console.log('CREATE Employee - Saved to DB:', employeeDoc);
 
     res.json(employeeDoc);
   } catch (error) {
