@@ -77,21 +77,21 @@ const Setting = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
+        {/* Page header */}
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
                 <Settings className="w-6 h-6 text-blue-600 dark:text-blue-400" />
               </div>
               <div>
-                <h1 className="text-4xl font-bold text-gray-900 dark:text-white font-outfit">
+                <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
                   Settings
                 </h1>
-                <p className="text-lg text-gray-600 dark:text-gray-400 mt-1 font-jakarta">Manage your account preferences and configurations</p>
+                <p className="text-lg text-gray-600 dark:text-gray-400 mt-1">Manage your account preferences and configurations</p>
               </div>
             </div>
-            {/* Mobile menu button */}
+            {/* Toggle sidebar on mobile */}
             <Button
               variant="ghost"
               size="icon"
@@ -114,15 +114,15 @@ const Setting = () => {
 
           {/* Sidebar Navigation */}
           <div className={`lg:w-80 ${isSidebarOpen ? 'fixed inset-y-0 left-0 z-50 w-80 lg:relative' : 'hidden lg:block'}`}>
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden h-fit">
+            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden h-fit">
               <div className="p-6 border-b border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center space-x-2 font-manrope">
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center space-x-2">
                       <Settings className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                       <span>Settings Menu</span>
                     </h3>
-                    <p className="text-gray-600 dark:text-gray-400 text-base mt-1 font-jakarta">Configure your preferences</p>
+                    <p className="text-gray-600 dark:text-gray-400 text-base mt-1">Configure your preferences</p>
                   </div>
                   <Button
                     variant="ghost"
@@ -162,12 +162,12 @@ const Setting = () => {
                             <IconComponent className="w-4 h-4" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h4 className={`font-semibold text-base font-manrope ${
+                            <h4 className={`font-semibold text-base ${
                               isActive ? 'text-blue-700 dark:text-blue-300' : 'text-gray-900 dark:text-white'
                             }`}>
                               {item.label}
                             </h4>
-                            <p className={`text-sm mt-1 leading-tight font-jakarta ${
+                            <p className={`text-sm mt-1 leading-tight ${
                               isActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'
                             }`}>
                               {item.description}
@@ -187,7 +187,7 @@ const Setting = () => {
 
           {/* Main Content */}
           <div className="flex-1">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
               {renderContent()}
             </div>
           </div>
@@ -267,7 +267,7 @@ const AccountSettings = () => {
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-center py-12">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span className="ml-3 text-gray-600 dark:text-gray-400 font-jakarta">Loading profile...</span>
+          <span className="ml-3 text-gray-600 dark:text-gray-400">Loading profile...</span>
         </div>
       </div>
     );
@@ -279,9 +279,9 @@ const AccountSettings = () => {
       <div className="border-b border-gray-200 dark:border-gray-700 pb-6">
         <div className="flex items-center space-x-3 mb-2">
           <User className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white font-outfit">Account Settings</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Account Settings</h2>
         </div>
-        <p className="text-lg text-gray-600 dark:text-gray-400 font-jakarta">Manage your profile information and account details</p>
+        <p className="text-lg text-gray-600 dark:text-gray-400">Manage your profile information and account details</p>
       </div>
 
       {/* Message Display */}
@@ -290,34 +290,34 @@ const AccountSettings = () => {
       {/* Profile Information */}
       <Card>
         <CardHeader>
-          <CardTitle className="font-manrope text-xl">Profile Information</CardTitle>
-          <CardDescription className="font-jakarta text-base">Update your personal details and contact information</CardDescription>
+          <CardTitle className="text-xl">Profile Information</CardTitle>
+          <CardDescription className="text-base">Update your personal details and contact information</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label htmlFor="firstName" className="font-manrope text-base font-semibold">First Name</Label>
+              <Label htmlFor="firstName" className="text-base font-semibold">First Name</Label>
               <Input
                 id="firstName"
                 placeholder="Enter your first name"
                 value={userData.firstName}
                 onChange={(e) => handleInputChange('firstName', e.target.value)}
               />
-              <p className="text-sm text-gray-500 dark:text-gray-400 font-jakarta">Your first name as it appears on your profile</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Your first name as it appears on your profile</p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lastName" className="font-manrope text-base font-semibold">Last Name</Label>
+              <Label htmlFor="lastName" className="text-base font-semibold">Last Name</Label>
               <Input
                 id="lastName"
                 placeholder="Enter your last name"
                 value={userData.lastName}
                 onChange={(e) => handleInputChange('lastName', e.target.value)}
               />
-              <p className="text-sm text-gray-500 dark:text-gray-400 font-jakarta">Your last name as it appears on your profile</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Your last name as it appears on your profile</p>
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email" className="font-manrope text-base font-semibold">Email Address</Label>
+            <Label htmlFor="email" className="text-base font-semibold">Email Address</Label>
             <Input
               id="email"
               type="email"
@@ -325,10 +325,10 @@ const AccountSettings = () => {
               value={userData.email}
               onChange={(e) => handleInputChange('email', e.target.value)}
             />
-            <p className="text-sm text-gray-500 dark:text-gray-400 font-jakarta">Primary email for account notifications and login</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Primary email for account notifications and login</p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="phone" className="font-manrope text-base font-semibold">Phone Number</Label>
+            <Label htmlFor="phone" className="text-base font-semibold">Phone Number</Label>
             <Input
               id="phone"
               type="tel"
@@ -336,10 +336,10 @@ const AccountSettings = () => {
               value={userData.phone}
               onChange={(e) => handleInputChange('phone', e.target.value)}
             />
-            <p className="text-sm text-gray-500 dark:text-gray-400 font-jakarta">Optional: For account recovery and notifications</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Optional: For account recovery and notifications</p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="bio" className="font-manrope text-base font-semibold">Bio</Label>
+            <Label htmlFor="bio" className="text-base font-semibold">Bio</Label>
             <textarea
               id="bio"
               className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -347,12 +347,12 @@ const AccountSettings = () => {
               value={userData.bio}
               onChange={(e) => handleInputChange('bio', e.target.value)}
             />
-            <p className="text-sm text-gray-500 dark:text-gray-400 font-jakarta">Brief description about yourself (optional)</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Brief description about yourself (optional)</p>
           </div>
           <Button
             onClick={handleSave}
             disabled={saving}
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-manrope font-medium"
+            className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium"
           >
             {saving ? (
               <>
@@ -501,7 +501,7 @@ const SecuritySettings = () => {
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-center py-12">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span className="ml-3 text-gray-600 dark:text-gray-400 font-jakarta">Loading security settings...</span>
+          <span className="ml-3 text-gray-600 dark:text-gray-400">Loading security settings...</span>
         </div>
       </div>
     );
@@ -513,15 +513,15 @@ const SecuritySettings = () => {
       <div className="border-b border-gray-200 dark:border-gray-700 pb-6">
         <div className="flex items-center space-x-3 mb-2">
           <Shield className="w-6 h-6 text-green-600 dark:text-green-400" />
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white font-outfit">Security Settings</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Security Settings</h2>
         </div>
-        <p className="text-lg text-gray-600 dark:text-gray-400 font-jakarta">Manage your password, two-factor authentication, and security preferences</p>
+        <p className="text-lg text-gray-600 dark:text-gray-400">Manage your password, two-factor authentication, and security preferences</p>
       </div>
 
       {/* Show info banner for OAuth users without password */}
       {!hasPassword && authProvider && (
         <div className="p-4 rounded-lg bg-blue-50 border border-blue-200 dark:bg-blue-900/20 dark:border-blue-800">
-          <p className="text-blue-800 dark:text-blue-200 font-jakarta">
+          <p className="text-blue-800 dark:text-blue-200">
             You signed up with {authProvider === 'google' ? 'Google' : 'GitHub'}. Create a password to enable login with email and password.
           </p>
         </div>
@@ -530,10 +530,10 @@ const SecuritySettings = () => {
       {/* Password Management */}
       <Card>
         <CardHeader>
-          <CardTitle className="font-manrope text-xl">
+          <CardTitle className="text-xl">
             {hasPassword ? 'Password' : 'Create Password'}
           </CardTitle>
-          <CardDescription className="font-jakarta text-base">
+          <CardDescription className="text-base">
             {hasPassword
               ? 'Update your password to keep your account secure'
               : 'Set up a password to enable traditional login'}
@@ -546,7 +546,7 @@ const SecuritySettings = () => {
           {/* Show current password field only if user has password */}
           {hasPassword && (
             <div className="space-y-2">
-              <Label htmlFor="currentPassword" className="font-manrope text-base font-semibold">Current Password</Label>
+              <Label htmlFor="currentPassword" className="text-base font-semibold">Current Password</Label>
               <Input
                 id="currentPassword"
                 type="password"
@@ -558,7 +558,7 @@ const SecuritySettings = () => {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="newPassword" className="font-manrope text-base font-semibold">
+            <Label htmlFor="newPassword" className="text-base font-semibold">
               {hasPassword ? 'New Password' : 'Password'}
             </Label>
             <Input
@@ -568,11 +568,11 @@ const SecuritySettings = () => {
               value={passwordData.newPassword}
               onChange={(e) => handlePasswordChange('newPassword', e.target.value)}
             />
-            <p className="text-sm text-gray-500 dark:text-gray-400 font-jakarta">{getPasswordRequirements()}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{getPasswordRequirements()}</p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword" className="font-manrope text-base font-semibold">
+            <Label htmlFor="confirmPassword" className="text-base font-semibold">
               {hasPassword ? 'Confirm New Password' : 'Confirm Password'}
             </Label>
             <Input
@@ -587,7 +587,7 @@ const SecuritySettings = () => {
           <Button
             onClick={hasPassword ? handlePasswordUpdate : handleCreatePassword}
             disabled={passwordLoading}
-            className="bg-green-600 hover:bg-green-700 text-white rounded-xl font-manrope font-medium"
+            className="bg-green-600 hover:bg-green-700 text-white rounded-xl font-medium"
           >
             {passwordLoading ? (
               <>
@@ -604,25 +604,25 @@ const SecuritySettings = () => {
       {/* Two-Factor Authentication */}
       <Card>
         <CardHeader>
-          <CardTitle className="font-manrope text-xl">Two-Factor Authentication</CardTitle>
-          <CardDescription className="font-jakarta text-base">Add an extra layer of security to your account</CardDescription>
+          <CardTitle className="text-xl">Two-Factor Authentication</CardTitle>
+          <CardDescription className="text-base">Add an extra layer of security to your account</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between py-2">
             <div>
-              <h4 className="font-semibold text-lg text-gray-900 dark:text-white font-manrope">SMS Authentication</h4>
-              <p className="text-base text-gray-500 dark:text-gray-400 font-jakarta">Receive codes via text message</p>
+              <h4 className="font-semibold text-lg text-gray-900 dark:text-white">SMS Authentication</h4>
+              <p className="text-base text-gray-500 dark:text-gray-400">Receive codes via text message</p>
             </div>
-            <Button variant="outline" className="rounded-xl font-manrope font-medium">
+            <Button variant="outline" className="rounded-xl font-medium">
               Enable
             </Button>
           </div>
           <div className="flex items-center justify-between py-2">
             <div>
-              <h4 className="font-semibold text-lg text-gray-900 dark:text-white font-manrope">Authenticator App</h4>
-              <p className="text-base text-gray-500 dark:text-gray-400 font-jakarta">Use apps like Google Authenticator or Authy</p>
+              <h4 className="font-semibold text-lg text-gray-900 dark:text-white">Authenticator App</h4>
+              <p className="text-base text-gray-500 dark:text-gray-400">Use apps like Google Authenticator or Authy</p>
             </div>
-            <Button variant="outline" className="rounded-xl font-manrope font-medium">
+            <Button variant="outline" className="rounded-xl font-medium">
               Setup
             </Button>
           </div>
@@ -640,36 +640,36 @@ const NotificationSettings = () => {
       <div className="border-b border-gray-200 dark:border-gray-700 pb-6">
         <div className="flex items-center space-x-3 mb-2">
           <Bell className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white font-outfit">Notification Settings</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Notification Settings</h2>
         </div>
-        <p className="text-lg text-gray-600 dark:text-gray-400 font-jakarta">Control how and when you receive notifications</p>
+        <p className="text-lg text-gray-600 dark:text-gray-400">Control how and when you receive notifications</p>
       </div>
 
       {/* Email Notifications */}
       <Card>
         <CardHeader>
-          <CardTitle className="font-manrope text-xl">Email Notifications</CardTitle>
-          <CardDescription className="font-jakarta text-base">Choose which emails you'd like to receive</CardDescription>
+          <CardTitle className="text-xl">Email Notifications</CardTitle>
+          <CardDescription className="text-base">Choose which emails you'd like to receive</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between py-2">
             <div>
-              <h4 className="font-semibold text-lg text-gray-900 dark:text-white font-manrope">Account Updates</h4>
-              <p className="text-base text-gray-500 dark:text-gray-400 font-jakarta">Important account and security notifications</p>
+              <h4 className="font-semibold text-lg text-gray-900 dark:text-white">Account Updates</h4>
+              <p className="text-base text-gray-500 dark:text-gray-400">Important account and security notifications</p>
             </div>
             <Switch defaultChecked />
           </div>
           <div className="flex items-center justify-between py-2">
             <div>
-              <h4 className="font-semibold text-lg text-gray-900 dark:text-white font-manrope">Weekly Reports</h4>
-              <p className="text-base text-gray-500 dark:text-gray-400 font-jakarta">Summary of your weekly activity</p>
+              <h4 className="font-semibold text-lg text-gray-900 dark:text-white">Weekly Reports</h4>
+              <p className="text-base text-gray-500 dark:text-gray-400">Summary of your weekly activity</p>
             </div>
             <Switch defaultChecked />
           </div>
           <div className="flex items-center justify-between py-2">
             <div>
-              <h4 className="font-semibold text-lg text-gray-900 dark:text-white font-manrope">Marketing Emails</h4>
-              <p className="text-base text-gray-500 dark:text-gray-400 font-jakarta">Product updates and promotional content</p>
+              <h4 className="font-semibold text-lg text-gray-900 dark:text-white">Marketing Emails</h4>
+              <p className="text-base text-gray-500 dark:text-gray-400">Product updates and promotional content</p>
             </div>
             <Switch />
           </div>
@@ -679,21 +679,21 @@ const NotificationSettings = () => {
       {/* Push Notifications */}
       <Card>
         <CardHeader>
-          <CardTitle className="font-manrope text-xl">Push Notifications</CardTitle>
-          <CardDescription className="font-jakarta text-base">Manage browser and mobile push notifications</CardDescription>
+          <CardTitle className="text-xl">Push Notifications</CardTitle>
+          <CardDescription className="text-base">Manage browser and mobile push notifications</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between py-2">
             <div>
-              <h4 className="font-semibold text-lg text-gray-900 dark:text-white font-manrope">Real-time Alerts</h4>
-              <p className="text-base text-gray-500 dark:text-gray-400 font-jakarta">Immediate notifications for important events</p>
+              <h4 className="font-semibold text-lg text-gray-900 dark:text-white">Real-time Alerts</h4>
+              <p className="text-base text-gray-500 dark:text-gray-400">Immediate notifications for important events</p>
             </div>
             <Switch defaultChecked />
           </div>
           <div className="flex items-center justify-between py-2">
             <div>
-              <h4 className="font-semibold text-lg text-gray-900 dark:text-white font-manrope">Daily Digest</h4>
-              <p className="text-base text-gray-500 dark:text-gray-400 font-jakarta">Summary notification sent once daily</p>
+              <h4 className="font-semibold text-lg text-gray-900 dark:text-white">Daily Digest</h4>
+              <p className="text-base text-gray-500 dark:text-gray-400">Summary notification sent once daily</p>
             </div>
             <Switch />
           </div>
@@ -711,39 +711,39 @@ const BillingSettings = () => {
       <div className="border-b border-gray-200 dark:border-gray-700 pb-6">
         <div className="flex items-center space-x-3 mb-2">
           <CreditCard className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white font-outfit">Billing & Subscription</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Billing & Subscription</h2>
         </div>
-        <p className="text-lg text-gray-600 dark:text-gray-400 font-jakarta">Manage your subscription, payment methods, and billing history</p>
+        <p className="text-lg text-gray-600 dark:text-gray-400">Manage your subscription, payment methods, and billing history</p>
       </div>
 
       {/* Current Plan */}
       <Card>
         <CardHeader>
-          <CardTitle className="font-manrope text-xl">Current Plan</CardTitle>
-          <CardDescription className="font-jakarta text-base">Your active subscription details</CardDescription>
+          <CardTitle className="text-xl">Current Plan</CardTitle>
+          <CardDescription className="text-base">Your active subscription details</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between py-4 px-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
             <div>
-              <h4 className="font-semibold text-lg text-gray-900 dark:text-white font-manrope">Professional Plan</h4>
-              <p className="text-base text-gray-600 dark:text-gray-400 font-jakarta">$29/month • Renews on March 15, 2024</p>
+              <h4 className="font-semibold text-lg text-gray-900 dark:text-white">Professional Plan</h4>
+              <p className="text-base text-gray-600 dark:text-gray-400">$29/month • Renews on March 15, 2024</p>
             </div>
-            <Button variant="outline" className="rounded-xl font-manrope font-medium">
+            <Button variant="outline" className="rounded-xl font-medium">
               Change Plan
             </Button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
             <div className="text-center p-4 border rounded-xl">
-              <h5 className="font-semibold text-base text-gray-900 dark:text-white font-manrope">Users</h5>
-              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400 font-outfit">5/10</p>
+              <h5 className="font-semibold text-base text-gray-900 dark:text-white">Users</h5>
+              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">5/10</p>
             </div>
             <div className="text-center p-4 border rounded-xl">
-              <h5 className="font-semibold text-base text-gray-900 dark:text-white font-manrope">Storage</h5>
-              <p className="text-2xl font-bold text-green-600 dark:text-green-400 font-outfit">2.1/5 GB</p>
+              <h5 className="font-semibold text-base text-gray-900 dark:text-white">Storage</h5>
+              <p className="text-2xl font-bold text-green-600 dark:text-green-400">2.1/5 GB</p>
             </div>
             <div className="text-center p-4 border rounded-xl">
-              <h5 className="font-semibold text-base text-gray-900 dark:text-white font-manrope">Projects</h5>
-              <p className="text-2xl font-bold text-purple-600 dark:text-purple-400 font-outfit">12/∞</p>
+              <h5 className="font-semibold text-base text-gray-900 dark:text-white">Projects</h5>
+              <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">12/∞</p>
             </div>
           </div>
         </CardContent>
@@ -752,8 +752,8 @@ const BillingSettings = () => {
       {/* Payment Methods */}
       <Card>
         <CardHeader>
-          <CardTitle className="font-manrope text-xl">Payment Methods</CardTitle>
-          <CardDescription className="font-jakarta text-base">Manage your saved payment methods</CardDescription>
+          <CardTitle className="text-xl">Payment Methods</CardTitle>
+          <CardDescription className="text-base">Manage your saved payment methods</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between py-4 px-4 border rounded-xl">
@@ -762,20 +762,20 @@ const BillingSettings = () => {
                 VISA
               </div>
               <div>
-                <h4 className="font-semibold text-lg text-gray-900 dark:text-white font-manrope">•••• •••• •••• 4242</h4>
-                <p className="text-base text-gray-500 dark:text-gray-400 font-jakarta">Expires 12/2026</p>
+                <h4 className="font-semibold text-lg text-gray-900 dark:text-white">•••• •••• •••• 4242</h4>
+                <p className="text-base text-gray-500 dark:text-gray-400">Expires 12/2026</p>
               </div>
             </div>
             <div className="flex space-x-2">
-              <Button variant="outline" size="sm" className="rounded-xl font-manrope font-medium">
+              <Button variant="outline" size="sm" className="rounded-xl font-medium">
                 Edit
               </Button>
-              <Button variant="outline" size="sm" className="rounded-xl text-red-600 hover:text-red-700 font-manrope font-medium">
+              <Button variant="outline" size="sm" className="rounded-xl text-red-600 hover:text-red-700 font-medium">
                 Remove
               </Button>
             </div>
           </div>
-          <Button variant="outline" className="w-full rounded-xl font-manrope font-medium">
+          <Button variant="outline" className="w-full rounded-xl font-medium">
             Add Payment Method
           </Button>
         </CardContent>

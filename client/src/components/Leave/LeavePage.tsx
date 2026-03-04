@@ -128,7 +128,7 @@ const LeavePage = () => {
 
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300 font-['Inter',_system-ui,_sans-serif] pt-20">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300 pt-20">
       <div id="leave-content" className="max-w-7xl mx-auto p-6 space-y-8">
         <LeaveHeader activeTab={activeTab} setActiveTab={setActiveTab} />
 
@@ -182,7 +182,6 @@ const LeavePage = () => {
         />
 
         <AIChat onLeaveBooked={() => {
-          console.log('onLeaveBooked callback triggered!');
           handleRefreshData();
         }} />
       </div>

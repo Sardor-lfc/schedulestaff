@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import GlobalContext from '../Shifts/context/GlobalContext';
 import dayjs from 'dayjs';
 import { Users, Building2, Calendar, Clock, BarChart3, TrendingUp } from 'lucide-react';
@@ -24,9 +24,8 @@ interface Employee {
 }
 
 const DashboardPage = () => {
-  const [, setCompany] = useState<Company[]>([]);
-  const [companyCount, setCompanyCount] = useState<number>(0);
-  const [, setEmployees] = useState<Employee[]>([]);
+  // we only need the counts, not the full arrays
+  const [companyCount, setCompanyCount] = useState(0);
   const [employeeCount, setEmployeeCount] = useState(0);
   const { savedEvents } = useContext(GlobalContext);
   
@@ -45,7 +44,6 @@ const DashboardPage = () => {
       }
       const data = await response.json();
       if (Array.isArray(data)) {
-        setCompany(data);
         setCompanyCount(data.length);
       }
     } catch (error: any) {
@@ -69,7 +67,6 @@ const DashboardPage = () => {
         throw new Error('Network response was not ok');
       }
       const data: Employee[] = await response.json();
-      setEmployees(data);
       setEmployeeCount(data.length);
     } catch (error: any) {
       if (error.name !== 'AbortError') {
@@ -88,8 +85,9 @@ const DashboardPage = () => {
     };
   }, []);
 
-  const totalEmployees = useMemo(() => employeeCount, [employeeCount]);
-  const totalCompanies = useMemo(() => companyCount, [companyCount]);
+  // no need for useMemo here, these are just numbers
+  const totalEmployees = employeeCount;
+  const totalCompanies = companyCount;
 
   const recentShifts = useMemo(() => {
     if (!savedEvents || !Array.isArray(savedEvents)) return [];
@@ -166,22 +164,22 @@ const DashboardPage = () => {
         {stats.map((stat, index) => {
           const IconComponent = stat.icon;
           return (
-            <div key={index} className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200">
+            <div key={index} className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200">
               <div className="flex items-center justify-between mb-4">
                 <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
                   <IconComponent className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 </div>
                 <div className="text-right">
-                  <div className="flex items-center text-base font-semibold text-green-600 dark:text-green-400" style={{ fontFamily: 'Inter, sans-serif' }}>
+                  <div className="flex items-center text-base font-semibold text-green-600 dark:text-green-400">
                     <TrendingUp className="w-4 h-4 mr-1" />
                     {stat.change}
                   </div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400" style={{ fontFamily: 'Inter, sans-serif' }}>vs last month</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">vs last month</p>
                 </div>
               </div>
               <div className="space-y-1">
-                <h3 className="text-3xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '-0.02em' }}>{stat.value}</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-base font-medium" style={{ fontFamily: 'Inter, sans-serif' }}>{stat.title}</p>
+                <h3 className="text-3xl font-bold text-gray-900 dark:text-white">{stat.value}</h3>
+                <p className="text-gray-600 dark:text-gray-400 text-base font-medium">{stat.title}</p>
               </div>
             </div>
           );
@@ -189,17 +187,17 @@ const DashboardPage = () => {
       </div>
 
       {/* Recent Shifts Section */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
               <Calendar className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '-0.02em' }}>Recent Shifts</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Recent Shifts</h2>
           </div>
           <div className="flex items-center space-x-2 px-3 py-1.5 bg-gray-50 dark:bg-gray-700 rounded-lg">
             <Clock className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-            <span className="text-gray-700 dark:text-gray-300 font-semibold text-base" style={{ fontFamily: 'Inter, sans-serif' }}>{recentShifts.length} Recent</span>
+            <span className="text-gray-700 dark:text-gray-300 font-semibold text-base">{recentShifts.length} Recent</span>
           </div>
         </div>
 
@@ -208,31 +206,31 @@ const DashboardPage = () => {
             <thead>
               <tr className="border-b border-gray-200 dark:border-gray-700">
                 <th className="text-left p-4">
-                  <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide" style={{ fontFamily: 'Inter, sans-serif' }}>
+                  <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
                     <Users className="w-5 h-5" />
                     <span>Employee</span>
                   </div>
                 </th>
                 <th className="text-left p-4">
-                  <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide" style={{ fontFamily: 'Inter, sans-serif' }}>
+                  <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
                     <Building2 className="w-5 h-5" />
                     <span>Company</span>
                   </div>
                 </th>
                 <th className="text-left p-4">
-                  <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide" style={{ fontFamily: 'Inter, sans-serif' }}>
+                  <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
                     <Clock className="w-5 h-5" />
                     <span>Start Time</span>
                   </div>
                 </th>
                 <th className="text-left p-4">
-                  <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide" style={{ fontFamily: 'Inter, sans-serif' }}>
+                  <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
                     <Clock className="w-5 h-5" />
                     <span>End Time</span>
                   </div>
                 </th>
                 <th className="text-left p-4">
-                  <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide" style={{ fontFamily: 'Inter, sans-serif' }}>
+                  <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
                     <Calendar className="w-5 h-5" />
                     <span>Work Date</span>
                   </div>
@@ -244,19 +242,19 @@ const DashboardPage = () => {
                 recentShifts.map((event: any) => (
                   <tr key={event.id} className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-200">
                     <td className="p-4">
-                      <div className="font-semibold text-base text-gray-900 dark:text-white" style={{ fontFamily: 'Inter, sans-serif' }}>{event.title}</div>
+                      <div className="font-semibold text-base text-gray-900 dark:text-white">{event.title}</div>
                     </td>
                     <td className="p-4">
-                      <div className="text-base text-gray-600 dark:text-gray-400" style={{ fontFamily: 'Inter, sans-serif' }}>{event.company}</div>
+                      <div className="text-base text-gray-600 dark:text-gray-400">{event.company}</div>
                     </td>
                     <td className="p-4">
-                      <div className="text-base text-gray-600 dark:text-gray-400" style={{ fontFamily: 'Inter, sans-serif' }}>{event.time}</div>
+                      <div className="text-base text-gray-600 dark:text-gray-400">{event.time}</div>
                     </td>
                     <td className="p-4">
-                      <div className="text-base text-gray-600 dark:text-gray-400" style={{ fontFamily: 'Inter, sans-serif' }}>{event.timeEnd}</div>
+                      <div className="text-base text-gray-600 dark:text-gray-400">{event.timeEnd}</div>
                     </td>
                     <td className="p-4">
-                      <span className="px-3 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-full text-base font-semibold" style={{ fontFamily: 'Inter, sans-serif' }}>
+                      <span className="px-3 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-full text-base font-semibold">
                         {formatDate(event.date)}
                       </span>
                     </td>
@@ -269,8 +267,8 @@ const DashboardPage = () => {
                       <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
                         <Clock className="w-8 h-8 text-gray-400" />
                       </div>
-                      <div className="text-gray-600 dark:text-gray-400 font-semibold text-lg" style={{ fontFamily: 'Inter, sans-serif' }}>No recent shifts available</div>
-                      <div className="text-gray-500 dark:text-gray-500 text-base" style={{ fontFamily: 'Inter, sans-serif' }}>Shifts will appear here once scheduled</div>
+                      <div className="text-gray-600 dark:text-gray-400 font-semibold text-lg">No recent shifts available</div>
+                      <div className="text-gray-500 dark:text-gray-500 text-base">Shifts will appear here once scheduled</div>
                     </div>
                   </td>
                 </tr>
@@ -287,8 +285,8 @@ const DashboardPage = () => {
             <BarChart3 className="w-6 h-6 text-blue-600 dark:text-blue-400" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '-0.02em' }}>Analytics Overview</h2>
-            <p className="text-gray-600 dark:text-gray-400" style={{ fontFamily: 'Inter, sans-serif' }}>Performance metrics and insights</p>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Analytics Overview</h2>
+            <p className="text-gray-600 dark:text-gray-400">Performance metrics and insights</p>
           </div>
         </div>
 
@@ -302,14 +300,14 @@ const DashboardPage = () => {
           ].map((chart, index) => {
             const IconComponent = chart.icon;
             return (
-              <div key={index} className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200">
+              <div key={index} className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200">
                 <div className="flex items-center space-x-3 mb-6">
                   <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
                     <IconComponent className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white" style={{ fontFamily: 'Inter, sans-serif' }}>{chart.title}</h3>
-                    <p className="text-gray-600 dark:text-gray-400 text-sm" style={{ fontFamily: 'Inter, sans-serif' }}>{chart.description}</p>
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{chart.title}</h3>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">{chart.description}</p>
                   </div>
                 </div>
 
@@ -318,8 +316,8 @@ const DashboardPage = () => {
                     <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
                       <IconComponent className="w-8 h-8 text-blue-600 dark:text-blue-400" />
                     </div>
-                    <p className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2" style={{ fontFamily: 'Inter, sans-serif' }}>Chart Implementation</p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400" style={{ fontFamily: 'Inter, sans-serif' }}>Advanced analytics charts will be integrated here</p>
+                    <p className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">Chart Implementation</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">Advanced analytics charts will be integrated here</p>
                   </div>
                 </div>
               </div>

@@ -1,15 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import Snackbar from '@mui/material/Snackbar';
-import MuiAlert, { AlertProps } from '@mui/material/Alert';
-import './Profile.css'; // Assuming you have a CSS file for styling
-import { useUserContext } from '../../UserContext'; // Import UserContext
-
-const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
-  props,
-  ref,
-) {
-  return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
-});
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { User, Mail, Lock, Save, X, CheckCircle, AlertCircle } from 'lucide-react';
 
 interface ProfileData {
   username: string;
@@ -19,7 +13,6 @@ interface ProfileData {
 }
 
 function Profile() {
-  const _ = useUserContext(); // Get user context
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -27,9 +20,7 @@ function Profile() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [snackbarMessage, setSnackbarMessage] = useState('');
-  const [snackbarSeverity, setSnackbarSeverity] = useState<'success' | 'error'>('success');
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     fetch(`${process.env.REACT_APP_SERVER_URL}/profile`, {
@@ -55,22 +46,24 @@ function Profile() {
     });
   }, []);
 
-  const handleSnackbarClose = () => {
-    setSnackbarOpen(false);
-  };
+  // auto-dismiss messages after 5s
+  useEffect(() => {
+    if (message) {
+      const timer = setTimeout(() => setMessage(null), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [message]);
 
   const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (newPassword !== confirmPassword) {
-      setSnackbarMessage("New passwords do not match!");
-      setSnackbarSeverity('error');
-      setSnackbarOpen(true);
+      setMessage({ type: 'error', text: 'New passwords do not match!' });
       return;
     }
 
     try {
       const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/profile`, {
-        method: 'PUT', // Use PUT method for updating
+        method: 'PUT',
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
@@ -79,7 +72,7 @@ function Profile() {
           fullName: profile?.fullName,
           email: profile?.email,
           currentPassword,
-          newPassword: newPassword || undefined, // Send newPassword only if it's provided
+          newPassword: newPassword || undefined,
         }),
       });
 
@@ -88,15 +81,15 @@ function Profile() {
       }
 
       const updatedProfile = await response.json();
-      setProfile(updatedProfile); // Update the profile state with the new data
-      setSnackbarMessage("Profile updated successfully!");
-      setSnackbarSeverity('success');
-      setSnackbarOpen(true);
+      setProfile(updatedProfile);
+      setMessage({ type: 'success', text: 'Profile updated successfully!' });
+      setEditMode(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
     } catch (error) {
       console.error('Error updating profile:', error);
-      setSnackbarMessage('Failed to update profile');
-      setSnackbarSeverity('error');
-      setSnackbarOpen(true);
+      setMessage({ type: 'error', text: 'Failed to update profile' });
     }
   };
 
@@ -109,64 +102,148 @@ function Profile() {
   };
 
   if (loading) {
-    return <div className="flex justify-center items-center h-screen">Loading...</div>;
+    return (
+      <div className="flex justify-center items-center h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <span className="ml-3 text-gray-600 dark:text-gray-400">Loading profile...</span>
+      </div>
+    );
   }
 
   if (error) {
-    return <div className="text-red-500 text-center">Error: {error}</div>;
+    return (
+      <div className="flex justify-center items-center h-screen bg-gray-50 dark:bg-gray-900">
+        <p className="text-red-500">Error: {error}</p>
+      </div>
+    );
   }
 
   if (!profile) {
-    return <div className="text-center">No profile data available.</div>;
+    return (
+      <div className="flex justify-center items-center h-screen bg-gray-50 dark:bg-gray-900">
+        <p className="text-gray-600 dark:text-gray-400">No profile data available.</p>
+      </div>
+    );
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-md">
-      <h1 className="text-2xl font-bold mb-4">Profile</h1>
-      <div className="mb-6">
-        <h2 className="text-xl font-semibold">User Information</h2>
-        <p className="mt-2"><strong>Username:</strong> {profile.username}</p>
-        <p className="mt-2"><strong>Full Name:</strong> {profile.fullName}</p>
-        <p className="mt-2"><strong>Email:</strong> {profile.email}</p>
-        {profile.profilePicture && (
-          <img src={profile.profilePicture} alt="Profile" className="mt-4 w-32 h-32 rounded-full object-cover" />
-        )}
-      </div>
-      {editMode ? (
-        <form onSubmit={handleFormSubmit} className="space-y-4">
-          <label className="block">
-            <span className="text-gray-700">Full Name:</span>
-            <input type="text" name="fullName" value={profile?.fullName} onChange={handleInputChange} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200" />
-          </label>
-          <label className="block">
-            <span className="text-gray-700">Email:</span>
-            <input type="email" name="email" value={profile?.email} onChange={handleInputChange} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200" />
-          </label>
-          <label className="block">
-            <span className="text-gray-700">Current Password:</span>
-            <input type="password" name="currentPassword" value={currentPassword} onChange={handleInputChange} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200" />
-          </label>
-          <label className="block">
-            <span className="text-gray-700">New Password:</span>
-            <input type="password" name="newPassword" value={newPassword} onChange={handleInputChange} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200" />
-          </label>
-          <label className="block">
-            <span className="text-gray-700">Confirm New Password:</span>
-            <input type="password" name="confirmPassword" value={confirmPassword} onChange={handleInputChange} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200" />
-          </label>
-          <div className="flex space-x-4">
-            <button type="submit" className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">Save Changes</button>
-            <button type="button" onClick={() => setEditMode(false)} className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400">Cancel</button>
-          </div>
-        </form>
-      ) : (
-        <button onClick={() => setEditMode(true)} className="mt-4 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">Edit Profile</button>
+    <div className="max-w-2xl mx-auto p-6 space-y-6">
+      {/* Inline message toast */}
+      {message && (
+        <div className={`flex items-center gap-2 p-4 rounded-lg border ${
+          message.type === 'success'
+            ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400'
+            : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-400'
+        }`}>
+          {message.type === 'success' ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
+          <span className="text-sm font-medium">{message.text}</span>
+          <button onClick={() => setMessage(null)} className="ml-auto">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
       )}
-      <Snackbar open={snackbarOpen} autoHideDuration={6000} onClose={handleSnackbarClose}>
-        <Alert onClose={handleSnackbarClose} severity={snackbarSeverity} sx={{ width: '100%' }}>
-          {snackbarMessage}
-        </Alert>
-      </Snackbar>
+
+      {/* Profile Info Card */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl text-gray-900 dark:text-white flex items-center gap-2">
+            <User className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            Profile
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-4">
+            {profile.profilePicture ? (
+              <img src={profile.profilePicture} alt="Profile" className="w-20 h-20 rounded-full object-cover border-2 border-gray-200 dark:border-gray-700" />
+            ) : (
+              <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                <User className="w-10 h-10 text-gray-400" />
+              </div>
+            )}
+            <div>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{profile.fullName}</h2>
+              <p className="text-sm text-gray-500 dark:text-gray-400">@{profile.username}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{profile.email}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Edit Form */}
+      {editMode ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg text-gray-900 dark:text-white">Edit Profile</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleFormSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="fullName" className="text-gray-700 dark:text-gray-300">Full Name</Label>
+                <Input
+                  id="fullName"
+                  name="fullName"
+                  type="text"
+                  value={profile?.fullName}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-gray-700 dark:text-gray-300">Email</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={profile?.email}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="currentPassword" className="text-gray-700 dark:text-gray-300">Current Password</Label>
+                <Input
+                  id="currentPassword"
+                  name="currentPassword"
+                  type="password"
+                  value={currentPassword}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="newPassword" className="text-gray-700 dark:text-gray-300">New Password</Label>
+                <Input
+                  id="newPassword"
+                  name="newPassword"
+                  type="password"
+                  value={newPassword}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword" className="text-gray-700 dark:text-gray-300">Confirm New Password</Label>
+                <Input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div className="flex space-x-3 pt-2">
+                <Button type="submit">
+                  <Save className="w-4 h-4 mr-2" />
+                  Save Changes
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setEditMode(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      ) : (
+        <Button onClick={() => setEditMode(true)}>
+          Edit Profile
+        </Button>
+      )}
     </div>
   );
 }
