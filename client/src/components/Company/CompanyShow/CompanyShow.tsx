@@ -156,15 +156,15 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="flex min-h-screen">
         {/* Sidebar - Filters */}
-        <div className={`fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200 shadow-sm transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${
+        <div className={`fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-sm transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}>
-          <div className="flex items-center justify-between p-6 border-b border-slate-200">
-            <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-              <Filter className="w-4 h-4 text-slate-600" />
+          <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+              <Filter className="w-4 h-4 text-gray-600" />
               Filters
             </h2>
             <Button
@@ -189,12 +189,12 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
 
             {/* Category Filter */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">Category</label>
+              <label className="text-sm font-medium text-gray-700">Category</label>
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="w-full px-3 py-2.5 text-sm border border-slate-300 bg-white rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 transition-all duration-200"
-                style={{ color: '#000000' }}
+                className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 transition-colors"
+
               >
                 {uniqueCategories.map((option) => (
                   <option key={option} value={option} style={{ color: '#000000' }}>
@@ -206,12 +206,12 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
 
             {/* City Filter */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">City</label>
+              <label className="text-sm font-medium text-gray-700">City</label>
               <select
                 value={cityFilter}
                 onChange={(e) => setCityFilter(e.target.value)}
-                className="w-full px-3 py-2.5 text-sm border border-slate-300 bg-white rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 transition-all duration-200"
-                style={{ color: '#000000' }}
+                className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 transition-colors"
+
               >
                 {uniqueCities.map((option) => (
                   <option key={option} value={option} style={{ color: '#000000' }}>
@@ -247,7 +247,7 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
         {/* Main Content */}
         <div className="flex-1 lg:ml-0">
           {/* Header */}
-          <div className="sticky top-0 z-30 bg-white border-b border-slate-200 p-4 lg:p-6">
+          <div className="sticky top-0 z-30 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-4 lg:p-6">
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div className="flex items-center gap-4">
                 <Button
@@ -260,17 +260,17 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
                 </Button>
 
                 <div>
-                  <h1 className="text-3xl font-bold text-slate-900">
+                  <h1 className="text-3xl font-bold text-gray-900">
                     Companies
                   </h1>
-                  <p className="text-sm text-slate-500">Manage your business portfolio</p>
+                  <p className="text-sm text-gray-500">Manage your business portfolio</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 px-3 py-2 bg-slate-100 rounded-xl">
-                  <Building2 className="w-4 h-4 text-slate-600" />
-                  <span className="text-slate-700 font-medium text-sm">
+                <div className="flex items-center gap-2 px-3 py-2 bg-gray-100 rounded-xl">
+                  <Building2 className="w-4 h-4 text-gray-600" />
+                  <span className="text-gray-700 font-medium text-sm">
                     {filteredCompanies.length} Companies
                   </span>
                 </div>
@@ -314,7 +314,7 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
             {/* Stats Section */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {stats.map((stat, index) => (
-                <Card key={index} className="hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5 bg-white border-slate-200">
+                <Card key={index} className="hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5 bg-white border-gray-200">
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-4">
                       <div className={`p-3 rounded-xl ${stat.bgColor}`}>
@@ -322,8 +322,8 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
                       </div>
                     </div>
                     <div>
-                      <h3 className="text-2xl font-bold text-slate-900">{stat.value}</h3>
-                      <p className="text-sm text-slate-500">{stat.title}</p>
+                      <h3 className="text-2xl font-bold text-gray-900">{stat.value}</h3>
+                      <p className="text-sm text-gray-500">{stat.title}</p>
                     </div>
                   </CardContent>
                 </Card>
@@ -331,18 +331,18 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
             </div>
 
             {/* Companies Grid */}
-            <Card className="bg-white border-slate-200">
+            <Card className="bg-white border-gray-200">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="text-xl font-semibold text-slate-900">Company Directory</CardTitle>
-                    <CardDescription className="text-sm text-slate-500">
+                    <CardTitle className="text-xl font-semibold text-gray-900">Company Directory</CardTitle>
+                    <CardDescription className="text-sm text-gray-500">
                       {filteredCompanies.length} companies found
                     </CardDescription>
                   </div>
-                  <div className="flex items-center gap-2 px-3 py-2 bg-slate-100 rounded-xl">
-                    <Building2 className="w-4 h-4 text-slate-600" />
-                    <span className="text-slate-700 font-medium text-sm">
+                  <div className="flex items-center gap-2 px-3 py-2 bg-gray-100 rounded-xl">
+                    <Building2 className="w-4 h-4 text-gray-600" />
+                    <span className="text-gray-700 font-medium text-sm">
                       {filteredCompanies.length} Active
                     </span>
                   </div>
@@ -357,12 +357,12 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
                 ) : filteredCompanies.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                     {filteredCompanies.map((company) => (
-                      <Card key={company._id} className="hover:shadow-lg transition-all duration-200 hover:-translate-y-1 bg-white border-slate-200">
+                      <Card key={company._id} className="hover:shadow-lg transition-all duration-200 hover:-translate-y-1 bg-white border-gray-200">
                         <CardContent className="p-6">
                           {/* Company Header */}
                           <div className="flex items-center gap-3 mb-4">
                             <div className="relative">
-                              <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center">
+                              <div className="w-12 h-12 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center">
                                 {company.companyPhoto ? (
                                   <img
                                     src={`${process.env.REACT_APP_SERVER_URL}/${company.companyPhoto}`}
@@ -370,16 +370,16 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
                                     className="w-full h-full object-cover"
                                   />
                                 ) : (
-                                  <Building2 className="w-5 h-5 text-slate-400" />
+                                  <Building2 className="w-5 h-5 text-gray-400" />
                                 )}
                               </div>
                               <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h4 className="text-base font-semibold text-slate-900 truncate">
+                              <h4 className="text-base font-semibold text-gray-900 truncate">
                                 {company.companyName}
                               </h4>
-                              <div className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 mt-1">
+                              <div className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-gray-100 text-gray-700 mt-1">
                                 <Tag className="w-3 h-3" />
                                 {company.companyCategory}
                               </div>
@@ -388,18 +388,18 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
 
                           {/* Company Details */}
                           <div className="space-y-2 mb-4">
-                            <div className="flex items-center gap-2 text-sm text-slate-600">
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
                               <MapPin className="w-4 h-4" />
                               <span>{company.companyCity}, {company.companyCountry}</span>
                             </div>
-                            <div className="flex items-center gap-2 text-sm text-slate-600">
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
                               <Calendar className="w-4 h-4" />
                               <span>{company.companyDate || company.companyRegisteredDate}</span>
                             </div>
                           </div>
 
                           {/* Action Buttons */}
-                          <div className="flex gap-2 pt-4 border-t border-slate-200">
+                          <div className="flex gap-2 pt-4 border-t border-gray-200">
                             <Button
                               variant="outline"
                               size="sm"
@@ -425,11 +425,11 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
                   </div>
                 ) : (
                   <div className="text-center py-12">
-                    <div className="w-16 h-16 mx-auto mb-4 bg-slate-100 rounded-2xl flex items-center justify-center">
-                      <Building2 className="w-8 h-8 text-slate-400" />
+                    <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-xl flex items-center justify-center">
+                      <Building2 className="w-8 h-8 text-gray-400" />
                     </div>
-                    <h3 className="text-base font-semibold text-slate-900 mb-2">No Companies Found</h3>
-                    <p className="text-sm text-slate-500 mb-6 max-w-md mx-auto">
+                    <h3 className="text-base font-semibold text-gray-900 mb-2">No Companies Found</h3>
+                    <p className="text-sm text-gray-500 mb-6 max-w-md mx-auto">
                       {searchFilter || categoryFilter !== 'All' || cityFilter !== 'All'
                         ? 'Try adjusting your filters or add a new company.'
                         : 'Start building your company portfolio by adding your first company.'}

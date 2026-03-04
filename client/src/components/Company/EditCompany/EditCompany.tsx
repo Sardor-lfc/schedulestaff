@@ -242,11 +242,11 @@ const EditCompany: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <Card className="p-8 bg-white border-slate-200">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <Card className="p-8 bg-white border-gray-200">
           <div className="flex items-center gap-4">
             <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-            <span className="text-base font-medium text-slate-900">Loading company data...</span>
+            <span className="text-base font-medium text-gray-900">Loading company data...</span>
           </div>
         </Card>
       </div>
@@ -254,7 +254,7 @@ const EditCompany: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 md:p-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 md:p-8">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
@@ -269,10 +269,10 @@ const EditCompany: React.FC = () => {
         </div>
 
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
             Edit Company
           </h1>
-          <p className="text-base text-slate-500">
+          <p className="text-base text-gray-500">
             Update your company information
           </p>
         </div>
@@ -301,15 +301,15 @@ const EditCompany: React.FC = () => {
         )}
 
         {/* Main Form */}
-        <Card className="bg-white border-slate-200">
+        <Card className="bg-white border-gray-200">
           <CardHeader>
             <div className="flex items-center gap-3">
               <div className="p-3 bg-blue-50 rounded-xl">
                 <Building2 className="w-6 h-6 text-blue-600" />
               </div>
               <div>
-                <CardTitle className="text-xl font-semibold text-slate-900">Update Company</CardTitle>
-                <CardDescription className="text-sm text-slate-500">
+                <CardTitle className="text-xl font-semibold text-gray-900">Update Company</CardTitle>
+                <CardDescription className="text-sm text-gray-500">
                   Modify your company profile information
                 </CardDescription>
               </div>
@@ -336,10 +336,10 @@ const EditCompany: React.FC = () => {
                   Company Logo
                 </label>
                 <div
-                  className={`relative border-2 border-dashed rounded-2xl p-6 text-center transition-all duration-300 ${
+                  className={`relative border-2 border-dashed rounded-xl p-6 text-center transition-all duration-300 ${
                     dragActive
                       ? 'border-blue-600 bg-blue-50'
-                      : 'border-slate-300 hover:border-slate-400'
+                      : 'border-gray-300 hover:border-gray-400'
                   }`}
                   onDragEnter={handleDrag}
                   onDragLeave={handleDrag}
@@ -358,7 +358,7 @@ const EditCompany: React.FC = () => {
                       <img
                         src={previewUrl}
                         alt="Preview"
-                        className="w-20 h-20 object-cover rounded-xl mx-auto border-2 border-slate-200"
+                        className="w-20 h-20 object-cover rounded-xl mx-auto border-2 border-gray-200"
                       />
                       <p className="text-sm font-medium text-green-600 flex items-center justify-center gap-2">
                         <CheckCircle className="w-4 h-4" />
@@ -371,10 +371,10 @@ const EditCompany: React.FC = () => {
                         <ImageIcon className="w-6 h-6 text-blue-600" />
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-slate-700">
+                        <p className="text-sm font-medium text-gray-700">
                           Drop your logo here or click to browse
                         </p>
-                        <p className="text-sm text-slate-500 mt-1">
+                        <p className="text-sm text-gray-500 mt-1">
                           Supports: JPG, PNG, GIF (Max 10MB)
                         </p>
                       </div>
@@ -431,7 +431,7 @@ const EditCompany: React.FC = () => {
               </div>
             </CardContent>
 
-            <CardFooter className="flex justify-end gap-3 p-6 border-t border-slate-200">
+            <CardFooter className="flex justify-end gap-3 p-6 border-t border-gray-200">
               <Button
                 type="button"
                 variant="outline"
