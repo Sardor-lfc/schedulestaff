@@ -48,7 +48,7 @@ const EmployeeLeaveCard: React.FC<EmployeeLeaveCardProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-md transition-shadow duration-200">
+    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-md transition-shadow duration-200">
       <div className="p-6">
         {/* Employee Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6">

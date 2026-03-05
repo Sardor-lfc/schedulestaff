@@ -23,7 +23,7 @@ const LeaveControls: React.FC<LeaveControlsProps> = ({
   onDownloadPDF
 }) => {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 mb-8">
+    <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 mb-8">
       <div className="flex flex-col lg:flex-row gap-6 items-start lg:items-center justify-between">
         {/* Action Buttons */}
         <div className="flex flex-wrap items-center gap-4">

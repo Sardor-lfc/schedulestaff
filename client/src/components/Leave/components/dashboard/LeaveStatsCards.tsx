@@ -55,7 +55,7 @@ const LeaveStatsCards: React.FC<LeaveStatsCardsProps> = ({ employees, leaveData 
       {stats.map((stat, index) => (
         <div
           key={index}
-          className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200"
+          className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200"
         >
           <div className="flex items-center justify-between mb-4">
             <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
