@@ -32,11 +32,11 @@ const AIChat: React.FC<AIChatProps> = ({ onLeaveBooked, onShiftBooked }) => {
 
   // When open, show the full chat interface
   return (
-    <div className="fixed bottom-6 right-6 w-[450px] max-h-[650px] rounded-2xl shadow-2xl flex flex-col overflow-hidden bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 z-50 animate-in slide-in-from-bottom-5 duration-300">
+    <div className="fixed bottom-6 right-6 w-[450px] max-h-[650px] rounded-xl shadow-2xl flex flex-col overflow-hidden bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 z-50 animate-in slide-in-from-bottom-5 duration-300">
       <ChatHeader onMinimize={() => setIsMinimized(true)} />
 
       {/* Scrollable area where all the messages live */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-4 min-h-[400px] max-h-[480px] bg-slate-50 dark:bg-slate-900">
+      <div className="flex-1 overflow-y-auto p-6 space-y-4 min-h-[400px] max-h-[480px] bg-gray-50 dark:bg-gray-900">
         {messages.length === 0 && <WelcomeMessage />}
 
         {messages.map((msg, index) => (

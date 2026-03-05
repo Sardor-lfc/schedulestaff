@@ -19,7 +19,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm ${
           isUser
             ? 'bg-gradient-to-br from-blue-500 to-indigo-600'
-            : 'bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600'
+            : 'bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600'
         }`}>
           {isUser ? (
             <User className="w-5 h-5 text-white" />
@@ -30,10 +30,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
 
         {/* The actual message content */}
         <div
-          className={`px-4 py-3 rounded-2xl shadow-sm ${
+          className={`px-4 py-3 rounded-xl shadow-sm ${
             isUser
               ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white'
-              : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700'
+              : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700'
           }`}
         >
           <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
