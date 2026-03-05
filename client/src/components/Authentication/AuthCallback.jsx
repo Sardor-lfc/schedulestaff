@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
+import { OAUTH_ERROR_MESSAGES, AUTH_ROUTES } from './constants';
 
+// handles the redirect back from OAuth providers (Google, GitHub)
 function AuthCallback() {
   const navigate = useNavigate();
-  const location = useLocation();
   const context = useUserContext();
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -16,29 +17,13 @@ function AuthCallback() {
       try {
         const params = new URLSearchParams(window.location.search);
 
-        // Check for error parameters first
+        // check if OAuth provider sent back an error
         const errorParam = params.get('error');
         if (errorParam) {
-          let errorMessage;
-          switch (errorParam) {
-            case 'google_auth_failed':
-              errorMessage = 'Google authentication failed. Please try again.';
-              break;
-            case 'github_auth_failed':
-              errorMessage = 'GitHub authentication failed. Please try again.';
-              break;
-            case 'no_user_found':
-              errorMessage = 'Authentication completed but no user data found.';
-              break;
-            case 'callback_error':
-              errorMessage = 'An error occurred during authentication.';
-              break;
-            default:
-              errorMessage = 'Authentication failed. Please try again.';
-          }
+          const errorMessage = OAUTH_ERROR_MESSAGES[errorParam] || OAUTH_ERROR_MESSAGES.default;
           setError(errorMessage);
           setLoading(false);
-          setTimeout(() => navigate('/login', { replace: true }), 4000);
+          setTimeout(() => navigate(AUTH_ROUTES.LOGIN, { replace: true }), 4000);
           return;
         }
 
@@ -52,7 +37,7 @@ function AuthCallback() {
         };
 
         if (userData.id && userData.username) {
-          // Verify authentication with server to ensure session/cookie is valid
+          // double check with the server that the session cookie is valid
           try {
             const response = await fetch(`${process.env.REACT_APP_SERVER_URL || 'http://localhost:4000'}/auth/check`, {
               credentials: 'include',
@@ -64,12 +49,11 @@ function AuthCallback() {
             if (response.ok) {
               const authData = await response.json();
               if (authData.isAuthenticated && authData.user) {
-                // Update context (this will auto-save to localStorage)
                 context.setUserInfo(authData.user);
                 setLoading(false);
 
-                // Use window.location for full page reload to ensure fresh state
-                window.location.href = '/dashboard';
+                // full page reload so everything picks up the new session
+                window.location.href = AUTH_ROUTES.DASHBOARD;
                 return;
               }
             }
@@ -77,39 +61,36 @@ function AuthCallback() {
             console.error('Auth verification error:', authError);
           }
 
-          // If server verification fails, use URL params as fallback
-          console.warn('Server auth verification failed, using URL data');
+          // fallback: use the data from URL params if server check failed
+          console.warn('Server auth check failed, falling back to URL params');
           const userWithProvider = {
             ...userData,
             authProvider: userData.provider || 'unknown'
           };
 
-          // Update context (this will auto-save to localStorage)
           context.setUserInfo(userWithProvider);
           setLoading(false);
-
-          // Use window.location for full page reload
-          window.location.href = '/dashboard';
+          window.location.href = AUTH_ROUTES.DASHBOARD;
           return;
         }
 
         setError('Invalid authentication data received');
         setLoading(false);
-        setTimeout(() => navigate('/login', { replace: true }), 3000);
+        setTimeout(() => navigate(AUTH_ROUTES.LOGIN, { replace: true }), 3000);
       } catch (err) {
         console.error('Auth callback error:', err);
         setError('Authentication processing failed');
         setLoading(false);
-        setTimeout(() => navigate('/login', { replace: true }), 3000);
+        setTimeout(() => navigate(AUTH_ROUTES.LOGIN, { replace: true }), 3000);
       }
     };
 
     handleCallback();
-  }, [navigate, location, context]);
+  }, [navigate, context]);
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/40">
         <div className="text-center p-8 bg-white rounded-lg shadow-lg max-w-md">
           <div className="mb-4">
             <div className="w-16 h-16 mx-auto bg-red-100 rounded-full flex items-center justify-center">
@@ -128,7 +109,7 @@ function AuthCallback() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/40">
         <div className="text-center p-8 bg-white rounded-lg shadow-lg max-w-md">
           <div className="mb-4">
             <div className="w-16 h-16 mx-auto bg-blue-100 rounded-full flex items-center justify-center">
@@ -138,7 +119,7 @@ function AuthCallback() {
               </svg>
             </div>
           </div>
-          <h2 className="text-2xl font-semibold mb-2 text-slate-900">Authenticating...</h2>
+          <h2 className="text-2xl font-semibold mb-2 text-gray-900">Authenticating...</h2>
           <p className="text-gray-600">Please wait while we complete your sign-in.</p>
         </div>
       </div>
@@ -147,7 +128,7 @@ function AuthCallback() {
 
   // Success state
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/40">
       <div className="text-center p-8 bg-white rounded-lg shadow-lg max-w-md">
         <div className="mb-4">
           <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center">

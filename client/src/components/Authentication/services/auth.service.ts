@@ -1,14 +1,13 @@
-import { API_BASE_URL } from '../constants';
+import { API_BASE_URL, AUTH_ROUTES } from '../constants';
+import { RegisterData } from '../types';
 
-// Add credentials to requests
+// attaches credentials cookie to every request
 const getRequestConfig = (options: RequestInit = {}): RequestInit => ({
   credentials: 'include',
   ...options
 });
 
-// Handles all auth API calls
 export class AuthService {
-  // Login with username/password
   static async login(username: string, password: string) {
     const response = await fetch(`${API_BASE_URL}/login`, {
       method: 'POST',
@@ -27,15 +26,7 @@ export class AuthService {
     return response.json();
   }
 
-  // Register new user
-  static async register(userData: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone?: string;
-    bio?: string;
-    password: string;
-  }) {
+  static async register(userData: RegisterData) {
     const fullName = `${userData.firstName} ${userData.lastName}`;
 
     const response = await fetch(`${API_BASE_URL}/register`, {
@@ -60,13 +51,13 @@ export class AuthService {
     return response.json();
   }
 
-  // Request password reset
   static async forgotPassword(email: string) {
     const response = await fetch(`${API_BASE_URL}/forgot-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
+      ...getRequestConfig(),
       body: JSON.stringify({ email })
     });
 
@@ -78,13 +69,13 @@ export class AuthService {
     return response.json();
   }
 
-  // Reset password with token
   static async resetPassword(token: string, newPassword: string) {
     const response = await fetch(`${API_BASE_URL}/reset-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
+      ...getRequestConfig(),
       body: JSON.stringify({ token, newPassword })
     });
 
@@ -96,7 +87,6 @@ export class AuthService {
     return response.json();
   }
 
-  // Guest login
   static async guestLogin() {
     const response = await fetch(`${API_BASE_URL}/auth/guest`, {
       method: 'POST',
@@ -113,12 +103,11 @@ export class AuthService {
     return response.json();
   }
 
-  // OAuth redirects
   static redirectToGoogle() {
-    window.location.href = `${API_BASE_URL}/auth/google`;
+    window.location.href = AUTH_ROUTES.GOOGLE_AUTH;
   }
 
   static redirectToGithub() {
-    window.location.href = `${API_BASE_URL}/auth/github`;
+    window.location.href = AUTH_ROUTES.GITHUB_AUTH;
   }
 }
