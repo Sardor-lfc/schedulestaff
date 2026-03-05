@@ -19,7 +19,7 @@ const EventModalHeader: React.FC<EventModalHeaderProps> = ({
     <div className="px-6 py-6 border-b border-gray-100/50 dark:border-gray-700/50">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <div className="flex items-center justify-center w-12 h-12 bg-black dark:bg-gray-700 rounded-2xl shadow-sm">
+          <div className="flex items-center justify-center w-12 h-12 bg-black dark:bg-gray-700 rounded-xl shadow-sm">
             <Users className="w-6 h-6 text-white" />
           </div>
           <div>

@@ -40,7 +40,7 @@ const EmployeeSelector: React.FC<EmployeeSelectorProps> = ({
             value={employees.find(emp => emp.name === selectedEmployee.name)?._id || ''}
             onChange={handleSelectChange}
             required
-            className="w-full px-5 py-4 bg-gray-50/50 dark:bg-gray-900/50 border border-gray-200/50 dark:border-gray-700/50 rounded-2xl focus:outline-none focus:ring-2 focus:ring-black/20 dark:focus:ring-blue-400/20 focus:border-black dark:focus:border-blue-400 focus:bg-white dark:focus:bg-gray-800 text-sm font-medium appearance-none transition-all duration-200 text-gray-900 dark:text-white"
+            className="w-full px-5 py-4 bg-gray-50/50 dark:bg-gray-900/50 border border-gray-200/50 dark:border-gray-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-black/20 dark:focus:ring-blue-400/20 focus:border-black dark:focus:border-blue-400 focus:bg-white dark:focus:bg-gray-800 text-sm font-medium appearance-none transition-all duration-200 text-gray-900 dark:text-white"
           >
             <option value="" disabled>
               Choose an employee...
@@ -57,7 +57,7 @@ const EmployeeSelector: React.FC<EmployeeSelectorProps> = ({
 
       {/* Employee Details - Clean Card */}
       {selectedEmployee.company && (
-        <div className="p-5 bg-gradient-to-r from-gray-50/50 to-gray-50/30 dark:from-gray-900/50 dark:to-gray-900/30 rounded-2xl border border-gray-100/50 dark:border-gray-700/50">
+        <div className="p-5 bg-gradient-to-r from-gray-50/50 to-gray-50/30 dark:from-gray-900/50 dark:to-gray-900/30 rounded-xl border border-gray-100/50 dark:border-gray-700/50">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="flex items-center space-x-3">
               <div className="w-8 h-8 bg-white dark:bg-gray-800 rounded-xl flex items-center justify-center shadow-sm">

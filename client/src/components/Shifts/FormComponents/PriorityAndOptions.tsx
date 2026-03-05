@@ -24,7 +24,7 @@ const PriorityAndOptions: React.FC<PriorityAndOptionsProps> = ({
           <select
             value={priority}
             onChange={(e) => onPriorityChange(e.target.value as 'low' | 'medium' | 'high')}
-            className="w-full px-5 py-4 bg-gray-50/50 dark:bg-gray-900/50 border border-gray-200/50 dark:border-gray-700/50 rounded-2xl focus:outline-none focus:ring-2 focus:ring-black/20 dark:focus:ring-blue-400/20 focus:border-black dark:focus:border-blue-400 focus:bg-white dark:focus:bg-gray-800 text-sm font-medium appearance-none transition-all duration-200 text-gray-900 dark:text-white"
+            className="w-full px-5 py-4 bg-gray-50/50 dark:bg-gray-900/50 border border-gray-200/50 dark:border-gray-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-black/20 dark:focus:ring-blue-400/20 focus:border-black dark:focus:border-blue-400 focus:bg-white dark:focus:bg-gray-800 text-sm font-medium appearance-none transition-all duration-200 text-gray-900 dark:text-white"
           >
             <option value="low">Low Priority</option>
             <option value="medium">Medium Priority</option>
@@ -38,7 +38,7 @@ const PriorityAndOptions: React.FC<PriorityAndOptionsProps> = ({
         <label className="block text-sm font-semibold text-gray-900 dark:text-white tracking-tight">
           Scheduling Options
         </label>
-        <div className="flex items-center p-4 bg-gray-50/50 dark:bg-gray-900/50 rounded-2xl border border-gray-200/50 dark:border-gray-700/50">
+        <div className="flex items-center p-4 bg-gray-50/50 dark:bg-gray-900/50 rounded-xl border border-gray-200/50 dark:border-gray-700/50">
           <input
             type="checkbox"
             id="isRecurring"

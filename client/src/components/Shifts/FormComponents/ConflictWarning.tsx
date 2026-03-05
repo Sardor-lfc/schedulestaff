@@ -10,7 +10,7 @@ const ConflictWarning: React.FC<ConflictWarningProps> = ({ conflicts }) => {
   if (conflicts.length === 0) return null;
 
   return (
-    <div className="p-5 bg-gradient-to-r from-red-50/80 to-orange-50/40 dark:from-red-900/30 dark:to-orange-900/20 border border-red-100/50 dark:border-red-800/50 rounded-2xl">
+    <div className="p-5 bg-gradient-to-r from-red-50/80 to-orange-50/40 dark:from-red-900/30 dark:to-orange-900/20 border border-red-100/50 dark:border-red-800/50 rounded-xl">
       <div className="flex items-start space-x-4">
         <div className="flex items-center justify-center w-8 h-8 bg-red-500/10 dark:bg-red-500/20 rounded-xl mt-0.5">
           <span className="text-red-600 dark:text-red-400 text-sm font-bold">!</span>
