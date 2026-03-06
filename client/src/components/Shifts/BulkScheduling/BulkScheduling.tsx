@@ -245,12 +245,12 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
   return (
     <div className="space-y-6 p-4 sm:p-6 max-w-[1600px] mx-auto">
       {/* Header - Minimalist */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
         <AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
       </div>
 
       {/* Content */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 space-y-8">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 space-y-8">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white tracking-tight">Bulk Operations</h2>
@@ -391,31 +391,31 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-gray-700">
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
+                  <tr className="border-b border-gray-200 dark:border-gray-700">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-gray-700 dark:text-gray-300">
                       Employee
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-gray-700 dark:text-gray-300">
                       Company
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-gray-700 dark:text-gray-300">
                       Date
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-gray-700 dark:text-gray-300">
                       Time
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-gray-700 dark:text-gray-300">
                       Priority
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-gray-700 dark:text-gray-300">
                       Status
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-700 dark:text-gray-300">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-gray-700 dark:text-gray-300">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-gray-700">
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                   {bulkShifts.map((shift, index) => (
                     <tr key={index} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                       <td className="py-3 px-4">

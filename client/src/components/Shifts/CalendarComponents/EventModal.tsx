@@ -225,13 +225,13 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="px-8 py-3.5 text-sm font-semibold text-gray-600 dark:text-gray-400 bg-gray-50/80 dark:bg-gray-700/80 hover:bg-gray-100/80 dark:hover:bg-gray-600/80 rounded-2xl transition-all duration-200 tracking-tight"
+                  className="px-8 py-3.5 text-sm font-semibold text-gray-600 dark:text-gray-400 bg-gray-50/80 dark:bg-gray-700/80 hover:bg-gray-100/80 dark:hover:bg-gray-600/80 rounded-xl transition-all duration-200 tracking-tight"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center px-8 py-3.5 text-sm font-semibold text-white bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-2xl transition-all duration-200 shadow-sm tracking-tight"
+                  className="inline-flex items-center px-8 py-3.5 text-sm font-semibold text-white bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition-all duration-200 shadow-sm tracking-tight"
                 >
                   <Save className="w-4 h-4 mr-2.5" />
                   {selectedEvent ? 'Update Shift' : 'Create Shift'}

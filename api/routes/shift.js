@@ -1,7 +1,5 @@
 const express = require('express');
 const ShiftModel = require('../models/shift');
-const ShiftTemplateModel = require('../models/shiftTemplate');
-const EmployeeAvailabilityModel = require('../models/employeeAvailability');
 const { authenticateToken } = require('../middleware/auth');
 const {
   attachUserId,
