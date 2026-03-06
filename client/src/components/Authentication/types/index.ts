@@ -1,4 +1,4 @@
-// User registration data
+// what we send to the server when registering
 export interface RegisterData {
   firstName: string;
   lastName: string;
@@ -8,19 +8,7 @@ export interface RegisterData {
   password: string;
 }
 
-// Login credentials
-export interface LoginCredentials {
-  username: string;
-  password: string;
-}
-
-// Reset password data
-export interface ResetPasswordData {
-  token: string;
-  newPassword: string;
-}
-
-// User info returned from auth
+// user info we get back from login / auth check
 export interface UserInfo {
   _id: string;
   email: string;
@@ -31,11 +19,3 @@ export interface UserInfo {
   authProvider: string;
   [key: string]: any;
 }
-
-// Auth error types
-export type AuthErrorType =
-  | 'google_auth_failed'
-  | 'github_auth_failed'
-  | 'no_user_found'
-  | 'callback_error'
-  | 'unknown';

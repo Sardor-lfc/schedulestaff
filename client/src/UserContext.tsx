@@ -30,13 +30,14 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
   const [lastCheck, setLastCheck] = useState(0);
 
   const checkAuth = useCallback(async (skipIfUserExists = false) => {
+    // dont check again if we checked less than 30s ago
     const now = Date.now();
-    if (now - lastCheck < 30000) { // Reduced from 500000 to 30000 (30 seconds)
+    if (now - lastCheck < 30000) {
       setIsLoading(false);
       return;
     }
 
-    // Skip check if user already exists and skipIfUserExists is true
+    // skip the server call if user data is already loaded
     if (skipIfUserExists && userInfo) {
       setIsLoading(false);
       return;
@@ -80,9 +81,9 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
   }, [lastCheck, userInfo]);
 
   useEffect(() => {
-    checkAuth(true); // Skip initial check if user already exists
+    checkAuth(true);
 
-    // Check auth every 5 minutes instead of continuously
+    // re-check auth every 5 minutes to keep session fresh
     const refreshInterval = setInterval(() => checkAuth(false), 5 * 60 * 1000);
 
     return () => {
@@ -90,7 +91,7 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
     };
   }, [checkAuth]);
 
-  // Wrapper to sync with localStorage whenever userInfo changes
+  // keeps localStorage in sync whenever we update user info
   const setUserInfoWithStorage = useCallback((value: React.SetStateAction<UserInfo | null>) => {
     setUserInfo((prev) => {
       const newValue = typeof value === 'function' ? value(prev) : value;
