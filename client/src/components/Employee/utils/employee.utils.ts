@@ -1,6 +1,6 @@
 import { Employee } from '../../../types/employee';
 
-// Get initials from name (e.g. "John Doe" -> "JD")
+// "John Doe" -> "JD"
 export const getEmployeeInitials = (name: string): string => {
   if (!name) return 'U';
 
@@ -12,16 +12,7 @@ export const getEmployeeInitials = (name: string): string => {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 };
 
-// Convert FormData to object for debugging
-export const formDataToObject = (formData: FormData): Record<string, any> => {
-  const obj: Record<string, any> = {};
-  formData.forEach((value, key) => {
-    obj[key] = value;
-  });
-  return obj;
-};
-
-// Build query string from filters
+// turns filter object into a query string
 export const buildFilterQueryString = (filters: {
   company?: string;
   gender?: string;
@@ -45,7 +36,7 @@ export const buildFilterQueryString = (filters: {
   return queryString ? `?${queryString}` : '';
 };
 
-// Prepare employee data for API submission
+// packs employee data into FormData for the API
 export const prepareEmployeeFormData = (
   employee: Employee,
   selectedFile?: File | null
@@ -55,12 +46,12 @@ export const prepareEmployeeFormData = (
   Object.keys(employee).forEach((key) => {
     const value = employee[key as keyof Employee];
 
-    // Skip _id and undefined/null values
+    // skip _id and empty values
     if (key === '_id' || value === undefined || value === null) {
       return;
     }
 
-    // Handle different types appropriately
+    // convert each type to string for FormData
     if (value instanceof Date) {
       formData.append(key, value.toISOString());
     } else if (typeof value === 'number') {
@@ -70,7 +61,7 @@ export const prepareEmployeeFormData = (
     } else if (!Array.isArray(value) && typeof value !== 'object') {
       formData.append(key, String(value));
     }
-    // Skip arrays and complex objects (handled separately in the backend)
+    // arrays and objects are handled by the backend
   });
 
   if (selectedFile) {
@@ -80,7 +71,7 @@ export const prepareEmployeeFormData = (
   return formData;
 };
 
-// Get unique values for filter dropdowns
+// pulls unique values for filter dropdowns
 export const extractUniqueFilterOptions = (
   employees: Employee[],
   availableCompanies: string[]
@@ -109,21 +100,3 @@ export const extractUniqueFilterOptions = (
   };
 };
 
-// Check if employee has required fields
-export const validateEmployeeData = (employee: Partial<Employee>): boolean => {
-  return Boolean(
-    employee.name &&
-    employee.email &&
-    employee.position
-  );
-};
-
-// Format employee data with fallbacks
-export const formatEmployeeDisplay = (employee: Employee) => {
-  return {
-    displayName: employee.name || 'Unknown',
-    displayPosition: employee.position || 'No Position',
-    displayCompany: employee.company || 'No Company',
-    displayEmail: employee.email || 'No Email'
-  };
-};

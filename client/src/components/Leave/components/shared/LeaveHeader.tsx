@@ -11,7 +11,7 @@ const LeaveHeader: React.FC<LeaveHeaderProps> = ({ activeTab, setActiveTab }) =>
     <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 shadow-sm border border-gray-200 dark:border-gray-700 mb-8">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-4">
-          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl">
+          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
             <CalendarDays className="w-8 h-8 text-blue-600 dark:text-blue-400" />
           </div>
           <div>

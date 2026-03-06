@@ -1,4 +1,4 @@
-// Status options for employees
+// employee status options
 export const EMPLOYMENT_STATUS = {
   ACTIVE: 'Active',
   INACTIVE: 'Inactive',
@@ -21,7 +21,7 @@ export const GENDER_OPTIONS = {
 
 export const FILTER_ALL = 'All';
 
-// Empty employee form for new entries
+// blank form defaults
 export const DEFAULT_EMPLOYEE_FORM_DATA = {
   _id: '',
   name: '',
@@ -54,12 +54,5 @@ export const DEFAULT_EMPLOYEE_FORM_DATA = {
   notes: ''
 };
 
-// Wait 300ms before sending filter requests
+// debounce delay for filter requests (ms)
 export const API_DEBOUNCE_DELAY = 300;
-
-// Spinner styles
-export const SPINNER_CONFIG = {
-  SIZE: 'w-4 h-4',
-  BORDER: 'border-2',
-  ANIMATION: 'animate-spin'
-} as const;

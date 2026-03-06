@@ -63,7 +63,7 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
     onReviewsChange(updatedReviews);
 
     if (updatedReviews.length > 0) {
-      const latestReview = updatedReviews.sort((a, b) =>
+      const latestReview = [...updatedReviews].sort((a, b) =>
         new Date(b.reviewDate).getTime() - new Date(a.reviewDate).getTime()
       )[0];
       onRatingChange(latestReview.overallRating);
@@ -300,7 +300,7 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
 
         {/* Reviews List */}
         <div className="space-y-4">
-          {performanceReviews
+          {[...performanceReviews]
             .sort((a, b) => new Date(b.reviewDate).getTime() - new Date(a.reviewDate).getTime())
             .map((review) => (
               <div key={review._id} className="bg-white border border-gray-200 rounded-lg p-6">
