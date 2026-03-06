@@ -3,7 +3,7 @@ import { Facebook, Twitter, Linkedin, Instagram, Youtube } from 'lucide-react'
 
 function Footer() {
   return (
-    <footer className="bg-white border-t border-slate-200 py-8 mt-12">
+    <footer className="bg-white border-t border-gray-200 py-8 mt-12">
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
           {/* Brand */}
@@ -11,7 +11,7 @@ function Footer() {
             <h3 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
               Shiftify
             </h3>
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="text-sm text-gray-500 mt-1">
               Modern workforce management
             </p>
           </div>
@@ -22,7 +22,7 @@ function Footer() {
               href="https://facebook.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all duration-200 hover:scale-[1.1]"
+              className="p-2.5 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all duration-200 hover:scale-[1.1]"
               aria-label="Facebook"
             >
               <Facebook className="w-5 h-5" />
@@ -31,7 +31,7 @@ function Footer() {
               href="https://twitter.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 text-slate-600 hover:text-sky-500 hover:bg-sky-50 rounded-xl transition-all duration-200 hover:scale-[1.1]"
+              className="p-2.5 text-gray-600 hover:text-sky-500 hover:bg-sky-50 rounded-xl transition-all duration-200 hover:scale-[1.1]"
               aria-label="Twitter"
             >
               <Twitter className="w-5 h-5" />
@@ -40,7 +40,7 @@ function Footer() {
               href="https://linkedin.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-xl transition-all duration-200 hover:scale-[1.1]"
+              className="p-2.5 text-gray-600 hover:text-blue-700 hover:bg-blue-50 rounded-xl transition-all duration-200 hover:scale-[1.1]"
               aria-label="LinkedIn"
             >
               <Linkedin className="w-5 h-5" />
@@ -49,7 +49,7 @@ function Footer() {
               href="https://instagram.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 text-slate-600 hover:text-pink-600 hover:bg-pink-50 rounded-xl transition-all duration-200 hover:scale-[1.1]"
+              className="p-2.5 text-gray-600 hover:text-pink-600 hover:bg-pink-50 rounded-xl transition-all duration-200 hover:scale-[1.1]"
               aria-label="Instagram"
             >
               <Instagram className="w-5 h-5" />
@@ -58,7 +58,7 @@ function Footer() {
               href="https://youtube.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all duration-200 hover:scale-[1.1]"
+              className="p-2.5 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all duration-200 hover:scale-[1.1]"
               aria-label="YouTube"
             >
               <Youtube className="w-5 h-5" />
@@ -67,8 +67,8 @@ function Footer() {
         </div>
 
         {/* Copyright */}
-        <div className="text-center mt-6 pt-6 border-t border-slate-200">
-          <p className="text-sm text-slate-500">
+        <div className="text-center mt-6 pt-6 border-t border-gray-200">
+          <p className="text-sm text-gray-500">
             © {new Date().getFullYear()} Shiftify. All rights reserved.
           </p>
         </div>

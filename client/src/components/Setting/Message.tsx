@@ -38,7 +38,7 @@ export const Message: React.FC<MessageProps> = ({ type, text, className = '' }) 
   return (
     <div className={`p-4 rounded-lg border flex items-start space-x-3 ${container} ${className}`}>
       <div className="flex-shrink-0 mt-0.5">{icon}</div>
-      <p className="font-jakarta flex-1">{text}</p>
+      <p className="flex-1">{text}</p>
     </div>
   );
 };

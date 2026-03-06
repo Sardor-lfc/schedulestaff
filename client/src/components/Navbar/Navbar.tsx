@@ -62,7 +62,7 @@ function Navbar() {
   return (
     <>
       {/* Main Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 border-b border-slate-200 dark:border-gray-700 shadow-sm font-['Inter']">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm font-['Inter']">
         <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             {/* Logo - Left */}
@@ -89,7 +89,7 @@ function Navbar() {
                     className={`flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-base font-semibold transition-all duration-200 ${
                       isActiveLink(link.path)
                         ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 shadow-sm'
-                        : 'text-slate-700 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white'
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -104,7 +104,7 @@ function Navbar() {
               {/* Mobile Menu Button */}
               <button
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden p-2.5 text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-gray-700 rounded-xl transition-all"
+                className="lg:hidden p-2.5 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all"
               >
                 <MenuIcon className="w-7 h-7" />
               </button>
@@ -112,7 +112,7 @@ function Navbar() {
               {/* User Section */}
               {userInfo ? (
                 <div className="flex items-center gap-3">
-                  <span className="text-base font-semibold text-slate-900 dark:text-white hidden md:block">
+                  <span className="text-base font-semibold text-gray-900 dark:text-white hidden md:block">
                     {userInfo?.fullName || userInfo?.username}
                   </span>
                   <button
@@ -127,7 +127,7 @@ function Navbar() {
                 <div className="flex items-center gap-3">
                   <Link
                     to="/login"
-                    className="px-5 py-2.5 text-base font-semibold text-slate-700 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-gray-700 transition-all"
+                    className="px-5 py-2.5 text-base font-semibold text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
                   >
                     Login
                   </Link>
@@ -152,11 +152,11 @@ function Navbar() {
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="fixed inset-y-0 right-0 w-80 bg-white dark:bg-gray-800 shadow-2xl z-50 lg:hidden animate-in slide-in-from-right duration-300">
-            <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-gray-700">
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Menu</h2>
+            <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Menu</h2>
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-2.5 text-slate-400 dark:text-gray-500 hover:text-slate-600 dark:hover:text-gray-300 hover:bg-slate-100 dark:hover:bg-gray-700 rounded-xl transition-all"
+                className="p-2.5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all"
               >
                 <CloseIcon className="w-6 h-6" />
               </button>
@@ -165,16 +165,16 @@ function Navbar() {
             {userInfo && (
               <>
                 {/* User Info */}
-                <div className="p-5 bg-gradient-to-br from-blue-50 to-slate-50 dark:from-blue-900/20 dark:to-gray-800 border-b border-slate-200 dark:border-gray-700">
+                <div className="p-5 bg-gradient-to-br from-blue-50 to-gray-50 dark:from-blue-900/20 dark:to-gray-800 border-b border-gray-200 dark:border-gray-700">
                   <div className="flex items-center gap-4">
                     <div className="w-14 h-14 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-md">
                       {(userInfo?.fullName || userInfo?.username)?.charAt(0)?.toUpperCase()}
                     </div>
                     <div>
-                      <p className="text-base font-bold text-slate-900 dark:text-white">
+                      <p className="text-base font-bold text-gray-900 dark:text-white">
                         {userInfo?.fullName || userInfo?.username}
                       </p>
-                      <p className="text-sm text-slate-600 dark:text-gray-400 mt-0.5">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
                         {userInfo?.email}
                       </p>
                     </div>
@@ -193,7 +193,7 @@ function Navbar() {
                         className={`flex items-center gap-3 px-5 py-3.5 rounded-xl text-base font-semibold transition-all ${
                           isActiveLink(link.path)
                             ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 shadow-sm'
-                            : 'text-slate-700 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white'
+                            : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white'
                         }`}
                       >
                         <Icon className="w-5 h-5" />
@@ -204,7 +204,7 @@ function Navbar() {
                 </div>
 
                 {/* Logout Button */}
-                <div className="  p-4 border-t border-slate-200 dark:border-gray-700">
+                <div className="  p-4 border-t border-gray-200 dark:border-gray-700">
                   <button
                     onClick={() => {
                       logout();

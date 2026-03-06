@@ -125,7 +125,7 @@ const Appearance = () => {
       {/* Header */}
       <div className="text-center space-y-3">
         <div className="flex items-center justify-center space-x-3 mb-4">
-          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-2xl">
+          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
             <Palette className="w-6 h-6 text-blue-600 dark:text-blue-400" />
           </div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Appearance Settings</h1>
@@ -151,7 +151,7 @@ const Appearance = () => {
               <button
                 key={option.id}
                 onClick={() => setTheme(option.id)}
-                className={`relative p-6 rounded-2xl border-2 transition-all duration-300 hover:scale-105 ${
+                className={`relative p-6 rounded-xl border-2 transition-all duration-300 hover:scale-105 ${
                   isActive
                     ? 'border-blue-500 shadow-lg ring-4 ring-blue-100 dark:ring-blue-900/50'
                     : option.containerStyle
@@ -163,7 +163,7 @@ const Appearance = () => {
                   </div>
                 )}
                 <div className="text-center space-y-4">
-                  <div className={`w-16 h-16 mx-auto ${option.iconBg} rounded-2xl flex items-center justify-center`}>
+                  <div className={`w-16 h-16 mx-auto ${option.iconBg} rounded-xl flex items-center justify-center`}>
                     <IconComponent className={`w-8 h-8 ${option.iconColor}`} />
                   </div>
                   <div>
@@ -190,7 +190,7 @@ const Appearance = () => {
       <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8">
         <button
           onClick={handleReset}
-          className="flex items-center justify-center space-x-3 px-8 py-4 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold rounded-2xl transition-all duration-200 hover:shadow-md hover:scale-105"
+          className="flex items-center justify-center space-x-3 px-8 py-4 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold rounded-xl transition-all duration-200 hover:shadow-md hover:scale-105"
         >
           <RotateCcw className="w-5 h-5" />
           <span>Reset to Default</span>
@@ -199,7 +199,7 @@ const Appearance = () => {
         <button
           onClick={handleSave}
           disabled={loading}
-          className="flex items-center justify-center space-x-3 px-8 py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 disabled:cursor-not-allowed disabled:hover:scale-100"
+          className="flex items-center justify-center space-x-3 px-8 py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
           <Save className="w-5 h-5" />
           <span>{loading ? 'Saving...' : 'Save Changes'}</span>
