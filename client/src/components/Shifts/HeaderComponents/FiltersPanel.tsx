@@ -15,7 +15,7 @@ const FiltersPanel: React.FC<FiltersPanelProps> = ({
 
   return (
     <div className="border-t border-gray-100/50 dark:border-gray-700/50 pt-6">
-      <div className="bg-gradient-to-br from-gray-50/50 to-gray-50/30 dark:from-gray-900/50 dark:to-gray-900/30 rounded-2xl p-6">
+      <div className="bg-gradient-to-br from-gray-50/50 to-gray-50/30 dark:from-gray-900/50 dark:to-gray-900/30 rounded-xl p-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Employee Filter */}
           {labels.length > 0 && (

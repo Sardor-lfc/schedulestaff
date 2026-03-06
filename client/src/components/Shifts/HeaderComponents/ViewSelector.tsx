@@ -8,7 +8,7 @@ interface ViewSelectorProps {
 
 const ViewSelector: React.FC<ViewSelectorProps> = ({ calendarView, onViewChange }) => {
   return (
-    <div className="flex items-center bg-gray-50/80 dark:bg-gray-900/80 rounded-2xl p-1">
+    <div className="flex items-center bg-gray-50/80 dark:bg-gray-900/80 rounded-xl p-1">
       <button
         onClick={() => onViewChange('month')}
         className={`inline-flex items-center px-5 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200 ${
