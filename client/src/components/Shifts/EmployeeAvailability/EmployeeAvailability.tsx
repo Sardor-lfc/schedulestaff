@@ -135,12 +135,12 @@ const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, 
   return (
     <div className="space-y-6 p-4 sm:p-6 max-w-[1600px] mx-auto">
       {/* Header - Minimalist */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
         <AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
       </div>
 
       {/* Content */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 space-y-6">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 space-y-6">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-black dark:bg-gray-700 rounded-xl">
             <Users className="w-5 h-5 text-white" />
