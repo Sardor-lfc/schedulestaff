@@ -28,20 +28,20 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
       />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-2xl shadow-lg p-8 mx-4 max-w-md w-full animate-in zoom-in-95 duration-200">
+      <div className="relative bg-white rounded-xl shadow-lg p-8 mx-4 max-w-md w-full animate-in zoom-in-95 duration-200">
         <div className="text-center">
           {/* Success Icon */}
-          <div className="mx-auto w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center mb-6">
+          <div className="mx-auto w-16 h-16 bg-green-50 rounded-xl flex items-center justify-center mb-6">
             <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
 
           {/* Title */}
-          <h2 className="text-xl font-semibold text-slate-900 mb-2">
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">
             {title}
           </h2>
 
           {/* Message */}
-          <p className="text-sm text-slate-500 mb-6">
+          <p className="text-sm text-gray-500 mb-6">
             {message}
           </p>
 

@@ -59,10 +59,10 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
       />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-2xl shadow-lg p-8 mx-4 max-w-md w-full animate-in zoom-in-95 duration-200">
+      <div className="relative bg-white rounded-xl shadow-lg p-8 mx-4 max-w-md w-full animate-in zoom-in-95 duration-200">
         <div className="text-center">
           {/* Warning Icon */}
-          <div className={`mx-auto w-16 h-16 ${styles.iconBg} rounded-2xl flex items-center justify-center mb-6`}>
+          <div className={`mx-auto w-16 h-16 ${styles.iconBg} rounded-xl flex items-center justify-center mb-6`}>
             {variant === 'danger' ? (
               <Trash2 className={`w-8 h-8 ${styles.iconColor}`} />
             ) : (
@@ -71,12 +71,12 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           </div>
 
           {/* Title */}
-          <h2 className="text-xl font-semibold text-slate-900 mb-3">
+          <h2 className="text-xl font-semibold text-gray-900 mb-3">
             {title}
           </h2>
 
           {/* Message */}
-          <p className="text-sm text-slate-500 mb-6">
+          <p className="text-sm text-gray-500 mb-6">
             {message || defaultMessage}
           </p>
 
