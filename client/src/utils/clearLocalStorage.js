@@ -1,28 +1,21 @@
-// Utility to clear old localStorage data when switching to API
+const SHIFT_STORAGE_KEYS = [
+  'savedEvents',
+  'shiftTemplates',
+  'dashboardSettings',
+  'calendarView',
+  'labels',
+  'employeeAvailability'
+];
+
 export const clearOldShiftData = () => {
   try {
-    // Remove old shift-related localStorage keys
-    const keysToRemove = [
-      'savedEvents',
-      'shiftTemplates',
-      'dashboardSettings',
-      'calendarView',
-      'labels',
-      'employeeAvailability'
-    ];
-
-    keysToRemove.forEach(key => {
-      localStorage.removeItem(key);
-    });
-
-    console.log('Cleared old localStorage shift data');
+    SHIFT_STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
   } catch (error) {
     console.error('Failed to clear localStorage:', error);
   }
 };
 
-// Call this function when user logs in to ensure clean state
+// run on login to start with clean local state
 export const initializeUserSession = () => {
   clearOldShiftData();
-  console.log('User session initialized - localStorage cleared');
 };

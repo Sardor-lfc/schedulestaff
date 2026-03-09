@@ -35,7 +35,7 @@ export const useLeaveData = () => {
   const fetchEmployees = async () => {
     try {
       const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, {
-        credentials: 'include', // Include authentication cookies
+        credentials: 'include',
       });
       const data = await response.json();
       setEmployees(data);
@@ -47,7 +47,7 @@ export const useLeaveData = () => {
   const fetchLeaveData = async () => {
     try {
       const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/leave`, {
-        credentials: 'include', // Include authentication cookies
+        credentials: 'include',
       });
       const data = await response.json();
       setLeaveData(data);
@@ -59,7 +59,7 @@ export const useLeaveData = () => {
   const fetchLeaveSummary = async () => {
     try {
       const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/leave/summary`, {
-        credentials: 'include', // Include authentication cookies
+        credentials: 'include',
       });
       const data = await response.json();
       setLeaveSummary(data);
