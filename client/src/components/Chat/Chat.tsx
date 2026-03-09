@@ -2,12 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import { trpcClient } from "../../utils/trpcClient";
 import "./Chat.css";
 
-// Type cast helper to avoid TypeScript errors with dynamic router
+// type cast so TS doesnt complain about the dynamic router
 const chatClient = (trpcClient as any).chat;
 
-/**
- * Message type matching the backend schema
- */
 interface Message {
   _id: string;
   roomId: string;
@@ -16,25 +13,13 @@ interface Message {
   createdAt: Date;
 }
 
-/**
- * Props for the Chat component
- */
 interface ChatProps {
-  roomId: string;           // Which chat room to connect to
-  currentUserId: string;    // Current logged-in user's ID
-  isBroadcast?: boolean;    // Whether this is a broadcast to all employees
-  employeeName?: string;    // Name of the employee being chatted with
+  roomId: string;
+  currentUserId: string;
+  isBroadcast?: boolean;
+  employeeName?: string;
 }
 
-/**
- * Chat Component
- *
- * This component handles:
- * 1. Loading previous messages when mounted
- * 2. Subscribing to new messages in real-time
- * 3. Sending new messages
- * 4. Auto-scrolling to newest messages
- */
 export function Chat({ roomId, currentUserId, isBroadcast = false, employeeName }: ChatProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState("");
@@ -42,9 +27,7 @@ export function Chat({ roomId, currentUserId, isBroadcast = false, employeeName 
   const [error, setError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  /**
-   * Load historical messages when component mounts or room changes
-   */
+  // load previous messages when room changes
   useEffect(() => {
     let isMounted = true;
 
@@ -53,7 +36,6 @@ export function Chat({ roomId, currentUserId, isBroadcast = false, employeeName 
         setIsLoading(true);
         setError(null);
 
-        // Fetch previous messages from the backend
         const previousMessages = await chatClient.getMessages.query({
           roomId,
           limit: 50,
@@ -79,16 +61,12 @@ export function Chat({ roomId, currentUserId, isBroadcast = false, employeeName 
     };
   }, [roomId]);
 
-  /**
-   * Subscribe to new messages in real-time
-   */
+  // subscribe to new messages in real time
   useEffect(() => {
-    // Subscribe to the room's message stream
     const subscription = chatClient.onMessage.subscribe(
       { roomId },
       {
         onData: (newMessage: any) => {
-          // Add the new message to the list
           setMessages((prev) => [...prev, newMessage]);
         },
         onError: (err: any) => {
@@ -98,36 +76,27 @@ export function Chat({ roomId, currentUserId, isBroadcast = false, employeeName 
       }
     );
 
-    // Cleanup: unsubscribe when component unmounts or room changes
     return () => {
       subscription.unsubscribe();
     };
   }, [roomId]);
 
-  /**
-   * Auto-scroll to bottom when new messages arrive
-   */
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  /**
-   * Send a new message
-   */
   async function handleSendMessage(e: React.FormEvent) {
     e.preventDefault();
 
     if (!inputText.trim()) return;
 
     try {
-      // Send message to backend
       await chatClient.sendMessage.mutate({
         roomId,
         senderId: currentUserId,
         text: inputText.trim(),
       });
 
-      // Clear input (message will appear via subscription)
       setInputText("");
     } catch (err) {
       console.error("Error sending message:", err);
@@ -135,9 +104,6 @@ export function Chat({ roomId, currentUserId, isBroadcast = false, employeeName 
     }
   }
 
-  /**
-   * Format timestamp for display
-   */
   function formatTime(date: Date): string {
     return new Date(date).toLocaleTimeString([], {
       hour: "2-digit",
