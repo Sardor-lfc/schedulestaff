@@ -93,7 +93,7 @@ function DeleteAccount() {
           return (
             <div
               key={index}
-              className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200"
+              className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200"
             >
               <div className="flex items-start space-x-4">
                 <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
@@ -114,7 +114,7 @@ function DeleteAccount() {
       </div>
 
       {/* Warning Section */}
-      <div className="bg-red-50 dark:bg-red-900/20 rounded-2xl p-6 border border-red-200 dark:border-red-800">
+      <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-6 border border-red-200 dark:border-red-800">
         <div className="flex items-start space-x-4 mb-6">
           <div className="p-3 bg-red-100 dark:bg-red-900/30 rounded-xl">
             <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
@@ -145,7 +145,7 @@ function DeleteAccount() {
       </div>
 
       {/* Delete Account Section */}
-      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-6 border border-gray-200 dark:border-gray-700">
+      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="flex-1">
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3 flex items-center">
@@ -179,7 +179,7 @@ function DeleteAccount() {
       {/* Confirmation Modal */}
       {open && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-md w-full border border-gray-200 dark:border-gray-700 shadow-2xl">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-8 max-w-md w-full border border-gray-200 dark:border-gray-700 shadow-2xl">
             <div className="flex items-center space-x-4 mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
               <div className="p-3 bg-red-50 dark:bg-red-900/20 rounded-xl">
                 <Trash2 className="w-6 h-6 text-red-600 dark:text-red-400" />

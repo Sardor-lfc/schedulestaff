@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from "react";
-import "./EmployeeSelector.css";
 
-// Employee interface matching the backend schema
 interface Employee {
   _id: string;
   name: string;
@@ -19,12 +17,6 @@ interface EmployeeSelectorProps {
   isAllSelected: boolean;
 }
 
-/**
- * EmployeeSelector Component
- *
- * Fetches and displays a list of employees for the user to chat with.
- * When an employee is selected, it creates a direct message room.
- */
 export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId, isAllSelected }: EmployeeSelectorProps) {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [filteredEmployees, setFilteredEmployees] = useState<Employee[]>([]);
@@ -33,14 +25,13 @@ export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId,
   const [error, setError] = useState<string | null>(null);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
 
-  // Fetch employees from the backend
   useEffect(() => {
     async function fetchEmployees() {
       try {
         setIsLoading(true);
         setError(null);
 
-        const response = await fetch("http://localhost:4000/employees", {
+        const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, {
           credentials: "include",
         });
 
@@ -49,10 +40,7 @@ export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId,
         }
 
         const data = await response.json();
-
-        // Filter out current user from the list
         const filteredData = data.filter((emp: Employee) => emp._id !== currentUserId);
-
         setEmployees(filteredData);
         setFilteredEmployees(filteredData);
       } catch (err) {
@@ -66,7 +54,6 @@ export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId,
     fetchEmployees();
   }, [currentUserId]);
 
-  // Filter employees based on search query
   useEffect(() => {
     if (!searchQuery.trim()) {
       setFilteredEmployees(employees);
@@ -84,9 +71,7 @@ export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId,
     setFilteredEmployees(filtered);
   }, [searchQuery, employees]);
 
-  // Handle employee selection
   const handleSelectEmployee = (employee: Employee) => {
-    // If clicking the same employee, unselect them
     if (selectedEmployee?._id === employee._id) {
       setSelectedEmployee(null);
       onSelectEmployee(null);
@@ -96,68 +81,58 @@ export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId,
     }
   };
 
-  // Clear selection
-  const handleClearSelection = () => {
-    setSelectedEmployee(null);
-    onSelectEmployee(null);
-    onSelectAll(false);
-  };
-
-  // Handle "Select All" checkbox
   const handleSelectAllChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
     onSelectAll(checked);
     if (checked) {
-      // Clear individual selection when selecting all
       setSelectedEmployee(null);
     }
   };
 
-  // Check if an employee is selected
   const isEmployeeSelected = (employeeId: string): boolean => {
     return selectedEmployee !== null && selectedEmployee._id === employeeId;
   };
 
   if (isLoading) {
-    return <div className="employee-selector-loading">Loading employees...</div>;
+    return <div className="p-5 text-center text-gray-500 dark:text-gray-400">Loading employees...</div>;
   }
 
   if (error) {
-    return <div className="employee-selector-error">{error}</div>;
+    return <div className="p-5 text-center text-red-500 dark:text-red-400">{error}</div>;
   }
 
   return (
-    <div className="employee-selector">
-      <div className="employee-selector-header">
-        <h3>Select Employee to Chat</h3>
+    <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700 mb-5 max-h-[calc(100vh-120px)] overflow-y-auto">
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Select Employee to Chat</h3>
       </div>
 
-      {/* Select All Employees Checkbox */}
+      {/* Select All */}
       {!selectedEmployee && (
-        <div className="select-all-container">
-          <label className="select-all-label">
+        <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 cursor-pointer">
+          <label className="flex items-center gap-3 cursor-pointer">
             <input
               type="checkbox"
               checked={isAllSelected}
               onChange={handleSelectAllChange}
-              className="select-all-checkbox"
+              className="w-5 h-5 rounded accent-blue-600"
             />
-            <span className="select-all-text">
-              <strong>Broadcast to All Employees</strong>
-              <small>Send message to everyone at once</small>
+            <span className="flex flex-col gap-0.5">
+              <strong className="text-sm text-gray-900 dark:text-white">Broadcast to All Employees</strong>
+              <small className="text-xs text-gray-500 dark:text-gray-400">Send message to everyone at once</small>
             </span>
           </label>
         </div>
       )}
 
       {isAllSelected && (
-        <div className="selected-employee-info broadcast-mode">
-          <div className="broadcast-icon">
+        <div className="flex items-center gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 mb-4">
+          <div className="w-12 h-12 flex items-center justify-center text-2xl bg-blue-100 dark:bg-blue-800/30 rounded-full flex-shrink-0">
             📢
           </div>
-          <div className="selected-employee-details">
-            <h4>Broadcasting to All Employees</h4>
-            <p className="broadcast-count">{employees.length} employees will receive your message</p>
+          <div>
+            <h4 className="font-semibold text-gray-900 dark:text-white">Broadcasting to All Employees</h4>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{employees.length} employees will receive your message</p>
           </div>
         </div>
       )}
@@ -166,49 +141,49 @@ export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId,
         <>
           <input
             type="text"
-            className="employee-search"
+            className="w-full px-3 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm mb-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Search employees..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
 
-          <div className="employee-list">
+          <div className="max-h-[300px] overflow-y-auto flex flex-col gap-2 custom-scrollbar">
             {filteredEmployees.length === 0 ? (
-              <div className="no-employees">No employees found</div>
+              <div className="p-5 text-center text-gray-500 dark:text-gray-400">No employees found</div>
             ) : (
               filteredEmployees.map((employee) => (
                 <div
                   key={employee._id}
-                  className="employee-item"
+                  className="flex items-center gap-3 p-3 border border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 hover:border-blue-400 dark:hover:border-blue-500 transition-colors"
                   onClick={() => handleSelectEmployee(employee)}
                 >
                   <input
                     type="checkbox"
                     checked={isEmployeeSelected(employee._id)}
                     onChange={() => handleSelectEmployee(employee)}
-                    className="employee-checkbox"
+                    className="w-4.5 h-4.5 rounded accent-blue-600 flex-shrink-0"
                     onClick={(e) => e.stopPropagation()}
                   />
-                  <div className="employee-avatar">
+                  <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-gray-100 dark:bg-gray-600">
                     {employee.picture ? (
-                      <img src={employee.picture} alt={employee.name} />
+                      <img src={employee.picture} alt={employee.name} className="w-full h-full object-cover" />
                     ) : (
-                      <div className="avatar-placeholder">
+                      <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white text-lg font-semibold">
                         {employee.name?.charAt(0).toUpperCase()}
                       </div>
                     )}
                   </div>
-                  <div className="employee-info">
-                    <div className="employee-name">{employee.name}</div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-sm text-gray-900 dark:text-white">{employee.name}</div>
                     {employee.position && (
-                      <div className="employee-position">{employee.position}</div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400">{employee.position}</div>
                     )}
                     {employee.department && (
-                      <div className="employee-department">{employee.department}</div>
+                      <div className="text-xs text-gray-400 dark:text-gray-500">{employee.department}</div>
                     )}
                   </div>
                   {employee.employmentStatus === "Active" && (
-                    <div className="employee-status-badge">Active</div>
+                    <span className="px-2 py-1 bg-green-500 text-white rounded-full text-xs font-medium">Active</span>
                   )}
                 </div>
               ))
