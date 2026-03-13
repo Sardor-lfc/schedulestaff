@@ -33,6 +33,7 @@ const authRoutes = require('./routes/auth');
 const shiftRoutes = require('./routes/shift');
 const shiftTemplateRoutes = require('./routes/shiftTemplate');
 const dashboardRoutes = require('./routes/dashboard');
+const smsRoutes = require('./routes/sms');
 
 const app = express();
 
@@ -95,6 +96,7 @@ app.use('/ai', aiRoutes);
 app.use('/shifts', shiftRoutes);
 app.use('/shift-templates', shiftTemplateRoutes);
 app.use('/dashboard', dashboardRoutes);
+app.use('/sms', smsRoutes);
 
 // Debug and test routes (conditionally loaded)
 if (NODE_ENV !== 'production') {
