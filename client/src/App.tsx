@@ -22,6 +22,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import Profile from './components/Profile/Profile';
 import AIChat from './components/AIChat/AIChat';
+import SmsBookingPage from './components/SmsBooking/SmsBookingPage';
 import { useEffect } from 'react';
 import { initializeTheme } from './utils/themeManager';
 import { DataCacheProvider } from './contexts/DataCacheContext';
@@ -80,6 +81,7 @@ function AppContent() {
           <Route path="/setting" element={<Setting />} />
           <Route path="/leave" element={<LeavePage />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/sms-booking" element={<SmsBookingPage />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
