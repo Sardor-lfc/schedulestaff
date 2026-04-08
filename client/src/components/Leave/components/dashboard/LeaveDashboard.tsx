@@ -60,9 +60,7 @@ const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
   };
 
   const handleDownloadPDF = () => {
-    const element = document.getElementById('leave-content');
-    if (!element) return;
-    console.log('PDF download functionality not implemented yet');
+    // TODO: implement PDF export
   };
 
   return (
