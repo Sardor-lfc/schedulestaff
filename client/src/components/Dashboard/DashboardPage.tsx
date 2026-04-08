@@ -1,27 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import GlobalContext from '../Shifts/context/GlobalContext';
 import dayjs from 'dayjs';
-import { Users, Building2, Calendar, Clock, BarChart3, TrendingUp } from 'lucide-react';
-
-interface Company {
-  _id: string;
-  companyName: string;
-  companyCity: string;
-  companyRegisteredDate: string;
-  companyCategory: string;
-  companyPhoto?: string;
-  companyDate?: string;
-}
-
-interface Employee {
-  _id: string;
-  name: string;
-  position: string;
-  company: string;
-  gender: string;
-  email: string;
-  picture: string;
-}
+import { Users, Building2, Calendar, Clock, BarChart3 } from 'lucide-react';
 
 const DashboardPage = () => {
   // we only need the counts, not the full arrays
@@ -85,10 +65,6 @@ const DashboardPage = () => {
     };
   }, []);
 
-  // no need for useMemo here, these are just numbers
-  const totalEmployees = employeeCount;
-  const totalCompanies = companyCount;
-
   const recentShifts = useMemo(() => {
     if (!savedEvents || !Array.isArray(savedEvents)) return [];
     
@@ -117,44 +93,15 @@ const DashboardPage = () => {
 
   const formatDate = (date: string) => {
     if (!date) return 'No date';
-    try {
-      const formattedDate = dayjs(date).format('MMM DD, YYYY');
-      return formattedDate !== 'Invalid Date' ? formattedDate : 'Invalid Date';
-    } catch (error) {
-      console.error('Error formatting date:', error);
-      return 'Invalid Date';
-    }
+    const d = dayjs(date);
+    return d.isValid() ? d.format('MMM DD, YYYY') : 'Invalid Date';
   };
 
   const stats = [
-    {
-      title: "Total Employees",
-      value: totalEmployees,
-      icon: Users,
-      change: "+12%",
-      trend: "up"
-    },
-    {
-      title: "Active Companies",
-      value: totalCompanies,
-      icon: Building2,
-      change: "+8%",
-      trend: "up"
-    },
-    {
-      title: "Today's Shifts",
-      value: shiftsToday,
-      icon: Calendar,
-      change: "+5%",
-      trend: "up"
-    },
-    {
-      title: "Total Shifts",
-      value: totalShifts,
-      icon: BarChart3,
-      change: "+15%",
-      trend: "up"
-    }
+    { title: "Total Employees", value: employeeCount, icon: Users },
+    { title: "Active Companies", value: companyCount, icon: Building2 },
+    { title: "Today's Shifts", value: shiftsToday, icon: Calendar },
+    { title: "Total Shifts", value: totalShifts, icon: BarChart3 },
   ];
 
   return (
@@ -168,13 +115,6 @@ const DashboardPage = () => {
               <div className="flex items-center justify-between mb-4">
                 <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
                   <IconComponent className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div className="text-right">
-                  <div className="flex items-center text-base font-semibold text-green-600 dark:text-green-400">
-                    <TrendingUp className="w-4 h-4 mr-1" />
-                    {stat.change}
-                  </div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">vs last month</p>
                 </div>
               </div>
               <div className="space-y-1">

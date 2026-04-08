@@ -25,7 +25,6 @@ import AIChat from './components/AIChat/AIChat';
 import SmsBookingPage from './components/SmsBooking/SmsBookingPage';
 import { useEffect } from 'react';
 import { initializeTheme } from './utils/themeManager';
-import { DataCacheProvider } from './contexts/DataCacheContext';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/reactQuery';
 
@@ -37,17 +36,15 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <LocalizationProvider dateAdapter={AdapterDateFns}>
-        <DataCacheProvider>
-          <div className="app-container" style={{
-            backgroundColor: 'var(--bg-color)',
-            color: 'var(--text-color)',
-            minHeight: '100vh'
-          }}>
-            <UserContextProvider>
-              <AppContent />
-            </UserContextProvider>
-          </div>
-        </DataCacheProvider>
+        <div className="app-container" style={{
+          backgroundColor: 'var(--bg-color)',
+          color: 'var(--text-color)',
+          minHeight: '100vh'
+        }}>
+          <UserContextProvider>
+            <AppContent />
+          </UserContextProvider>
+        </div>
       </LocalizationProvider>
     </QueryClientProvider>
   );
@@ -87,9 +84,7 @@ function AppContent() {
         <Route path="*" element={<NotFound />} />
       </Routes>
 
-      <AIChat onLeaveBooked={() => {
-        console.log('Leave booked successfully');
-      }} />
+      <AIChat onLeaveBooked={() => {}} />
     </>
   );
 }

@@ -1,11 +1,1 @@
-* {
-  box-sizing: border-box;
-}
-
-.box {
-  position: relative;
-}
-form h1 {
-  text-align: center;
-}
-/* Add dark theme styles here */
+/* app-level overrides go here */

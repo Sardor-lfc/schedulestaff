@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
-import { User, Mail, Lock, Save, X, CheckCircle, AlertCircle } from 'lucide-react';
+import { User, Save, X, CheckCircle, AlertCircle } from 'lucide-react';
 
 interface ProfileData {
   username: string;
