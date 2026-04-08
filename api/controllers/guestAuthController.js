@@ -6,6 +6,8 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const EmployeeModel = require('../models/employee');
+const LeaveModel = require('../models/leave');
+const ShiftModel = require('../models/shift');
 
 /**
  * Create a guest login
@@ -53,9 +55,6 @@ const guestLogin = async (req, res) => {
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     });
 
-    console.log(`Guest user created: ${guestUser._id} (${username})`);
-
-    // Return guest user data
     res.status(200).json({
       id: guestUser._id,
       username: guestUser.username,
@@ -108,33 +107,13 @@ const guestLogout = async (req, res) => {
       });
     }
 
-    console.log(`Deleting all data for guest user: ${userId} (${user.username})`);
+    await Promise.all([
+      EmployeeModel.deleteMany({ userId }),
+      LeaveModel.deleteMany({ userId }),
+      ShiftModel.deleteMany({ userId }),
+    ]);
 
-    // Delete all employees created by this guest user
-    const deletedEmployees = await EmployeeModel.deleteMany({ userId: userId });
-    console.log(`Deleted ${deletedEmployees.deletedCount} employees`);
-
-    // Delete all leaves created by this guest (if you have a Leave model)
-    try {
-      const LeaveModel = require('../models/leave');
-      const deletedLeaves = await LeaveModel.deleteMany({ userId: userId });
-      console.log(`Deleted ${deletedLeaves.deletedCount} leaves`);
-    } catch (err) {
-      // Leave model might not exist, skip
-    }
-
-    // Delete all shifts created by this guest (if you have a Shift model)
-    try {
-      const ShiftModel = require('../models/shift');
-      const deletedShifts = await ShiftModel.deleteMany({ userId: userId });
-      console.log(`Deleted ${deletedShifts.deletedCount} shifts`);
-    } catch (err) {
-      // Shift model might not exist, skip
-    }
-
-    // Delete the guest user itself
     await User.findByIdAndDelete(userId);
-    console.log(`Deleted guest user: ${userId}`);
 
     // Clear the token cookie
     res.clearCookie('token');

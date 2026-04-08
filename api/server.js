@@ -103,19 +103,6 @@ if (NODE_ENV !== 'production') {
   app.use('/', debugRoutes);
 }
 
-// Add a test route to verify server is working
-app.get('/test', (req, res) => {
-  res.json({
-    message: 'Server is working!',
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV
-  });
-});
-
-if (process.env.NODE_ENV !== 'production') {
-  console.log('Test route available at /test');
-}
-
 // Error handling middleware (must be last)
 app.use(notFound);
 app.use(errorHandler);
