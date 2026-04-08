@@ -5,6 +5,7 @@ const SmsBookingModel = require('../models/SmsBooking');
 const { parseSmsMessage } = require('../services/smsParser');
 const { isTwilioConfigured } = require('../services/twilioClient');
 const { authenticateToken } = require('../middleware/auth');
+const { timeToMinutes } = require('../utils/timeUtils');
 
 const router = express.Router();
 
@@ -404,12 +405,6 @@ function escapeXml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
-}
-
-// convert "09:00" to minutes (540) for conflict checking
-function timeToMinutes(timeString) {
-  const [hours, minutes] = timeString.split(':').map(Number);
-  return hours * 60 + minutes;
 }
 
 // save a record of what happened

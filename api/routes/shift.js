@@ -1,6 +1,7 @@
 const express = require('express');
 const ShiftModel = require('../models/shift');
 const { authenticateToken } = require('../middleware/auth');
+const { timeToMinutes } = require('../utils/timeUtils');
 const {
   attachUserId,
   checkOwnership,
@@ -373,12 +374,6 @@ async function createRecurringShifts(userId, baseShift) {
   }
 
   return shifts;
-}
-
-// Helper function to convert time string to minutes
-function timeToMinutes(timeString) {
-  const [hours, minutes] = timeString.split(':').map(Number);
-  return hours * 60 + minutes;
 }
 
 module.exports = router;

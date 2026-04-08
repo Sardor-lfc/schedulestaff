@@ -280,19 +280,4 @@ router.get('/summary', async (req, res) => {
   }
 });
 
-// Debug route - get leave records with populated employee data (user-scoped)
-router.get('/debug', async (req, res) => {
-  try {
-    const leaves = await LeaveModel.find({ userId: req.user.id })
-      .populate({
-        path: 'employeeId',
-        match: { userId: req.user.id }
-      });
-    res.json(leaves.filter(leave => leave.employeeId !== null));
-  } catch (error) {
-    console.error('Get debug leaves error:', error);
-    res.status(500).json({ error: 'Failed to fetch leave records' });
-  }
-});
-
 module.exports = router;
