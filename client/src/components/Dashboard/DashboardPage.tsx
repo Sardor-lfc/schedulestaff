@@ -1,7 +1,12 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import GlobalContext from '../Shifts/context/GlobalContext';
 import dayjs from 'dayjs';
-import { Users, Building2, Calendar, Clock, BarChart3 } from 'lucide-react';
+import { Users, Building2, Calendar, Clock, BarChart3, TrendingUp } from 'lucide-react';
+
+interface Employee {
+  _id: string;
+  name: string;
+}
 
 const DashboardPage = () => {
   // we only need the counts, not the full arrays

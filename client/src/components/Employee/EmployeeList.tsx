@@ -80,7 +80,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
   const uniqueCompaniesCount = new Set(employees.map(emp => emp.company)).size;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="flex min-h-screen relative mt-2.5">
         <EmployeeFilters
           filters={filters}

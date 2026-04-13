@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { Employee } from '../../types/employee';
-import AIChat from '../AIChat/AIChat';
 import { useLeaveData } from './hooks/useLeaveData';
 import { LeaveHeader } from './components/shared';
 import { LeaveDashboard } from './components/dashboard';
@@ -181,9 +179,6 @@ const LeavePage = () => {
           }}
         />
 
-        <AIChat onLeaveBooked={() => {
-          handleRefreshData();
-        }} />
       </div>
     </div>
   );
