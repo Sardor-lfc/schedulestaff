@@ -103,7 +103,7 @@ function Profile() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="flex justify-center items-center min-h-screen pt-20 bg-gray-50 dark:bg-gray-900">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
         <span className="ml-3 text-gray-600 dark:text-gray-400">Loading profile...</span>
       </div>
@@ -112,7 +112,7 @@ function Profile() {
 
   if (error) {
     return (
-      <div className="flex justify-center items-center h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="flex justify-center items-center min-h-screen pt-20 bg-gray-50 dark:bg-gray-900">
         <p className="text-red-500">Error: {error}</p>
       </div>
     );
@@ -120,13 +120,14 @@ function Profile() {
 
   if (!profile) {
     return (
-      <div className="flex justify-center items-center h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="flex justify-center items-center min-h-screen pt-20 bg-gray-50 dark:bg-gray-900">
         <p className="text-gray-600 dark:text-gray-400">No profile data available.</p>
       </div>
     );
   }
 
   return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
     <div className="max-w-2xl mx-auto p-6 space-y-6">
       {/* Inline message toast */}
       {message && (
@@ -244,6 +245,7 @@ function Profile() {
           Edit Profile
         </Button>
       )}
+    </div>
     </div>
   );
 }
