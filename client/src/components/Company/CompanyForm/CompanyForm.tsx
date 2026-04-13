@@ -194,16 +194,16 @@ const CompanyForm: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6 md:p-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-24 px-6 pb-8 md:px-8">
       <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in-50 duration-500">
       
         {/* Main Form Card */}
-        <Card className="bg-white border-gray-200 shadow-md hover:shadow-lg transition-shadow duration-300">
+        <Card className="shadow-md hover:shadow-lg transition-shadow duration-300">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-xl font-semibold text-gray-900">
+            <CardTitle className="text-xl font-semibold">
               Company Registration
             </CardTitle>
-            <CardDescription className="text-sm text-gray-500">
+            <CardDescription>
               Create a new company profile in your portfolio
             </CardDescription>
           </CardHeader>
@@ -226,15 +226,15 @@ const CompanyForm: React.FC = () => {
 
               {/* Logo Upload Section */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
                   <Upload className="w-4 h-4 text-gray-400" />
                   Company Logo
                 </label>
                 <div
                   className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300 ${
                     dragActive
-                      ? 'border-blue-600 bg-blue-50 scale-[1.02]'
-                      : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                      ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20 scale-[1.02]'
+                      : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                   }`}
                   onDragEnter={handleDrag}
                   onDragLeave={handleDrag}
@@ -260,20 +260,20 @@ const CompanyForm: React.FC = () => {
                           <CheckCircle className="w-5 h-5 text-white" />
                         </div>
                       </div>
-                      <p className="text-sm font-medium text-green-600">
+                      <p className="text-sm font-medium text-green-600 dark:text-green-400">
                         Logo uploaded successfully!
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <div className="w-16 h-16 mx-auto bg-gray-100 rounded-xl flex items-center justify-center">
+                      <div className="w-16 h-16 mx-auto bg-gray-100 dark:bg-gray-700 rounded-xl flex items-center justify-center">
                         <ImageIcon className="w-8 h-8 text-gray-400" />
                       </div>
                       <div>
-                        <p className="text-base font-medium text-gray-700">
+                        <p className="text-base font-medium text-gray-700 dark:text-gray-300">
                           Drop your logo here or click to browse
                         </p>
-                        <p className="text-sm text-gray-400 mt-1">
+                        <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
                           Supports: JPG, PNG, GIF (Max 10MB)
                         </p>
                       </div>
@@ -290,7 +290,7 @@ const CompanyForm: React.FC = () => {
 
               {/* Location Fields */}
               <div className="space-y-4">
-                <h3 className="text-base font-semibold text-gray-900">Location</h3>
+                <h3 className="text-base font-semibold text-gray-900 dark:text-white">Location</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Input
                     label="City"
@@ -315,7 +315,7 @@ const CompanyForm: React.FC = () => {
 
               {/* Details Fields */}
               <div className="space-y-4">
-                <h3 className="text-base font-semibold text-gray-900">Company Details</h3>
+                <h3 className="text-base font-semibold text-gray-900 dark:text-white">Company Details</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Input
                     label="Category"
@@ -339,7 +339,7 @@ const CompanyForm: React.FC = () => {
               </div>
             </CardContent>
 
-            <CardFooter className="flex justify-end gap-3 p-6 border-t border-gray-200 bg-gray-50">
+            <CardFooter className="flex justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
               <Button
                 type="button"
                 variant="outline"
