@@ -121,38 +121,15 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
     return matchesSearch && matchesCategory && matchesCity;
   });
 
-  const uniqueCategories = ['All', ...Array.from(new Set(companies.map(company => company.companyCategory)))];
-  const uniqueCities = ['All', ...Array.from(new Set(companies.map(company => company.companyCity)))];
+  // compute unique values once, reuse in both filters and stats
+  const uniqueCategories = ['All', ...Array.from(new Set(companies.map(c => c.companyCategory)))];
+  const uniqueCities = ['All', ...Array.from(new Set(companies.map(c => c.companyCity)))];
 
   const stats = [
-    {
-      title: "Total Companies",
-      value: companies.length,
-      icon: Building2,
-      color: "text-blue-600",
-      bgColor: "bg-blue-50",
-    },
-    {
-      title: "Active Regions",
-      value: Array.from(new Set(companies.map(comp => comp.companyCity))).length,
-      icon: Globe,
-      color: "text-emerald-600",
-      bgColor: "bg-emerald-50",
-    },
-    {
-      title: "Categories",
-      value: Array.from(new Set(companies.map(comp => comp.companyCategory))).length,
-      icon: Tag,
-      color: "text-purple-600",
-      bgColor: "bg-purple-50",
-    },
-    {
-      title: "Growth Rate",
-      value: "18%",
-      icon: TrendingUp,
-      color: "text-orange-600",
-      bgColor: "bg-orange-50",
-    }
+    { title: "Total Companies", value: companies.length, icon: Building2, color: "text-blue-600", bgColor: "bg-blue-50" },
+    { title: "Active Regions", value: uniqueCities.length - 1, icon: Globe, color: "text-emerald-600", bgColor: "bg-emerald-50" },
+    { title: "Categories", value: uniqueCategories.length - 1, icon: Tag, color: "text-purple-600", bgColor: "bg-purple-50" },
+    { title: "Growth Rate", value: "18%", icon: TrendingUp, color: "text-orange-600", bgColor: "bg-orange-50" },
   ];
 
   return (

@@ -70,42 +70,26 @@ export const DocumentManager: React.FC<DocumentManagerProps> = ({
     document.body.removeChild(link);
   };
 
-  const isExpired = (expiryDate?: Date) => {
-    if (!expiryDate) return false;
-    return new Date() > new Date(expiryDate);
+  // returns 'expired' | 'expiring' | 'ok' for a given expiry date
+  const getExpiryStatus = (expiryDate?: Date) => {
+    if (!expiryDate) return 'ok';
+    const expiry = new Date(expiryDate).getTime();
+    const now = Date.now();
+    if (now > expiry) return 'expired';
+    if (expiry <= now + 30 * 24 * 60 * 60 * 1000) return 'expiring';
+    return 'ok';
   };
 
-  const isExpiringSoon = (expiryDate?: Date) => {
-    if (!expiryDate) return false;
-    const today = new Date();
-    const thirtyDaysFromNow = new Date();
-    thirtyDaysFromNow.setDate(today.getDate() + 30);
-    return new Date(expiryDate) <= thirtyDaysFromNow && new Date(expiryDate) > today;
-  };
+  const formatDate = (date: Date) => new Date(date).toLocaleDateString();
 
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString();
+  // single lookup for doc type display
+  const DOC_TYPES: Record<string, { icon: string; color: string }> = {
+    'Contract':    { icon: '📄', color: 'bg-blue-100 text-blue-800' },
+    'ID Copy':     { icon: '🆔', color: 'bg-green-100 text-green-800' },
+    'Resume':      { icon: '📋', color: 'bg-purple-100 text-purple-800' },
+    'Certificate': { icon: '🏆', color: 'bg-yellow-100 text-yellow-800' },
   };
-
-  const getDocumentIcon = (type: EmployeeDocument['type']) => {
-    switch (type) {
-      case 'Contract': return '📄';
-      case 'ID Copy': return '🆔';
-      case 'Resume': return '📋';
-      case 'Certificate': return '🏆';
-      default: return '📁';
-    }
-  };
-
-  const getTypeColor = (type: EmployeeDocument['type']) => {
-    switch (type) {
-      case 'Contract': return 'bg-blue-100 text-blue-800';
-      case 'ID Copy': return 'bg-green-100 text-green-800';
-      case 'Resume': return 'bg-purple-100 text-purple-800';
-      case 'Certificate': return 'bg-yellow-100 text-yellow-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
+  const getDocType = (type: string) => DOC_TYPES[type] || { icon: '📁', color: 'bg-gray-100 text-gray-800' };
 
   return (
     <div className="space-y-4">
@@ -244,12 +228,12 @@ export const DocumentManager: React.FC<DocumentManagerProps> = ({
             <div className="flex items-start justify-between">
               <div className="flex items-start space-x-3 flex-1">
                 <div className="text-2xl">
-                  {getDocumentIcon(document.type)}
+                  {getDocType(document.type).icon}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center space-x-2 mb-1">
                     <h4 className="font-medium text-gray-900 truncate">{document.name}</h4>
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getTypeColor(document.type)}`}>
+                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getDocType(document.type).color}`}>
                       {document.type}
                     </span>
                   </div>
@@ -269,13 +253,13 @@ export const DocumentManager: React.FC<DocumentManagerProps> = ({
 
                   {/* Status indicators */}
                   <div className="flex items-center space-x-2">
-                    {document.expiryDate && isExpired(document.expiryDate) && (
+                    {getExpiryStatus(document.expiryDate) === 'expired' && (
                       <div className="flex items-center px-2 py-1 text-xs font-medium text-red-800 bg-red-100 rounded-full">
                         <AlertTriangle className="w-3 h-3 mr-1" />
                         Expired
                       </div>
                     )}
-                    {document.expiryDate && isExpiringSoon(document.expiryDate) && !isExpired(document.expiryDate) && (
+                    {getExpiryStatus(document.expiryDate) === 'expiring' && (
                       <div className="flex items-center px-2 py-1 text-xs font-medium text-yellow-800 bg-yellow-100 rounded-full">
                         <AlertTriangle className="w-3 h-3 mr-1" />
                         Expires Soon
