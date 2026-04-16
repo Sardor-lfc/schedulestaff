@@ -408,89 +408,52 @@ const SecuritySettings = () => {
   };
 
 
-  const handleCreatePassword = async () => {
+  const handlePasswordSubmit = async () => {
     setPasswordLoading(true);
     setPasswordMessage({ type: '', text: '' });
 
-    // Validation for creating password (no current password needed)
-    if (!passwordData.newPassword || !passwordData.confirmPassword) {
-      setPasswordMessage({ type: 'error', text: 'Both password fields are required' });
-      setPasswordLoading(false);
-      return;
-    }
+    const isCreating = !hasPassword;
 
-    if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setPasswordMessage({ type: 'error', text: MESSAGES.passwordsDoNotMatch });
-      setPasswordLoading(false);
-      return;
-    }
-
-    const passwordValidationError = validatePassword(passwordData.newPassword);
-    if (passwordValidationError) {
-      setPasswordMessage({ type: 'error', text: passwordValidationError });
-      setPasswordLoading(false);
-      return;
-    }
-
-    try {
-      await apiPost(API_ENDPOINTS.createPassword, {
-        newPassword: passwordData.newPassword
-      });
-
-      setPasswordMessage({ type: 'success', text: MESSAGES.passwordCreated });
-      setPasswordData({
-        currentPassword: '',
-        newPassword: '',
-        confirmPassword: ''
-      });
-      setHasPassword(true);
-    } catch (error) {
-      console.error('Error creating password:', error);
-      setPasswordMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to create password' });
-    } finally {
-      setPasswordLoading(false);
-    }
-  };
-
-  const handlePasswordUpdate = async () => {
-    setPasswordLoading(true);
-    setPasswordMessage({ type: '', text: '' });
-
-    // Validation
-    if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
+    // validate required fields
+    if (hasPassword && !passwordData.currentPassword) {
       setPasswordMessage({ type: 'error', text: MESSAGES.allFieldsRequired });
       setPasswordLoading(false);
       return;
     }
-
+    if (!passwordData.newPassword || !passwordData.confirmPassword) {
+      setPasswordMessage({ type: 'error', text: isCreating ? 'Both password fields are required' : MESSAGES.allFieldsRequired });
+      setPasswordLoading(false);
+      return;
+    }
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       setPasswordMessage({ type: 'error', text: MESSAGES.passwordsDoNotMatch });
       setPasswordLoading(false);
       return;
     }
-
-    const passwordValidationError = validatePassword(passwordData.newPassword);
-    if (passwordValidationError) {
-      setPasswordMessage({ type: 'error', text: passwordValidationError });
+    const validationError = validatePassword(passwordData.newPassword);
+    if (validationError) {
+      setPasswordMessage({ type: 'error', text: validationError });
       setPasswordLoading(false);
       return;
     }
 
     try {
-      await apiPut(API_ENDPOINTS.profile, {
-        currentPassword: passwordData.currentPassword,
-        newPassword: passwordData.newPassword
-      });
-
-      setPasswordMessage({ type: 'success', text: MESSAGES.passwordUpdated });
-      setPasswordData({
-        currentPassword: '',
-        newPassword: '',
-        confirmPassword: ''
-      });
+      if (isCreating) {
+        await apiPost(API_ENDPOINTS.createPassword, { newPassword: passwordData.newPassword });
+        setPasswordMessage({ type: 'success', text: MESSAGES.passwordCreated });
+        setHasPassword(true);
+      } else {
+        await apiPut(API_ENDPOINTS.profile, {
+          currentPassword: passwordData.currentPassword,
+          newPassword: passwordData.newPassword
+        });
+        setPasswordMessage({ type: 'success', text: MESSAGES.passwordUpdated });
+      }
+      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
     } catch (error) {
-      console.error('Error updating password:', error);
-      setPasswordMessage({ type: 'error', text: error instanceof Error ? error.message : MESSAGES.passwordUpdateFailed });
+      console.error(`Error ${isCreating ? 'creating' : 'updating'} password:`, error);
+      const fallback = isCreating ? 'Failed to create password' : MESSAGES.passwordUpdateFailed;
+      setPasswordMessage({ type: 'error', text: error instanceof Error ? error.message : fallback });
     } finally {
       setPasswordLoading(false);
     }
@@ -585,7 +548,7 @@ const SecuritySettings = () => {
           </div>
 
           <Button
-            onClick={hasPassword ? handlePasswordUpdate : handleCreatePassword}
+            onClick={handlePasswordSubmit}
             disabled={passwordLoading}
             className="bg-green-600 hover:bg-green-700 text-white rounded-xl font-medium"
           >

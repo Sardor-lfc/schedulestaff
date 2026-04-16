@@ -1,16 +1,13 @@
-import React, { useState, useEffect, useReducer, useMemo, useRef } from 'react'
+import React, { useState, useEffect, useReducer, useMemo } from 'react'
 import GlobalContext from './GlobalContext'
 import dayjs from 'dayjs'
 import { calculateHoursBetweenTimes } from '../../../utils/timeCalculations'
 
-// API helper function
+// API helper
 const apiCall = async (url, options = {}) => {
   const response = await fetch(`${process.env.REACT_APP_SERVER_URL || ''}${url}`, {
-    credentials: 'include', // Include cookies for authentication
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers
-    },
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', ...options.headers },
     ...options
   });
 
@@ -21,6 +18,25 @@ const apiCall = async (url, options = {}) => {
 
   return response.json();
 };
+
+// safe wrapper - returns fallback on failure instead of throwing
+const safeApiCall = async (url, options = {}, fallback = null) => {
+  try {
+    return await apiCall(url, options);
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      console.warn(`API call to ${url} failed:`, err);
+    }
+    return fallback;
+  }
+};
+
+// API shift -> frontend shift
+const transformShift = (shift) => ({
+  ...shift,
+  id: shift._id,
+  label: shift.company || 'Work'
+});
 
 function savedEventsReducer(state, { type, payload }) {
   switch (type) {
@@ -37,22 +53,9 @@ function savedEventsReducer(state, { type, payload }) {
   }
 }
 
-// Load events from API instead of localStorage
 async function initEvents(signal) {
-  try {
-    const shifts = await apiCall('/shifts', { signal })
-    // Transform API data to match frontend expectations
-    return shifts.map(shift => ({
-      ...shift,
-      id: shift._id, // Add id field for compatibility
-      label: shift.company || 'Work' // Add label for filtering
-    }))
-  } catch (error) {
-    if (error.name !== 'AbortError') {
-      console.error('Failed to load shifts:', error)
-    }
-    return []
-  }
+  const shifts = await safeApiCall('/shifts', { signal }, [])
+  return (shifts || []).map(transformShift)
 }
 
 export default function ContextWrapper(props) {
@@ -81,111 +84,54 @@ export default function ContextWrapper(props) {
   }, [])
 
   const loadInitialData = async (signal) => {
-    try {
-      setLoading(true)
-      setError(null)
+    setLoading(true)
+    setError(null)
 
-      // Load shifts from API
-      const shiftsData = await initEvents(signal)
-      if (!signal?.aborted) {
-        dispatchCalEvent({ type: 'set', payload: shiftsData })
-      }
+    // fire all requests in parallel instead of waiting one by one
+    const [shiftsData, settings, templates, availability] = await Promise.all([
+      initEvents(signal),
+      safeApiCall('/dashboard/settings', { signal }),
+      safeApiCall('/shift-templates', { signal }, []),
+      safeApiCall('/dashboard/availability', { signal }, [])
+    ])
 
-      // Load dashboard settings and labels
-      try {
-        const settings = await apiCall('/dashboard/settings', { signal })
-        if (!signal?.aborted && settings?.labels) {
-          setLabels(settings.labels)
-        }
-        if (!signal?.aborted && settings?.calendarView) {
-          setCalendarView(settings.calendarView)
-        }
-      } catch (settingsError) {
-        if (settingsError.name !== 'AbortError') {
-          console.warn('Dashboard settings not available:', settingsError)
-        }
-      }
+    if (signal?.aborted) return
 
-      // Load shift templates
-      try {
-        const templates = await apiCall('/shift-templates', { signal })
-        if (!signal?.aborted) {
-          setShiftTemplates(templates)
-        }
-      } catch (templatesError) {
-        if (templatesError.name !== 'AbortError') {
-          console.warn('Shift templates not available:', templatesError)
-        }
-      }
+    dispatchCalEvent({ type: 'set', payload: shiftsData })
 
-      // Load employee availability
-      try {
-        const availability = await apiCall('/dashboard/availability', { signal })
-        if (!signal?.aborted) {
-          setEmployeeAvailability(availability)
-        }
-      } catch (availabilityError) {
-        if (availabilityError.name !== 'AbortError') {
-          console.warn('Employee availability not available:', availabilityError)
-        }
-      }
+    if (settings?.labels) setLabels(settings.labels)
+    if (settings?.calendarView) setCalendarView(settings.calendarView)
+    if (templates) setShiftTemplates(templates)
+    if (availability) setEmployeeAvailability(availability)
 
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        console.error('Failed to load initial data:', err)
-        setError(err.message)
-        dispatchCalEvent({ type: 'set', payload: [] })
-      }
-    } finally {
-      if (!signal?.aborted) {
-        setLoading(false)
-      }
-    }
+    setLoading(false)
   }
 
-  // Enhanced dispatchCalEvent that makes API calls
   const enhancedDispatchCalEvent = async (action) => {
     try {
-      switch (action.type) {
-        case 'push':
-          // Create shift via API
-          const newShift = await apiCall('/shifts', {
-            method: 'POST',
-            body: JSON.stringify(action.payload)
-          })
-          const transformedShift = {
-            ...newShift,
-            id: newShift._id,
-            label: newShift.company || 'Work'
-          }
-          dispatchCalEvent({ type: 'push', payload: transformedShift })
-          return transformedShift
+      const shiftId = action.payload?.id || action.payload?._id
 
-        case 'update':
-          // Update shift via API
-          const updatedShift = await apiCall(`/shifts/${action.payload.id || action.payload._id}`, {
-            method: 'PUT',
-            body: JSON.stringify(action.payload)
-          })
-          const transformedUpdatedShift = {
-            ...updatedShift,
-            id: updatedShift._id,
-            label: updatedShift.company || 'Work'
-          }
-          dispatchCalEvent({ type: 'update', payload: transformedUpdatedShift })
-          return transformedUpdatedShift
-
-        case 'delete':
-          // Delete shift via API
-          await apiCall(`/shifts/${action.payload.id || action.payload._id}`, {
-            method: 'DELETE'
-          })
-          dispatchCalEvent({ type: 'delete', payload: action.payload })
-          break
-
-        default:
-          dispatchCalEvent(action)
+      if (action.type === 'push') {
+        const created = await apiCall('/shifts', { method: 'POST', body: JSON.stringify(action.payload) })
+        const shift = transformShift(created)
+        dispatchCalEvent({ type: 'push', payload: shift })
+        return shift
       }
+
+      if (action.type === 'update') {
+        const updated = await apiCall(`/shifts/${shiftId}`, { method: 'PUT', body: JSON.stringify(action.payload) })
+        const shift = transformShift(updated)
+        dispatchCalEvent({ type: 'update', payload: shift })
+        return shift
+      }
+
+      if (action.type === 'delete') {
+        await apiCall(`/shifts/${shiftId}`, { method: 'DELETE' })
+        dispatchCalEvent({ type: 'delete', payload: action.payload })
+        return
+      }
+
+      dispatchCalEvent(action)
     } catch (error) {
       console.error('API operation failed:', error)
       setError(error.message)
@@ -232,29 +178,23 @@ export default function ContextWrapper(props) {
     }
   }
 
-  // Use ref to track previous labels and avoid infinite loop
-  const labelsRef = useRef(labels)
-
+  // rebuild labels when shifts change, keeping existing checked state
   useEffect(() => {
-    labelsRef.current = labels
-  }, [labels])
-
-  useEffect(() => {
-    // Update labels when savedEvents change
     const uniqueLabels = [...new Set(savedEvents.map((evt) => evt.label || evt.company || 'Work'))]
-    const newLabels = uniqueLabels.map((label) => {
-      const currentLabel = labelsRef.current.find((lbl) => lbl.label === label)
-      return {
-        label,
-        checked: currentLabel ? currentLabel.checked : true,
-      }
-    })
 
-    // Only update if labels actually changed (using ref to avoid dependency issue)
-    if (JSON.stringify(newLabels) !== JSON.stringify(labelsRef.current)) {
-      setLabels(newLabels)
-    }
-  }, [savedEvents]) // Fixed: Now uses ref instead of direct labels dependency
+    setLabels(prev => {
+      const prevMap = Object.fromEntries(prev.map(l => [l.label, l.checked]))
+      const next = uniqueLabels.map(label => ({
+        label,
+        checked: prevMap[label] ?? true
+      }))
+      // skip update if nothing changed
+      if (next.length === prev.length && next.every((l, i) => l.label === prev[i].label && l.checked === prev[i].checked)) {
+        return prev
+      }
+      return next
+    })
+  }, [savedEvents])
 
   useEffect(() => {
     if (smallCalendarMonth !== null) {

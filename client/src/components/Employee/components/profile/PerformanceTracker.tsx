@@ -3,6 +3,33 @@ import { PerformanceReview } from '../../../../types/employee';
 import { Plus, X, TrendingUp, Calendar, User, Target, Award, AlertCircle } from 'lucide-react';
 import { Button } from '../../../ui/button';
 
+// single lookup for rating display - color + label in one place
+const RATING_MAP: { min: number; color: string; label: string }[] = [
+  { min: 4.5, color: 'text-green-600', label: 'Excellent' },
+  { min: 3.5, color: 'text-blue-600', label: 'Good' },
+  { min: 2.5, color: 'text-yellow-600', label: 'Satisfactory' },
+  { min: 1.5, color: 'text-red-600', label: 'Needs Improvement' },
+  { min: 0, color: 'text-red-600', label: 'Poor' },
+];
+
+const getRating = (rating: number) => RATING_MAP.find(r => rating >= r.min) || RATING_MAP[RATING_MAP.length - 1];
+
+const EMPTY_REVIEW: Partial<PerformanceReview> = {
+  reviewDate: new Date(),
+  reviewer: '',
+  overallRating: 5,
+  goals: [''],
+  achievements: [''],
+  areasForImprovement: ['']
+};
+
+// field labels for the dynamic list sections
+const LIST_FIELDS = [
+  { key: 'goals' as const, label: 'Goals', singular: 'Goal' },
+  { key: 'achievements' as const, label: 'Achievements', singular: 'Achievement' },
+  { key: 'areasForImprovement' as const, label: 'Areas for Improvement', singular: 'Area' },
+];
+
 interface PerformanceTrackerProps {
   performanceReviews: PerformanceReview[];
   currentRating?: number;
@@ -19,14 +46,7 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
   readOnly = false
 }) => {
   const [isAdding, setIsAdding] = useState(false);
-  const [newReview, setNewReview] = useState<Partial<PerformanceReview>>({
-    reviewDate: new Date(),
-    reviewer: '',
-    overallRating: 5,
-    goals: [''],
-    achievements: [''],
-    areasForImprovement: ['']
-  });
+  const [newReview, setNewReview] = useState<Partial<PerformanceReview>>({ ...EMPTY_REVIEW });
 
   const handleAddReview = () => {
     if (newReview.reviewer && newReview.overallRating) {
@@ -46,14 +66,7 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
 
       onRatingChange(review.overallRating);
 
-      setNewReview({
-        reviewDate: new Date(),
-        reviewer: '',
-        overallRating: 5,
-        goals: [''],
-        achievements: [''],
-        areasForImprovement: ['']
-      });
+      setNewReview({ ...EMPTY_REVIEW });
       setIsAdding(false);
     }
   };
@@ -93,24 +106,7 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
     }));
   };
 
-  const getRatingColor = (rating: number) => {
-    if (rating >= 4.5) return 'text-green-600';
-    if (rating >= 3.5) return 'text-blue-600';
-    if (rating >= 2.5) return 'text-yellow-600';
-    return 'text-red-600';
-  };
-
-  const getRatingLabel = (rating: number) => {
-    if (rating >= 4.5) return 'Excellent';
-    if (rating >= 3.5) return 'Good';
-    if (rating >= 2.5) return 'Satisfactory';
-    if (rating >= 1.5) return 'Needs Improvement';
-    return 'Poor';
-  };
-
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString();
-  };
+  const formatDate = (date: Date) => new Date(date).toLocaleDateString();
 
   const averageRating = performanceReviews.length > 0
     ? performanceReviews.reduce((sum, review) => sum + review.overallRating, 0) / performanceReviews.length
@@ -126,12 +122,12 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="text-center">
-            <div className={`text-3xl font-bold ${getRatingColor(currentRating)}`}>
+            <div className={`text-3xl font-bold ${getRating(currentRating).color}`}>
               {currentRating.toFixed(1)}
             </div>
             <div className="text-sm text-gray-600">Current Rating</div>
-            <div className={`text-sm font-medium ${getRatingColor(currentRating)}`}>
-              {getRatingLabel(currentRating)}
+            <div className={`text-sm font-medium ${getRating(currentRating).color}`}>
+              {getRating(currentRating).label}
             </div>
           </div>
           <div className="text-center">
@@ -214,7 +210,7 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
                 >
                   {[1, 2, 3, 4, 5].map(rating => (
                     <option key={rating} value={rating}>
-                      {rating} - {getRatingLabel(rating)}
+                      {rating} - {getRating(rating).label}
                     </option>
                   ))}
                 </select>
@@ -233,24 +229,22 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
             </div>
 
             {/* Dynamic lists */}
-            {(['goals', 'achievements', 'areasForImprovement'] as const).map((field) => (
-              <div key={field} className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  {field === 'goals' ? 'Goals' : field === 'achievements' ? 'Achievements' : 'Areas for Improvement'}
-                </label>
-                {(newReview[field] || []).map((item, index) => (
+            {LIST_FIELDS.map(({ key, label, singular }) => (
+              <div key={key} className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+                {(newReview[key] || []).map((item, index) => (
                   <div key={index} className="flex items-center space-x-2 mb-2">
                     <input
                       type="text"
                       value={item}
-                      onChange={(e) => updateListItem(field, index, e.target.value)}
-                      placeholder={`Add ${field === 'goals' ? 'goal' : field === 'achievements' ? 'achievement' : 'area for improvement'}`}
+                      onChange={(e) => updateListItem(key, index, e.target.value)}
+                      placeholder={`Add ${singular.toLowerCase()}`}
                       className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900"
                     />
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => removeListItem(field, index)}
+                      onClick={() => removeListItem(key, index)}
                       className="text-red-600 hover:text-red-700"
                     >
                       <X className="w-4 h-4" />
@@ -260,11 +254,11 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => addListItem(field)}
+                  onClick={() => addListItem(key)}
                   className="mt-2"
                 >
                   <Plus className="w-4 h-4 mr-1" />
-                  Add {field === 'goals' ? 'Goal' : field === 'achievements' ? 'Achievement' : 'Area'}
+                  Add {singular}
                 </Button>
               </div>
             ))}
@@ -275,14 +269,7 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
                 variant="outline"
                 onClick={() => {
                   setIsAdding(false);
-                  setNewReview({
-                    reviewDate: new Date(),
-                    reviewer: '',
-                    overallRating: 5,
-                    goals: [''],
-                    achievements: [''],
-                    areasForImprovement: ['']
-                  });
+                  setNewReview({ ...EMPTY_REVIEW });
                 }}
               >
                 Cancel
@@ -306,7 +293,7 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
               <div key={review._id} className="bg-white border border-gray-200 rounded-lg p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center space-x-4">
-                    <div className={`text-2xl font-bold ${getRatingColor(review.overallRating)}`}>
+                    <div className={`text-2xl font-bold ${getRating(review.overallRating).color}`}>
                       {review.overallRating.toFixed(1)}
                     </div>
                     <div>
