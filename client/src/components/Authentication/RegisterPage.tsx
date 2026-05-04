@@ -72,14 +72,14 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 py-12">
-      <div className="w-full max-w-2xl space-y-8">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 py-8 sm:py-12">
+      <div className="w-full max-w-2xl space-y-6 sm:space-y-8">
         {/* Header */}
-        <div className="text-center space-y-3">
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
+        <div className="text-center space-y-2 sm:space-y-3">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
             Join Shiftify
           </h1>
-          <p className="text-base text-gray-600 dark:text-gray-400 font-medium">
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 font-medium">
             Create your account to get started with our platform
           </p>
         </div>

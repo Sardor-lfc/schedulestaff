@@ -9,7 +9,7 @@ interface MinimizedButtonProps {
 export const MinimizedButton: React.FC<MinimizedButtonProps> = ({ onClick }) => {
   return (
     <div
-      className="fixed bottom-6 right-6 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-5 py-4 rounded-xl shadow-xl cursor-pointer hover:shadow-2xl hover:scale-105 transition-all duration-300 flex items-center gap-3 group z-50"
+      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-3 sm:px-5 sm:py-4 rounded-xl shadow-xl cursor-pointer hover:shadow-2xl hover:scale-105 transition-all duration-300 flex items-center gap-2 sm:gap-3 group z-50"
       onClick={onClick}
     >
       <div className="bg-white/20 p-2 rounded-xl backdrop-blur-sm">
