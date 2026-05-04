@@ -128,7 +128,7 @@ function Profile() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
-    <div className="max-w-2xl mx-auto p-6 space-y-6">
+    <div className="max-w-2xl mx-auto p-4 sm:p-6 space-y-6">
       {/* Inline message toast */}
       {message && (
         <div className={`flex items-center gap-2 p-4 rounded-lg border ${
@@ -153,18 +153,18 @@ function Profile() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             {profile.profilePicture ? (
-              <img src={profile.profilePicture} alt="Profile" className="w-20 h-20 rounded-full object-cover border-2 border-gray-200 dark:border-gray-700" />
+              <img src={profile.profilePicture} alt="Profile" className="w-20 h-20 rounded-full object-cover border-2 border-gray-200 dark:border-gray-700 shrink-0" />
             ) : (
-              <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+              <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center shrink-0">
                 <User className="w-10 h-10 text-gray-400" />
               </div>
             )}
-            <div>
+            <div className="min-w-0">
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{profile.fullName}</h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400">@{profile.username}</p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">{profile.email}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 break-all">@{profile.username}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 break-all">{profile.email}</p>
             </div>
           </div>
         </CardContent>
@@ -228,7 +228,7 @@ function Profile() {
                   onChange={handleInputChange}
                 />
               </div>
-              <div className="flex space-x-3 pt-2">
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <Button type="submit">
                   <Save className="w-4 h-4 mr-2" />
                   Save Changes

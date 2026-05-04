@@ -76,19 +76,19 @@ const Setting = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Page header */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-                <Settings className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
+              <div className="p-2 sm:p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl shrink-0">
+                <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600 dark:text-blue-400" />
               </div>
-              <div>
-                <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
+              <div className="min-w-0">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white">
                   Settings
                 </h1>
-                <p className="text-lg text-gray-600 dark:text-gray-400 mt-1">Manage your account preferences and configurations</p>
+                <p className="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-400 mt-1 hidden sm:block">Manage your account preferences and configurations</p>
               </div>
             </div>
             {/* Toggle sidebar on mobile */}
@@ -113,7 +113,7 @@ const Setting = () => {
           )}
 
           {/* Sidebar Navigation */}
-          <div className={`lg:w-80 ${isSidebarOpen ? 'fixed inset-y-0 left-0 z-50 w-80 lg:relative' : 'hidden lg:block'}`}>
+          <div className={`lg:w-80 ${isSidebarOpen ? 'fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] lg:max-w-none lg:relative' : 'hidden lg:block'}`}>
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden h-fit">
               <div className="p-6 border-b border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between">
