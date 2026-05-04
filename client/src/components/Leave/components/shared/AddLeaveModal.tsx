@@ -39,23 +39,23 @@ const AddLeaveModal: React.FC<AddLeaveModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Modal Header */}
-        <div className="bg-blue-600 text-white p-6 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <Plus className="w-6 h-6" />
-            <h2 className="text-xl font-semibold font-['Poppins',_sans-serif]">Add New Leave</h2>
+        <div className="bg-blue-600 text-white p-4 sm:p-6 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center space-x-3 min-w-0">
+            <Plus className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
+            <h2 className="text-lg sm:text-xl font-semibold font-['Poppins',_sans-serif] truncate">Add New Leave</h2>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-blue-700 rounded-lg transition-colors duration-200"
+            className="p-2 hover:bg-blue-700 rounded-lg transition-colors duration-200 shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Modal Content */}
-        <div className="p-6 space-y-6 max-h-[60vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 space-y-6 overflow-y-auto flex-1">
           {/* Employee Selection */}
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300 font-['Inter',_system-ui,_sans-serif]">
@@ -133,16 +133,16 @@ const AddLeaveModal: React.FC<AddLeaveModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-6 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-200 dark:border-gray-600 flex justify-end space-x-3">
+        <div className="p-4 sm:p-6 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-200 dark:border-gray-600 flex flex-col-reverse sm:flex-row sm:justify-end gap-3 shrink-0">
           <button
             onClick={onClose}
-            className="px-6 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-xl transition-colors duration-200 font-medium font-['Inter',_system-ui,_sans-serif]"
+            className="px-4 sm:px-6 py-2.5 sm:py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-xl transition-colors duration-200 font-medium font-['Inter',_system-ui,_sans-serif]"
           >
             Cancel
           </button>
           <button
             onClick={onSubmit}
-            className="flex items-center space-x-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-200 font-['Inter',_system-ui,_sans-serif]"
+            className="flex items-center justify-center space-x-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-200 font-['Inter',_system-ui,_sans-serif]"
           >
             <Save className="w-4 h-4" />
             <span>Create Leave Request</span>
