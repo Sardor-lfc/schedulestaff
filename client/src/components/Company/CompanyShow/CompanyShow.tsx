@@ -136,7 +136,7 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
       <div className="flex min-h-screen">
         {/* Sidebar - Filters */}
-        <div className={`fixed inset-y-0 left-0 z-50 w-72 pt-20 lg:pt-0 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-sm transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${
+        <div className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:max-w-none pt-20 lg:pt-0 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-sm transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}>
           <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">

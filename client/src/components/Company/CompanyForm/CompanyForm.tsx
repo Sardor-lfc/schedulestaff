@@ -194,7 +194,7 @@ const CompanyForm: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-24 px-6 pb-8 md:px-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-24 px-4 pb-8 sm:px-6 md:px-8">
       <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in-50 duration-500">
       
         {/* Main Form Card */}
@@ -339,7 +339,7 @@ const CompanyForm: React.FC = () => {
               </div>
             </CardContent>
 
-            <CardFooter className="flex justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+            <CardFooter className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 p-4 sm:p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
               <Button
                 type="button"
                 variant="outline"

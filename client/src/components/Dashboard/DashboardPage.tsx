@@ -110,21 +110,21 @@ const DashboardPage = () => {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {stats.map((stat, index) => {
           const IconComponent = stat.icon;
           return (
-            <div key={index} className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200">
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+            <div key={index} className="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200">
+              <div className="flex items-center justify-between mb-3 sm:mb-4">
+                <div className="p-2 sm:p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
                   <IconComponent className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 </div>
               </div>
               <div className="space-y-1">
-                <h3 className="text-3xl font-bold text-gray-900 dark:text-white">{stat.value}</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-base font-medium">{stat.title}</p>
+                <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{stat.value}</h3>
+                <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base font-medium">{stat.title}</p>
               </div>
             </div>
           );
@@ -132,49 +132,49 @@ const DashboardPage = () => {
       </div>
 
       {/* Recent Shifts Section */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
-        <div className="flex items-center justify-between mb-6">
+      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
               <Calendar className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Recent Shifts</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Recent Shifts</h2>
           </div>
-          <div className="flex items-center space-x-2 px-3 py-1.5 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div className="flex items-center space-x-2 px-3 py-1.5 bg-gray-50 dark:bg-gray-700 rounded-lg self-start sm:self-auto">
             <Clock className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-            <span className="text-gray-700 dark:text-gray-300 font-semibold text-base">{recentShifts.length} Recent</span>
+            <span className="text-gray-700 dark:text-gray-300 font-semibold text-sm sm:text-base">{recentShifts.length} Recent</span>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full">
+        <div className="overflow-x-auto -mx-4 sm:mx-0">
+          <table className="w-full min-w-[640px]">
             <thead>
               <tr className="border-b border-gray-200 dark:border-gray-700">
-                <th className="text-left p-4">
+                <th className="text-left p-3 sm:p-4">
                   <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
                     <Users className="w-5 h-5" />
                     <span>Employee</span>
                   </div>
                 </th>
-                <th className="text-left p-4">
+                <th className="text-left p-3 sm:p-4">
                   <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
                     <Building2 className="w-5 h-5" />
                     <span>Company</span>
                   </div>
                 </th>
-                <th className="text-left p-4">
+                <th className="text-left p-3 sm:p-4">
                   <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
                     <Clock className="w-5 h-5" />
                     <span>Start Time</span>
                   </div>
                 </th>
-                <th className="text-left p-4">
+                <th className="text-left p-3 sm:p-4">
                   <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
                     <Clock className="w-5 h-5" />
                     <span>End Time</span>
                   </div>
                 </th>
-                <th className="text-left p-4">
+                <th className="text-left p-3 sm:p-4">
                   <div className="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
                     <Calendar className="w-5 h-5" />
                     <span>Work Date</span>
@@ -186,19 +186,19 @@ const DashboardPage = () => {
               {recentShifts.length > 0 ? (
                 recentShifts.map((event: any) => (
                   <tr key={event.id} className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-200">
-                    <td className="p-4">
+                    <td className="p-3 sm:p-4">
                       <div className="font-semibold text-base text-gray-900 dark:text-white">{event.title}</div>
                     </td>
-                    <td className="p-4">
+                    <td className="p-3 sm:p-4">
                       <div className="text-base text-gray-600 dark:text-gray-400">{event.company}</div>
                     </td>
-                    <td className="p-4">
+                    <td className="p-3 sm:p-4">
                       <div className="text-base text-gray-600 dark:text-gray-400">{event.time}</div>
                     </td>
-                    <td className="p-4">
+                    <td className="p-3 sm:p-4">
                       <div className="text-base text-gray-600 dark:text-gray-400">{event.timeEnd}</div>
                     </td>
-                    <td className="p-4">
+                    <td className="p-3 sm:p-4">
                       <span className="px-3 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-full text-base font-semibold">
                         {formatDate(event.date)}
                       </span>

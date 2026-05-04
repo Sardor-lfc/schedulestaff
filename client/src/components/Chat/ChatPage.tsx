@@ -55,10 +55,10 @@ export default function ChatPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="container mx-auto px-4 py-6 pt-20 max-w-7xl">
-        {/* Main Chat Interface */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-180px)]">
+        {/* main chat layout - stacks on mobile, splits on lg */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:h-[calc(100vh-180px)]">
           {/* Employee Selector Sidebar */}
-          <div className="lg:col-span-4 xl:col-span-3">
+          <div className="lg:col-span-4 xl:col-span-3 lg:overflow-y-auto">
             <EmployeeSelector
               onSelectEmployee={handleSelectEmployee}
               onSelectAll={handleSelectAll}
@@ -68,20 +68,20 @@ export default function ChatPage() {
           </div>
 
           {/* Chat Area */}
-          <div className="lg:col-span-8 xl:col-span-9">
+          <div className="lg:col-span-8 xl:col-span-9 min-h-[60vh] lg:min-h-0">
             {isAllSelected ? (
               <div className="flex flex-col h-full">
                 {/* Broadcast Header */}
-                <div className="mb-4 p-4 bg-gradient-to-r from-purple-500 via-purple-600 to-indigo-600 rounded-xl shadow-xl shadow-purple-500/20">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 bg-white/20 backdrop-blur-sm rounded-xl">
-                      <Users className="w-7 h-7 text-white" />
+                <div className="mb-4 p-3 sm:p-4 bg-gradient-to-r from-purple-500 via-purple-600 to-indigo-600 rounded-xl shadow-xl shadow-purple-500/20">
+                  <div className="flex items-center gap-3 sm:gap-4">
+                    <div className="p-2 sm:p-3 bg-white/20 backdrop-blur-sm rounded-xl shrink-0">
+                      <Users className="w-5 h-5 sm:w-7 sm:h-7 text-white" />
                     </div>
-                    <div>
-                      <h3 className="text-xl font-bold text-white">
+                    <div className="min-w-0">
+                      <h3 className="text-base sm:text-xl font-bold text-white truncate">
                         Broadcasting to All Employees
                       </h3>
-                      <p className="text-sm text-purple-100">
+                      <p className="text-xs sm:text-sm text-purple-100">
                         Your message will reach everyone in the company
                       </p>
                     </div>
