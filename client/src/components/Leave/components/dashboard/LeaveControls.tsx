@@ -23,13 +23,13 @@ const LeaveControls: React.FC<LeaveControlsProps> = ({
   onDownloadPDF
 }) => {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 mb-8">
-      <div className="flex flex-col lg:flex-row gap-6 items-start lg:items-center justify-between">
+    <div className="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 dark:border-gray-700 mb-6 sm:mb-8">
+      <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start lg:items-center justify-between">
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full lg:w-auto">
           <button
             onClick={onOpenAddModal}
-            className="flex items-center space-x-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-200"
+            className="flex items-center space-x-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-200"
           >
             <Plus className="w-4 h-4" />
             <span>Add Leave</span>
@@ -37,7 +37,7 @@ const LeaveControls: React.FC<LeaveControlsProps> = ({
 
           <button
             onClick={onDownloadPDF}
-            className="flex items-center space-x-2 px-6 py-3 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-all duration-200"
+            className="flex items-center space-x-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 text-sm sm:text-base font-medium rounded-xl transition-all duration-200"
           >
             <Download className="w-4 h-4" />
             <span>Export PDF</span>
@@ -45,7 +45,7 @@ const LeaveControls: React.FC<LeaveControlsProps> = ({
 
           <button
             onClick={onOpenAllowanceModal}
-            className="flex items-center space-x-2 px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-200"
+            className="flex items-center space-x-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-green-600 hover:bg-green-700 text-white text-sm sm:text-base font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-200"
           >
             <Settings className="w-4 h-4" />
             <span>Set Allowance</span>

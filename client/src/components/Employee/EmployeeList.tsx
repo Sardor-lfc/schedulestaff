@@ -109,7 +109,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
 
           <div className="p-4 lg:p-6 space-y-6">
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <EmployeeGrid
                   employees={employees}
                   loading={loading}

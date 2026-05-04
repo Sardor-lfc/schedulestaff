@@ -127,7 +127,7 @@ const LeavePage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300 pt-20">
-      <div id="leave-content" className="max-w-7xl mx-auto p-6 space-y-8">
+      <div id="leave-content" className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6 sm:space-y-8">
         <LeaveHeader activeTab={activeTab} setActiveTab={setActiveTab} />
 
         {activeTab === 'dashboard' ? (
