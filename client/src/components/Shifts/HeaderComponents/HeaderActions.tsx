@@ -15,7 +15,7 @@ const HeaderActions: React.FC<HeaderActionsProps> = ({
   onNewShift
 }) => {
   return (
-    <div className="flex items-center space-x-3">
+    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
       <button
         onClick={onToggleFilters}
         className={`inline-flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200 ${
