@@ -40,7 +40,7 @@ function Calendar({ activeTab, onTabChange }: CalendarProps) {
 				);
 			default:
 				return (
-					<div className="grid grid-cols-1 lg:grid-cols-5 gap-8 h-full">
+					<div className="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-6 lg:gap-8 h-full">
 						{/* Sidebar - Compact */}
 						<div className="lg:col-span-1">
 							<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">

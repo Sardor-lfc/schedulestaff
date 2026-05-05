@@ -107,15 +107,15 @@ const AdvancedCalendarHeader: React.FC<AdvancedCalendarHeaderProps> = ({ activeT
   ).length;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
       {/* Main Header Row */}
-      <div className="flex items-center justify-between">
-        {/* Navigation Tabs */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        {/* Navigation Tabs - scroll horizontally on tight screens */}
         {onTabChange && (
-          <div className="flex space-x-6">
+          <div className="flex gap-4 sm:gap-6 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none">
             <button
               onClick={() => onTabChange('calendar')}
-              className={`text-sm font-medium transition-colors ${
+              className={`text-sm font-medium transition-colors whitespace-nowrap ${
                 activeTab === 'calendar' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'
               }`}
             >
@@ -123,7 +123,7 @@ const AdvancedCalendarHeader: React.FC<AdvancedCalendarHeaderProps> = ({ activeT
             </button>
             <button
               onClick={() => onTabChange('templates')}
-              className={`text-sm font-medium transition-colors ${
+              className={`text-sm font-medium transition-colors whitespace-nowrap ${
                 activeTab === 'templates' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'
               }`}
             >
@@ -131,7 +131,7 @@ const AdvancedCalendarHeader: React.FC<AdvancedCalendarHeaderProps> = ({ activeT
             </button>
             <button
               onClick={() => onTabChange('bulk')}
-              className={`text-sm font-medium transition-colors ${
+              className={`text-sm font-medium transition-colors whitespace-nowrap ${
                 activeTab === 'bulk' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'
               }`}
             >
@@ -139,7 +139,7 @@ const AdvancedCalendarHeader: React.FC<AdvancedCalendarHeaderProps> = ({ activeT
             </button>
             <button
               onClick={() => onTabChange('availability')}
-              className={`text-sm font-medium transition-colors ${
+              className={`text-sm font-medium transition-colors whitespace-nowrap ${
                 activeTab === 'availability' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'
               }`}
             >
@@ -158,7 +158,7 @@ const AdvancedCalendarHeader: React.FC<AdvancedCalendarHeaderProps> = ({ activeT
       </div>
 
       {/* Date Navigation and View Selector Row */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         {/* Date Navigation */}
         <DateNavigation
           dateDisplay={getDateDisplay()}

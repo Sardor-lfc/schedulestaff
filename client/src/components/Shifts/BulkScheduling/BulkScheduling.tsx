@@ -387,9 +387,9 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
         </div>
 
         {bulkShifts.length > 0 && (
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full min-w-[640px]">
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-700">
                     <th className="text-left py-3 px-4 text-sm font-medium text-gray-700 dark:text-gray-300">
