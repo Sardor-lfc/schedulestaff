@@ -1,5 +1,5 @@
-// API base URL
-export const API_BASE_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:4000';
+// API base URL. Set REACT_APP_SERVER_URL in .env, no silent fallback
+export const API_BASE_URL = process.env.REACT_APP_SERVER_URL;
 
 // OAuth error types from URL params
 export const OAUTH_ERROR_TYPES = {

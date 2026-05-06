@@ -4,6 +4,7 @@ import { LeaveHeader } from './components/shared';
 import { LeaveDashboard } from './components/dashboard';
 import { LeaveApprovalDashboard } from './components/approval';
 import { AddLeaveModal, SetAllowanceModal } from './components/shared';
+import { useUserContext } from '../../UserContext';
 
 
 interface LeaveData {
@@ -33,6 +34,9 @@ const LeavePage = () => {
     fetchLeaveSummary
   } = useLeaveData();
 
+  const userContext = useUserContext();
+  const currentUserId = userContext?.userInfo?.id ?? '';
+
   const [openModal, setOpenModal] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState('');
   const [leaveType, setLeaveType] = useState('vacation');
@@ -42,7 +46,6 @@ const LeavePage = () => {
   const [allowanceModal, setAllowanceModal] = useState(false);
   const [annualAllowance, setAnnualAllowance] = useState(0);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'approvals'>('dashboard');
-  const [currentUserId] = useState('60f7b3b3c3e8a1234567890a');
 
 
   const handleSubmitLeave = async () => {

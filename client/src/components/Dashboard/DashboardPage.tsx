@@ -147,7 +147,7 @@ const DashboardPage = () => {
         </div>
 
         <div className="overflow-x-auto -mx-4 sm:mx-0">
-          <table className="w-full min-w-[640px]">
+          <table className="w-full min-w-[560px] sm:min-w-[640px]">
             <thead>
               <tr className="border-b border-gray-200 dark:border-gray-700">
                 <th className="text-left p-3 sm:p-4">

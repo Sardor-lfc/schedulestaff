@@ -39,7 +39,7 @@ function AuthCallback() {
         if (userData.id && userData.username) {
           // double check with the server that the session cookie is valid
           try {
-            const response = await fetch(`${process.env.REACT_APP_SERVER_URL || 'http://localhost:4000'}/auth/check`, {
+            const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/auth/check`, {
               credentials: 'include',
               headers: {
                 'Accept': 'application/json',
