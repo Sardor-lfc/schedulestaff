@@ -32,7 +32,7 @@ function Navbar() {
 
   const logout = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL || 'http://localhost:4000'}/auth/logout`, {
+      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/auth/logout`, {
         method: 'POST',
         credentials: 'include',
         headers: {

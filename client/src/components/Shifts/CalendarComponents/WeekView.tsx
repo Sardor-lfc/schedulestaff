@@ -63,23 +63,23 @@ const WeekView: React.FC<WeekViewProps> = ({ currentDate }) => {
 
   return (
     <div className="flex flex-col h-full overflow-x-auto">
-      {/* Header with days */}
-      <div className="grid grid-cols-8 border-b border-gray-200 dark:border-gray-700 min-w-[800px]">
+      {/* Header with days. Smaller min-width on mobile so phones don't scroll as much */}
+      <div className="grid grid-cols-8 border-b border-gray-200 dark:border-gray-700 min-w-[560px] sm:min-w-[800px]">
         {/* Time column header */}
-        <div className="p-4 border-r border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
-          <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Time</span>
+        <div className="p-2 sm:p-4 border-r border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+          <span className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">Time</span>
         </div>
 
         {/* Day headers */}
         {weekDays.map((day) => (
           <div
             key={day.format('YYYY-MM-DD')}
-            className="p-4 text-center border-r border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900"
+            className="p-2 sm:p-4 text-center border-r border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900"
           >
-            <div className="text-sm font-medium text-gray-900 dark:text-white">
+            <div className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
               {day.format('ddd')}
             </div>
-            <div className={`text-xl font-semibold mt-1 ${
+            <div className={`text-base sm:text-xl font-semibold mt-1 ${
               day.isSame(dayjs(), 'day')
                 ? 'text-blue-600 dark:text-blue-400'
                 : 'text-gray-900 dark:text-white'
@@ -95,7 +95,7 @@ const WeekView: React.FC<WeekViewProps> = ({ currentDate }) => {
 
       {/* Time grid */}
       <div className="flex-1 overflow-y-auto">
-        <div className="grid grid-cols-8 min-w-[800px]">
+        <div className="grid grid-cols-8 min-w-[560px] sm:min-w-[800px]">
           {/* Time column */}
           <div className="border-r border-gray-200 dark:border-gray-700">
             {timeSlots.map((time) => (
