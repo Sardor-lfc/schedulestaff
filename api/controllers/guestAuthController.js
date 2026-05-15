@@ -8,6 +8,11 @@ const User = require('../models/User');
 const EmployeeModel = require('../models/employee');
 const LeaveModel = require('../models/leave');
 const ShiftModel = require('../models/shift');
+const CompanyModel = require('../models/company');
+const ShiftTemplateModel = require('../models/shiftTemplate');
+const EmployeeAvailabilityModel = require('../models/employeeAvailability');
+const DashboardSettingsModel = require('../models/dashboardSettings');
+const { JWT_SECRET, NODE_ENV } = require('../config/constants');
 
 /**
  * Create a guest login
@@ -33,7 +38,6 @@ const guestLogin = async (req, res) => {
       profilePicture: `https://ui-avatars.com/api/?name=Guest+User+${guestId}&background=9333EA&color=fff&size=200`
     });
 
-    // Create JWT token
     const token = jwt.sign(
       {
         id: guestUser._id,
@@ -43,16 +47,15 @@ const guestLogin = async (req, res) => {
         profilePicture: guestUser.profilePicture,
         isGuest: true
       },
-      process.env.JWT_SECRET || 'your-secret-key',
+      JWT_SECRET,
       { expiresIn: '24h' }
     );
 
-    // Set cookie
     res.cookie('token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: NODE_ENV === 'production',
       sameSite: 'lax',
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      maxAge: 24 * 60 * 60 * 1000
     });
 
     res.status(200).json({
@@ -111,6 +114,10 @@ const guestLogout = async (req, res) => {
       EmployeeModel.deleteMany({ userId }),
       LeaveModel.deleteMany({ userId }),
       ShiftModel.deleteMany({ userId }),
+      CompanyModel.deleteMany({ userId }),
+      ShiftTemplateModel.deleteMany({ userId }),
+      EmployeeAvailabilityModel.deleteMany({ userId }),
+      DashboardSettingsModel.deleteMany({ userId }),
     ]);
 
     await User.findByIdAndDelete(userId);
