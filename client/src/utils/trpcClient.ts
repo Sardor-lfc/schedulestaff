@@ -11,6 +11,10 @@ export const trpcClient = createTRPCClient<any>({
       true: wsLink({ client: wsClient }),
       false: httpBatchLink({
         url: "http://localhost:3001/trpc",
+        // server reads the auth cookie out of this request
+        fetch(url, options) {
+          return fetch(url, { ...options, credentials: "include" });
+        },
       }),
     }),
   ],

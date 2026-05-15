@@ -7,6 +7,8 @@ import { User, Save, X, CheckCircle, AlertCircle } from 'lucide-react';
 
 interface ProfileData {
   username: string;
+  firstName: string;
+  lastName: string;
   fullName: string;
   email: string;
   profilePicture?: string;
@@ -61,6 +63,13 @@ function Profile() {
       return;
     }
 
+    // server only updates firstName/lastName and rebuilds fullName itself,
+    // so we have to split the name before sending it
+    const trimmed = (profile?.fullName || '').trim();
+    const spaceIdx = trimmed.indexOf(' ');
+    const firstName = spaceIdx === -1 ? trimmed : trimmed.slice(0, spaceIdx);
+    const lastName = spaceIdx === -1 ? '' : trimmed.slice(spaceIdx + 1);
+
     try {
       const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/profile`, {
         method: 'PUT',
@@ -69,7 +78,8 @@ function Profile() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          fullName: profile?.fullName,
+          firstName: profile?.firstName || firstName,
+          lastName: profile?.lastName || lastName,
           email: profile?.email,
           currentPassword,
           newPassword: newPassword || undefined,

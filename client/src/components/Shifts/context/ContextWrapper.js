@@ -73,13 +73,29 @@ export default function ContextWrapper(props) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  // Load initial data from API when component mounts
+  // Load initial data from API when component mounts.
+  // skip the calls entirely when no userInfo is in localStorage so we dont
+  // spam 401s on the login page
   useEffect(() => {
     const controller = new AbortController()
+
+    const hasUser = (() => {
+      try {
+        return !!localStorage.getItem('userInfo')
+      } catch {
+        return false
+      }
+    })()
+
+    if (!hasUser) {
+      setLoading(false)
+      return
+    }
+
     loadInitialData(controller.signal)
 
     return () => {
-      controller.abort() // Cleanup on unmount
+      controller.abort()
     }
   }, [])
 
@@ -87,7 +103,6 @@ export default function ContextWrapper(props) {
     setLoading(true)
     setError(null)
 
-    // fire all requests in parallel instead of waiting one by one
     const [shiftsData, settings, templates, availability] = await Promise.all([
       initEvents(signal),
       safeApiCall('/dashboard/settings', { signal }),

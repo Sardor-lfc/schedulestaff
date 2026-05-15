@@ -91,9 +91,9 @@ export function Chat({ roomId, currentUserId, isBroadcast = false, employeeName 
     if (!inputText.trim()) return;
 
     try {
+      // server reads senderId from the auth cookie - never trust the client
       await chatClient.sendMessage.mutate({
         roomId,
-        senderId: currentUserId,
         text: inputText.trim(),
       });
 
