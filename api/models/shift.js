@@ -22,8 +22,8 @@ const shiftSchema = new Schema({
     type: String,
     required: function() { return this.isRecurring; }
   },
-  parentRecurringId: { type: Number },
-  templateId: { type: Number },
+  parentRecurringId: { type: String },
+  templateId: { type: String },
   priority: {
     type: String,
     enum: ['low', 'medium', 'high'],

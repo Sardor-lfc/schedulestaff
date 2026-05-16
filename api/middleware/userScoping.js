@@ -22,7 +22,8 @@ const attachUserId = (req, res, next) => {
     return res.status(401).json({ error: 'User authentication required' });
   }
 
-  if (req.method === 'POST') {
+  // never trust a client-supplied userId, always pull it from the auth token
+  if (req.body && typeof req.body === 'object') {
     req.body.userId = req.user.id;
   }
 

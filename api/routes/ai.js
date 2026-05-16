@@ -47,16 +47,21 @@ router.post('/chat', async (req, res) => {
     });
   }
 
-  // Validate request
   if (!messages || !Array.isArray(messages)) {
     return res.status(400).json({ error: 'Invalid request: messages array is required' });
   }
 
-  // Validate all messages have valid content (not null or empty)
-  const invalidMessage = messages.find(msg => !msg.content || typeof msg.content !== 'string' || msg.content.trim() === '');
+  // only accept user messages from the client. if we trusted role here a
+  // caller could inject a fake system or assistant turn and bypass our prompt
+  const invalidMessage = messages.find(
+    (msg) =>
+      msg.role !== 'user' ||
+      !msg.content ||
+      typeof msg.content !== 'string' ||
+      msg.content.trim() === ''
+  );
   if (invalidMessage) {
-    console.error('Invalid message found:', invalidMessage);
-    return res.status(400).json({ error: 'All messages must have valid non-empty content' });
+    return res.status(400).json({ error: 'Messages must have role "user" and non-empty content' });
   }
 
   // Check if OpenAI API key is configured
@@ -168,32 +173,22 @@ router.post('/chat', async (req, res) => {
         const end = new Date(endDate);
         const usedDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
 
-        // Create leave request (user-scoped)
-        const leaveData = {
+        // each booking is its own leave row. the leave summary endpoint sums
+        // approved leaves to compute total used days, so we dont need to
+        // mutate any existing record here
+        const leave = await createUserScopedRecord(LeaveModel, req.user.id, {
           employeeId: employee._id,
           startDate: start,
           endDate: end,
           type: type || 'vacation',
           description: description || '',
-          usedDays
-        };
-
-        const leave = await createUserScopedRecord(LeaveModel, req.user.id, leaveData);
-
-        // Update existing leave record or create new one (user-scoped)
-        const existingLeave = await LeaveModel.findOne({
-          employeeId: employee._id,
-          userId: req.user.id
+          usedDays,
+          status: 'pending'
         });
-        if (existingLeave) {
-          existingLeave.usedDays += usedDays;
-          await existingLeave.save();
-        }
-
-        console.log('Leave booked:', leave);
 
         return res.json({
-          message: `Leave booked successfully for ${employeeName} from ${startDate} to ${endDate}. ${usedDays} days have been deducted from their allowance.`
+          message: `Leave booked successfully for ${employeeName} from ${startDate} to ${endDate}. ${usedDays} days requested.`,
+          leave
         });
       } catch (error) {
         console.error('Leave booking error:', error);
