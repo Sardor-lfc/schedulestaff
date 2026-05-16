@@ -1,6 +1,7 @@
 const express = require('express');
 const multer = require('multer');
-const fs = require('fs');
+const fs = require('fs/promises');
+const fssync = require('fs');
 const CompanyModel = require('../models/company');
 const { authenticateToken } = require('../middleware/auth');
 const {
@@ -14,7 +15,17 @@ const {
 } = require('../middleware/userScoping');
 
 const router = express.Router();
-const uploadMiddleware = multer({ dest: 'uploads/' });
+
+const uploadMiddleware = multer({
+  dest: 'uploads/',
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (!/^image\//.test(file.mimetype)) {
+      return cb(new Error('Only image uploads are allowed'));
+    }
+    cb(null, true);
+  }
+});
 
 // Apply authentication to all routes
 router.use(authenticateToken);
@@ -23,14 +34,13 @@ router.use(authenticateToken);
 router.post('/companyshow', attachUserId, uploadMiddleware.single('file'), async (req, res) => {
   let newPath = null;
 
-  // Handle file upload if present
   if (req.file) {
     try {
       const { originalname, path } = req.file;
       const parts = originalname.split('.');
       const ext = parts[parts.length - 1];
       newPath = `${path}.${ext}`;
-      fs.renameSync(path, newPath);
+      await fs.rename(path, newPath);
     } catch (fileError) {
       console.error('File upload error:', fileError);
       return res.status(400).json({
@@ -155,9 +165,8 @@ router.delete('/companyshow/:id', checkOwnership('company', 'id'), async (req, r
   const companyId = req.params.id;
 
   try {
-    // Delete the file if it exists
-    if (req.resource.companyPhoto && fs.existsSync(req.resource.companyPhoto)) {
-      fs.unlinkSync(req.resource.companyPhoto);
+    if (req.resource.companyPhoto && fssync.existsSync(req.resource.companyPhoto)) {
+      await fs.unlink(req.resource.companyPhoto).catch(() => {});
     }
 
     await deleteUserScopedRecord(CompanyModel, req.user.id, companyId);
@@ -179,11 +188,10 @@ router.put('/companyshow/:id', checkOwnership('company', 'id'), uploadMiddleware
     const parts = originalname.split('.');
     const ext = parts[parts.length - 1];
     newPath = `${path}.${ext}`;
-    fs.renameSync(path, newPath);
+    await fs.rename(path, newPath);
 
-    // Delete old photo if exists
-    if (req.resource.companyPhoto && fs.existsSync(req.resource.companyPhoto)) {
-      fs.unlinkSync(req.resource.companyPhoto);
+    if (req.resource.companyPhoto && fssync.existsSync(req.resource.companyPhoto)) {
+      await fs.unlink(req.resource.companyPhoto).catch(() => {});
     }
   }
 

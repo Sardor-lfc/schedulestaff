@@ -5,15 +5,24 @@ const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const GitHubStrategy = require('passport-github2').Strategy;
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
-const { 
-  GOOGLE_CLIENT_ID, 
+const { JWT_SECRET, NODE_ENV } = require('../config/constants');
+const {
+  GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
   GITHUB_CLIENT_ID,
-  GITHUB_CLIENT_SECRET 
+  GITHUB_CLIENT_SECRET
 } = require('../config/oauth');
 
 const CLIENT_URL = process.env.CLIENT_URL;
-const SERVER_URL = process.env.SERVER_URL ;
+const SERVER_URL = process.env.SERVER_URL;
+
+// shared cookie config so we dont repeat ourselves
+const tokenCookieOpts = {
+  httpOnly: true,
+  secure: NODE_ENV === 'production',
+  sameSite: 'lax',
+  maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
+};
 
 // Google Strategy
 passport.use(new GoogleStrategy({
@@ -192,20 +201,14 @@ router.get('/google/callback',
           profilePicture: req.user.profilePicture,
           provider: 'google'
         },
-        process.env.JWT_SECRET || 'your-secret-key',
+        JWT_SECRET,
         { expiresIn: '30d' }
       );
 
       // Set both session and JWT cookie
       req.session.user = req.user;
 
-      res.cookie('token', token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        domain: process.env.NODE_ENV === 'production' ? undefined : 'localhost',
-        maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
-      });
+      res.cookie('token', token, tokenCookieOpts);
 
       const userDataParams = new URLSearchParams({
         id: req.user._id.toString(),
@@ -241,7 +244,6 @@ router.get('/github/callback',
         return res.redirect(`${CLIENT_URL}/login?error=no_user_found`);
       }
 
-      // Create JWT token
       const token = jwt.sign(
         {
           id: req.user._id,
@@ -251,21 +253,13 @@ router.get('/github/callback',
           profilePicture: req.user.profilePicture,
           provider: 'github'
         },
-        process.env.JWT_SECRET || 'your-secret-key',
+        JWT_SECRET,
         { expiresIn: '30d' }
       );
 
-      // Set session
       req.session.user = req.user;
 
-      // Set cookie
-      res.cookie('token', token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        domain: process.env.NODE_ENV === 'production' ? undefined : 'localhost',
-        maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
-      });
+      res.cookie('token', token, tokenCookieOpts);
 
       // Use consistent redirect pattern like Google OAuth
       const userDataParams = new URLSearchParams({
@@ -289,12 +283,7 @@ router.get('/github/callback',
 router.get('/success', (req, res) => {
   const { token } = req.query;
   if (token) {
-    res.cookie('token', token, { 
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      domain: 'localhost'
-    }).redirect(`${CLIENT_URL}/dashboard`);
+    res.cookie('token', token, tokenCookieOpts).redirect(`${CLIENT_URL}/dashboard`);
   } else {
     res.redirect(`${CLIENT_URL}/login`);
   }
@@ -335,10 +324,8 @@ router.get('/check', async (req, res) => {
     // Check if user is authenticated via JWT cookie
     const { token } = req.cookies;
     if (token) {
-      const jwt = require('jsonwebtoken');
       try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'dgdgdgrgdrgdrgddr');
-        const User = require('../models/User');
+        const decoded = jwt.verify(token, JWT_SECRET);
         const user = await User.findById(decoded.id);
         
         if (user) {
@@ -367,38 +354,54 @@ router.get('/check', async (req, res) => {
   }
 });
 
-// Added logout endpoint - handles both regular and guest users
-const { authenticateToken } = require('../middleware/auth');
-
-router.post('/logout', authenticateToken, async (req, res) => {
+// logout works whether the user has a JWT cookie or only a session, so we
+// dont gate it on authenticateToken
+router.post('/logout', async (req, res) => {
   try {
-    const userId = req.user?.id;
+    let userId = null;
 
-    // Check if this is a guest user
+    // try the JWT cookie first
+    const cookieToken = req.cookies && req.cookies.token;
+    if (cookieToken) {
+      try {
+        const decoded = jwt.verify(cookieToken, JWT_SECRET);
+        userId = decoded.id;
+      } catch (e) {
+        // bad token is fine here, we still clear it below
+      }
+    }
+
+    // fall back to the session if there isnt a usable token
+    if (!userId && req.session && req.session.user) {
+      userId = req.session.user._id;
+    }
+
     if (userId) {
-      const User = require('../models/User');
       const user = await User.findById(userId);
-
       if (user && user.isGuest) {
-        // Guest user - delete everything
+        // attach the user so guestLogout can read it
+        req.user = { id: String(userId) };
         const { guestLogout } = require('../controllers/guestAuthController');
         return guestLogout(req, res);
       }
     }
 
-    // Regular user logout
-    req.logout((err) => {
-      if (err) {
-        return res.status(500).json({ error: 'Error logging out' });
-      }
+    const finishLogout = () => {
       res.clearCookie('token');
-      req.session.destroy((err) => {
-        if (err) {
-          return res.status(500).json({ error: 'Error destroying session' });
-        }
-        res.json({ success: true });
+      if (req.session) {
+        return req.session.destroy(() => res.json({ success: true }));
+      }
+      res.json({ success: true });
+    };
+
+    if (typeof req.logout === 'function') {
+      return req.logout((err) => {
+        if (err) return res.status(500).json({ error: 'Error logging out' });
+        finishLogout();
       });
-    });
+    }
+
+    finishLogout();
   } catch (error) {
     console.error('Logout error:', error);
     res.status(500).json({ error: 'Logout failed' });

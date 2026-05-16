@@ -4,32 +4,44 @@ const { observable } = require("@trpc/server/observable");
 const Message = require("../models/Message");
 const { publishMessage, subscribeToRoom } = require("../messagePubSub");
 
-const t = initTRPC.create();
+const t = initTRPC.context().create();
 
-/**
- * Chat Router
- *
- * This router handles all chat-related operations:
- * 1. getMessages - Fetches historical messages for a room
- * 2. sendMessage - Creates a new message and broadcasts it
- * 3. onMessage - Real-time subscription for new messages in a room
- */
+// only signed-in users can hit chat. anything that uses this middleware
+// can rely on ctx.user being set
+const requireAuth = t.middleware(({ ctx, next }) => {
+  if (!ctx.user) {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: "Login required" });
+  }
+  return next({ ctx: { user: ctx.user } });
+});
+
+const protectedProcedure = t.procedure.use(requireAuth);
+
+// rooms this user is allowed to read/write
+// general and broadcast-all are public, dm-A-B requires the user to be A or B
+function userCanAccessRoom(userId, roomId) {
+  if (roomId === "general" || roomId === "broadcast-all") return true;
+  if (roomId.startsWith("dm-")) {
+    const parts = roomId.slice(3).split("-");
+    return parts.includes(userId);
+  }
+  return false;
+}
+
 const chatRouter = t.router({
-  /**
-   * Get all messages for a specific room
-   * Input: roomId (string)
-   * Output: Array of messages sorted by creation time (oldest first)
-   */
-  getMessages: t.procedure
+  getMessages: protectedProcedure
     .input(
       z.object({
         roomId: z.string().min(1, "Room ID is required"),
-        limit: z.number().min(1).max(100).optional().default(50), // Limit messages returned
+        limit: z.number().min(1).max(100).optional().default(50),
       })
     )
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      if (!userCanAccessRoom(ctx.user.id, input.roomId)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Not your room" });
+      }
+
       try {
-        // Fetch messages from MongoDB, sort by time, return as plain JS objects
         const messages = await Message.find({ roomId: input.roomId })
           .sort({ createdAt: 1 })
           .limit(input.limit)
@@ -45,31 +57,26 @@ const chatRouter = t.router({
       }
     }),
 
-  /**
-   * Send a new message to a room
-   * Input: { roomId, senderId, text }
-   * Output: The created message
-   *
-   * This also broadcasts the message to all active subscribers in real-time
-   */
-  sendMessage: t.procedure
+  sendMessage: protectedProcedure
     .input(
       z.object({
         roomId: z.string().min(1, "Room ID is required"),
-        senderId: z.string().min(1, "Sender ID is required"),
         text: z.string().min(1, "Message cannot be empty").max(5000, "Message too long"),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
+      if (!userCanAccessRoom(ctx.user.id, input.roomId)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Not your room" });
+      }
+
       try {
-        // Save message to database
+        // senderId always comes from the auth context, never the client
         const message = await Message.create({
           roomId: input.roomId,
-          senderId: input.senderId,
+          senderId: ctx.user.id,
           text: input.text,
         });
 
-        // Convert to plain object for broadcasting
         const messagePayload = {
           _id: message._id.toString(),
           roomId: message.roomId,
@@ -78,7 +85,6 @@ const chatRouter = t.router({
           createdAt: message.createdAt,
         };
 
-        // Broadcast to all subscribers in this room
         publishMessage(input.roomId, messagePayload);
 
         return messagePayload;
@@ -91,29 +97,22 @@ const chatRouter = t.router({
       }
     }),
 
-  /**
-   * Real-time subscription for new messages in a specific room
-   * Input: roomId (string)
-   * Output: Stream of new messages as they arrive
-   *
-   * This uses WebSocket to push messages to clients in real-time
-   */
-  onMessage: t.procedure
+  onMessage: protectedProcedure
     .input(
       z.object({
         roomId: z.string().min(1, "Room ID is required"),
       })
     )
-    .subscription(({ input }) => {
-      // Return an observable that emits when new messages arrive
+    .subscription(({ input, ctx }) => {
+      if (!userCanAccessRoom(ctx.user.id, input.roomId)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Not your room" });
+      }
+
       return observable((emit) => {
-        // Subscribe to messages for this specific room
         const unsubscribe = subscribeToRoom(input.roomId, (message) => {
-          // Push message to the client
           emit.next(message);
         });
 
-        // Cleanup function called when client disconnects
         return () => {
           unsubscribe();
         };
@@ -122,4 +121,3 @@ const chatRouter = t.router({
 });
 
 module.exports = { chatRouter };
-
