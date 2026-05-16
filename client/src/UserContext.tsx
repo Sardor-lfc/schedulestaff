@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 
 interface UserInfo {
   id: string;
@@ -15,7 +15,6 @@ const UserContext = createContext<{
 
 export function UserContextProvider({ children }: { children: React.ReactNode }) {
   const [userInfo, setUserInfo] = useState<UserInfo | null>(() => {
-    // Try to load user info from localStorage on initial render
     try {
       const stored = localStorage.getItem('userInfo');
       if (stored) {
@@ -27,23 +26,25 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
     return null;
   });
   const [isLoading, setIsLoading] = useState(true);
-  const [lastCheck, setLastCheck] = useState(0);
+
+  // refs instead of state so we dont recreate checkAuth on every change
+  const lastCheckRef = useRef(0);
+  const userInfoRef = useRef(userInfo);
+  userInfoRef.current = userInfo;
 
   const checkAuth = useCallback(async (skipIfUserExists = false) => {
-    // dont check again if we checked less than 30s ago
     const now = Date.now();
-    if (now - lastCheck < 30000) {
+    if (now - lastCheckRef.current < 30000) {
       setIsLoading(false);
       return;
     }
 
-    // skip the server call if user data is already loaded
-    if (skipIfUserExists && userInfo) {
+    if (skipIfUserExists && userInfoRef.current) {
       setIsLoading(false);
       return;
     }
 
-    setLastCheck(now);
+    lastCheckRef.current = now;
 
     try {
       const controller = new AbortController();
@@ -74,11 +75,11 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
       }
     } catch (error: unknown) {
       console.error('Error checking auth:', error);
-      // Don't clear userInfo on error, keep localStorage data
+      // dont clear userInfo on network error, keep what we had
     } finally {
       setIsLoading(false);
     }
-  }, [lastCheck, userInfo]);
+  }, []);
 
   useEffect(() => {
     checkAuth(true);
@@ -91,7 +92,7 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
     };
   }, [checkAuth]);
 
-  // keeps localStorage in sync whenever we update user info
+  // keep localStorage in sync with state
   const setUserInfoWithStorage = useCallback((value: React.SetStateAction<UserInfo | null>) => {
     setUserInfo((prev) => {
       const newValue = typeof value === 'function' ? value(prev) : value;

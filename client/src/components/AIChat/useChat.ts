@@ -22,6 +22,8 @@ export const useChat = ({ onLeaveBooked, onShiftBooked }: UseChatProps) => {
   };
 
   useEffect(() => {
+    // dont yank the page on first mount when theres nothing to scroll to
+    if (messages.length === 0) return;
     scrollToBottom();
   }, [messages]);
 

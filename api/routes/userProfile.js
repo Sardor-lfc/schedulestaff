@@ -2,9 +2,18 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const EmployeeModel = require('../models/employee');
+const LeaveModel = require('../models/leave');
+const ShiftModel = require('../models/shift');
+const CompanyModel = require('../models/company');
+const ShiftTemplateModel = require('../models/shiftTemplate');
+const EmployeeAvailabilityModel = require('../models/employeeAvailability');
+const DashboardSettingsModel = require('../models/dashboardSettings');
 const { JWT_SECRET } = require('../config/constants');
 
 const router = express.Router();
+
+const PASSWORD_MIN_LENGTH = 8;
 
 // Profile route - Get current user profile
 router.get('/profile', async (req, res) => {
@@ -157,9 +166,8 @@ router.post('/profile/create-password', async (req, res) => {
       return res.status(400).json({ error: 'User already has a password. Use update password instead.' });
     }
 
-    // Validate password strength
-    if (newPassword.length < 8) {
-      return res.status(400).json({ error: 'Password must be at least 8 characters long' });
+    if (newPassword.length < PASSWORD_MIN_LENGTH) {
+      return res.status(400).json({ error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters long` });
     }
 
     // Hash and save the new password
@@ -188,13 +196,34 @@ router.delete('/delete', async (req, res) => {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
+  let userId;
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    await User.findByIdAndDelete(decoded.id); // Delete user by ID
-    res.clearCookie('token').json({ message: 'Account deleted successfully' });
+    userId = decoded.id;
   } catch (err) {
     res.clearCookie('token');
     return res.status(401).json({ error: 'Invalid token' });
+  }
+
+  try {
+    // wipe everything tied to this user before removing the user record
+    // otherwise we leave orphaned data scoped to a deleted userId
+    await Promise.all([
+      EmployeeModel.deleteMany({ userId }),
+      LeaveModel.deleteMany({ userId }),
+      ShiftModel.deleteMany({ userId }),
+      CompanyModel.deleteMany({ userId }),
+      ShiftTemplateModel.deleteMany({ userId }),
+      EmployeeAvailabilityModel.deleteMany({ userId }),
+      DashboardSettingsModel.deleteMany({ userId }),
+    ]);
+
+    await User.findByIdAndDelete(userId);
+
+    res.clearCookie('token').json({ message: 'Account deleted successfully' });
+  } catch (err) {
+    console.error('Account delete error:', err);
+    res.status(500).json({ error: 'Failed to delete account' });
   }
 });
 

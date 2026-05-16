@@ -3,10 +3,23 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const User = require('../models/User');
-const { JWT_SECRET } = require('../config/constants');
+const { JWT_SECRET, NODE_ENV } = require('../config/constants');
 const { sendPasswordResetEmail } = require('../config/email');
 
 const router = express.Router();
+
+// hash the reset token before saving so a db leak cant be used to reset passwords
+const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
+
+const PASSWORD_MIN_LENGTH = 8;
+
+const loginCookieOpts = {
+  httpOnly: true,
+  secure: NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/',
+  maxAge: 24 * 60 * 60 * 1000
+};
 
 // Registration
 router.post('/register', async (req, res) => {
@@ -16,8 +29,11 @@ router.post('/register', async (req, res) => {
     return res.status(400).json({ message: 'Required fields are missing' });
   }
 
-  // Trim whitespace from password
   const trimmedPassword = password.trim();
+
+  if (trimmedPassword.length < PASSWORD_MIN_LENGTH) {
+    return res.status(400).json({ message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters` });
+  }
 
   try {
     // Check if user already exists by email or username
@@ -53,16 +69,9 @@ router.post('/register', async (req, res) => {
       lastName: userDoc.lastName,
       fullName: userDoc.fullName,
       id: userDoc._id
-    }, JWT_SECRET);
+    }, JWT_SECRET, { expiresIn: '24h' });
 
-    res.cookie('token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      domain: process.env.NODE_ENV === 'production' ? undefined : 'localhost',
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
-    }).json({
+    res.cookie('token', token, loginCookieOpts).json({
       id: userDoc._id,
       username: userDoc.username,
       email: userDoc.email,
@@ -115,16 +124,9 @@ router.post('/login', async (req, res) => {
         phone: userDoc.phone,
         bio: userDoc.bio,
         id: userDoc._id
-      }, JWT_SECRET);
+      }, JWT_SECRET, { expiresIn: '24h' });
 
-      res.cookie('token', token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        domain: process.env.NODE_ENV === 'production' ? undefined : 'localhost',
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours
-      }).json({
+      res.cookie('token', token, loginCookieOpts).json({
         id: userDoc._id,
         username: userDoc.username,
         email: userDoc.email,
@@ -152,57 +154,39 @@ router.post('/logout', (req, res) => {
 router.post('/forgot-password', async (req, res) => {
   const { email } = req.body;
 
+  // generic response so we dont leak whether the account exists or what
+  // provider its tied to
+  const genericResponse = {
+    message: 'If an account with that email exists, we have sent a password reset link.'
+  };
+
   if (!email) {
     return res.status(400).json({ message: 'Email is required' });
   }
 
   try {
-    // Find user by email or username
     const user = await User.findOne({
-      $or: [
-        { email: email },
-        { username: email }
-      ]
+      $or: [{ email }, { username: email }]
     });
 
-    if (!user) {
-      // Don't reveal if user exists or not for security
-      return res.json({ message: 'If an account with that email exists, we have sent a password reset link.' });
+    // bail out silently for missing user, missing email, or oauth-only accounts
+    if (!user || !user.email || user.authProvider !== 'local') {
+      return res.json(genericResponse);
     }
 
-    // Check if user has an email address
-    if (!user.email && user.username !== email) {
-      return res.status(400).json({
-        message: 'No email address associated with this account. Please contact support.'
-      });
-    }
-
-    // Don't allow password reset for OAuth users
-    if (user.authProvider !== 'local') {
-      return res.status(400).json({
-        message: 'Password reset is not available for social login accounts. Please use your social login provider.'
-      });
-    }
-
-    // Generate reset token
-    const resetToken = crypto.randomBytes(32).toString('hex');
-    const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour from now
-
-    // Save reset token to user
-    user.resetPasswordToken = resetToken;
-    user.resetPasswordExpires = resetTokenExpiry;
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    user.resetPasswordToken = hashToken(rawToken);
+    user.resetPasswordExpires = new Date(Date.now() + 3600000);
     await user.save();
 
-    // Send email to user's email address
-    const emailToSend = user.email || email; // Use user's email or the provided email
-    const emailResult = await sendPasswordResetEmail(emailToSend, resetToken, user.fullName);
+    const emailResult = await sendPasswordResetEmail(user.email, rawToken, user.fullName);
 
-    if (emailResult.success) {
-      res.json({ message: 'If an account with that email exists, we have sent a password reset link.' });
-    } else {
+    if (!emailResult.success) {
       console.error('Failed to send email:', emailResult.error);
-      res.status(500).json({ message: 'Failed to send reset email. Please try again later.' });
+      // still send the generic message - we dont want to reveal failure modes
     }
+
+    return res.json(genericResponse);
   } catch (error) {
     console.error('Forgot password error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -217,14 +201,14 @@ router.post('/reset-password', async (req, res) => {
     return res.status(400).json({ message: 'Token and new password are required' });
   }
 
-  if (newPassword.length < 6) {
-    return res.status(400).json({ message: 'Password must be at least 6 characters long' });
+  if (newPassword.length < PASSWORD_MIN_LENGTH) {
+    return res.status(400).json({ message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters long` });
   }
 
   try {
-    // Find user with valid reset token
+    // tokens are stored hashed - hash the incoming one to look it up
     const user = await User.findOne({
-      resetPasswordToken: token,
+      resetPasswordToken: hashToken(token),
       resetPasswordExpires: { $gt: new Date() }
     });
 
@@ -248,27 +232,6 @@ router.post('/reset-password', async (req, res) => {
   }
 });
 
-// Guest login
-router.post('/guest', async (req, res) => {
-  try {
-    const guestUser = await User.create({
-      username: `guest_${Date.now()}`, // Unique username for guest
-      fullName: 'Guest User',
-      authProvider: 'guest',
-      guestExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) // Set expiration to 24 hours
-    });
-    const token = jwt.sign({ username: guestUser.username, fullName: guestUser.fullName, id: guestUser._id }, JWT_SECRET);
-    res.cookie('token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
-    }).json({ id: guestUser._id, username: guestUser.username, fullName: guestUser.fullName });
-  } catch (error) {
-    console.error('Guest login error:', error);
-    res.status(500).json({ message: 'Failed to login as guest', error: error.message });
-  }
-});
+// guest login lives at POST /auth/guest in routes/auth.js - see that file
 
 module.exports = router;
