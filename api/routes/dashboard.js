@@ -303,36 +303,44 @@ router.delete('/availability/:availabilityId', async (req, res) => {
 router.put('/availability/employee/:employeeId', async (req, res) => {
   try {
     const { employeeId } = req.params;
-    const { availabilitySchedule } = req.body; // Array of availability objects
+    const { availabilitySchedule } = req.body;
 
     if (!Array.isArray(availabilitySchedule)) {
       return res.status(400).json({ error: 'availabilitySchedule must be an array' });
     }
 
-    // Delete existing availability for this employee
-    await EmployeeAvailabilityModel.deleteMany({
-      employeeId,
-      userId: req.user.id
-    });
+    // upsert each day-of-week record so we never delete-then-insert. that
+    // race used to throw duplicate-key errors when two requests hit at once
+    const ops = availabilitySchedule.map((schedule) => ({
+      updateOne: {
+        filter: {
+          userId: req.user.id,
+          employeeId,
+          dayOfWeek: schedule.dayOfWeek
+        },
+        update: { $set: { ...schedule, employeeId, userId: req.user.id } },
+        upsert: true
+      }
+    }));
 
-    // Create new availability records
-    const newAvailability = [];
-    for (const schedule of availabilitySchedule) {
-      const availabilityData = {
-        ...schedule,
-        employeeId,
-        userId: req.user.id
-      };
-
-      const availability = await createUserScopedRecord(
-        EmployeeAvailabilityModel,
-        req.user.id,
-        availabilityData
-      );
-      newAvailability.push(availability);
+    if (ops.length > 0) {
+      await EmployeeAvailabilityModel.bulkWrite(ops);
     }
 
-    res.json(newAvailability);
+    // remove any records for days that arent in the new schedule
+    const validDays = availabilitySchedule.map((s) => s.dayOfWeek);
+    await EmployeeAvailabilityModel.deleteMany({
+      userId: req.user.id,
+      employeeId,
+      dayOfWeek: { $nin: validDays }
+    });
+
+    const updated = await EmployeeAvailabilityModel.find({
+      userId: req.user.id,
+      employeeId
+    }).sort({ dayOfWeek: 1 });
+
+    res.json(updated);
   } catch (error) {
     console.error('Bulk update employee availability error:', error);
     res.status(500).json({ error: 'Failed to update employee availability' });

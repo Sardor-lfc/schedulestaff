@@ -103,12 +103,15 @@ router.get('/stats', authenticateToken, async (req, res) => {
   try {
     const userId = req.user.id;
 
-    const [total, successful, failed, unknownNumber] = await Promise.all([
+    // unknown_number messages have no userId since the sender wasnt matched
+    // to any employee. counting them per-user would cross tenants, so we
+    // just return 0. surface this elsewhere if you need a system-wide count
+    const [total, successful, failed] = await Promise.all([
       SmsBookingModel.countDocuments({ userId }),
       SmsBookingModel.countDocuments({ userId, status: 'success' }),
       SmsBookingModel.countDocuments({ userId, status: { $in: ['failed', 'parse_error'] } }),
-      SmsBookingModel.countDocuments({ status: 'unknown_number' }) // these dont have userId
     ]);
+    const unknownNumber = 0;
 
     res.json({ total, successful, failed, unknownNumber });
   } catch (error) {

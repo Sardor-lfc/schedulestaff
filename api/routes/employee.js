@@ -1,6 +1,7 @@
 const express = require('express');
 const multer = require('multer');
-const fs = require('fs');
+const fs = require('fs/promises');
+const fssync = require('fs');
 const EmployeeModel = require('../models/employee');
 const { authenticateToken } = require('../middleware/auth');
 const {
@@ -13,7 +14,18 @@ const {
 } = require('../middleware/userScoping');
 
 const router = express.Router();
-const uploadMiddleware = multer({ dest: 'uploads/' });
+
+// only allow images, cap at 5mb so people cant upload random binaries
+const uploadMiddleware = multer({
+  dest: 'uploads/',
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (!/^image\//.test(file.mimetype)) {
+      return cb(new Error('Only image uploads are allowed'));
+    }
+    cb(null, true);
+  }
+});
 
 // Apply authentication to all routes
 router.use(authenticateToken);
@@ -27,7 +39,7 @@ router.post('/', attachUserId, uploadMiddleware.single('file'), async (req, res)
     const parts = originalname.split('.');
     const ext = parts[parts.length - 1];
     const newPath = `${path}.${ext}`;
-    fs.renameSync(path, newPath);
+    await fs.rename(path, newPath);
     picturePath = newPath;
   }
 
@@ -120,9 +132,8 @@ router.delete('/:employeeId', checkOwnership('employee', 'employeeId'), async (r
   const { employeeId } = req.params;
 
   try {
-    // Delete the file if it exists
-    if (req.resource.picture && fs.existsSync(req.resource.picture)) {
-      fs.unlinkSync(req.resource.picture);
+    if (req.resource.picture && fssync.existsSync(req.resource.picture)) {
+      await fs.unlink(req.resource.picture).catch(() => {});
     }
 
     await deleteUserScopedRecord(EmployeeModel, req.user.id, employeeId);
@@ -217,18 +228,16 @@ async function handleEmployeeUpdate(req, res) {
     if (hourlyRate !== undefined) updateData.hourlyRate = hourlyRate;
     if (notes !== undefined) updateData.notes = notes;
 
-    // Handle file upload if present
     if (req.file) {
       const { originalname, path } = req.file;
       const parts = originalname.split('.');
       const ext = parts[parts.length - 1];
       const newPath = `${path}.${ext}`;
-      fs.renameSync(path, newPath);
+      await fs.rename(path, newPath);
       updateData.picture = newPath;
 
-      // Delete old picture if exists
-      if (req.resource.picture && fs.existsSync(req.resource.picture)) {
-        fs.unlinkSync(req.resource.picture);
+      if (req.resource.picture && fssync.existsSync(req.resource.picture)) {
+        await fs.unlink(req.resource.picture).catch(() => {});
       }
     }
 

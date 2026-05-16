@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const ShiftModel = require('../models/shift');
 const { authenticateToken } = require('../middleware/auth');
 const { timeToMinutes } = require('../utils/timeUtils');
@@ -28,10 +29,15 @@ router.get('/', async (req, res) => {
     if (employee) filter.title = { $regex: new RegExp(employee, 'i') };
     if (company) filter.company = { $regex: new RegExp(company, 'i') };
 
-    // Filter by month/year if provided
+    // filter by month/year if provided. roll over to january of the next year
+    // when month is december, otherwise we end up with a bogus month 13
     if (month && year) {
-      const startDate = `${year}-${month.toString().padStart(2, '0')}-01`;
-      const endDate = `${year}-${(parseInt(month) + 1).toString().padStart(2, '0')}-01`;
+      const m = parseInt(month, 10);
+      const y = parseInt(year, 10);
+      const startDate = `${y}-${String(m).padStart(2, '0')}-01`;
+      const nextYear = m === 12 ? y + 1 : y;
+      const nextMonth = m === 12 ? 1 : m + 1;
+      const endDate = `${nextYear}-${String(nextMonth).padStart(2, '0')}-01`;
       filter.date = { $gte: startDate, $lt: endDate };
     }
 
@@ -166,9 +172,12 @@ router.get('/stats', async (req, res) => {
     const now = new Date();
 
     switch (period) {
-      case 'week':
-        const weekStart = new Date(now.setDate(now.getDate() - now.getDay()));
-        const weekEnd = new Date(now.setDate(weekStart.getDate() + 6));
+      case 'week': {
+        // clone before mutating so later code still has a valid `now`
+        const weekStart = new Date(now);
+        weekStart.setDate(now.getDate() - now.getDay());
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
         dateFilter = {
           date: {
             $gte: weekStart.toISOString().split('T')[0],
@@ -176,6 +185,7 @@ router.get('/stats', async (req, res) => {
           }
         };
         break;
+      }
       case 'year':
         dateFilter = {
           date: {
@@ -184,7 +194,7 @@ router.get('/stats', async (req, res) => {
           }
         };
         break;
-      default: // month
+      default: { // month
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
         dateFilter = {
@@ -193,6 +203,7 @@ router.get('/stats', async (req, res) => {
             $lte: monthEnd.toISOString().split('T')[0]
           }
         };
+      }
     }
 
     const pipeline = [
@@ -240,30 +251,33 @@ router.get('/employee-hours', async (req, res) => {
 
     let filter = { userId: req.user.id };
 
-    // Add date filter based on period
     const now = new Date();
     switch (period) {
-      case 'week':
-        const weekStart = new Date(now.setDate(now.getDate() - now.getDay()));
-        const weekEnd = new Date(now.setDate(weekStart.getDate() + 6));
+      case 'week': {
+        const weekStart = new Date(now);
+        weekStart.setDate(now.getDate() - now.getDay());
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
         filter.date = {
           $gte: weekStart.toISOString().split('T')[0],
           $lte: weekEnd.toISOString().split('T')[0]
         };
         break;
+      }
       case 'year':
         filter.date = {
           $gte: `${now.getFullYear()}-01-01`,
           $lt: `${now.getFullYear() + 1}-01-01`
         };
         break;
-      default: // month
+      default: { // month
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
         filter.date = {
           $gte: monthStart.toISOString().split('T')[0],
           $lte: monthEnd.toISOString().split('T')[0]
         };
+      }
     }
 
     if (employee) {
@@ -303,11 +317,15 @@ router.get('/employee-hours', async (req, res) => {
   }
 });
 
-// Check for shift conflicts
+// check for shift conflicts. match titles case-insensitively and trimmed so
+// "John Smith" and " john smith " are treated as the same employee
 async function checkShiftConflicts(userId, newShift, excludeShiftId = null) {
+  const normalizedTitle = String(newShift.title || '').trim();
+  const titleRegex = new RegExp(`^${normalizedTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+
   const filter = {
     userId,
-    title: newShift.title,
+    title: titleRegex,
     date: newShift.date
   };
 
@@ -339,7 +357,8 @@ async function createRecurringShifts(userId, baseShift) {
   const endDate = new Date(baseShift.recurringEndDate);
   let currentDate = new Date(startDate);
 
-  const parentRecurringId = Date.now();
+  // ObjectId is unique per call, unlike Date.now() which can collide
+  const parentRecurringId = new mongoose.Types.ObjectId().toString();
 
   while (currentDate <= endDate) {
     const shiftData = {
