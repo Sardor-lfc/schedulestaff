@@ -1,41 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import {
-  Building2,
-  MapPin,
-  Globe,
-  Calendar,
-  Tag,
-  Upload,
-  Save,
-  X,
-  ImageIcon,
-  AlertCircle,
-  ArrowLeft,
-  CheckCircle
-} from 'lucide-react';
+import { Building2, MapPin, Globe, Calendar, Tag, Save, X, AlertCircle, ArrowLeft } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../shared/ui/Card';
 import { Input } from '../shared/ui/Input';
 import { Button } from '../shared/ui/Button';
 import SuccessModal from '../shared/modals/SuccessModal';
+import LogoUpload from './LogoUpload';
+import { validateCompanyForm } from './editCompanyValidation';
+import { CompanyData, ValidationErrors } from './types';
 
-interface ValidationErrors {
-  companyName?: string;
-  companyCity?: string;
-  companyCountry?: string;
-  companyCategory?: string;
-  companyDate?: string;
-  file?: string;
-}
-
-interface CompanyData {
-  companyName: string;
-  companyPhoto: string;
-  companyCity: string;
-  companyCountry: string;
-  companyDate: string;
-  companyCategory: string;
-}
+const emptyCompany: CompanyData = {
+  companyName: '',
+  companyPhoto: '',
+  companyCity: '',
+  companyCountry: '',
+  companyDate: '',
+  companyCategory: '',
+};
 
 const EditCompany: React.FC = () => {
   const { companyId } = useParams<{ companyId: string }>();
@@ -46,30 +27,20 @@ const EditCompany: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [successModalOpen, setSuccessModalOpen] = useState(false);
   const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
-  const [dragActive, setDragActive] = useState(false);
   const [files, setFiles] = useState<FileList | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [companyData, setCompanyData] = useState<CompanyData>({
-    companyName: '',
-    companyPhoto: '',
-    companyCity: '',
-    companyCountry: '',
-    companyDate: '',
-    companyCategory: '',
-  });
+  const [companyData, setCompanyData] = useState<CompanyData>(emptyCompany);
 
   useEffect(() => {
-    const fetchCompanyData = async () => {
-      if (!companyId) return;
+    if (!companyId) return;
 
+    const fetchCompanyData = async () => {
       try {
         setLoading(true);
         setError(null);
         const response = await fetch(
           `${process.env.REACT_APP_SERVER_URL}/companyshow/${companyId}`,
-          {
-            credentials: 'include',
-          }
+          { credentials: 'include' }
         );
 
         if (response.ok) {
@@ -82,8 +53,8 @@ const EditCompany: React.FC = () => {
           const errorData = await response.json();
           setError(errorData.message || 'Failed to fetch company data');
         }
-      } catch (error) {
-        console.error('Error fetching company data:', error);
+      } catch (err) {
+        console.error('Error fetching company data:', err);
         setError('Failed to connect to server. Please try again.');
       } finally {
         setLoading(false);
@@ -94,65 +65,11 @@ const EditCompany: React.FC = () => {
   }, [companyId]);
 
   useEffect(() => {
-    if (files && files[0]) {
-      const fileReader = new FileReader();
-      fileReader.onload = () => {
-        setPreviewUrl(fileReader.result as string);
-      };
-      fileReader.readAsDataURL(files[0]);
-    }
+    if (!files || !files[0]) return;
+    const reader = new FileReader();
+    reader.onload = () => setPreviewUrl(reader.result as string);
+    reader.readAsDataURL(files[0]);
   }, [files]);
-
-  const validateForm = (): boolean => {
-    const errors: ValidationErrors = {};
-
-    if (!companyData.companyName.trim()) {
-      errors.companyName = 'Company name is required';
-    } else if (companyData.companyName.trim().length < 2) {
-      errors.companyName = 'Company name must be at least 2 characters';
-    } else if (companyData.companyName.trim().length > 100) {
-      errors.companyName = 'Company name must be less than 100 characters';
-    }
-
-    if (!companyData.companyCity.trim()) {
-      errors.companyCity = 'City is required';
-    } else if (companyData.companyCity.trim().length < 2) {
-      errors.companyCity = 'City must be at least 2 characters';
-    }
-
-    if (!companyData.companyCountry.trim()) {
-      errors.companyCountry = 'Country is required';
-    } else if (companyData.companyCountry.trim().length < 2) {
-      errors.companyCountry = 'Country must be at least 2 characters';
-    }
-
-    if (!companyData.companyCategory.trim()) {
-      errors.companyCategory = 'Category is required';
-    } else if (companyData.companyCategory.trim().length < 2) {
-      errors.companyCategory = 'Category must be at least 2 characters';
-    }
-
-    if (!companyData.companyDate) {
-      errors.companyDate = 'Registration date is required';
-    }
-
-    if (files && files[0]) {
-      const file = files[0];
-      const maxSize = 10 * 1024 * 1024; // 10MB
-      const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
-
-      if (file.size > maxSize) {
-        errors.file = 'File size must be less than 10MB';
-      }
-
-      if (!allowedTypes.includes(file.type)) {
-        errors.file = 'Only JPG, PNG, and GIF files are allowed';
-      }
-    }
-
-    setValidationErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
 
   const handleInputChange = (field: keyof CompanyData) => (
     e: React.ChangeEvent<HTMLInputElement>
@@ -163,62 +80,31 @@ const EditCompany: React.FC = () => {
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      setFiles(e.target.files);
-      if (validationErrors.file) {
-        setValidationErrors(prev => ({ ...prev, file: undefined }));
-      }
-    }
-  };
-
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true);
-    } else if (e.type === "dragleave") {
-      setDragActive(false);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      setFiles(e.dataTransfer.files);
+  const handleFilesSelected = (selected: FileList) => {
+    setFiles(selected);
+    if (validationErrors.file) {
+      setValidationErrors(prev => ({ ...prev, file: undefined }));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
-      return;
-    }
+    const errors = validateCompanyForm(companyData, files);
+    setValidationErrors(errors);
+    if (Object.keys(errors).length > 0) return;
 
     setIsSubmitting(true);
     setError(null);
 
     try {
       const formData = new FormData();
-      Object.entries(companyData).forEach(([key, value]) => {
-        formData.append(key, value);
-      });
-
-      if (files?.[0]) {
-        formData.append('file', files[0]);
-      }
+      Object.entries(companyData).forEach(([key, value]) => formData.append(key, value));
+      if (files?.[0]) formData.append('file', files[0]);
 
       const response = await fetch(
         `${process.env.REACT_APP_SERVER_URL}/companyshow/${companyId}`,
-        {
-          method: 'PUT',
-          body: formData,
-          credentials: 'include',
-        }
+        { method: 'PUT', body: formData, credentials: 'include' }
       );
 
       if (response.ok) {
@@ -227,17 +113,12 @@ const EditCompany: React.FC = () => {
         const errorData = await response.json();
         setError(errorData.message || 'Failed to update company');
       }
-    } catch (error) {
-      console.error('Error updating company:', error);
+    } catch (err) {
+      console.error('Error updating company:', err);
       setError('Failed to update company. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleSuccessClose = () => {
-    setSuccessModalOpen(false);
-    navigate('/companyshow');
   };
 
   if (loading) {
@@ -256,7 +137,7 @@ const EditCompany: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-24 px-4 pb-8 md:px-8">
       <div className="max-w-4xl mx-auto">
-        {/* Header */}
+        {/* back button */}
         <div className="flex items-center gap-4 mb-6">
           <Button
             variant="ghost"
@@ -269,15 +150,11 @@ const EditCompany: React.FC = () => {
         </div>
 
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Edit Company
-          </h1>
-          <p className="text-base text-gray-500 dark:text-gray-400">
-            Update your company information
-          </p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Edit Company</h1>
+          <p className="text-base text-gray-500 dark:text-gray-400">Update your company information</p>
         </div>
 
-        {/* Error Alert */}
+        {/* error banner */}
         {error && (
           <Card className="border-red-200 bg-red-50 mb-6">
             <CardContent className="p-4">
@@ -300,7 +177,6 @@ const EditCompany: React.FC = () => {
           </Card>
         )}
 
-        {/* Main Form */}
         <Card>
           <CardHeader>
             <div className="flex items-center gap-3">
@@ -309,16 +185,13 @@ const EditCompany: React.FC = () => {
               </div>
               <div>
                 <CardTitle className="text-xl font-semibold">Update Company</CardTitle>
-                <CardDescription>
-                  Modify your company profile information
-                </CardDescription>
+                <CardDescription>Modify your company profile information</CardDescription>
               </div>
             </div>
           </CardHeader>
 
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-6 p-6">
-              {/* Company Name */}
               <Input
                 label="Company Name"
                 icon={<Building2 className="w-4 h-4" />}
@@ -329,64 +202,12 @@ const EditCompany: React.FC = () => {
                 required
               />
 
-              {/* Logo Upload */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
-                  <Upload className="w-4 h-4" />
-                  Company Logo
-                </label>
-                <div
-                  className={`relative border-2 border-dashed rounded-xl p-6 text-center transition-all duration-300 ${
-                    dragActive
-                      ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20'
-                      : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
-                  }`}
-                  onDragEnter={handleDrag}
-                  onDragLeave={handleDrag}
-                  onDragOver={handleDrag}
-                  onDrop={handleDrop}
-                >
-                  <input
-                    type="file"
-                    onChange={handleFileChange}
-                    accept="image/*"
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                  />
+              <LogoUpload
+                previewUrl={previewUrl}
+                onFilesSelected={handleFilesSelected}
+                errorMessage={validationErrors.file}
+              />
 
-                  {previewUrl ? (
-                    <div className="space-y-4">
-                      <img
-                        src={previewUrl}
-                        alt="Preview"
-                        className="w-20 h-20 object-cover rounded-xl mx-auto border-2 border-gray-200"
-                      />
-                      <p className="text-sm font-medium text-green-600 flex items-center justify-center gap-2">
-                        <CheckCircle className="w-4 h-4" />
-                        Logo ready for upload!
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      <div className="w-12 h-12 mx-auto bg-blue-50 dark:bg-blue-900/20 rounded-xl flex items-center justify-center">
-                        <ImageIcon className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          Drop your logo here or click to browse
-                        </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                          Supports: JPG, PNG, GIF (Max 10MB)
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                {validationErrors.file && (
-                  <p className="text-sm text-destructive">{validationErrors.file}</p>
-                )}
-              </div>
-
-              {/* Location Fields */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Input
                   label="City"
@@ -408,7 +229,6 @@ const EditCompany: React.FC = () => {
                 />
               </div>
 
-              {/* Category and Date */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Input
                   label="Category"
@@ -465,7 +285,10 @@ const EditCompany: React.FC = () => {
 
       <SuccessModal
         open={successModalOpen}
-        handleClose={handleSuccessClose}
+        handleClose={() => {
+          setSuccessModalOpen(false);
+          navigate('/companyshow');
+        }}
         title="Company Updated!"
         message="Your company information has been successfully updated."
         buttonText="Continue"
