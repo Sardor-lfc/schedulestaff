@@ -1,34 +1,11 @@
 import React, { useState } from 'react';
-import { PerformanceReview } from '../../../../types/employee';
-import { Plus, X, TrendingUp, Calendar, User, Target, Award, AlertCircle } from 'lucide-react';
+import { Award, Plus, TrendingUp } from 'lucide-react';
 import { Button } from '../../../ui/button';
-
-// single lookup for rating display - color + label in one place
-const RATING_MAP: { min: number; color: string; label: string }[] = [
-  { min: 4.5, color: 'text-green-600', label: 'Excellent' },
-  { min: 3.5, color: 'text-blue-600', label: 'Good' },
-  { min: 2.5, color: 'text-yellow-600', label: 'Satisfactory' },
-  { min: 1.5, color: 'text-red-600', label: 'Needs Improvement' },
-  { min: 0, color: 'text-red-600', label: 'Poor' },
-];
-
-const getRating = (rating: number) => RATING_MAP.find(r => rating >= r.min) || RATING_MAP[RATING_MAP.length - 1];
-
-const EMPTY_REVIEW: Partial<PerformanceReview> = {
-  reviewDate: new Date(),
-  reviewer: '',
-  overallRating: 5,
-  goals: [''],
-  achievements: [''],
-  areasForImprovement: ['']
-};
-
-// field labels for the dynamic list sections
-const LIST_FIELDS = [
-  { key: 'goals' as const, label: 'Goals', singular: 'Goal' },
-  { key: 'achievements' as const, label: 'Achievements', singular: 'Achievement' },
-  { key: 'areasForImprovement' as const, label: 'Areas for Improvement', singular: 'Area' },
-];
+import { PerformanceReview } from '../../../../types/employee';
+import PerformanceOverview from './PerformanceOverview';
+import AddReviewForm from './AddReviewForm';
+import ReviewCard from './ReviewCard';
+import { EMPTY_REVIEW } from './performanceHelpers';
 
 interface PerformanceTrackerProps {
   performanceReviews: PerformanceReview[];
@@ -49,111 +26,48 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
   const [newReview, setNewReview] = useState<Partial<PerformanceReview>>({ ...EMPTY_REVIEW });
 
   const handleAddReview = () => {
-    if (newReview.reviewer && newReview.overallRating) {
-      const review: PerformanceReview = {
-        _id: Date.now().toString(),
-        reviewDate: new Date(newReview.reviewDate!),
-        reviewer: newReview.reviewer,
-        overallRating: newReview.overallRating,
-        goals: newReview.goals?.filter(g => g.trim()) || [],
-        achievements: newReview.achievements?.filter(a => a.trim()) || [],
-        areasForImprovement: newReview.areasForImprovement?.filter(a => a.trim()) || [],
-        nextReviewDate: newReview.nextReviewDate ? new Date(newReview.nextReviewDate) : undefined
-      };
+    if (!newReview.reviewer || !newReview.overallRating) return;
 
-      const updatedReviews = [...performanceReviews, review];
-      onReviewsChange(updatedReviews);
+    const review: PerformanceReview = {
+      _id: Date.now().toString(),
+      reviewDate: new Date(newReview.reviewDate!),
+      reviewer: newReview.reviewer,
+      overallRating: newReview.overallRating,
+      goals: newReview.goals?.filter(g => g.trim()) || [],
+      achievements: newReview.achievements?.filter(a => a.trim()) || [],
+      areasForImprovement: newReview.areasForImprovement?.filter(a => a.trim()) || [],
+      nextReviewDate: newReview.nextReviewDate ? new Date(newReview.nextReviewDate) : undefined
+    };
 
-      onRatingChange(review.overallRating);
+    onReviewsChange([...performanceReviews, review]);
+    onRatingChange(review.overallRating);
 
-      setNewReview({ ...EMPTY_REVIEW });
-      setIsAdding(false);
-    }
+    setNewReview({ ...EMPTY_REVIEW });
+    setIsAdding(false);
   };
 
   const handleRemoveReview = (reviewId: string) => {
-    const updatedReviews = performanceReviews.filter(review => review._id !== reviewId);
-    onReviewsChange(updatedReviews);
+    const updated = performanceReviews.filter(r => r._id !== reviewId);
+    onReviewsChange(updated);
 
-    if (updatedReviews.length > 0) {
-      const latestReview = [...updatedReviews].sort((a, b) =>
-        new Date(b.reviewDate).getTime() - new Date(a.reviewDate).getTime()
+    if (updated.length > 0) {
+      const latest = [...updated].sort(
+        (a, b) => new Date(b.reviewDate).getTime() - new Date(a.reviewDate).getTime()
       )[0];
-      onRatingChange(latestReview.overallRating);
+      onRatingChange(latest.overallRating);
     } else {
       onRatingChange(0);
     }
   };
 
-  const addListItem = (field: 'goals' | 'achievements' | 'areasForImprovement') => {
-    setNewReview(prev => ({
-      ...prev,
-      [field]: [...(prev[field] || []), '']
-    }));
-  };
-
-  const updateListItem = (field: 'goals' | 'achievements' | 'areasForImprovement', index: number, value: string) => {
-    setNewReview(prev => ({
-      ...prev,
-      [field]: prev[field]?.map((item, i) => i === index ? value : item) || []
-    }));
-  };
-
-  const removeListItem = (field: 'goals' | 'achievements' | 'areasForImprovement', index: number) => {
-    setNewReview(prev => ({
-      ...prev,
-      [field]: prev[field]?.filter((_, i) => i !== index) || []
-    }));
-  };
-
-  const formatDate = (date: Date) => new Date(date).toLocaleDateString();
-
-  const averageRating = performanceReviews.length > 0
-    ? performanceReviews.reduce((sum, review) => sum + review.overallRating, 0) / performanceReviews.length
-    : 0;
+  const sortedReviews = [...performanceReviews].sort(
+    (a, b) => new Date(b.reviewDate).getTime() - new Date(a.reviewDate).getTime()
+  );
 
   return (
     <div className="space-y-6">
-      {/* Performance Summary */}
-      <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-lg border">
-        <h3 className="text-lg font-medium text-gray-900 flex items-center mb-4">
-          <TrendingUp className="w-5 h-5 mr-2" />
-          Performance Overview
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="text-center">
-            <div className={`text-3xl font-bold ${getRating(currentRating).color}`}>
-              {currentRating.toFixed(1)}
-            </div>
-            <div className="text-sm text-gray-600">Current Rating</div>
-            <div className={`text-sm font-medium ${getRating(currentRating).color}`}>
-              {getRating(currentRating).label}
-            </div>
-          </div>
-          <div className="text-center">
-            <div className="text-3xl font-bold text-gray-700">
-              {averageRating.toFixed(1)}
-            </div>
-            <div className="text-sm text-gray-600">Average Rating</div>
-            <div className="text-sm text-gray-500">
-              {performanceReviews.length} review{performanceReviews.length !== 1 ? 's' : ''}
-            </div>
-          </div>
-          <div className="text-center">
-            <div className="text-3xl font-bold text-gray-700">
-              {performanceReviews.length}
-            </div>
-            <div className="text-sm text-gray-600">Total Reviews</div>
-            {performanceReviews.length > 0 && (
-              <div className="text-sm text-gray-500">
-                Last: {formatDate(performanceReviews[performanceReviews.length - 1].reviewDate)}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+      <PerformanceOverview reviews={performanceReviews} currentRating={currentRating} />
 
-      {/* Reviews Management */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-medium text-gray-900 flex items-center">
@@ -174,205 +88,26 @@ export const PerformanceTracker: React.FC<PerformanceTrackerProps> = ({
         </div>
 
         {isAdding && (
-          <div className="bg-gray-50 p-6 rounded-lg border">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Review Date
-                </label>
-                <input
-                  type="date"
-                  value={newReview.reviewDate ? new Date(newReview.reviewDate).toISOString().split('T')[0] : ''}
-                  onChange={(e) => setNewReview({ ...newReview, reviewDate: new Date(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Reviewer
-                </label>
-                <input
-                  type="text"
-                  value={newReview.reviewer}
-                  onChange={(e) => setNewReview({ ...newReview, reviewer: e.target.value })}
-                  placeholder="Manager or reviewer name"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Overall Rating (1-5)
-                </label>
-                <select
-                  value={newReview.overallRating}
-                  onChange={(e) => setNewReview({ ...newReview, overallRating: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900"
-                >
-                  {[1, 2, 3, 4, 5].map(rating => (
-                    <option key={rating} value={rating}>
-                      {rating} - {getRating(rating).label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Next Review Date
-                </label>
-                <input
-                  type="date"
-                  value={newReview.nextReviewDate ? new Date(newReview.nextReviewDate).toISOString().split('T')[0] : ''}
-                  onChange={(e) => setNewReview({ ...newReview, nextReviewDate: e.target.value ? new Date(e.target.value) : undefined })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900"
-                />
-              </div>
-            </div>
-
-            {/* Dynamic lists */}
-            {LIST_FIELDS.map(({ key, label, singular }) => (
-              <div key={key} className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
-                {(newReview[key] || []).map((item, index) => (
-                  <div key={index} className="flex items-center space-x-2 mb-2">
-                    <input
-                      type="text"
-                      value={item}
-                      onChange={(e) => updateListItem(key, index, e.target.value)}
-                      placeholder={`Add ${singular.toLowerCase()}`}
-                      className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900"
-                    />
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => removeListItem(key, index)}
-                      className="text-red-600 hover:text-red-700"
-                    >
-                      <X className="w-4 h-4" />
-                    </Button>
-                  </div>
-                ))}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => addListItem(key)}
-                  className="mt-2"
-                >
-                  <Plus className="w-4 h-4 mr-1" />
-                  Add {singular}
-                </Button>
-              </div>
-            ))}
-
-            <div className="flex justify-end gap-2 pt-4 border-t">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setIsAdding(false);
-                  setNewReview({ ...EMPTY_REVIEW });
-                }}
-              >
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                onClick={handleAddReview}
-                disabled={!newReview.reviewer}
-              >
-                Add Review
-              </Button>
-            </div>
-          </div>
+          <AddReviewForm
+            newReview={newReview}
+            onChange={setNewReview}
+            onCancel={() => {
+              setIsAdding(false);
+              setNewReview({ ...EMPTY_REVIEW });
+            }}
+            onSubmit={handleAddReview}
+          />
         )}
 
-        {/* Reviews List */}
         <div className="space-y-4">
-          {[...performanceReviews]
-            .sort((a, b) => new Date(b.reviewDate).getTime() - new Date(a.reviewDate).getTime())
-            .map((review) => (
-              <div key={review._id} className="bg-white border border-gray-200 rounded-lg p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center space-x-4">
-                    <div className={`text-2xl font-bold ${getRating(review.overallRating).color}`}>
-                      {review.overallRating.toFixed(1)}
-                    </div>
-                    <div>
-                      <div className="flex items-center space-x-2 text-sm text-gray-600">
-                        <Calendar className="w-4 h-4" />
-                        <span>{formatDate(review.reviewDate)}</span>
-                      </div>
-                      <div className="flex items-center space-x-2 text-sm text-gray-600">
-                        <User className="w-4 h-4" />
-                        <span>Reviewed by {review.reviewer}</span>
-                      </div>
-                    </div>
-                  </div>
-                  {!readOnly && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleRemoveReview(review._id!)}
-                      className="text-red-600 hover:text-red-700"
-                    >
-                      <X className="w-4 h-4" />
-                    </Button>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {review.achievements.length > 0 && (
-                    <div>
-                      <h5 className="font-medium text-green-800 mb-2 flex items-center">
-                        <Award className="w-4 h-4 mr-1" />
-                        Achievements
-                      </h5>
-                      <ul className="text-sm text-gray-600 space-y-1">
-                        {review.achievements.map((achievement, index) => (
-                          <li key={index}>• {achievement}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {review.goals.length > 0 && (
-                    <div>
-                      <h5 className="font-medium text-blue-800 mb-2 flex items-center">
-                        <Target className="w-4 h-4 mr-1" />
-                        Goals
-                      </h5>
-                      <ul className="text-sm text-gray-600 space-y-1">
-                        {review.goals.map((goal, index) => (
-                          <li key={index}>• {goal}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {review.areasForImprovement.length > 0 && (
-                    <div>
-                      <h5 className="font-medium text-orange-800 mb-2 flex items-center">
-                        <AlertCircle className="w-4 h-4 mr-1" />
-                        Areas for Improvement
-                      </h5>
-                      <ul className="text-sm text-gray-600 space-y-1">
-                        {review.areasForImprovement.map((area, index) => (
-                          <li key={index}>• {area}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                {review.nextReviewDate && (
-                  <div className="mt-4 pt-4 border-t border-gray-100">
-                    <div className="text-sm text-gray-600">
-                      <Calendar className="w-4 h-4 inline mr-1" />
-                      Next review scheduled: {formatDate(review.nextReviewDate)}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
+          {sortedReviews.map((review) => (
+            <ReviewCard
+              key={review._id}
+              review={review}
+              readOnly={readOnly}
+              onRemove={() => handleRemoveReview(review._id!)}
+            />
+          ))}
 
           {performanceReviews.length === 0 && (
             <div className="text-center py-8 text-gray-500">
