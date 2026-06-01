@@ -2,61 +2,13 @@ import React, { useState, useEffect, useReducer, useMemo } from 'react'
 import GlobalContext from './GlobalContext'
 import dayjs from 'dayjs'
 import { calculateHoursBetweenTimes } from '../../../utils/timeCalculations'
-
-// API helper
-const apiCall = async (url, options = {}) => {
-  const response = await fetch(`${process.env.REACT_APP_SERVER_URL || ''}${url}`, {
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json', ...options.headers },
-    ...options
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Network error' }));
-    throw new Error(error.error || `HTTP ${response.status}`);
-  }
-
-  return response.json();
-};
-
-// safe wrapper - returns fallback on failure instead of throwing
-const safeApiCall = async (url, options = {}, fallback = null) => {
-  try {
-    return await apiCall(url, options);
-  } catch (err) {
-    if (err.name !== 'AbortError') {
-      console.warn(`API call to ${url} failed:`, err);
-    }
-    return fallback;
-  }
-};
-
-// API shift -> frontend shift
-const transformShift = (shift) => ({
-  ...shift,
-  id: shift._id,
-  label: shift.company || 'Work'
-});
-
-function savedEventsReducer(state, { type, payload }) {
-  switch (type) {
-    case 'set':
-      return payload
-    case 'push':
-      return [...state, payload]
-    case 'update':
-      return state.map((evt) => (evt.id === payload.id ? payload : evt))
-    case 'delete':
-      return state.filter((evt) => evt.id !== payload.id)
-    default:
-      throw new Error()
-  }
-}
-
-async function initEvents(signal) {
-  const shifts = await safeApiCall('/shifts', { signal }, [])
-  return (shifts || []).map(transformShift)
-}
+import {
+  apiCall,
+  safeApiCall,
+  transformShift,
+  savedEventsReducer,
+  initEvents
+} from './contextHelpers'
 
 export default function ContextWrapper(props) {
   const [monthIndex, setMonthIndex] = useState(dayjs().month())
