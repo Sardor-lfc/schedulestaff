@@ -100,6 +100,36 @@ const sendPasswordResetEmail = async (email, resetToken, fullName) => {
   }
 };
 
+// generic send used by the notification jobs. callers build their own html.
+const sendEmail = async (to, subject, html) => {
+  const transporter = await createTransporter();
+
+  const mailOptions = {
+    from: process.env.EMAIL_FROM || 'noreply@shiftify.com',
+    to,
+    subject,
+    html
+  };
+
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    console.log('📧 Email sent:', info.messageId);
+
+    if (process.env.NODE_ENV !== 'production') {
+      const previewUrl = nodemailer.getTestMessageUrl(info);
+      if (previewUrl) {
+        console.log('📧 Preview email at:', previewUrl);
+      }
+    }
+
+    return { success: true, messageId: info.messageId };
+  } catch (error) {
+    console.error('❌ Error sending email:', error);
+    return { success: false, error: error.message };
+  }
+};
+
 module.exports = {
-  sendPasswordResetEmail
-}; 
+  sendPasswordResetEmail,
+  sendEmail
+};

@@ -119,3 +119,13 @@ try {
 } catch (error) {
   console.error('Failed to start tRPC servers:', error);
 }
+
+// Background notification jobs (shift reminders + daily digest)
+if (NODE_ENV !== 'test') {
+  try {
+    const { startNotificationJobs } = require('./jobs/scheduler');
+    startNotificationJobs();
+  } catch (error) {
+    console.error('Failed to start notification jobs:', error);
+  }
+}
