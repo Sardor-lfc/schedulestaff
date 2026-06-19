@@ -27,4 +27,21 @@ function buildPeriodDateFilter(period, now = new Date()) {
   }
 }
 
-module.exports = { buildPeriodDateFilter };
+// Given a YYYY-MM-DD date, returns the Sunday-to-Saturday week it falls in as
+// { start, end } date strings. Worked out in UTC so it doesn't drift across
+// timezones. Used by the weekly hours check.
+function buildWeekRangeForDate(dateString) {
+  const [year, month, day] = dateString.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  const start = new Date(date);
+  start.setUTCDate(date.getUTCDate() - date.getUTCDay());
+
+  const end = new Date(start);
+  end.setUTCDate(start.getUTCDate() + 6);
+
+  const fmt = (d) => d.toISOString().split('T')[0];
+  return { start: fmt(start), end: fmt(end) };
+}
+
+module.exports = { buildPeriodDateFilter, buildWeekRangeForDate };

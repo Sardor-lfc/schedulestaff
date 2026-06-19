@@ -36,6 +36,16 @@ function parseSmsMessage(text) {
     return { command: 'HELP' };
   }
 
+  // short replies to a shift reminder. CANCEL is handled above, so a bare
+  // "NO" here means "cant make the shift you reminded me about"
+  if (['YES', 'Y', 'CONFIRM', 'CONFIRMED', 'OK', 'OKAY'].includes(upper)) {
+    return { command: 'CONFIRM' };
+  }
+
+  if (['NO', 'N', 'DECLINE', 'CANT', "CAN'T"].includes(upper)) {
+    return { command: 'DECLINE' };
+  }
+
   // if we cant figure it out, tell them
   return {
     command: 'UNKNOWN',
