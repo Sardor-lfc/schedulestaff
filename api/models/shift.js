@@ -36,6 +36,17 @@ const shiftSchema = new Schema({
     type: String,
     enum: ['scheduled', 'in_progress', 'completed', 'cancelled'],
     default: 'scheduled'
+  },
+
+  // set once we've texted/emailed the employee a reminder for this shift,
+  // so the reminder job doesn't pester them again
+  reminderSentAt: { type: Date },
+
+  // employee's reply to the reminder (YES/NO over SMS)
+  confirmation: {
+    type: String,
+    enum: ['pending', 'confirmed', 'declined'],
+    default: 'pending'
   }
 }, {
   timestamps: true

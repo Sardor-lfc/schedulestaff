@@ -3,6 +3,7 @@ const ShiftModel = require('../models/shift');
 const { authenticateToken } = require('../middleware/auth');
 const { buildPeriodDateFilter } = require('../utils/dateRange');
 const { checkShiftConflicts, createRecurringShifts } = require('../services/shiftScheduling');
+const { checkWeeklyHours } = require('../services/hoursGuard');
 const {
   attachUserId,
   checkOwnership,
@@ -93,8 +94,14 @@ router.post('/', attachUserId, async (req, res) => {
         shifts: recurringShifts
       });
     } else {
+      // warn if this shift takes the employee over their weekly hours, but
+      // still create it - it's a heads up, not a hard stop
+      const hoursWarning = await checkWeeklyHours(req.user.id, shiftData);
       const shift = await createUserScopedRecord(ShiftModel, req.user.id, shiftData);
-      res.status(201).json(shift);
+      res.status(201).json({
+        ...shift.toObject(),
+        warnings: hoursWarning ? [hoursWarning.message] : []
+      });
     }
   } catch (error) {
     console.error('Create shift error:', error);
@@ -132,7 +139,14 @@ router.put('/:shiftId', checkOwnership('shift', 'shiftId'), async (req, res) => 
       updateData
     );
 
-    res.json(updatedShift);
+    // same weekly hours heads up as on create. exclude this shift so we don't
+    // count it twice when summing the week.
+    const hoursWarning = await checkWeeklyHours(req.user.id, updatedShift, shiftId);
+
+    res.json({
+      ...updatedShift.toObject(),
+      warnings: hoursWarning ? [hoursWarning.message] : []
+    });
   } catch (error) {
     console.error('Update shift error:', error);
     res.status(500).json({ error: 'Failed to update shift' });
@@ -234,6 +248,32 @@ router.get('/employee-hours', async (req, res) => {
   } catch (error) {
     console.error('Get employee hours error:', error);
     res.status(500).json({ error: 'Failed to get employee hours' });
+  }
+});
+
+// upcoming shifts we've sent a reminder for, so the manager can see who has
+// confirmed, who declined, and who hasnt replied yet
+router.get('/confirmations', async (req, res) => {
+  try {
+    const today = new Date().toISOString().split('T')[0];
+
+    const shifts = await ShiftModel.find({
+      userId: req.user.id,
+      date: { $gte: today },
+      status: { $ne: 'cancelled' },
+      reminderSentAt: { $exists: true }
+    }).sort({ date: 1, time: 1 });
+
+    const summary = { confirmed: 0, declined: 0, pending: 0 };
+    shifts.forEach(shift => {
+      const state = shift.confirmation || 'pending';
+      if (summary[state] !== undefined) summary[state] += 1;
+    });
+
+    res.json({ summary, shifts });
+  } catch (error) {
+    console.error('Get confirmations error:', error);
+    res.status(500).json({ error: 'Failed to fetch shift confirmations' });
   }
 });
 
