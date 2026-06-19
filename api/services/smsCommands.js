@@ -31,6 +31,10 @@ async function handleIncomingSms(res, { Body, From }) {
       return handleStatus(res, From, Body, employee);
     case 'CANCEL':
       return handleCancel(res, From, Body, employee, parsed);
+    case 'CONFIRM':
+      return handleConfirmation(res, From, Body, employee, 'confirmed');
+    case 'DECLINE':
+      return handleConfirmation(res, From, Body, employee, 'declined');
     case 'HELP':
       return handleHelp(res, From, Body, employee);
     default:
@@ -223,6 +227,64 @@ async function handleCancel(res, phoneNumber, messageBody, employee, parsed) {
   return sendTwimlResponse(res, cancelMsg);
 }
 
+// employee texted YES/NO after a reminder. apply it to the soonest upcoming
+// shift we actually asked them about and havent heard back on yet.
+async function handleConfirmation(res, phoneNumber, messageBody, employee, decision) {
+  const today = new Date().toISOString().split('T')[0];
+  const command = decision === 'confirmed' ? 'CONFIRM' : 'DECLINE';
+
+  const shift = await ShiftModel.findOne({
+    userId: employee.userId,
+    title: employee.name,
+    date: { $gte: today },
+    status: { $ne: 'cancelled' },
+    reminderSentAt: { $exists: true },
+    confirmation: { $nin: ['confirmed', 'declined'] }
+  }).sort({ date: 1, time: 1 });
+
+  if (!shift) {
+    const noneMsg = "We don't have a shift waiting on your reply right now. Text STATUS to see your shifts.";
+
+    await logSmsBooking({
+      phoneNumber,
+      messageBody,
+      parsedCommand: command,
+      employeeId: employee._id,
+      employeeName: employee.name,
+      userId: employee.userId,
+      status: 'failed',
+      responseMessage: noneMsg
+    });
+
+    return sendTwimlResponse(res, noneMsg);
+  }
+
+  shift.confirmation = decision;
+  if (decision === 'declined') {
+    shift.notes = (shift.notes ? shift.notes + ' | ' : '') + `Declined via SMS from ${phoneNumber}`;
+  }
+  await shift.save();
+
+  const reply = decision === 'confirmed'
+    ? `Thanks! Your shift on ${shift.date} ${shift.time}-${shift.timeEnd} is confirmed.`
+    : `Got it. We've marked you as unable to work ${shift.date} ${shift.time}-${shift.timeEnd}. Your manager will be notified.`;
+
+  await logSmsBooking({
+    phoneNumber,
+    messageBody,
+    parsedCommand: command,
+    parsedDate: shift.date,
+    employeeId: employee._id,
+    employeeName: employee.name,
+    shiftId: shift._id,
+    userId: employee.userId,
+    status: 'success',
+    responseMessage: reply
+  });
+
+  return sendTwimlResponse(res, reply);
+}
+
 async function handleHelp(res, phoneNumber, messageBody, employee) {
   const helpMsg =
     `SMS Shift Booking Commands:\n\n` +
@@ -236,6 +298,8 @@ async function handleHelp(res, phoneNumber, messageBody, employee) {
     `  See your upcoming shifts\n\n` +
     `CANCEL 2026-03-15\n` +
     `  Cancel shift on that date\n\n` +
+    `YES / NO\n` +
+    `  Confirm or decline a reminded shift\n\n` +
     `HELP\n` +
     `  Show this message`;
 
