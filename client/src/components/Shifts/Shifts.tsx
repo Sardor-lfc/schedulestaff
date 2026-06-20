@@ -3,8 +3,9 @@ import Calendar from './Calendar';
 import ShiftTemplates from './ShiftTemplates/ShiftTemplates';
 import BulkScheduling from './BulkScheduling/BulkScheduling';
 import EmployeeAvailability from './EmployeeAvailability/EmployeeAvailability';
+import Autofill from './Autofill/Autofill';
 
-type TabType = 'calendar' | 'templates' | 'bulk' | 'availability';
+type TabType = 'calendar' | 'templates' | 'bulk' | 'availability' | 'autofill';
 
 function Shifts() {
   const [activeTab, setActiveTab] = useState<TabType>('calendar');
@@ -21,6 +22,8 @@ function Shifts() {
         return <BulkScheduling activeTab={activeTab} onTabChange={handleTabChange} />;
       case 'availability':
         return <EmployeeAvailability activeTab={activeTab} onTabChange={handleTabChange} />;
+      case 'autofill':
+        return <Autofill activeTab={activeTab} onTabChange={handleTabChange} />;
       default:
         return <Calendar activeTab={activeTab} onTabChange={handleTabChange} />;
     }
