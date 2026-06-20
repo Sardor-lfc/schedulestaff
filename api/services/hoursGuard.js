@@ -54,4 +54,4 @@ async function checkWeeklyHours(userId, shift, excludeShiftId = null) {
   };
 }
 
-module.exports = { checkWeeklyHours };
+module.exports = { checkWeeklyHours, WEEKLY_CAPS };

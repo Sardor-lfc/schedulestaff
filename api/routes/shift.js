@@ -4,6 +4,7 @@ const { authenticateToken } = require('../middleware/auth');
 const { buildPeriodDateFilter } = require('../utils/dateRange');
 const { checkShiftConflicts, createRecurringShifts } = require('../services/shiftScheduling');
 const { checkWeeklyHours } = require('../services/hoursGuard');
+const { generateDraft } = require('../services/autofill');
 const {
   attachUserId,
   checkOwnership,
@@ -106,6 +107,30 @@ router.post('/', attachUserId, async (req, res) => {
   } catch (error) {
     console.error('Create shift error:', error);
     res.status(500).json({ error: 'Failed to create shift' });
+  }
+});
+
+// takes a list of open slots and proposes who should work each one, using
+// availability, approved leave and weekly hours. returns a draft only - it
+// writes nothing. the front end saves the rows the manager keeps via POST /.
+router.post('/autofill', async (req, res) => {
+  try {
+    const { slots, options } = req.body;
+
+    if (!Array.isArray(slots) || slots.length === 0) {
+      return res.status(400).json({ error: 'slots must be a non-empty array' });
+    }
+
+    const bad = slots.find(s => !s || !s.date || !s.time || !s.timeEnd);
+    if (bad) {
+      return res.status(400).json({ error: 'each slot needs date, time and timeEnd' });
+    }
+
+    const draft = await generateDraft(req.user.id, slots, options || {});
+    res.json(draft);
+  } catch (error) {
+    console.error('Autofill error:', error);
+    res.status(500).json({ error: 'Failed to generate schedule draft' });
   }
 });
 
