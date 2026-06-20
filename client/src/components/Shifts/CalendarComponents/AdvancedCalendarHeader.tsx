@@ -138,6 +138,14 @@ const AdvancedCalendarHeader: React.FC<AdvancedCalendarHeaderProps> = ({ activeT
               Bulk Actions
             </button>
             <button
+              onClick={() => onTabChange('autofill')}
+              className={`text-sm font-medium transition-colors whitespace-nowrap ${
+                activeTab === 'autofill' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              Auto-fill
+            </button>
+            <button
               onClick={() => onTabChange('availability')}
               className={`text-sm font-medium transition-colors whitespace-nowrap ${
                 activeTab === 'availability' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'
