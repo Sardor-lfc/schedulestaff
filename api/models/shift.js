@@ -47,7 +47,10 @@ const shiftSchema = new Schema({
     type: String,
     enum: ['pending', 'confirmed', 'declined'],
     default: 'pending'
-  }
+  },
+
+  // flags an open swap on this shift. set/cleared in services/swaps.js
+  swapRequested: { type: Boolean, default: false }
 }, {
   timestamps: true
 });
