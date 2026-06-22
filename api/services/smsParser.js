@@ -32,6 +32,18 @@ function parseSmsMessage(text) {
     return parseCancelCommand(cleaned);
   }
 
+  if (upper.startsWith('SWAP')) {
+    return parseSwapCommand(cleaned);
+  }
+
+  if (upper === 'OPEN' || upper.startsWith('OPEN ')) {
+    return { command: 'OPEN' };
+  }
+
+  if (upper.startsWith('TAKE')) {
+    return parseTakeCommand(cleaned);
+  }
+
   if (upper.startsWith('HELP') || upper === '?') {
     return { command: 'HELP' };
   }
@@ -128,6 +140,36 @@ function parseCancelCommand(text) {
   }
 
   return { command: 'CANCEL', date };
+}
+
+// SWAP <date> - put your shift on that date up for someone else to cover
+function parseSwapCommand(text) {
+  const datePart = text.replace(/^swap\s+/i, '').trim();
+  const date = parseDate(datePart);
+
+  if (!date) {
+    return {
+      command: 'SWAP',
+      error: 'Could not understand the date. Example: SWAP 2026-03-15'
+    };
+  }
+
+  return { command: 'SWAP', date };
+}
+
+// TAKE <date> - claim an open swap on that date
+function parseTakeCommand(text) {
+  const datePart = text.replace(/^take\s+/i, '').trim();
+  const date = parseDate(datePart);
+
+  if (!date) {
+    return {
+      command: 'TAKE',
+      error: 'Could not understand the date. Example: TAKE 2026-03-15'
+    };
+  }
+
+  return { command: 'TAKE', date };
 }
 
 // turns various date formats into YYYY-MM-DD
