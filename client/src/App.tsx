@@ -23,6 +23,7 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import Profile from './components/Profile/Profile';
 import AIChat from './components/AIChat/AIChat';
 import SmsBookingPage from './components/SmsBooking/SmsBookingPage';
+import SwapsPage from './components/Swaps/SwapsPage';
 import { useEffect } from 'react';
 import { initializeTheme } from './utils/themeManager';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -79,6 +80,7 @@ function AppContent() {
           <Route path="/leave" element={<LeavePage />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/sms-booking" element={<SmsBookingPage />} />
+          <Route path="/swaps" element={<SwapsPage />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

@@ -12,7 +12,8 @@ import {
   X as CloseIcon,
   CalendarCheck,
   LogOut,
-  Smartphone
+  Smartphone,
+  ArrowLeftRight
 } from 'lucide-react';
 
 function Navbar() {
@@ -56,6 +57,7 @@ function Navbar() {
     { path: '/chat', icon: MessageCircle, text: 'Chat' },
     { path: '/leave', icon: CalendarCheck, text: 'Leave' },
     { path: '/sms-booking', icon: Smartphone, text: 'SMS' },
+    { path: '/swaps', icon: ArrowLeftRight, text: 'Swaps' },
     { path: '/setting', icon: Settings, text: 'Settings' },
   ];
 

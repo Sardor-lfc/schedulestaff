@@ -1,0 +1,149 @@
+import React, { useState } from 'react';
+import { Calendar, Clock, User, RefreshCw, Check, X } from 'lucide-react';
+import { apiPost } from '../../utils/api';
+import { SwapRequest } from './types';
+
+interface Props {
+  request: SwapRequest;
+  onChanged: () => void;
+}
+
+const statusBadge: Record<SwapRequest['status'], string> = {
+  open: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400',
+  claimed: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400',
+  filled: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400',
+  cancelled: 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
+};
+
+function SwapCard({ request, onChanged }: Props) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const active = request.status === 'open' || request.status === 'claimed';
+
+  // claimer is the obvious pick, even if scored lower
+  const claimer = request.claimedByName
+    ? request.candidates.find(c => c.name === request.claimedByName)
+    : null;
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setBusy(true);
+    setError('');
+    try {
+      await fn();
+      onChanged();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const assign = (employeeId: string) =>
+    run(() => apiPost(`/swaps/${request._id}/assign`, { employeeId }));
+
+  const cancel = () => run(() => apiPost(`/swaps/${request._id}/cancel`, {}));
+
+  const refresh = () => run(() => apiPost(`/swaps/${request._id}/refresh`, {}));
+
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-gray-900 dark:text-white font-semibold">
+            <User className="w-4 h-4 text-gray-400" />
+            {request.requestedByName}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <span className="flex items-center gap-1"><Calendar className="w-4 h-4" />{request.date}</span>
+            <span className="flex items-center gap-1"><Clock className="w-4 h-4" />{request.time} - {request.timeEnd}</span>
+          </div>
+          {request.reason && (
+            <p className="text-sm text-gray-400 dark:text-gray-500 mt-1 italic">{request.reason}</p>
+          )}
+        </div>
+
+        <span className={`px-2.5 py-1 rounded-lg text-xs font-medium capitalize ${statusBadge[request.status]}`}>
+          {request.status}
+        </span>
+      </div>
+
+      {request.status === 'filled' && request.filledByName && (
+        <p className="mt-3 text-sm text-green-700 dark:text-green-400">
+          Covered by {request.filledByName}
+        </p>
+      )}
+
+      {claimer && request.status === 'claimed' && (
+        <div className="mt-4 p-3 rounded-lg bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-200 dark:border-yellow-900/30">
+          <p className="text-sm text-yellow-800 dark:text-yellow-300">
+            <strong>{claimer.name}</strong> claimed this shift by text. Confirm to give it to them.
+          </p>
+          <button
+            onClick={() => assign(claimer.employeeId)}
+            disabled={busy}
+            className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 transition-colors"
+          >
+            <Check className="w-4 h-4" /> Confirm {claimer.name}
+          </button>
+        </div>
+      )}
+
+      {active && (
+        <div className="mt-4">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+              Suggested cover
+            </p>
+            <button
+              onClick={refresh}
+              disabled={busy}
+              className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} /> Refresh
+            </button>
+          </div>
+
+          {request.candidates.length === 0 ? (
+            <p className="text-sm text-gray-400 dark:text-gray-500">
+              Nobody is free for this slot. Try refreshing later or assign someone by hand from the Shifts page.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {request.candidates.map(c => (
+                <li
+                  key={c.employeeId}
+                  className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-gray-50 dark:bg-gray-700/40"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{c.name}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{c.reasons.join(' · ')}</p>
+                  </div>
+                  <button
+                    onClick={() => assign(c.employeeId)}
+                    disabled={busy}
+                    className="shrink-0 px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                  >
+                    Assign
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <button
+            onClick={cancel}
+            disabled={busy}
+            className="mt-3 inline-flex items-center gap-1.5 text-sm text-red-600 dark:text-red-400 hover:underline disabled:opacity-50"
+          >
+            <X className="w-4 h-4" /> Cancel swap
+          </button>
+        </div>
+      )}
+
+      {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+    </div>
+  );
+}
+
+export default SwapCard;
