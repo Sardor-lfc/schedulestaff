@@ -1,8 +1,7 @@
 const express = require('express');
 const multer = require('multer');
-const fs = require('fs/promises');
-const fssync = require('fs');
 const EmployeeModel = require('../models/employee');
+const { uploadImage, deleteImage } = require('../config/s3');
 const { authenticateToken } = require('../middleware/auth');
 const {
   attachUserId,
@@ -15,9 +14,10 @@ const {
 
 const router = express.Router();
 
-// only allow images, cap at 5mb so people cant upload random binaries
+// keep the file in memory instead of writing to disk - we hand the buffer
+// straight to S3. still cap at 5mb and only allow images.
 const uploadMiddleware = multer({
-  dest: 'uploads/',
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (!/^image\//.test(file.mimetype)) {
@@ -32,17 +32,6 @@ router.use(authenticateToken);
 
 // Create employee
 router.post('/', attachUserId, uploadMiddleware.single('file'), async (req, res) => {
-  let picturePath = '';
-
-  if (req.file) {
-    const { originalname, path } = req.file;
-    const parts = originalname.split('.');
-    const ext = parts[parts.length - 1];
-    const newPath = `${path}.${ext}`;
-    await fs.rename(path, newPath);
-    picturePath = newPath;
-  }
-
   const {
     name,
     position,
@@ -76,9 +65,10 @@ router.post('/', attachUserId, uploadMiddleware.single('file'), async (req, res)
       userId: req.user.id
     };
 
-    // Add picture if uploaded
-    if (picturePath) {
-      employeeData.picture = picturePath;
+    // upload the photo to S3 and store the URL it gives back
+    if (req.file) {
+      const { url } = await uploadImage(req.file.buffer, req.file.originalname, req.file.mimetype);
+      employeeData.picture = url;
     }
 
     // Add optional fields - check for undefined/null, not falsy (empty strings are valid)
@@ -132,8 +122,8 @@ router.delete('/:employeeId', checkOwnership('employee', 'employeeId'), async (r
   const { employeeId } = req.params;
 
   try {
-    if (req.resource.picture && fssync.existsSync(req.resource.picture)) {
-      await fs.unlink(req.resource.picture).catch(() => {});
+    if (req.resource.picture) {
+      await deleteImage(req.resource.picture).catch(() => {});
     }
 
     await deleteUserScopedRecord(EmployeeModel, req.user.id, employeeId);
@@ -229,15 +219,12 @@ async function handleEmployeeUpdate(req, res) {
     if (notes !== undefined) updateData.notes = notes;
 
     if (req.file) {
-      const { originalname, path } = req.file;
-      const parts = originalname.split('.');
-      const ext = parts[parts.length - 1];
-      const newPath = `${path}.${ext}`;
-      await fs.rename(path, newPath);
-      updateData.picture = newPath;
+      const { url } = await uploadImage(req.file.buffer, req.file.originalname, req.file.mimetype);
+      updateData.picture = url;
 
-      if (req.resource.picture && fssync.existsSync(req.resource.picture)) {
-        await fs.unlink(req.resource.picture).catch(() => {});
+      // get rid of the old photo so we don't pile up orphaned files in S3
+      if (req.resource.picture) {
+        await deleteImage(req.resource.picture).catch(() => {});
       }
     }
 
