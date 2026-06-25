@@ -1,61 +1,53 @@
 const nodemailer = require('nodemailer');
+const { SESv2Client, SendEmailCommand } = require('@aws-sdk/client-sesv2');
 
-// Create transporter for sending emails
+// who emails come from. SES needs this address verified in the console.
+const FROM = process.env.FROM_EMAIL || process.env.EMAIL_FROM || 'noreply@shiftify.com';
+
+// we only use SES once the keys are filled in. lets local dev run without them.
+function sesConfigured() {
+  return !!(process.env.AWS_ACCESS_SES_KEY_ID && process.env.AWS_SECRET_SES_ACCESS_KEY);
+}
+
+// build the transporter. real emails go through SES, otherwise we fall back to a
+// throwaway Ethereal inbox so you can test locally without sending anything real.
 const createTransporter = async () => {
-  // For development, you can use Gmail or any SMTP service
-  // For production, consider using services like SendGrid, AWS SES, etc.
-  
-  if (process.env.NODE_ENV === 'production') {
-    // Production email configuration
-    return nodemailer.createTransport({
-      service: process.env.EMAIL_SERVICE || 'gmail',
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
+  if (sesConfigured()) {
+    const sesClient = new SESv2Client({
+      region: process.env.AWS_REGION,
+      credentials: {
+        accessKeyId: process.env.AWS_ACCESS_SES_KEY_ID,
+        secretAccessKey: process.env.AWS_SECRET_SES_ACCESS_KEY
       }
     });
-  } else {
-    // Development configuration using Ethereal Email (test emails)
-    // Create a test account automatically
-    try {
-      const testAccount = await nodemailer.createTestAccount();
-      console.log('📧 Test email account created:');
-      console.log('📧 Email:', testAccount.user);
-      console.log('📧 Password:', testAccount.pass);
-      console.log('📧 Preview URL will be shown after sending email');
-      
-      return nodemailer.createTransport({
-        host: testAccount.smtp.host,
-        port: testAccount.smtp.port,
-        secure: testAccount.smtp.secure,
-        auth: {
-          user: testAccount.user,
-          pass: testAccount.pass
-        }
-      });
-    } catch (error) {
-      console.error('Failed to create test account, using fallback:', error.message);
-      // Fallback to manual configuration
-      return nodemailer.createTransport({
-        host: 'smtp.ethereal.email',
-        port: 587,
-        secure: false,
-        auth: {
-          user: 'ethereal.user@ethereal.email',
-          pass: 'ethereal.pass'
-        }
-      });
-    }
+
+    // nodemailer sends through the SES client here, so the rest of the code stays the same
+    return nodemailer.createTransport({
+      SES: { sesClient, SendEmailCommand }
+    });
   }
+
+  const testAccount = await nodemailer.createTestAccount();
+  console.log('📧 No SES keys set - using Ethereal test inbox:', testAccount.user);
+
+  return nodemailer.createTransport({
+    host: testAccount.smtp.host,
+    port: testAccount.smtp.port,
+    secure: testAccount.smtp.secure,
+    auth: {
+      user: testAccount.user,
+      pass: testAccount.pass
+    }
+  });
 };
 
 const sendPasswordResetEmail = async (email, resetToken, fullName) => {
   const transporter = await createTransporter();
-  
+
   const resetUrl = `${process.env.CLIENT_URL || 'http://localhost:3000'}/reset-password?token=${resetToken}`;
-  
+
   const mailOptions = {
-    from: process.env.EMAIL_FROM || 'noreply@shiftify.com',
+    from: FROM,
     to: email,
     subject: 'Password Reset Request - Shiftify',
     html: `
@@ -64,7 +56,7 @@ const sendPasswordResetEmail = async (email, resetToken, fullName) => {
         <p>Hello ${fullName},</p>
         <p>You requested a password reset for your Shiftify account. Click the button below to reset your password:</p>
         <div style="text-align: center; margin: 30px 0;">
-          <a href="${resetUrl}" 
+          <a href="${resetUrl}"
              style="background-color: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
             Reset Password
           </a>
@@ -84,16 +76,14 @@ const sendPasswordResetEmail = async (email, resetToken, fullName) => {
   try {
     const info = await transporter.sendMail(mailOptions);
     console.log('📧 Password reset email sent:', info.messageId);
-    
-    // For development, show preview URL
-    if (process.env.NODE_ENV !== 'production') {
-      const previewUrl = nodemailer.getTestMessageUrl(info);
-      if (previewUrl) {
-        console.log('📧 Preview email at:', previewUrl);
-      }
+
+    // Ethereal gives us a preview link, SES doesn't - so only log it when present
+    const previewUrl = nodemailer.getTestMessageUrl(info);
+    if (previewUrl) {
+      console.log('📧 Preview email at:', previewUrl);
     }
-    
-    return { success: true, messageId: info.messageId, previewUrl: nodemailer.getTestMessageUrl(info) };
+
+    return { success: true, messageId: info.messageId, previewUrl };
   } catch (error) {
     console.error('❌ Error sending password reset email:', error);
     return { success: false, error: error.message };
@@ -105,7 +95,7 @@ const sendEmail = async (to, subject, html) => {
   const transporter = await createTransporter();
 
   const mailOptions = {
-    from: process.env.EMAIL_FROM || 'noreply@shiftify.com',
+    from: FROM,
     to,
     subject,
     html
@@ -115,11 +105,9 @@ const sendEmail = async (to, subject, html) => {
     const info = await transporter.sendMail(mailOptions);
     console.log('📧 Email sent:', info.messageId);
 
-    if (process.env.NODE_ENV !== 'production') {
-      const previewUrl = nodemailer.getTestMessageUrl(info);
-      if (previewUrl) {
-        console.log('📧 Preview email at:', previewUrl);
-      }
+    const previewUrl = nodemailer.getTestMessageUrl(info);
+    if (previewUrl) {
+      console.log('📧 Preview email at:', previewUrl);
     }
 
     return { success: true, messageId: info.messageId };
