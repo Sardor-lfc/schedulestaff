@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import GlobalContext from '../Shifts/context/GlobalContext';
 import dayjs from 'dayjs';
 import { Users, Building2, Calendar, Clock, BarChart3, TrendingUp } from 'lucide-react';
+import LaborCostWidget from './LaborCostWidget';
 
 interface Employee {
   _id: string;
@@ -130,6 +131,9 @@ const DashboardPage = () => {
           );
         })}
       </div>
+
+      {/* Labor cost vs budget for the week */}
+      <LaborCostWidget />
 
       {/* Recent Shifts Section */}
       <div className="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 dark:border-gray-700">
