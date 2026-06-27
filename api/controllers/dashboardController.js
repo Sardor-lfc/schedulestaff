@@ -23,6 +23,9 @@ const defaultSettings = (userId) => ({
     showMiniCalendar: true,
     showUpcomingShifts: true,
     showEmployeeHours: true
+  },
+  budget: {
+    weeklyAmount: 0
   }
 });
 
@@ -32,7 +35,8 @@ const VALID_SETTING_KEYS = [
   'preferences.autoSaveShifts', 'notifications.shiftReminders',
   'notifications.conflictAlerts', 'notifications.dailyDigest',
   'notifications.emailNotifications', 'layout.sidebarCollapsed',
-  'layout.showMiniCalendar', 'layout.showUpcomingShifts', 'layout.showEmployeeHours'
+  'layout.showMiniCalendar', 'layout.showUpcomingShifts', 'layout.showEmployeeHours',
+  'budget.weeklyAmount'
 ];
 
 async function getSettings(req, res) {

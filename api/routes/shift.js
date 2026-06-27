@@ -4,6 +4,7 @@ const { authenticateToken } = require('../middleware/auth');
 const { buildPeriodDateFilter } = require('../utils/dateRange');
 const { checkShiftConflicts, createRecurringShifts } = require('../services/shiftScheduling');
 const { checkWeeklyHours } = require('../services/hoursGuard');
+const { checkBudget, getWeekLaborCost } = require('../services/laborCost');
 const { generateDraft } = require('../services/autofill');
 const {
   attachUserId,
@@ -95,13 +96,13 @@ router.post('/', attachUserId, async (req, res) => {
         shifts: recurringShifts
       });
     } else {
-      // warn if this shift takes the employee over their weekly hours, but
-      // still create it - it's a heads up, not a hard stop
+      // warn on weekly hours or budget, but still create. these are heads ups.
       const hoursWarning = await checkWeeklyHours(req.user.id, shiftData);
+      const budgetWarning = await checkBudget(req.user.id, shiftData);
       const shift = await createUserScopedRecord(ShiftModel, req.user.id, shiftData);
       res.status(201).json({
         ...shift.toObject(),
-        warnings: hoursWarning ? [hoursWarning.message] : []
+        warnings: [hoursWarning, budgetWarning].filter(Boolean).map(w => w.message)
       });
     }
   } catch (error) {
@@ -164,13 +165,13 @@ router.put('/:shiftId', checkOwnership('shift', 'shiftId'), async (req, res) => 
       updateData
     );
 
-    // same weekly hours heads up as on create. exclude this shift so we don't
-    // count it twice when summing the week.
+    // same hours/budget heads up as create. exclude this shift so it's not double counted.
     const hoursWarning = await checkWeeklyHours(req.user.id, updatedShift, shiftId);
+    const budgetWarning = await checkBudget(req.user.id, updatedShift, shiftId);
 
     res.json({
       ...updatedShift.toObject(),
-      warnings: hoursWarning ? [hoursWarning.message] : []
+      warnings: [hoursWarning, budgetWarning].filter(Boolean).map(w => w.message)
     });
   } catch (error) {
     console.error('Update shift error:', error);
@@ -299,6 +300,17 @@ router.get('/confirmations', async (req, res) => {
   } catch (error) {
     console.error('Get confirmations error:', error);
     res.status(500).json({ error: 'Failed to fetch shift confirmations' });
+  }
+});
+
+// projected wage cost for a week vs budget. ?week picks it, defaults to this week.
+router.get('/labor-cost', async (req, res) => {
+  try {
+    const result = await getWeekLaborCost(req.user.id, req.query.week);
+    res.json(result);
+  } catch (error) {
+    console.error('Get labor cost error:', error);
+    res.status(500).json({ error: 'Failed to calculate labor cost' });
   }
 });
 
