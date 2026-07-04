@@ -4,6 +4,7 @@ const EmployeeModel = require('../models/employee');
 const SwapRequestModel = require('../models/swapRequest');
 const { authenticateToken } = require('../middleware/auth');
 const { openSwap, assignReplacement, findReplacements } = require('../services/swaps');
+const { publishBoardUpdate } = require('../services/boardEvents');
 
 const router = express.Router();
 
@@ -58,6 +59,7 @@ router.post('/', async (req, res) => {
     }
 
     const request = await openSwap(req.user.id, shift, reason || '');
+    publishBoardUpdate(req.user.id);
     res.status(201).json(request);
   } catch (error) {
     console.error('Create swap error:', error);
@@ -105,6 +107,7 @@ router.post('/:id/assign', async (req, res) => {
     const result = await assignReplacement(req.user.id, request, employee);
     if (result.error) return res.status(409).json({ error: result.error });
 
+    publishBoardUpdate(req.user.id);
     res.json({ message: `Shift reassigned to ${employee.name}.`, request, shift: result.shift });
   } catch (error) {
     console.error('Assign swap error:', error);
@@ -129,6 +132,7 @@ router.post('/:id/cancel', async (req, res) => {
       { swapRequested: false }
     );
 
+    publishBoardUpdate(req.user.id);
     res.json({ message: 'Swap request cancelled.', request });
   } catch (error) {
     console.error('Cancel swap error:', error);

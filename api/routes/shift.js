@@ -6,6 +6,7 @@ const { checkShiftConflicts, createRecurringShifts } = require('../services/shif
 const { checkWeeklyHours } = require('../services/hoursGuard');
 const { checkBudget, getWeekLaborCost } = require('../services/laborCost');
 const { generateDraft } = require('../services/autofill');
+const { publishBoardUpdate } = require('../services/boardEvents');
 const {
   attachUserId,
   checkOwnership,
@@ -91,6 +92,7 @@ router.post('/', attachUserId, async (req, res) => {
 
     if (isRecurring && recurringPattern && recurringEndDate) {
       const recurringShifts = await createRecurringShifts(req.user.id, shiftData);
+      publishBoardUpdate(req.user.id);
       res.status(201).json({
         message: `Created ${recurringShifts.length} recurring shifts`,
         shifts: recurringShifts
@@ -100,6 +102,7 @@ router.post('/', attachUserId, async (req, res) => {
       const hoursWarning = await checkWeeklyHours(req.user.id, shiftData);
       const budgetWarning = await checkBudget(req.user.id, shiftData);
       const shift = await createUserScopedRecord(ShiftModel, req.user.id, shiftData);
+      publishBoardUpdate(req.user.id);
       res.status(201).json({
         ...shift.toObject(),
         warnings: [hoursWarning, budgetWarning].filter(Boolean).map(w => w.message)
@@ -169,6 +172,7 @@ router.put('/:shiftId', checkOwnership('shift', 'shiftId'), async (req, res) => 
     const hoursWarning = await checkWeeklyHours(req.user.id, updatedShift, shiftId);
     const budgetWarning = await checkBudget(req.user.id, updatedShift, shiftId);
 
+    publishBoardUpdate(req.user.id);
     res.json({
       ...updatedShift.toObject(),
       warnings: [hoursWarning, budgetWarning].filter(Boolean).map(w => w.message)
@@ -183,6 +187,7 @@ router.delete('/:shiftId', checkOwnership('shift', 'shiftId'), async (req, res) 
   try {
     const { shiftId } = req.params;
     await deleteUserScopedRecord(ShiftModel, req.user.id, shiftId);
+    publishBoardUpdate(req.user.id);
     res.json({ message: 'Shift deleted successfully' });
   } catch (error) {
     console.error('Delete shift error:', error);
