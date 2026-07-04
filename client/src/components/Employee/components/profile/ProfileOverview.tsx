@@ -1,6 +1,8 @@
 import React from 'react';
+import { CheckCircle2, Circle } from 'lucide-react';
 import { Employee } from '../../../../types/employee';
 import { formatDate, getEmploymentStatusColor } from './profileHelpers';
+import { getProfileCompletion, completionColor } from './profileCompletion';
 
 const StatBox = ({ label, value }: { label: string; value: string | number }) => (
   <div className="bg-white border border-gray-200 p-4 rounded-lg">
@@ -33,9 +35,51 @@ interface Props {
   employee: Employee;
 }
 
+const CompletionCard = ({ employee }: Props) => {
+  const { percent, completed, total, missing } = getProfileCompletion(employee);
+  const color = completionColor(percent);
+
+  return (
+    <div className="bg-white border border-gray-200 rounded-lg p-6">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-base font-semibold text-gray-900 uppercase tracking-wide">
+          Profile Completion
+        </h3>
+        <span className="text-2xl font-semibold" style={{ color }}>{percent}%</span>
+      </div>
+
+      <div className="h-2 bg-gray-100 rounded-full overflow-hidden mb-1">
+        <div className="h-full rounded-full transition-all" style={{ width: `${percent}%`, backgroundColor: color }} />
+      </div>
+      <p className="text-sm text-gray-500 mb-4">{completed} of {total} details filled in</p>
+
+      {missing.length === 0 ? (
+        <div className="flex items-center text-sm text-green-600">
+          <CheckCircle2 className="w-4 h-4 mr-2" />
+          All set, nothing left to fill in.
+        </div>
+      ) : (
+        <div>
+          <p className="text-sm font-medium text-gray-700 mb-2">Still missing:</p>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-1">
+            {missing.map((item) => (
+              <li key={item} className="flex items-center text-sm text-gray-600">
+                <Circle className="w-3.5 h-3.5 mr-2 text-gray-300" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const ProfileOverview = ({ employee }: Props) => {
   return (
     <div className="space-y-8">
+      <CompletionCard employee={employee} />
+
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatBox label="Skills" value={employee.skills?.length || 0} />
         <StatBox label="Certifications" value={employee.certifications?.length || 0} />

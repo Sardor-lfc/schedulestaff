@@ -2,6 +2,7 @@ import React, { memo } from 'react';
 import { Calendar, Edit3, Eye, Trash2, Building2 } from 'lucide-react';
 import { Employee } from '../../../../types/employee';
 import { Button } from '../../../ui/button';
+import { getProfileCompletion, completionColor } from '../profile/profileCompletion';
 
 interface EmployeeCardProps {
   employee: Employee;
@@ -21,6 +22,8 @@ const EmployeeCard: React.FC<EmployeeCardProps> = memo(({
   onEdit,
   onDelete
 }) => {
+  const completion = getProfileCompletion(employee);
+
   return (
     <div
       key={employee._id}
@@ -54,6 +57,18 @@ const EmployeeCard: React.FC<EmployeeCardProps> = memo(({
         </div>
         <div className="flex items-center space-x-2 text-sm font-semibold text-gray-900 dark:text-gray-300">
           <span className="truncate">{employee.gender}</span>
+        </div>
+        <div className="mt-3">
+          <div className="flex items-center justify-between text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+            <span>Profile</span>
+            <span>{completion.percent}%</span>
+          </div>
+          <div className="h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+            <div
+              className="h-full rounded-full"
+              style={{ width: `${completion.percent}%`, backgroundColor: completionColor(completion.percent) }}
+            />
+          </div>
         </div>
       </div>
 

@@ -3,6 +3,7 @@ import { Edit3, X } from 'lucide-react';
 import { Button } from '../../../ui/button';
 import { Employee } from '../../../../types/employee';
 import { getEmploymentStatusColor } from './profileHelpers';
+import { getProfileCompletion, completionColor } from './profileCompletion';
 
 interface Props {
   employee: Employee;
@@ -12,6 +13,8 @@ interface Props {
 }
 
 const ProfileHeader = ({ employee, isSaving, readOnly, onClose }: Props) => {
+  const completion = getProfileCompletion(employee);
+
   return (
     <div className="flex items-center justify-between p-6 border-b border-gray-100">
       <div className="flex items-center space-x-4">
@@ -44,6 +47,17 @@ const ProfileHeader = ({ employee, isSaving, readOnly, onClose }: Props) => {
                 <span className="animate-pulse">● Saving...</span>
               </span>
             )}
+          </div>
+          <div className="flex items-center space-x-2 mt-2 w-64 max-w-full">
+            <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all"
+                style={{ width: `${completion.percent}%`, backgroundColor: completionColor(completion.percent) }}
+              />
+            </div>
+            <span className="text-xs font-medium text-gray-600 whitespace-nowrap">
+              {completion.percent}% complete
+            </span>
           </div>
         </div>
       </div>
