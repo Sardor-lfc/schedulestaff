@@ -24,6 +24,8 @@ import Profile from './components/Profile/Profile';
 import AIChat from './components/AIChat/AIChat';
 import SmsBookingPage from './components/SmsBooking/SmsBookingPage';
 import SwapsPage from './components/Swaps/SwapsPage';
+import TimeLogPage from './components/TimeLog/TimeLogPage';
+import BoardPage from './components/Board/BoardPage';
 import { useEffect } from 'react';
 import { initializeTheme } from './utils/themeManager';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -81,6 +83,8 @@ function AppContent() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/sms-booking" element={<SmsBookingPage />} />
           <Route path="/swaps" element={<SwapsPage />} />
+          <Route path="/time-clock" element={<TimeLogPage />} />
+          <Route path="/board" element={<BoardPage />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
