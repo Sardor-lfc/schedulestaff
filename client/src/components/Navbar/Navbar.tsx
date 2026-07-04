@@ -13,7 +13,9 @@ import {
   CalendarCheck,
   LogOut,
   Smartphone,
-  ArrowLeftRight
+  ArrowLeftRight,
+  Clock,
+  MonitorPlay
 } from 'lucide-react';
 
 function Navbar() {
@@ -52,12 +54,14 @@ function Navbar() {
   const navLinks = [
     { path: '/dashboard', icon: LayoutDashboard, text: 'Dashboard' },
     { path: '/shifts', icon: CalendarDays, text: 'Shifts' },
+    { path: '/board', icon: MonitorPlay, text: 'Board' },
     { path: '/companyshow', icon: Building2, text: 'Companies' },
     { path: '/employee', icon: Users, text: 'Employees' },
     { path: '/chat', icon: MessageCircle, text: 'Chat' },
     { path: '/leave', icon: CalendarCheck, text: 'Leave' },
     { path: '/sms-booking', icon: Smartphone, text: 'SMS' },
     { path: '/swaps', icon: ArrowLeftRight, text: 'Swaps' },
+    { path: '/time-clock', icon: Clock, text: 'Time Clock' },
     { path: '/setting', icon: Settings, text: 'Settings' },
   ];
 

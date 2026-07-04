@@ -1,0 +1,288 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { Clock, RefreshCw, LogIn, LogOut, Trash2, Plus } from 'lucide-react';
+import { apiGet, apiPost, apiDelete } from '../../utils/api';
+import { useEmployees } from '../../hooks/useEmployeesQuery';
+import { TimeLog, WeeklySummary } from './types';
+import WeeklySummaryTable from './WeeklySummary';
+
+// worked hours for one entry, for display. open entries read as "in progress".
+function hoursLabel(log: TimeLog): string {
+  if (!log.clockOut) return 'in progress';
+  const [ih, im] = log.clockIn.split(':').map(Number);
+  const [oh, om] = log.clockOut.split(':').map(Number);
+  const mins = oh * 60 + om - (ih * 60 + im);
+  if (mins <= 0) return '—';
+  return `${(mins / 60).toFixed(1)}h`;
+}
+
+function TimeLogPage() {
+  const { data: employees = [] } = useEmployees();
+  const [logs, setLogs] = useState<TimeLog[]>([]);
+  const [summary, setSummary] = useState<WeeklySummary | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState('');
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+
+  // manual entry form
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({ date: new Date().toISOString().split('T')[0], clockIn: '', clockOut: '' });
+
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [logData, summaryData] = await Promise.all([
+        apiGet('/time-logs') as Promise<TimeLog[]>,
+        apiGet('/time-logs/weekly-summary') as Promise<WeeklySummary>
+      ]);
+      setLogs(logData);
+      setSummary(summaryData);
+    } catch (err) {
+      console.error('Failed to load time logs:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const selectedEmployee = employees.find((e) => e.name === selected);
+
+  const clockIn = async () => {
+    if (!selected) {
+      setError('Pick an employee first');
+      return;
+    }
+    setError('');
+    setBusy('clock-in');
+    try {
+      await apiPost('/time-logs/clock-in', {
+        employeeName: selected,
+        employeeEmail: selectedEmployee?.email || ''
+      });
+      await fetchData();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not clock in');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const clockOut = async (id: string) => {
+    setBusy(id);
+    try {
+      await apiPost(`/time-logs/${id}/clock-out`, {});
+      await fetchData();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not clock out');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const removeLog = async (id: string) => {
+    setBusy(id);
+    try {
+      await apiDelete(`/time-logs/${id}`);
+      await fetchData();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not delete');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const addManual = async () => {
+    if (!selected) {
+      setError('Pick an employee first');
+      return;
+    }
+    if (!form.clockIn || !form.clockOut) {
+      setError('Enter both a start and end time');
+      return;
+    }
+    setError('');
+    setBusy('manual');
+    try {
+      await apiPost('/time-logs', {
+        employeeName: selected,
+        employeeEmail: selectedEmployee?.email || '',
+        date: form.date,
+        clockIn: form.clockIn,
+        clockOut: form.clockOut
+      });
+      setForm({ date: new Date().toISOString().split('T')[0], clockIn: '', clockOut: '' });
+      setShowForm(false);
+      await fetchData();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save entry');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const openEntries = logs.filter((l) => !l.clockOut);
+  const doneEntries = logs.filter((l) => l.clockOut);
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300 pt-20">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+        {/* header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <Clock className="w-7 h-7 text-blue-600" />
+              Time Clock
+            </h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              Log the hours people actually work and see the weekly totals
+            </p>
+          </div>
+          <button
+            onClick={fetchData}
+            className="p-2 self-start text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+          >
+            <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
+
+        {/* clock in panel */}
+        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 space-y-3">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <select
+              value={selected}
+              onChange={(e) => setSelected(e.target.value)}
+              className="flex-1 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+            >
+              <option value="">Select an employee...</option>
+              {employees.map((e) => (
+                <option key={e._id} value={e.name}>{e.name}</option>
+              ))}
+            </select>
+            <button
+              onClick={clockIn}
+              disabled={busy === 'clock-in'}
+              className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 transition-colors"
+            >
+              <LogIn className="w-4 h-4" /> Clock in
+            </button>
+            <button
+              onClick={() => setShowForm((v) => !v)}
+              className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            >
+              <Plus className="w-4 h-4" /> Log past hours
+            </button>
+          </div>
+
+          {showForm && (
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1">
+              <input
+                type="date"
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+                className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+              />
+              <input
+                type="time"
+                value={form.clockIn}
+                onChange={(e) => setForm({ ...form, clockIn: e.target.value })}
+                className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+              />
+              <input
+                type="time"
+                value={form.clockOut}
+                onChange={(e) => setForm({ ...form, clockOut: e.target.value })}
+                className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+              />
+              <button
+                onClick={addManual}
+                disabled={busy === 'manual'}
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              >
+                Save entry
+              </button>
+            </div>
+          )}
+
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        </div>
+
+        {/* currently on the clock */}
+        {openEntries.length > 0 && (
+          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+            <h3 className="font-semibold text-gray-900 dark:text-white mb-3">On the clock now</h3>
+            <div className="space-y-2">
+              {openEntries.map((log) => (
+                <div key={log._id} className="flex items-center justify-between py-2 px-3 rounded-lg bg-green-50 dark:bg-green-900/20">
+                  <div>
+                    <span className="font-medium text-gray-900 dark:text-white">{log.employeeName}</span>
+                    <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">since {log.clockIn}</span>
+                  </div>
+                  <button
+                    onClick={() => clockOut(log._id)}
+                    disabled={busy === log._id}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-50 transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" /> Clock out
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* weekly summary */}
+        <WeeklySummaryTable summary={summary} />
+
+        {/* recent entries */}
+        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 className="font-semibold text-gray-900 dark:text-white">Recent entries</h3>
+          </div>
+          {doneEntries.length === 0 ? (
+            <div className="p-8 text-center text-gray-500 dark:text-gray-400">No entries yet</div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-700">
+                    <th className="px-5 py-2 font-medium">Employee</th>
+                    <th className="px-5 py-2 font-medium">Date</th>
+                    <th className="px-5 py-2 font-medium">In</th>
+                    <th className="px-5 py-2 font-medium">Out</th>
+                    <th className="px-5 py-2 font-medium">Hours</th>
+                    <th className="px-5 py-2"></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                  {doneEntries.map((log) => (
+                    <tr key={log._id} className="text-gray-900 dark:text-gray-200">
+                      <td className="px-5 py-2.5 font-medium">{log.employeeName}</td>
+                      <td className="px-5 py-2.5">{log.date}</td>
+                      <td className="px-5 py-2.5">{log.clockIn}</td>
+                      <td className="px-5 py-2.5">{log.clockOut}</td>
+                      <td className="px-5 py-2.5">{hoursLabel(log)}</td>
+                      <td className="px-5 py-2.5 text-right">
+                        <button
+                          onClick={() => removeLog(log._id)}
+                          disabled={busy === log._id}
+                          className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default TimeLogPage;
