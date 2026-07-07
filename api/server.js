@@ -36,6 +36,14 @@ const dashboardRoutes = require('./routes/dashboard');
 const smsRoutes = require('./routes/sms');
 const swapRoutes = require('./routes/swap');
 const timeLogRoutes = require('./routes/timeLog');
+const auditRoutes = require('./routes/audit');
+const salaryHistoryRoutes = require('./routes/salaryHistory');
+const promotionRoutes = require('./routes/promotion');
+const attendanceRoutes = require('./routes/attendance');
+const notificationRoutes = require('./routes/notifications');
+const budgetRoutes = require('./routes/budget');
+const onboardingRoutes = require('./routes/onboarding');
+const performanceRoutes = require('./routes/performance');
 
 const app = express();
 
@@ -101,6 +109,14 @@ app.use('/dashboard', dashboardRoutes);
 app.use('/sms', smsRoutes);
 app.use('/swaps', swapRoutes);
 app.use('/time-logs', timeLogRoutes);
+app.use('/audit', auditRoutes);
+app.use('/salary-history', salaryHistoryRoutes);
+app.use('/promotions', promotionRoutes);
+app.use('/attendance', attendanceRoutes);
+app.use('/notifications', notificationRoutes);
+app.use('/budgets', budgetRoutes);
+app.use('/onboarding', onboardingRoutes);
+app.use('/performance', performanceRoutes);
 
 // Debug and test routes (conditionally loaded)
 if (NODE_ENV !== 'production') {

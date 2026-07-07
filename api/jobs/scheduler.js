@@ -3,10 +3,16 @@
 
 const cron = require('node-cron');
 const { sendShiftReminders, sendDailyDigest } = require('../services/notifications');
+const {
+  generateBirthdayNotifications,
+  generateContractExpiryNotifications
+} = require('../services/notificationFeed');
 
 // reminders go out the evening before, digest goes out first thing in the morning
 const REMINDER_CRON = process.env.REMINDER_CRON || '0 18 * * *';
 const DIGEST_CRON = process.env.DIGEST_CRON || '0 7 * * *';
+// birthday + contract-expiry checks, once a day
+const FEED_CRON = process.env.FEED_CRON || '0 6 * * *';
 
 function startNotificationJobs() {
   cron.schedule(REMINDER_CRON, async () => {
@@ -27,7 +33,17 @@ function startNotificationJobs() {
     }
   });
 
-  console.log(`[notify] scheduled reminders (${REMINDER_CRON}) and digest (${DIGEST_CRON})`);
+  cron.schedule(FEED_CRON, async () => {
+    try {
+      const birthdays = await generateBirthdayNotifications();
+      const contracts = await generateContractExpiryNotifications();
+      console.log(`[notify] feed run: ${birthdays.created} birthday, ${contracts.created} contract alerts`);
+    } catch (error) {
+      console.error('[notify] feed job failed:', error.message);
+    }
+  });
+
+  console.log(`[notify] scheduled reminders (${REMINDER_CRON}), digest (${DIGEST_CRON}), feed (${FEED_CRON})`);
 }
 
 module.exports = { startNotificationJobs };
