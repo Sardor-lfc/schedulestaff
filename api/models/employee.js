@@ -35,6 +35,8 @@ const employeeSchema = new Schema(
     employeeId: String,
     department: String,
     hireDate: Date,
+    dateOfBirth: Date,      // used for birthday reminders
+    contractEndDate: Date,  // used for contract expiry alerts
     employmentStatus: {
       type: String,
       enum: ['Active', 'Inactive', 'Terminated', 'On Leave'],
