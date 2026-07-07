@@ -1,0 +1,22 @@
+const express = require('express');
+const { authenticateToken } = require('../middleware/auth');
+const { attendanceAnalytics } = require('../services/attendance');
+
+const router = express.Router();
+
+router.use(authenticateToken);
+
+// attendance analytics for a month. defaults to the current month if the
+// client doesn't pass one. month format is YYYY-MM.
+router.get('/analytics', async (req, res) => {
+  try {
+    const month = req.query.month || new Date().toISOString().slice(0, 7);
+    const data = await attendanceAnalytics(req.user.id, month);
+    res.json(data);
+  } catch (error) {
+    console.error('Attendance analytics error:', error);
+    res.status(500).json({ error: 'Failed to build attendance analytics' });
+  }
+});
+
+module.exports = router;
