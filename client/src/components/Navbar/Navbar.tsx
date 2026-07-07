@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
 import {
@@ -15,7 +15,9 @@ import {
   Smartphone,
   ArrowLeftRight,
   Clock,
-  MonitorPlay
+  MonitorPlay,
+  Briefcase,
+  Bell
 } from 'lucide-react';
 
 function Navbar() {
@@ -23,13 +25,38 @@ function Navbar() {
   const location = useLocation();
   const { pathname } = location;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const userInfo = context?.userInfo;
+
+  // unread count for the bell badge. re-runs on route change so it drops
+  // right after you read them.
+  useEffect(() => {
+    if (!userInfo) return;
+    let active = true;
+    const fetchCount = async () => {
+      try {
+        const res = await fetch(`${process.env.REACT_APP_SERVER_URL}/notifications/unread-count`, {
+          credentials: 'include'
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active) setUnreadCount(data.count || 0);
+      } catch {
+        // ignore - the badge just won't update
+      }
+    };
+    fetchCount();
+    const timer = setInterval(fetchCount, 60000);
+    return () => { active = false; clearInterval(timer); };
+  }, [userInfo, pathname]);
 
   const isAuthPage = pathname === '/login' || pathname === '/register';
 
   // Auth check is already handled by UserContext, no need to duplicate it here
 
   if (!context) return null;
-  const { userInfo, setUserInfo } = context;
+  const { setUserInfo } = context;
 
   if (isAuthPage) return null;
 
@@ -62,6 +89,7 @@ function Navbar() {
     { path: '/sms-booking', icon: Smartphone, text: 'SMS' },
     { path: '/swaps', icon: ArrowLeftRight, text: 'Swaps' },
     { path: '/time-clock', icon: Clock, text: 'Time Clock' },
+    { path: '/hr', icon: Briefcase, text: 'HR' },
     { path: '/setting', icon: Settings, text: 'Settings' },
   ];
 
@@ -120,6 +148,19 @@ function Navbar() {
               {/* User Section */}
               {userInfo ? (
                 <div className="flex items-center gap-3">
+                  {/* notification bell with unread badge */}
+                  <Link
+                    to="/hr/notifications"
+                    className="relative p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all"
+                    title="Notifications"
+                  >
+                    <Bell className="w-6 h-6" />
+                    {unreadCount > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-red-500 rounded-full">
+                        {unreadCount > 9 ? '9+' : unreadCount}
+                      </span>
+                    )}
+                  </Link>
                   <span className="text-base font-semibold text-gray-900 dark:text-white hidden md:block">
                     {userInfo?.fullName || userInfo?.username}
                   </span>
