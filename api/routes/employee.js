@@ -1,7 +1,9 @@
 const express = require('express');
 const multer = require('multer');
 const EmployeeModel = require('../models/employee');
+const SalaryChangeModel = require('../models/salaryChange');
 const { uploadImage, deleteImage } = require('../config/s3');
+const { recordAudit, diffFields } = require('../services/audit');
 const { authenticateToken } = require('../middleware/auth');
 const {
   attachUserId,
@@ -47,6 +49,8 @@ router.post('/', attachUserId, uploadMiddleware.single('file'), async (req, res)
     employeeId,
     department,
     hireDate,
+    dateOfBirth,
+    contractEndDate,
     employmentStatus,
     workType,
     salary,
@@ -81,6 +85,8 @@ router.post('/', attachUserId, uploadMiddleware.single('file'), async (req, res)
     if (employeeId !== undefined && employeeId !== null) employeeData.employeeId = employeeId;
     if (department !== undefined && department !== null) employeeData.department = department;
     if (hireDate !== undefined && hireDate !== null) employeeData.hireDate = new Date(hireDate);
+    if (dateOfBirth !== undefined && dateOfBirth !== null && dateOfBirth !== '') employeeData.dateOfBirth = new Date(dateOfBirth);
+    if (contractEndDate !== undefined && contractEndDate !== null && contractEndDate !== '') employeeData.contractEndDate = new Date(contractEndDate);
     if (employmentStatus !== undefined && employmentStatus !== null) employeeData.employmentStatus = employmentStatus;
     if (workType !== undefined && workType !== null) employeeData.workType = workType;
     if (salary !== undefined && salary !== null && salary !== '') employeeData.salary = Number(salary);
@@ -178,6 +184,8 @@ async function handleEmployeeUpdate(req, res) {
     country,
     department,
     hireDate,
+    dateOfBirth,
+    contractEndDate,
     employmentStatus,
     workType,
     salary,
@@ -212,6 +220,8 @@ async function handleEmployeeUpdate(req, res) {
     if (country !== undefined) updateData.country = country;
     if (department !== undefined) updateData.department = department;
     if (hireDate !== undefined) updateData.hireDate = hireDate;
+    if (dateOfBirth !== undefined) updateData.dateOfBirth = dateOfBirth || null;
+    if (contractEndDate !== undefined) updateData.contractEndDate = contractEndDate || null;
     if (employmentStatus !== undefined) updateData.employmentStatus = employmentStatus;
     if (workType !== undefined) updateData.workType = workType;
     if (salary !== undefined) updateData.salary = salary;
@@ -237,6 +247,44 @@ async function handleEmployeeUpdate(req, res) {
 
     if (!updatedEmployee) {
       return res.status(404).json({ error: 'Employee not found' });
+    }
+
+    // log pay changes made from the profile too. req.resource is the old doc.
+    const before = req.resource;
+    const payRows = [];
+    if (salary !== undefined && Number(salary) !== Number(before.salary || 0)) {
+      payRows.push({ field: 'salary', oldValue: Number(before.salary || 0), newValue: Number(salary) });
+    }
+    if (hourlyRate !== undefined && Number(hourlyRate) !== Number(before.hourlyRate || 0)) {
+      payRows.push({ field: 'hourlyRate', oldValue: Number(before.hourlyRate || 0), newValue: Number(hourlyRate) });
+    }
+    if (payRows.length > 0) {
+      await SalaryChangeModel.insertMany(payRows.map(r => ({
+        userId: req.user.id,
+        employeeId: before._id,
+        employeeName: updatedEmployee.name,
+        field: r.field,
+        oldValue: r.oldValue,
+        newValue: r.newValue,
+        reason: 'Edited from employee profile',
+        source: 'manual',
+        changedByName: req.user.fullName || req.user.username || 'Unknown'
+      })));
+    }
+
+    // record other profile edits for the audit trail
+    const fieldChanges = diffFields(before, updatedEmployee, [
+      'name', 'position', 'department', 'employmentStatus', 'workType', 'email', 'phone', 'salary', 'hourlyRate'
+    ]);
+    if (fieldChanges.length > 0) {
+      await recordAudit(req, {
+        action: 'employee.update',
+        entityType: 'employee',
+        entityId: updatedEmployee._id,
+        entityName: updatedEmployee.name,
+        changes: fieldChanges,
+        summary: `Updated ${updatedEmployee.name}'s profile (${fieldChanges.map(c => c.field).join(', ')})`
+      });
     }
 
     res.status(200).json(updatedEmployee);

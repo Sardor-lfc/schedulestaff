@@ -1,6 +1,7 @@
 const express = require('express');
 const LeaveModel = require('../models/leave');
 const EmployeeModel = require('../models/employee');
+const { createNotification } = require('../services/notificationFeed');
 const { authenticateToken } = require('../middleware/auth');
 const {
   attachUserId,
@@ -54,6 +55,16 @@ router.post('/', attachUserId, async (req, res) => {
     };
 
     const leave = await createUserScopedRecord(LeaveModel, req.user.id, leaveData);
+
+    // ping the manager's feed. a feed failure shouldn't block the request.
+    createNotification({
+      userId: req.user.id,
+      type: 'leave_request',
+      title: 'New leave request',
+      message: `${employee.name} requested ${type || 'leave'}${startDate ? ` from ${new Date(startDate).toISOString().split('T')[0]}` : ''}.`,
+      relatedType: 'leave',
+      relatedId: leave._id
+    }).catch(err => console.error('[notify] leave request notification failed:', err.message));
 
     // Populate the employee data before returning
     const populatedLeave = await LeaveModel.findById(leave._id)
