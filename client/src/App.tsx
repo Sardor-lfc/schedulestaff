@@ -26,6 +26,15 @@ import SmsBookingPage from './components/SmsBooking/SmsBookingPage';
 import SwapsPage from './components/Swaps/SwapsPage';
 import TimeLogPage from './components/TimeLog/TimeLogPage';
 import BoardPage from './components/Board/BoardPage';
+import HRHub from './components/HR/HRHub';
+import AuditLogPage from './components/HR/AuditLogPage';
+import CompensationPage from './components/HR/CompensationPage';
+import PromotionsPage from './components/HR/PromotionsPage';
+import AttendanceAnalyticsPage from './components/HR/AttendanceAnalyticsPage';
+import NotificationsPage from './components/HR/NotificationsPage';
+import BudgetPage from './components/HR/BudgetPage';
+import OnboardingPage from './components/HR/OnboardingPage';
+import PerformancePage from './components/HR/PerformancePage';
 import { useEffect } from 'react';
 import { initializeTheme } from './utils/themeManager';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -85,6 +94,15 @@ function AppContent() {
           <Route path="/swaps" element={<SwapsPage />} />
           <Route path="/time-clock" element={<TimeLogPage />} />
           <Route path="/board" element={<BoardPage />} />
+          <Route path="/hr" element={<HRHub />} />
+          <Route path="/hr/audit" element={<AuditLogPage />} />
+          <Route path="/hr/compensation" element={<CompensationPage />} />
+          <Route path="/hr/promotions" element={<PromotionsPage />} />
+          <Route path="/hr/attendance" element={<AttendanceAnalyticsPage />} />
+          <Route path="/hr/notifications" element={<NotificationsPage />} />
+          <Route path="/hr/budgets" element={<BudgetPage />} />
+          <Route path="/hr/onboarding" element={<OnboardingPage />} />
+          <Route path="/hr/performance" element={<PerformancePage />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
