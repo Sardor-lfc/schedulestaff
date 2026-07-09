@@ -1,12 +1,14 @@
 const express = require('express');
 const SalaryChangeModel = require('../models/salaryChange');
 const { authenticateToken } = require('../middleware/auth');
+const { requireCapability } = require('../middleware/rbac');
 const { checkOwnership } = require('../middleware/userScoping');
 const { applySalaryChange } = require('../services/salaryHistory');
 
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use(requireCapability('hr.access'));
 
 // full pay history for one employee, newest first
 router.get('/:employeeId', checkOwnership('employee', 'employeeId'), async (req, res) => {

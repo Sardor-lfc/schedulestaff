@@ -1,12 +1,14 @@
 const express = require('express');
 const EmployeeModel = require('../models/employee');
 const { authenticateToken } = require('../middleware/auth');
+const { requireCapability } = require('../middleware/rbac');
 const { checkOwnership } = require('../middleware/userScoping');
 const { recordAudit } = require('../services/audit');
 
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use(requireCapability('hr.access'));
 
 // currentRating is the average of every review's overall score
 function averageRating(reviews) {

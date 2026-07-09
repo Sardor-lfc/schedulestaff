@@ -4,6 +4,7 @@ const { authenticateToken } = require('../middleware/auth');
 const { buildPeriodDateFilter } = require('../utils/dateRange');
 const { checkShiftConflicts, createRecurringShifts } = require('../services/shiftScheduling');
 const { checkWeeklyHours } = require('../services/hoursGuard');
+const { requireCapability } = require('../middleware/rbac');
 const { checkBudget, getWeekLaborCost } = require('../services/laborCost');
 const { generateDraft } = require('../services/autofill');
 const { publishBoardUpdate } = require('../services/boardEvents');
@@ -49,7 +50,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.post('/', attachUserId, async (req, res) => {
+router.post('/', requireCapability('schedule.manage'), attachUserId, async (req, res) => {
   try {
     const {
       title, time, timeEnd, date, email, company,
@@ -117,7 +118,7 @@ router.post('/', attachUserId, async (req, res) => {
 // takes a list of open slots and proposes who should work each one, using
 // availability, approved leave and weekly hours. returns a draft only - it
 // writes nothing. the front end saves the rows the manager keeps via POST /.
-router.post('/autofill', async (req, res) => {
+router.post('/autofill', requireCapability('schedule.manage'), async (req, res) => {
   try {
     const { slots, options } = req.body;
 
@@ -138,7 +139,7 @@ router.post('/autofill', async (req, res) => {
   }
 });
 
-router.put('/:shiftId', checkOwnership('shift', 'shiftId'), async (req, res) => {
+router.put('/:shiftId', requireCapability('schedule.manage'), checkOwnership('shift', 'shiftId'), async (req, res) => {
   try {
     const { shiftId } = req.params;
     const updateData = req.body;
@@ -183,7 +184,7 @@ router.put('/:shiftId', checkOwnership('shift', 'shiftId'), async (req, res) => 
   }
 });
 
-router.delete('/:shiftId', checkOwnership('shift', 'shiftId'), async (req, res) => {
+router.delete('/:shiftId', requireCapability('schedule.manage'), checkOwnership('shift', 'shiftId'), async (req, res) => {
   try {
     const { shiftId } = req.params;
     await deleteUserScopedRecord(ShiftModel, req.user.id, shiftId);

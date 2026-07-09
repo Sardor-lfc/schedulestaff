@@ -2,12 +2,14 @@ const express = require('express');
 const PromotionModel = require('../models/promotion');
 const EmployeeModel = require('../models/employee');
 const { authenticateToken } = require('../middleware/auth');
+const { requireCapability } = require('../middleware/rbac');
 const { recordAudit } = require('../services/audit');
 const { applySalaryChange } = require('../services/salaryHistory');
 
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use(requireCapability('hr.access'));
 
 // load a promotion the caller owns
 async function findOwnedPromotion(req) {
