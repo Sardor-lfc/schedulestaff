@@ -1,38 +1,40 @@
 const mongoose = require('mongoose');
 const { Schema } = mongoose;
 
-/**
- * Message Schema
- * MongoDB schema that defines how messages are stored in the database
- */
 const messageSchema = new Schema({
   roomId: {
     type: String,
     required: true,
-    index: true,        // Index for faster queries when fetching messages by room
+    index: true,
   },
   senderId: {
     type: String,
     required: true,
   },
+  // copied in when sending so the UI can show a name, not an id.
+  // old messages may not have these.
+  senderName: {
+    type: String,
+    default: '',
+  },
+  senderRole: {
+    type: String,
+    default: '',
+  },
   text: {
     type: String,
     required: true,
-    maxlength: 5000,    // Limit message size to prevent abuse
+    maxlength: 5000,
   },
   createdAt: {
     type: Date,
-    default: Date.now,  // Auto-populate with current timestamp
-    index: true,        // Index for sorting by time
+    default: Date.now,
+    index: true,
   },
 });
 
 // Compound index to optimize queries that filter by room and sort by time
 messageSchema.index({ roomId: 1, createdAt: -1 });
 
-/**
- * Export the Message model
- * This model is used to perform CRUD operations on messages
- */
 const Message = mongoose.model('Message', messageSchema);
 module.exports = Message;
