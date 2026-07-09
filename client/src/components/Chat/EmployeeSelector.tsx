@@ -1,4 +1,15 @@
 import React, { useState, useEffect } from "react";
+import { trpcClient } from "../../utils/trpcClient";
+import { useUserContext } from "../../UserContext";
+import { can } from "../../utils/permissions";
+
+const chatClient = (trpcClient as any).chat;
+
+// same room id ChatPage builds, so counts match the open chat
+function dmRoomId(a: string, b: string): string {
+  const ids = [a, b].sort();
+  return `dm-${ids[0]}-${ids[1]}`;
+}
 
 interface Employee {
   _id: string;
@@ -24,6 +35,34 @@ export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId,
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [unreadByRoom, setUnreadByRoom] = useState<Record<string, number>>({});
+
+  const userContext = useUserContext();
+  const canBroadcast = can(userContext?.userInfo?.role, "chat.broadcast");
+
+  // poll unread counts so each row can show a badge
+  useEffect(() => {
+    if (employees.length === 0) return;
+    let active = true;
+
+    const roomIds = employees.map((emp) => dmRoomId(currentUserId, emp._id));
+
+    const fetchCounts = async () => {
+      try {
+        const counts = await chatClient.getUnreadCounts.query({ roomIds });
+        if (active) setUnreadByRoom(counts || {});
+      } catch {
+        // ignore, badges just skip this round
+      }
+    };
+
+    fetchCounts();
+    const timer = setInterval(fetchCounts, 15000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [employees, currentUserId]);
 
   useEffect(() => {
     async function fetchEmployees() {
@@ -107,8 +146,8 @@ export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId,
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Select Employee to Chat</h3>
       </div>
 
-      {/* Select All */}
-      {!selectedEmployee && (
+      {/* broadcast is manager/admin only */}
+      {!selectedEmployee && canBroadcast && (
         <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 cursor-pointer">
           <label className="flex items-center gap-3 cursor-pointer">
             <input
@@ -182,6 +221,13 @@ export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId,
                       <div className="text-xs text-gray-400 dark:text-gray-500">{employee.department}</div>
                     )}
                   </div>
+                  {(unreadByRoom[dmRoomId(currentUserId, employee._id)] || 0) > 0 && (
+                    <span className="min-w-[20px] h-5 px-1.5 flex items-center justify-center bg-red-500 text-white rounded-full text-xs font-bold flex-shrink-0">
+                      {unreadByRoom[dmRoomId(currentUserId, employee._id)] > 9
+                        ? "9+"
+                        : unreadByRoom[dmRoomId(currentUserId, employee._id)]}
+                    </span>
+                  )}
                   {employee.employmentStatus === "Active" && (
                     <span className="px-2 py-1 bg-green-500 text-white rounded-full text-xs font-medium">Active</span>
                   )}

@@ -6,6 +6,7 @@ export interface RegisterData {
   phone?: string;
   bio?: string;
   password: string;
+  role?: string;
 }
 
 // user info we get back from login / auth check

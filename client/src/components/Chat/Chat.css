@@ -133,8 +133,19 @@
   font-weight: 600;
 }
 
+/* small role tag by the sender name. color comes from the component */
+.chat-role-badge {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: capitalize;
+  line-height: 1.4;
+}
+
 .chat-message-time {
   font-size: 11px;
+  margin-left: auto;
 }
 
 /* Message Text */

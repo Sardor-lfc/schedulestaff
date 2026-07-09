@@ -9,9 +9,17 @@ interface Message {
   _id: string;
   roomId: string;
   senderId: string;
+  senderName?: string;
+  senderRole?: string;
   text: string;
   createdAt: Date;
 }
+
+const roleStyles: Record<string, string> = {
+  admin: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
+  manager: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+  employee: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300",
+};
 
 interface ChatProps {
   roomId: string;
@@ -44,6 +52,8 @@ export function Chat({ roomId, currentUserId, isBroadcast = false, employeeName 
         if (isMounted) {
           setMessages(previousMessages as Message[]);
           setIsLoading(false);
+          // opening the room clears its unread badge
+          chatClient.markRead.mutate({ roomId }).catch(() => {});
         }
       } catch (err) {
         if (isMounted) {
@@ -68,6 +78,10 @@ export function Chat({ roomId, currentUserId, isBroadcast = false, employeeName 
       {
         onData: (newMessage: any) => {
           setMessages((prev) => [...prev, newMessage]);
+          // room is open, so keep it read
+          if (newMessage.senderId !== currentUserId) {
+            chatClient.markRead.mutate({ roomId }).catch(() => {});
+          }
         },
         onError: (err: any) => {
           console.error("Subscription error:", err);
@@ -79,7 +93,7 @@ export function Chat({ roomId, currentUserId, isBroadcast = false, employeeName 
     return () => {
       subscription.unsubscribe();
     };
-  }, [roomId]);
+  }, [roomId, currentUserId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -127,22 +141,30 @@ export function Chat({ roomId, currentUserId, isBroadcast = false, employeeName 
         {messages.length === 0 ? (
           <div className="chat-empty">No messages yet. Start the conversation!</div>
         ) : (
-          messages.map((msg) => (
-            <div
-              key={msg._id}
-              className={`chat-message ${
-                msg.senderId === currentUserId ? "chat-message-own" : "chat-message-other"
-              }`}
-            >
-              <div className="chat-message-header">
-                <span className="chat-message-sender">
-                  {msg.senderId === currentUserId ? "You" : `User ${msg.senderId}`}
-                </span>
-                <span className="chat-message-time">{formatTime(msg.createdAt)}</span>
+          messages.map((msg) => {
+            const own = msg.senderId === currentUserId;
+            const name = own ? "You" : msg.senderName || `User ${msg.senderId}`;
+            const role = msg.senderRole || "employee";
+            return (
+              <div
+                key={msg._id}
+                className={`chat-message ${own ? "chat-message-own" : "chat-message-other"}`}
+              >
+                <div className="chat-message-header">
+                  <span className="chat-message-sender">{name}</span>
+                  {!own && msg.senderRole && (
+                    <span
+                      className={`chat-role-badge ${roleStyles[role] || roleStyles.employee}`}
+                    >
+                      {role}
+                    </span>
+                  )}
+                  <span className="chat-message-time">{formatTime(msg.createdAt)}</span>
+                </div>
+                <div className="chat-message-text">{msg.text}</div>
               </div>
-              <div className="chat-message-text">{msg.text}</div>
-            </div>
-          ))
+            );
+          })
         )}
         <div ref={messagesEndRef} />
       </div>
