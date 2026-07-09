@@ -1,10 +1,12 @@
 const express = require('express');
 const AuditLogModel = require('../models/auditLog');
 const { authenticateToken } = require('../middleware/auth');
+const { requireCapability } = require('../middleware/rbac');
 
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use(requireCapability('hr.access'));
 
 // list audit entries for the logged-in account, newest first.
 // optional filters: entityType, entityId, action, and a limit (default 100).

@@ -2,10 +2,12 @@ const express = require('express');
 const OnboardingModel = require('../models/onboarding');
 const EmployeeModel = require('../models/employee');
 const { authenticateToken } = require('../middleware/auth');
+const { requireCapability } = require('../middleware/rbac');
 
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use(requireCapability('hr.access'));
 
 // what a new hire's checklist starts with. grouped by category for the UI.
 const DEFAULT_ITEMS = [

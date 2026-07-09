@@ -1,11 +1,13 @@
 const express = require('express');
 const DepartmentBudgetModel = require('../models/departmentBudget');
 const { authenticateToken } = require('../middleware/auth');
+const { requireCapability } = require('../middleware/rbac');
 const { departmentSpend } = require('../services/departmentBudget');
 
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use(requireCapability('hr.access'));
 
 // budgets vs actual for a month. merges set budgets with every department that
 // has staff, so a department with no budget still shows up (spend, budget 0).

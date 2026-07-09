@@ -5,6 +5,7 @@ const SalaryChangeModel = require('../models/salaryChange');
 const { uploadImage, deleteImage } = require('../config/s3');
 const { recordAudit, diffFields } = require('../services/audit');
 const { authenticateToken } = require('../middleware/auth');
+const { requireCapability } = require('../middleware/rbac');
 const {
   attachUserId,
   checkOwnership,
@@ -33,7 +34,7 @@ const uploadMiddleware = multer({
 router.use(authenticateToken);
 
 // Create employee
-router.post('/', attachUserId, uploadMiddleware.single('file'), async (req, res) => {
+router.post('/', requireCapability('employees.manage'), attachUserId, uploadMiddleware.single('file'), async (req, res) => {
   const {
     name,
     position,
@@ -124,7 +125,7 @@ router.get('/:employeeId', checkOwnership('employee', 'employeeId'), async (req,
 });
 
 // Delete employee
-router.delete('/:employeeId', checkOwnership('employee', 'employeeId'), async (req, res) => {
+router.delete('/:employeeId', requireCapability('employees.manage'), checkOwnership('employee', 'employeeId'), async (req, res) => {
   const { employeeId } = req.params;
 
   try {
@@ -141,7 +142,7 @@ router.delete('/:employeeId', checkOwnership('employee', 'employeeId'), async (r
 });
 
 // Update employee (without file upload - for JSON data like skills, etc.)
-router.put('/:employeeId', checkOwnership('employee', 'employeeId'), async (req, res) => {
+router.put('/:employeeId', requireCapability('employees.manage'), checkOwnership('employee', 'employeeId'), async (req, res) => {
   // Check if this is a multipart request (has file)
   const isMultipart = req.is('multipart/form-data');
 

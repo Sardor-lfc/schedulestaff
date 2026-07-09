@@ -4,6 +4,7 @@ const fs = require('fs/promises');
 const fssync = require('fs');
 const CompanyModel = require('../models/company');
 const { authenticateToken } = require('../middleware/auth');
+const { requireCapability } = require('../middleware/rbac');
 const {
   attachUserId,
   checkOwnership,
@@ -29,6 +30,12 @@ const uploadMiddleware = multer({
 
 // Apply authentication to all routes
 router.use(authenticateToken);
+
+// anyone can view companies; only managers change them
+router.use((req, res, next) => {
+  if (req.method === 'GET') return next();
+  return requireCapability('companies.manage')(req, res, next);
+});
 
 // Create company
 router.post('/companyshow', attachUserId, uploadMiddleware.single('file'), async (req, res) => {
