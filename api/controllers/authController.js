@@ -20,6 +20,7 @@ function signUserToken(user, provider) {
       fullName: user.fullName,
       email: user.email,
       profilePicture: user.profilePicture,
+      role: user.role,
       provider
     },
     JWT_SECRET,
@@ -82,6 +83,7 @@ function toAuthUser(user) {
     fullName: user.fullName,
     email: user.email,
     profilePicture: user.profilePicture,
+    role: user.role || 'manager',
     provider: user.authProvider
   };
 }

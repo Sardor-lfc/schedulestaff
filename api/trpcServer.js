@@ -20,7 +20,7 @@ function getUserFromCookieHeader(cookieHeader) {
     const token = cookies.token;
     if (!token) return null;
     const decoded = jwt.verify(token, JWT_SECRET);
-    return { id: String(decoded.id), username: decoded.username };
+    return { id: String(decoded.id), username: decoded.username, role: decoded.role };
   } catch (err) {
     return null;
   }

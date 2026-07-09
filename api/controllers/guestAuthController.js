@@ -45,6 +45,7 @@ const guestLogin = async (req, res) => {
         fullName: guestUser.fullName,
         email: guestUser.email,
         profilePicture: guestUser.profilePicture,
+        role: guestUser.role,
         isGuest: true
       },
       JWT_SECRET,
@@ -64,6 +65,7 @@ const guestLogin = async (req, res) => {
       fullName: guestUser.fullName,
       email: guestUser.email,
       profilePicture: guestUser.profilePicture,
+      role: guestUser.role,
       isGuest: true
     });
 
