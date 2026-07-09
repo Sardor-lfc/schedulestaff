@@ -7,13 +7,15 @@ interface EventModalHeaderProps {
   daySelected: Dayjs | null;
   onClose: () => void;
   onDelete: () => void;
+  canManage?: boolean;
 }
 
 const EventModalHeader: React.FC<EventModalHeaderProps> = ({
   selectedEvent,
   daySelected,
   onClose,
-  onDelete
+  onDelete,
+  canManage = true
 }) => {
   return (
     <div className="px-6 py-6 border-b border-gray-100/50 dark:border-gray-700/50">
@@ -24,7 +26,7 @@ const EventModalHeader: React.FC<EventModalHeaderProps> = ({
           </div>
           <div>
             <h2 className="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">
-              {selectedEvent ? 'Edit Shift' : 'Create Shift'}
+              {!canManage ? 'Shift Details' : selectedEvent ? 'Edit Shift' : 'Create Shift'}
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 font-medium">
               {daySelected?.format('dddd, MMMM DD, YYYY') || dayjs().format('dddd, MMMM DD, YYYY')}
@@ -32,7 +34,7 @@ const EventModalHeader: React.FC<EventModalHeaderProps> = ({
           </div>
         </div>
         <div className="flex items-center space-x-2">
-          {selectedEvent && (
+          {selectedEvent && canManage && (
             <button
               type="button"
               onClick={onDelete}

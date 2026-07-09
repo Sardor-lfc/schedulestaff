@@ -10,6 +10,9 @@ import ConflictWarning from '../FormComponents/ConflictWarning';
 import PriorityAndOptions from '../FormComponents/PriorityAndOptions';
 import RecurringOptions from '../FormComponents/RecurringOptions';
 import NotesSection from '../FormComponents/NotesSection';
+import ShiftComments from './ShiftComments';
+import { useUserContext } from '../../../UserContext';
+import { can } from '../../../utils/permissions';
 
 interface EventModalProps {
   onClose: () => void;
@@ -55,6 +58,11 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
   );
   const [notes, setNotes] = useState(selectedEvent?.notes || '');
   const [conflicts, setConflicts] = useState<any[]>([]);
+
+  // employees can read a shift and comment, but not create/edit/delete.
+  // the server enforces this too.
+  const userContext = useUserContext();
+  const canManage = can(userContext?.userInfo?.role, 'schedule.manage');
 
   useEffect(() => {
     fetchEmployees();
@@ -171,11 +179,19 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
             daySelected={daySelected}
             onClose={handleClose}
             onDelete={handleDelete}
+            canManage={canManage}
           />
 
           {/* Form */}
           <div className="max-h-[calc(95vh-140px)] overflow-y-auto">
             <form onSubmit={handleSubmit} className="p-6 space-y-8">
+              {!canManage && (
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-sm text-amber-800 dark:text-amber-300">
+                  View only. You don't have permission to change shifts. You can still
+                  read the details and post in the comments below.
+                </div>
+              )}
+
               {/* Employee Selection */}
               <EmployeeSelector
                 employees={employees}
@@ -220,6 +236,11 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
                 onNotesChange={setNotes}
               />
 
+              {/* comments only show once the shift is saved and has an id */}
+              {selectedEvent?._id && (
+                <ShiftComments shiftId={selectedEvent._id} ownerId={selectedEvent.userId} />
+              )}
+
               {/* Action Buttons - Clean */}
               <div className="flex justify-end space-x-4 pt-8 border-t border-gray-100/50 dark:border-gray-700/50">
                 <button
@@ -227,15 +248,17 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
                   onClick={handleClose}
                   className="px-8 py-3.5 text-sm font-semibold text-gray-600 dark:text-gray-400 bg-gray-50/80 dark:bg-gray-700/80 hover:bg-gray-100/80 dark:hover:bg-gray-600/80 rounded-xl transition-all duration-200 tracking-tight"
                 >
-                  Cancel
+                  {canManage ? 'Cancel' : 'Close'}
                 </button>
-                <button
-                  type="submit"
-                  className="inline-flex items-center px-8 py-3.5 text-sm font-semibold text-white bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition-all duration-200 shadow-sm tracking-tight"
-                >
-                  <Save className="w-4 h-4 mr-2.5" />
-                  {selectedEvent ? 'Update Shift' : 'Create Shift'}
-                </button>
+                {canManage && (
+                  <button
+                    type="submit"
+                    className="inline-flex items-center px-8 py-3.5 text-sm font-semibold text-white bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition-all duration-200 shadow-sm tracking-tight"
+                  >
+                    <Save className="w-4 h-4 mr-2.5" />
+                    {selectedEvent ? 'Update Shift' : 'Create Shift'}
+                  </button>
+                )}
               </div>
             </form>
           </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
+import { can, normalizeRole, ROLE_LABELS, Capability } from '../../utils/permissions';
 import {
   LayoutDashboard,
   CalendarDays,
@@ -78,20 +79,25 @@ function Navbar() {
     }
   };
 
-  const navLinks = [
+  const role = userInfo?.role;
+
+  // a link with a capability only shows if the role has it. the rest show for everyone.
+  const allNavLinks: { path: string; icon: any; text: string; capability?: Capability }[] = [
     { path: '/dashboard', icon: LayoutDashboard, text: 'Dashboard' },
     { path: '/shifts', icon: CalendarDays, text: 'Shifts' },
     { path: '/board', icon: MonitorPlay, text: 'Board' },
-    { path: '/companyshow', icon: Building2, text: 'Companies' },
-    { path: '/employee', icon: Users, text: 'Employees' },
+    { path: '/companyshow', icon: Building2, text: 'Companies', capability: 'companies.manage' },
+    { path: '/employee', icon: Users, text: 'Employees', capability: 'employees.manage' },
     { path: '/chat', icon: MessageCircle, text: 'Chat' },
     { path: '/leave', icon: CalendarCheck, text: 'Leave' },
-    { path: '/sms-booking', icon: Smartphone, text: 'SMS' },
+    { path: '/sms-booking', icon: Smartphone, text: 'SMS', capability: 'schedule.manage' },
     { path: '/swaps', icon: ArrowLeftRight, text: 'Swaps' },
     { path: '/time-clock', icon: Clock, text: 'Time Clock' },
-    { path: '/hr', icon: Briefcase, text: 'HR' },
+    { path: '/hr', icon: Briefcase, text: 'HR', capability: 'hr.access' },
     { path: '/setting', icon: Settings, text: 'Settings' },
   ];
+
+  const navLinks = allNavLinks.filter((link) => !link.capability || can(role, link.capability));
 
   const isActiveLink = (path: string) => pathname.includes(path);
 
@@ -161,9 +167,14 @@ function Navbar() {
                       </span>
                     )}
                   </Link>
-                  <span className="text-base font-semibold text-gray-900 dark:text-white hidden md:block">
-                    {userInfo?.fullName || userInfo?.username}
-                  </span>
+                  <div className="hidden md:flex flex-col items-end leading-tight">
+                    <span className="text-base font-semibold text-gray-900 dark:text-white">
+                      {userInfo?.fullName || userInfo?.username}
+                    </span>
+                    <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400">
+                      {ROLE_LABELS[normalizeRole(role)]}
+                    </span>
+                  </div>
                   <button
                     onClick={logout}
                     className="flex items-center gap-1.5 px-2.5 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all border border-red-200 dark:border-red-800 hover:border-red-300 dark:hover:border-red-600"
