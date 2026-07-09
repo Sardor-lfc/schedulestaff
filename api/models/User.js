@@ -21,6 +21,12 @@ const UserSchema = new mongoose.Schema({
     enum: ['local', 'google', 'github', 'guest'],
     required: true
   },
+  // controls what the user can do. old accounts default to manager.
+  role: {
+    type: String,
+    enum: ['admin', 'manager', 'employee'],
+    default: 'manager'
+  },
   isGuest: {
     type: Boolean,
     default: false

@@ -1,10 +1,12 @@
 const express = require('express');
 const { authenticateToken } = require('../middleware/auth');
+const { requireCapability } = require('../middleware/rbac');
 const { attendanceAnalytics } = require('../services/attendance');
 
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use(requireCapability('hr.access'));
 
 // attendance analytics for a month. defaults to the current month if the
 // client doesn't pass one. month format is YYYY-MM.
