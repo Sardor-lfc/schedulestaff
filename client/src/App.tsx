@@ -15,6 +15,7 @@ import CompanyShow from './components/Company/CompanyShow';
 import CompanyForm from './components/Company/CompanyForm';
 import NotFound from './components/NotFound';
 import ProtectedRoute from './components/Authentication/ProtectedRoute';
+import RoleRoute from './components/Authentication/RoleRoute';
 import { UserContextProvider, useUserContext } from './UserContext';
 import AuthCallback from './components/Authentication/AuthCallback';
 import LeavePage from './components/Leave/LeavePage';
@@ -79,30 +80,48 @@ function AppContent() {
 
         {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>
+          {/* open to every signed-in role */}
           <Route path="/" element={<Dashboard />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/shifts" element={<Shifts />} />
-          <Route path="/companyshow" element={<CompanyShow />} />
-          <Route path="/form" element={<CompanyForm />} />
-          <Route path="/employee" element={<Employees />} />
-          <Route path="/edit-company/:companyId" element={<EditCompany />} />
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/setting" element={<Setting />} />
           <Route path="/leave" element={<LeavePage />} />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/sms-booking" element={<SmsBookingPage />} />
           <Route path="/swaps" element={<SwapsPage />} />
           <Route path="/time-clock" element={<TimeLogPage />} />
           <Route path="/board" element={<BoardPage />} />
-          <Route path="/hr" element={<HRHub />} />
-          <Route path="/hr/audit" element={<AuditLogPage />} />
-          <Route path="/hr/compensation" element={<CompensationPage />} />
-          <Route path="/hr/promotions" element={<PromotionsPage />} />
-          <Route path="/hr/attendance" element={<AttendanceAnalyticsPage />} />
+          {/* everyone gets their own notification feed (mentions, issues) */}
           <Route path="/hr/notifications" element={<NotificationsPage />} />
-          <Route path="/hr/budgets" element={<BudgetPage />} />
-          <Route path="/hr/onboarding" element={<OnboardingPage />} />
-          <Route path="/hr/performance" element={<PerformancePage />} />
+
+          {/* company management - managers/admins only */}
+          <Route element={<RoleRoute capability="companies.manage" />}>
+            <Route path="/companyshow" element={<CompanyShow />} />
+            <Route path="/form" element={<CompanyForm />} />
+            <Route path="/edit-company/:companyId" element={<EditCompany />} />
+          </Route>
+
+          {/* employee management - managers/admins only */}
+          <Route element={<RoleRoute capability="employees.manage" />}>
+            <Route path="/employee" element={<Employees />} />
+          </Route>
+
+          {/* scheduling tools - managers/admins only */}
+          <Route element={<RoleRoute capability="schedule.manage" />}>
+            <Route path="/sms-booking" element={<SmsBookingPage />} />
+          </Route>
+
+          {/* HR suite - managers/admins only */}
+          <Route element={<RoleRoute capability="hr.access" />}>
+            <Route path="/hr" element={<HRHub />} />
+            <Route path="/hr/audit" element={<AuditLogPage />} />
+            <Route path="/hr/compensation" element={<CompensationPage />} />
+            <Route path="/hr/promotions" element={<PromotionsPage />} />
+            <Route path="/hr/attendance" element={<AttendanceAnalyticsPage />} />
+            <Route path="/hr/budgets" element={<BudgetPage />} />
+            <Route path="/hr/onboarding" element={<OnboardingPage />} />
+            <Route path="/hr/performance" element={<PerformancePage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFound />} />

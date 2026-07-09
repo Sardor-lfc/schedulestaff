@@ -6,6 +6,7 @@ interface UserInfo {
   fullName: string;
   email?: string;
   avatar?: string;
+  role?: string;
 }
 
 const UserContext = createContext<{

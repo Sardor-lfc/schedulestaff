@@ -13,6 +13,7 @@ export interface RegisterFormState {
   bio: string;
   password: string;
   confirmPassword: string;
+  role: string;
 }
 
 interface Props {
@@ -172,6 +173,27 @@ const RegisterForm = ({ state, onChange, onSubmit, loading, error, onGoToLogin }
       <p className="text-xs text-gray-500 dark:text-gray-400">
         Password must be at least {PASSWORD_MIN_LENGTH} characters long
       </p>
+
+      <div className="space-y-3">
+        <Label htmlFor="role" className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+          Account Type
+        </Label>
+        <select
+          id="role"
+          value={state.role}
+          onChange={(e) => onChange('role', e.target.value)}
+          className="h-12 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 text-sm text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-400 focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
+          disabled={loading}
+        >
+          <option value="manager">Manager - schedule, employees, HR, broadcast</option>
+          <option value="employee">Employee - view schedule, chat, raise shift issues</option>
+          <option value="admin">Admin - full access</option>
+        </select>
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          Sets what you can do in the app. Managers and admins run scheduling; employees
+          get a read-only view plus chat and shift comments.
+        </p>
+      </div>
 
       {error && (
         <div className="flex items-center gap-2 p-4 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg font-medium">

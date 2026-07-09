@@ -14,7 +14,8 @@ const emptyForm: RegisterFormState = {
   phone: '',
   bio: '',
   password: '',
-  confirmPassword: ''
+  confirmPassword: '',
+  role: 'manager'
 };
 
 export default function RegisterPage() {
@@ -32,7 +33,7 @@ export default function RegisterPage() {
     event.preventDefault();
     setError('');
 
-    const { firstName, lastName, email, password, confirmPassword, phone, bio } = form;
+    const { firstName, lastName, email, password, confirmPassword, phone, bio, role } = form;
 
     if (!validateRequiredFields({ firstName, lastName, email, password, confirmPassword })) {
       setError('All required fields must be filled');
@@ -53,7 +54,7 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      await AuthService.register({ firstName, lastName, email, phone, bio, password });
+      await AuthService.register({ firstName, lastName, email, phone, bio, password, role });
       setShowSuccess(true);
     } catch (err) {
       console.error('Registration error:', err);
