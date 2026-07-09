@@ -1,6 +1,7 @@
 const express = require('express');
 const ShiftTemplateModel = require('../models/shiftTemplate');
 const { authenticateToken } = require('../middleware/auth');
+const { requireCapability } = require('../middleware/rbac');
 const {
   attachUserId,
   checkOwnership,
@@ -14,6 +15,12 @@ const router = express.Router();
 
 // Apply authentication to all routes
 router.use(authenticateToken);
+
+// anyone can view templates; only managers change them
+router.use((req, res, next) => {
+  if (req.method === 'GET') return next();
+  return requireCapability('schedule.manage')(req, res, next);
+});
 
 // Get all shift templates for the authenticated user
 router.get('/', async (req, res) => {

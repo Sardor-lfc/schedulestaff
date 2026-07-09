@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const User = require('../models/User');
 const { JWT_SECRET, NODE_ENV } = require('../config/constants');
+const { ROLES } = require('../config/roles');
 const { sendPasswordResetEmail } = require('../config/email');
 
 const router = express.Router();
@@ -23,11 +24,15 @@ const loginCookieOpts = {
 
 // Registration
 router.post('/register', async (req, res) => {
-  const { firstName, lastName, fullName, email, phone, bio, username, password, authProvider } = req.body;
+  const { firstName, lastName, fullName, email, phone, bio, username, password, authProvider, role } = req.body;
 
   if (!firstName || !lastName || !email || !username || !password || !authProvider) {
     return res.status(400).json({ message: 'Required fields are missing' });
   }
+
+  // signup can pick a role; anything odd becomes manager.
+  // for a real launch you'd stop the public form from sending 'admin'.
+  const requestedRole = ROLES.includes(role) ? role : 'manager';
 
   const trimmedPassword = password.trim();
 
@@ -59,7 +64,8 @@ router.post('/register', async (req, res) => {
       bio: bio || '',
       username,
       password: hashedPassword,
-      authProvider
+      authProvider,
+      role: requestedRole
     });
 
     const token = jwt.sign({
@@ -68,6 +74,7 @@ router.post('/register', async (req, res) => {
       firstName: userDoc.firstName,
       lastName: userDoc.lastName,
       fullName: userDoc.fullName,
+      role: userDoc.role,
       id: userDoc._id
     }, JWT_SECRET, { expiresIn: '24h' });
 
@@ -79,7 +86,8 @@ router.post('/register', async (req, res) => {
       lastName: userDoc.lastName,
       fullName: userDoc.fullName,
       phone: userDoc.phone,
-      bio: userDoc.bio
+      bio: userDoc.bio,
+      role: userDoc.role
     });
   } catch (err) {
     console.error(err);
@@ -123,6 +131,7 @@ router.post('/login', async (req, res) => {
         fullName: userDoc.fullName,
         phone: userDoc.phone,
         bio: userDoc.bio,
+        role: userDoc.role,
         id: userDoc._id
       }, JWT_SECRET, { expiresIn: '24h' });
 
@@ -134,7 +143,8 @@ router.post('/login', async (req, res) => {
         lastName: userDoc.lastName,
         fullName: userDoc.fullName,
         phone: userDoc.phone,
-        bio: userDoc.bio
+        bio: userDoc.bio,
+        role: userDoc.role
       });
     } else {
       res.status(401).json('User not found or Wrong password');

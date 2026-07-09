@@ -42,6 +42,7 @@ router.get('/profile', async (req, res) => {
       phone: user.phone,
       bio: user.bio,
       profilePicture: user.profilePicture,
+      role: user.role || 'manager',
       hasPassword: !!user.password,
       authProvider: user.authProvider,
       theme: user.theme || 'light',
