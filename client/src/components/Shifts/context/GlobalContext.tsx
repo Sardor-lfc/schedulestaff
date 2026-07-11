@@ -20,6 +20,10 @@ export interface CalendarEvent {
   priority?: 'low' | 'medium' | 'high';
   notes?: string;
   status?: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
+  approvalStatus?: 'pending' | 'approved' | 'rejected';
+  reviewedBy?: string; // manager/admin who approved or rejected
+  reviewedAt?: string;
+  reviewNote?: string;
   userId?: string; // For API compatibility
 }
 
