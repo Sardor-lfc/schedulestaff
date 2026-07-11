@@ -27,6 +27,7 @@ import SmsBookingPage from './components/SmsBooking/SmsBookingPage';
 import SwapsPage from './components/Swaps/SwapsPage';
 import TimeLogPage from './components/TimeLog/TimeLogPage';
 import BoardPage from './components/Board/BoardPage';
+import ShiftApprovalsPage from './components/ShiftApprovals/ShiftApprovalsPage';
 import HRHub from './components/HR/HRHub';
 import AuditLogPage from './components/HR/AuditLogPage';
 import CompensationPage from './components/HR/CompensationPage';
@@ -109,6 +110,11 @@ function AppContent() {
           {/* scheduling tools - managers/admins only */}
           <Route element={<RoleRoute capability="schedule.manage" />}>
             <Route path="/sms-booking" element={<SmsBookingPage />} />
+          </Route>
+
+          {/* shift sign-off - managers/admins only */}
+          <Route element={<RoleRoute capability="shifts.approve" />}>
+            <Route path="/shift-approvals" element={<ShiftApprovalsPage />} />
           </Route>
 
           {/* HR suite - managers/admins only */}

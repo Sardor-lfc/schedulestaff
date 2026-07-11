@@ -18,6 +18,7 @@ import {
   Clock,
   MonitorPlay,
   Briefcase,
+  ClipboardCheck,
   Bell
 } from 'lucide-react';
 
@@ -91,6 +92,7 @@ function Navbar() {
     { path: '/chat', icon: MessageCircle, text: 'Chat' },
     { path: '/leave', icon: CalendarCheck, text: 'Leave' },
     { path: '/sms-booking', icon: Smartphone, text: 'SMS', capability: 'schedule.manage' },
+    { path: '/shift-approvals', icon: ClipboardCheck, text: 'Approvals', capability: 'shifts.approve' },
     { path: '/swaps', icon: ArrowLeftRight, text: 'Swaps' },
     { path: '/time-clock', icon: Clock, text: 'Time Clock' },
     { path: '/hr', icon: Briefcase, text: 'HR', capability: 'hr.access' },
