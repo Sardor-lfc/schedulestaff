@@ -13,6 +13,7 @@ import NotesSection from '../FormComponents/NotesSection';
 import ShiftComments from './ShiftComments';
 import { useUserContext } from '../../../UserContext';
 import { can } from '../../../utils/permissions';
+import { getApprovalView, toneClasses } from '../../../utils/shiftApproval';
 
 interface EventModalProps {
   onClose: () => void;
@@ -191,6 +192,17 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
                   read the details and post in the comments below.
                 </div>
               )}
+
+              {/* approval state, only shows once the shift has been worked */}
+              {selectedEvent && (() => {
+                const approval = getApprovalView(selectedEvent);
+                if (!approval) return null;
+                return (
+                  <div className={`p-3 rounded-xl border text-sm ${toneClasses[approval.tone]}`}>
+                    <span className="font-semibold">{approval.label}.</span> {approval.detail}.
+                  </div>
+                );
+              })()}
 
               {/* Employee Selection */}
               <EmployeeSelector

@@ -2,6 +2,7 @@ import React, { useContext, useMemo } from 'react';
 import GlobalContext, { CalendarEvent } from '../context/GlobalContext';
 import dayjs, { Dayjs } from 'dayjs';
 import { Clock, User, Building, FileText, AlertTriangle } from 'lucide-react';
+import { getApprovalView, toneClasses } from '../../../utils/shiftApproval';
 
 interface DayViewProps {
   selectedDate: Dayjs;
@@ -195,6 +196,17 @@ const DayView: React.FC<DayViewProps> = ({ selectedDate }) => {
                             <Clock className="w-3 h-3" />
                             <span>{event.time} - {event.timeEnd}</span>
                           </div>
+
+                          {/* approval pill, only after the shift has been worked */}
+                          {(() => {
+                            const approval = getApprovalView(event);
+                            if (!approval) return null;
+                            return (
+                              <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold border ${toneClasses[approval.tone]}`}>
+                                {approval.label}
+                              </span>
+                            );
+                          })()}
 
                           {event.company && (
                             <div className="flex items-center space-x-2">
