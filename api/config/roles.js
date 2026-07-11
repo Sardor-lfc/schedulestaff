@@ -12,6 +12,7 @@ const CAPABILITIES = {
     'hr.access',         // budgets, audit log, promotions, performance, etc.
     'chat.broadcast',    // send to the broadcast-all room
     'comments.resolve',  // resolve/reopen shift issues
+    'shifts.approve',    // approve/reject worked shifts
     'roles.manage',      // change other users' roles
   ],
   manager: [
@@ -21,6 +22,7 @@ const CAPABILITIES = {
     'hr.access',
     'chat.broadcast',
     'comments.resolve',
+    'shifts.approve',
   ],
   employee: [
     // view, chat, and raise issues aren't gated, so nothing to list here

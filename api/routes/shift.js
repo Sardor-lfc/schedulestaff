@@ -1,5 +1,6 @@
 const express = require('express');
 const ShiftModel = require('../models/shift');
+const NotificationModel = require('../models/notification');
 const { authenticateToken } = require('../middleware/auth');
 const { buildPeriodDateFilter } = require('../utils/dateRange');
 const { checkShiftConflicts, createRecurringShifts } = require('../services/shiftScheduling');
@@ -19,6 +20,46 @@ const {
 const router = express.Router();
 
 router.use(authenticateToken);
+
+// a shift counts as "worked" once its end time has passed
+function hasEnded(shift, now = new Date()) {
+  const end = new Date(`${shift.date}T${shift.timeEnd}`);
+  return end.getTime() <= now.getTime();
+}
+
+// approve or reject a worked shift, then drop a note in the employee's feed
+function reviewShift(decision) {
+  return async (req, res) => {
+    try {
+      const shift = req.resource; // loaded and ownership-checked by middleware
+      const reviewer = req.user.fullName || req.user.username || 'A manager';
+
+      shift.approvalStatus = decision;
+      shift.reviewedBy = reviewer;
+      shift.reviewedAt = new Date();
+      shift.reviewNote = req.body.note || '';
+      await shift.save();
+
+      const approved = decision === 'approved';
+      const when = `${shift.date} shift (${shift.time}-${shift.timeEnd})`;
+      await NotificationModel.create({
+        userId: shift.userId,
+        type: 'shift_approval',
+        title: approved ? 'Shift approved' : 'Shift not approved',
+        message: approved
+          ? `Your ${when} was approved by ${reviewer}.`
+          : `Your ${when} was not approved by ${reviewer}.${shift.reviewNote ? ` Reason: ${shift.reviewNote}` : ''}`,
+        relatedType: 'shift',
+        relatedId: shift._id
+      });
+
+      res.json(shift);
+    } catch (error) {
+      console.error('Review shift error:', error);
+      res.status(500).json({ error: 'Failed to update shift approval' });
+    }
+  };
+}
 
 router.get('/', async (req, res) => {
   try {
@@ -308,6 +349,30 @@ router.get('/confirmations', async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch shift confirmations' });
   }
 });
+
+// worked shifts still waiting on a decision, for the approvals page
+router.get('/pending-approval', requireCapability('shifts.approve'), async (req, res) => {
+  try {
+    const today = new Date().toISOString().split('T')[0];
+
+    // db filters by date, then hasEnded does the exact end-time check
+    // since times are stored as HH:mm strings
+    const shifts = await ShiftModel.find({
+      userId: req.user.id,
+      date: { $lte: today },
+      approvalStatus: { $nin: ['approved', 'rejected'] }
+    }).sort({ date: -1, time: -1 });
+
+    const now = new Date();
+    res.json(shifts.filter((s) => hasEnded(s, now)));
+  } catch (error) {
+    console.error('Get pending approvals error:', error);
+    res.status(500).json({ error: 'Failed to fetch shifts waiting for approval' });
+  }
+});
+
+router.put('/:shiftId/approve', requireCapability('shifts.approve'), checkOwnership('shift', 'shiftId'), reviewShift('approved'));
+router.put('/:shiftId/reject', requireCapability('shifts.approve'), checkOwnership('shift', 'shiftId'), reviewShift('rejected'));
 
 // projected wage cost for a week vs budget. ?week picks it, defaults to this week.
 router.get('/labor-cost', async (req, res) => {

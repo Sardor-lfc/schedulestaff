@@ -50,7 +50,17 @@ const shiftSchema = new Schema({
   },
 
   // flags an open swap on this shift. set/cleared in services/swaps.js
-  swapRequested: { type: Boolean, default: false }
+  swapRequested: { type: Boolean, default: false },
+
+  // sign-off on a worked shift. stays 'pending' until a manager decides.
+  approvalStatus: {
+    type: String,
+    enum: ['pending', 'approved', 'rejected'],
+    default: 'pending'
+  },
+  reviewedBy: { type: String },   // name of the manager/admin who decided
+  reviewedAt: { type: Date },
+  reviewNote: { type: String }    // optional reason, mainly used when rejecting
 }, {
   timestamps: true
 });
