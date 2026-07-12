@@ -184,6 +184,47 @@ router.delete('/companyshow/:id', checkOwnership('company', 'id'), async (req, r
   }
 });
 
+// Pin the job site. kept off the main company form because that one is
+// multipart (it carries the logo), and this is a plain JSON save.
+router.put('/companyshow/:id/job-site', checkOwnership('company', 'id'), async (req, res) => {
+  const { address, lat, lng, radiusMeters } = req.body;
+
+  const latNum = Number(lat);
+  const lngNum = Number(lng);
+  const radiusNum = Number(radiusMeters);
+
+  if (!Number.isFinite(latNum) || Math.abs(latNum) > 90) {
+    return res.status(400).json({ message: 'Latitude must be between -90 and 90' });
+  }
+  if (!Number.isFinite(lngNum) || Math.abs(lngNum) > 180) {
+    return res.status(400).json({ message: 'Longitude must be between -180 and 180' });
+  }
+  // under 25m and normal GPS drift locks people out, over 2km and the fence
+  // stops meaning anything
+  if (!Number.isFinite(radiusNum) || radiusNum < 25 || radiusNum > 2000) {
+    return res.status(400).json({ message: 'Radius must be between 25 and 2000 metres' });
+  }
+
+  try {
+    const company = await updateUserScopedRecord(CompanyModel, req.user.id, req.params.id, {
+      jobSite: {
+        address: (address || '').trim(),
+        lat: latNum,
+        lng: lngNum,
+        radiusMeters: radiusNum
+      }
+    });
+    if (!company) {
+      return res.status(404).json({ message: 'Company not found' });
+    }
+
+    res.status(200).json({ message: 'Job site saved', company });
+  } catch (err) {
+    console.error('Error saving job site:', err);
+    res.status(500).json({ message: 'Failed to save job site' });
+  }
+});
+
 // Update company
 router.put('/companyshow/:id', checkOwnership('company', 'id'), uploadMiddleware.single('file'), async (req, res) => {
   const companyId = req.params.id;
