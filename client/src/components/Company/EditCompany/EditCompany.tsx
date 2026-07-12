@@ -6,6 +6,7 @@ import { Input } from '../shared/ui/Input';
 import { Button } from '../shared/ui/Button';
 import SuccessModal from '../shared/modals/SuccessModal';
 import LogoUpload from './LogoUpload';
+import JobSitePanel from './JobSitePanel';
 import { validateCompanyForm } from './editCompanyValidation';
 import { CompanyData, ValidationErrors } from './types';
 
@@ -99,7 +100,10 @@ const EditCompany: React.FC = () => {
 
     try {
       const formData = new FormData();
-      Object.entries(companyData).forEach(([key, value]) => formData.append(key, value));
+      // jobSite is an object and has its own save button, skip it here
+      Object.entries(companyData).forEach(([key, value]) => {
+        if (typeof value === 'string') formData.append(key, value);
+      });
       if (files?.[0]) formData.append('file', files[0]);
 
       const response = await fetch(
@@ -281,6 +285,8 @@ const EditCompany: React.FC = () => {
             </CardFooter>
           </form>
         </Card>
+
+        {companyId && <JobSitePanel companyId={companyId} jobSite={companyData.jobSite} />}
       </div>
 
       <SuccessModal

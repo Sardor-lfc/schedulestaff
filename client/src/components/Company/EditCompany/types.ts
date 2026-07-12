@@ -7,6 +7,14 @@ export interface ValidationErrors {
   file?: string;
 }
 
+// the pin staff clock in against. empty lat/lng means it was never set.
+export interface JobSite {
+  address: string;
+  lat: number | null;
+  lng: number | null;
+  radiusMeters: number;
+}
+
 export interface CompanyData {
   companyName: string;
   companyPhoto: string;
@@ -14,4 +22,5 @@ export interface CompanyData {
   companyCountry: string;
   companyDate: string;
   companyCategory: string;
+  jobSite?: JobSite | null;
 }

@@ -11,6 +11,7 @@ import PriorityAndOptions from '../FormComponents/PriorityAndOptions';
 import RecurringOptions from '../FormComponents/RecurringOptions';
 import NotesSection from '../FormComponents/NotesSection';
 import ShiftComments from './ShiftComments';
+import ShiftAttendance from './ShiftAttendance';
 import { useUserContext } from '../../../UserContext';
 import { can } from '../../../utils/permissions';
 import { getApprovalView, toneClasses } from '../../../utils/shiftApproval';
@@ -247,6 +248,9 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
                 notes={notes}
                 onNotesChange={setNotes}
               />
+
+              {/* clock in/out record, only there once someone has started the shift */}
+              {selectedEvent?._id && <ShiftAttendance shiftId={selectedEvent._id} />}
 
               {/* comments only show once the shift is saved and has an id */}
               {selectedEvent?._id && (
