@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Clock, RefreshCw, LogIn, LogOut, Trash2, Plus } from 'lucide-react';
+import { Clock, RefreshCw, LogOut, Trash2, Plus, MapPin } from 'lucide-react';
 import { apiGet, apiPost, apiDelete } from '../../utils/api';
+import { getCurrentCoords } from '../../utils/geolocation';
 import { useEmployees } from '../../hooks/useEmployeesQuery';
 import { TimeLog, WeeklySummary } from './types';
 import WeeklySummaryTable from './WeeklySummary';
+import ShiftClock from './ShiftClock';
+import PunchDetails from './PunchDetails';
 
 // worked hours for one entry, for display. open entries read as "in progress".
 function hoursLabel(log: TimeLog): string {
@@ -23,6 +26,7 @@ function TimeLogPage() {
   const [selected, setSelected] = useState('');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const [openDetails, setOpenDetails] = useState(''); // id of the entry showing its location
 
   // manual entry form
   const [showForm, setShowForm] = useState(false);
@@ -50,30 +54,14 @@ function TimeLogPage() {
 
   const selectedEmployee = employees.find((e) => e.name === selected);
 
-  const clockIn = async () => {
-    if (!selected) {
-      setError('Pick an employee first');
-      return;
-    }
+  // entries that started from a shift carry a job site, so they need coords to
+  // close out. manual ones have nothing to check against and just close.
+  const clockOut = async (log: TimeLog) => {
+    setBusy(log._id);
     setError('');
-    setBusy('clock-in');
     try {
-      await apiPost('/time-logs/clock-in', {
-        employeeName: selected,
-        employeeEmail: selectedEmployee?.email || ''
-      });
-      await fetchData();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not clock in');
-    } finally {
-      setBusy('');
-    }
-  };
-
-  const clockOut = async (id: string) => {
-    setBusy(id);
-    try {
-      await apiPost(`/time-logs/${id}/clock-out`, {});
+      const body = log.jobSite ? { coords: await getCurrentCoords() } : {};
+      await apiPost(`/time-logs/${log._id}/clock-out`, body);
       await fetchData();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not clock out');
@@ -162,13 +150,6 @@ function TimeLogPage() {
               ))}
             </select>
             <button
-              onClick={clockIn}
-              disabled={busy === 'clock-in'}
-              className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 transition-colors"
-            >
-              <LogIn className="w-4 h-4" /> Clock in
-            </button>
-            <button
               onClick={() => setShowForm((v) => !v)}
               className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
             >
@@ -209,23 +190,33 @@ function TimeLogPage() {
           {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
         </div>
 
+        {/* today's shifts for the person picked above, this is where they start */}
+        <ShiftClock employee={selected} onPunch={fetchData} />
+
         {/* currently on the clock */}
         {openEntries.length > 0 && (
           <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
             <h3 className="font-semibold text-gray-900 dark:text-white mb-3">On the clock now</h3>
             <div className="space-y-2">
               {openEntries.map((log) => (
-                <div key={log._id} className="flex items-center justify-between py-2 px-3 rounded-lg bg-green-50 dark:bg-green-900/20">
-                  <div>
+                <div key={log._id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-2 px-3 rounded-lg bg-green-50 dark:bg-green-900/20">
+                  <div className="min-w-0">
                     <span className="font-medium text-gray-900 dark:text-white">{log.employeeName}</span>
                     <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">since {log.clockIn}</span>
+                    {log.jobSite && (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-0.5">
+                        <MapPin className="w-3 h-3" />
+                        {log.jobSite.companyName} · clock out on site, within {log.jobSite.radiusMeters}m
+                      </p>
+                    )}
                   </div>
                   <button
-                    onClick={() => clockOut(log._id)}
+                    onClick={() => clockOut(log)}
                     disabled={busy === log._id}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-50 transition-colors"
+                    className="flex items-center justify-center gap-1.5 px-3 py-1.5 shrink-0 rounded-lg text-sm font-medium bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-50 transition-colors"
                   >
-                    <LogOut className="w-4 h-4" /> Clock out
+                    <LogOut className="w-4 h-4" />
+                    {busy === log._id ? 'Checking location...' : 'Clock out'}
                   </button>
                 </div>
               ))}
@@ -253,27 +244,46 @@ function TimeLogPage() {
                     <th className="px-5 py-2 font-medium">In</th>
                     <th className="px-5 py-2 font-medium">Out</th>
                     <th className="px-5 py-2 font-medium">Hours</th>
+                    <th className="px-5 py-2 font-medium">Site</th>
                     <th className="px-5 py-2"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                   {doneEntries.map((log) => (
-                    <tr key={log._id} className="text-gray-900 dark:text-gray-200">
-                      <td className="px-5 py-2.5 font-medium">{log.employeeName}</td>
-                      <td className="px-5 py-2.5">{log.date}</td>
-                      <td className="px-5 py-2.5">{log.clockIn}</td>
-                      <td className="px-5 py-2.5">{log.clockOut}</td>
-                      <td className="px-5 py-2.5">{hoursLabel(log)}</td>
-                      <td className="px-5 py-2.5 text-right">
-                        <button
-                          onClick={() => removeLog(log._id)}
-                          disabled={busy === log._id}
-                          className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </td>
-                    </tr>
+                    <React.Fragment key={log._id}>
+                      <tr className="text-gray-900 dark:text-gray-200">
+                        <td className="px-5 py-2.5 font-medium">{log.employeeName}</td>
+                        <td className="px-5 py-2.5">{log.date}</td>
+                        <td className="px-5 py-2.5">{log.clockIn}</td>
+                        <td className="px-5 py-2.5">{log.clockOut}</td>
+                        <td className="px-5 py-2.5">{hoursLabel(log)}</td>
+                        <td className="px-5 py-2.5">
+                          <button
+                            onClick={() => setOpenDetails(openDetails === log._id ? '' : log._id)}
+                            className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline"
+                          >
+                            <MapPin className="w-3.5 h-3.5" />
+                            {log.jobSite?.companyName || 'manual'}
+                          </button>
+                        </td>
+                        <td className="px-5 py-2.5 text-right">
+                          <button
+                            onClick={() => removeLog(log._id)}
+                            disabled={busy === log._id}
+                            className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                      {openDetails === log._id && (
+                        <tr className="bg-gray-50 dark:bg-gray-900/40">
+                          <td colSpan={7} className="px-5 py-3">
+                            <PunchDetails log={log} />
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
                   ))}
                 </tbody>
               </table>

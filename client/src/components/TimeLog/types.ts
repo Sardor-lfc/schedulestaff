@@ -1,3 +1,22 @@
+// where someone was standing when they clocked in or out
+export interface Punch {
+  lat: number;
+  lng: number;
+  accuracy: number | null;
+  distanceMeters: number | null;
+  ip: string;
+  device: string;
+  capturedAt: string;
+}
+
+export interface JobSite {
+  companyName: string;
+  address: string;
+  lat: number;
+  lng: number;
+  radiusMeters: number;
+}
+
 export interface TimeLog {
   _id: string;
   employeeName: string;
@@ -7,6 +26,30 @@ export interface TimeLog {
   clockOut: string | null;
   notes: string;
   createdAt?: string;
+  shiftId?: string | null;
+  jobSite?: JobSite | null;
+  clockInLocation?: Punch | null;
+  clockOutLocation?: Punch | null;
+}
+
+// a shift the employee can start today. jobSite is null when nobody has pinned
+// that company's site yet, which means the shift can't be started.
+export interface ShiftToStart {
+  shift: {
+    _id: string;
+    title: string;
+    company: string;
+    date: string;
+    time: string;
+    timeEnd: string;
+  };
+  jobSite: JobSite | null;
+}
+
+export interface MyShifts {
+  date: string;
+  shifts: ShiftToStart[];
+  openLog: TimeLog | null;
 }
 
 export interface WeeklyRow {
