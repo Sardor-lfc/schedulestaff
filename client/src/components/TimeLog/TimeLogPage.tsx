@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Clock, RefreshCw, LogOut, Trash2, Plus, MapPin } from 'lucide-react';
+import { Clock, RefreshCw, LogOut, Trash2, Plus, MapPin, Coffee, Play } from 'lucide-react';
 import { apiGet, apiPost, apiDelete } from '../../utils/api';
 import { getCurrentCoords } from '../../utils/geolocation';
 import { useEmployees } from '../../hooks/useEmployeesQuery';
@@ -8,12 +8,33 @@ import WeeklySummaryTable from './WeeklySummary';
 import ShiftClock from './ShiftClock';
 import PunchDetails from './PunchDetails';
 
+function toMinutes(time: string): number {
+  const [h, m] = time.split(':').map(Number);
+  return h * 60 + m;
+}
+
+// breaks they logged. the timesheet can deduct more than this when a shift was long
+// enough to owe a break, so this is the floor, not the final payroll number.
+function unpaidBreakMinutes(log: TimeLog): number {
+  let total = 0;
+
+  for (const b of log.breaks || []) {
+    if (b.paid || !b.end) continue;
+    const minutes = toMinutes(b.end) - toMinutes(b.start);
+    if (minutes > 0) total += minutes;
+  }
+
+  return total;
+}
+
+function isOnBreak(log: TimeLog): boolean {
+  return (log.breaks || []).some((b) => !b.end);
+}
+
 // worked hours for one entry, for display. open entries read as "in progress".
 function hoursLabel(log: TimeLog): string {
   if (!log.clockOut) return 'in progress';
-  const [ih, im] = log.clockIn.split(':').map(Number);
-  const [oh, om] = log.clockOut.split(':').map(Number);
-  const mins = oh * 60 + om - (ih * 60 + im);
+  const mins = toMinutes(log.clockOut) - toMinutes(log.clockIn) - unpaidBreakMinutes(log);
   if (mins <= 0) return '—';
   return `${(mins / 60).toFixed(1)}h`;
 }
@@ -30,7 +51,12 @@ function TimeLogPage() {
 
   // manual entry form
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ date: new Date().toISOString().split('T')[0], clockIn: '', clockOut: '' });
+  const [form, setForm] = useState({
+    date: new Date().toISOString().split('T')[0],
+    clockIn: '',
+    clockOut: '',
+    breakMinutes: ''
+  });
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -70,6 +96,20 @@ function TimeLogPage() {
     }
   };
 
+  // you're either on a break or you aren't, so one button covers both
+  const toggleBreak = async (log: TimeLog) => {
+    setBusy(log._id);
+    setError('');
+    try {
+      await apiPost(`/time-logs/${log._id}/${isOnBreak(log) ? 'break-end' : 'break-start'}`, {});
+      await fetchData();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not update the break');
+    } finally {
+      setBusy('');
+    }
+  };
+
   const removeLog = async (id: string) => {
     setBusy(id);
     try {
@@ -99,9 +139,10 @@ function TimeLogPage() {
         employeeEmail: selectedEmployee?.email || '',
         date: form.date,
         clockIn: form.clockIn,
-        clockOut: form.clockOut
+        clockOut: form.clockOut,
+        breakMinutes: Number(form.breakMinutes) || 0
       });
-      setForm({ date: new Date().toISOString().split('T')[0], clockIn: '', clockOut: '' });
+      setForm({ date: new Date().toISOString().split('T')[0], clockIn: '', clockOut: '', breakMinutes: '' });
       setShowForm(false);
       await fetchData();
     } catch (e) {
@@ -158,7 +199,7 @@ function TimeLogPage() {
           </div>
 
           {showForm && (
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 pt-1">
               <input
                 type="date"
                 value={form.date}
@@ -175,6 +216,14 @@ function TimeLogPage() {
                 type="time"
                 value={form.clockOut}
                 onChange={(e) => setForm({ ...form, clockOut: e.target.value })}
+                className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+              />
+              <input
+                type="number"
+                min={0}
+                value={form.breakMinutes}
+                onChange={(e) => setForm({ ...form, breakMinutes: e.target.value })}
+                placeholder="Break (min)"
                 className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
               />
               <button
@@ -198,28 +247,53 @@ function TimeLogPage() {
           <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
             <h3 className="font-semibold text-gray-900 dark:text-white mb-3">On the clock now</h3>
             <div className="space-y-2">
-              {openEntries.map((log) => (
-                <div key={log._id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-2 px-3 rounded-lg bg-green-50 dark:bg-green-900/20">
-                  <div className="min-w-0">
-                    <span className="font-medium text-gray-900 dark:text-white">{log.employeeName}</span>
-                    <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">since {log.clockIn}</span>
-                    {log.jobSite && (
-                      <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-0.5">
-                        <MapPin className="w-3 h-3" />
-                        {log.jobSite.companyName} · clock out on site, within {log.jobSite.radiusMeters}m
-                      </p>
-                    )}
-                  </div>
-                  <button
-                    onClick={() => clockOut(log)}
-                    disabled={busy === log._id}
-                    className="flex items-center justify-center gap-1.5 px-3 py-1.5 shrink-0 rounded-lg text-sm font-medium bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-50 transition-colors"
+              {openEntries.map((log) => {
+                const onBreak = isOnBreak(log);
+                return (
+                  <div
+                    key={log._id}
+                    className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-2 px-3 rounded-lg ${
+                      onBreak ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-green-50 dark:bg-green-900/20'
+                    }`}
                   >
-                    <LogOut className="w-4 h-4" />
-                    {busy === log._id ? 'Checking location...' : 'Clock out'}
-                  </button>
-                </div>
-              ))}
+                    <div className="min-w-0">
+                      <span className="font-medium text-gray-900 dark:text-white">{log.employeeName}</span>
+                      <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">since {log.clockIn}</span>
+                      {onBreak && (
+                        <span className="ml-2 text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-400">
+                          on break
+                        </span>
+                      )}
+                      {log.jobSite && (
+                        <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-0.5">
+                          <MapPin className="w-3 h-3" />
+                          {log.jobSite.companyName} · clock out on site, within {log.jobSite.radiusMeters}m
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        onClick={() => toggleBreak(log)}
+                        disabled={busy === log._id}
+                        className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-700 disabled:opacity-50 transition-colors"
+                      >
+                        {onBreak ? <Play className="w-4 h-4" /> : <Coffee className="w-4 h-4" />}
+                        {onBreak ? 'Back from break' : 'Start break'}
+                      </button>
+                      <button
+                        onClick={() => clockOut(log)}
+                        disabled={busy === log._id || onBreak}
+                        title={onBreak ? 'End the break first' : ''}
+                        className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-50 transition-colors"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        {busy === log._id ? 'Checking location...' : 'Clock out'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -243,6 +317,7 @@ function TimeLogPage() {
                     <th className="px-5 py-2 font-medium">Date</th>
                     <th className="px-5 py-2 font-medium">In</th>
                     <th className="px-5 py-2 font-medium">Out</th>
+                    <th className="px-5 py-2 font-medium">Break</th>
                     <th className="px-5 py-2 font-medium">Hours</th>
                     <th className="px-5 py-2 font-medium">Site</th>
                     <th className="px-5 py-2"></th>
@@ -256,6 +331,9 @@ function TimeLogPage() {
                         <td className="px-5 py-2.5">{log.date}</td>
                         <td className="px-5 py-2.5">{log.clockIn}</td>
                         <td className="px-5 py-2.5">{log.clockOut}</td>
+                        <td className="px-5 py-2.5 text-gray-500 dark:text-gray-400">
+                          {unpaidBreakMinutes(log) > 0 ? `${unpaidBreakMinutes(log)}m` : '—'}
+                        </td>
                         <td className="px-5 py-2.5">{hoursLabel(log)}</td>
                         <td className="px-5 py-2.5">
                           <button
@@ -278,7 +356,7 @@ function TimeLogPage() {
                       </tr>
                       {openDetails === log._id && (
                         <tr className="bg-gray-50 dark:bg-gray-900/40">
-                          <td colSpan={7} className="px-5 py-3">
+                          <td colSpan={8} className="px-5 py-3">
                             <PunchDetails log={log} />
                           </td>
                         </tr>

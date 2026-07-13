@@ -17,6 +17,14 @@ export interface JobSite {
   radiusMeters: number;
 }
 
+// end is null while they're still on it. unpaid breaks come off the paid hours.
+export interface Break {
+  _id: string;
+  start: string;
+  end: string | null;
+  paid: boolean;
+}
+
 export interface TimeLog {
   _id: string;
   employeeName: string;
@@ -25,6 +33,9 @@ export interface TimeLog {
   clockIn: string;   // HH:mm
   clockOut: string | null;
   notes: string;
+  breaks: Break[];
+  approvalStatus: 'pending' | 'approved' | 'rejected';
+  locked: boolean;
   createdAt?: string;
   shiftId?: string | null;
   jobSite?: JobSite | null;
@@ -56,7 +67,8 @@ export interface WeeklyRow {
   name: string;
   workType: string | null;
   target: number | null;
-  hours: number;
+  hours: number;       // paid hours, unpaid breaks already taken off
+  breakHours: number;
   entries: number;
   openEntries: number;
   overTarget: number;
