@@ -2,8 +2,9 @@ const express = require('express');
 const TimeLogModel = require('../models/timeLog');
 const ShiftModel = require('../models/shift');
 const { authenticateToken } = require('../middleware/auth');
-const { getWeeklySummary } = require('../services/timeLogs');
-const { timeToMinutes } = require('../utils/timeUtils');
+const { getWeeklySummary, isOnBreak } = require('../services/timeLogs');
+const { recordAudit } = require('../services/audit');
+const { timeToMinutes, minutesToTime } = require('../utils/timeUtils');
 const {
   MAX_CLOCK_OUT_DRIFT_METERS,
   distanceMeters,
@@ -13,7 +14,6 @@ const {
 } = require('../services/geofence');
 const {
   createUserScopedRecord,
-  updateUserScopedRecord,
   deleteUserScopedRecord
 } = require('../middleware/userScoping');
 
@@ -176,6 +176,52 @@ router.post('/clock-in', async (req, res) => {
   }
 });
 
+// they stay clocked in, we just stop paying for the gap unless it's a paid break
+router.post('/:id/break-start', async (req, res) => {
+  try {
+    const log = await TimeLogModel.findOne({ _id: req.params.id, userId: req.user.id });
+    if (!log) return res.status(404).json({ error: 'Time log not found' });
+    if (log.clockOut) return res.status(409).json({ error: 'This entry is already clocked out' });
+    if (isOnBreak(log)) return res.status(409).json({ error: 'Already on a break' });
+
+    log.breaks.push({
+      start: nowParts().time,
+      end: null,
+      paid: req.body.paid === true
+    });
+    await log.save();
+
+    res.json(log);
+  } catch (error) {
+    console.error('Break start error:', error);
+    res.status(500).json({ error: 'Failed to start break' });
+  }
+});
+
+// back from break. closes the one that's still open.
+router.post('/:id/break-end', async (req, res) => {
+  try {
+    const log = await TimeLogModel.findOne({ _id: req.params.id, userId: req.user.id });
+    if (!log) return res.status(404).json({ error: 'Time log not found' });
+
+    const open = log.breaks.find(b => !b.end);
+    if (!open) return res.status(409).json({ error: 'Not on a break' });
+
+    const { time } = nowParts();
+    if (timeToMinutes(time) <= timeToMinutes(open.start)) {
+      return res.status(400).json({ error: 'That break would end before it started' });
+    }
+
+    open.end = time;
+    await log.save();
+
+    res.json(log);
+  } catch (error) {
+    console.error('Break end error:', error);
+    res.status(500).json({ error: 'Failed to end break' });
+  }
+});
+
 // stop the clock. two checks: still inside the site radius, and close to the spot
 // they clocked in at. the radius alone would let someone finish from the far end
 // of a big site, or from the car park.
@@ -184,6 +230,9 @@ router.post('/:id/clock-out', async (req, res) => {
     const log = await TimeLogModel.findOne({ _id: req.params.id, userId: req.user.id });
     if (!log) return res.status(404).json({ error: 'Time log not found' });
     if (log.clockOut) return res.status(409).json({ error: 'This entry is already clocked out' });
+    if (isOnBreak(log)) {
+      return res.status(409).json({ error: 'End the break before clocking out' });
+    }
 
     // manual entries have no site to check against, they just close out
     let punch = null;
@@ -230,10 +279,12 @@ router.post('/:id/clock-out', async (req, res) => {
   }
 });
 
-// manual entry, both times given up front (e.g. logging past hours)
+// manual entry, both times given up front (e.g. logging past hours). breakMinutes
+// goes in as one unpaid break at the start. nobody remembers when they took lunch
+// three days ago, and it doesn't change the pay either way.
 router.post('/', async (req, res) => {
   try {
-    const { employeeName, employeeEmail, date, clockIn, clockOut, notes } = req.body;
+    const { employeeName, employeeEmail, date, clockIn, clockOut, notes, breakMinutes } = req.body;
     if (!employeeName || !date || !clockIn) {
       return res.status(400).json({ error: 'employeeName, date and clockIn are required' });
     }
@@ -241,13 +292,24 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'clockOut must be after clockIn' });
     }
 
+    const minutes = Number(breakMinutes) || 0;
+    const worked = clockOut ? timeToMinutes(clockOut) - timeToMinutes(clockIn) : 0;
+    if (minutes < 0 || (clockOut && minutes >= worked)) {
+      return res.status(400).json({ error: 'The break has to be shorter than the shift' });
+    }
+
+    const breaks = minutes > 0
+      ? [{ start: clockIn, end: minutesToTime(timeToMinutes(clockIn) + minutes), paid: false }]
+      : [];
+
     const log = await createUserScopedRecord(TimeLogModel, req.user.id, {
       employeeName,
       employeeEmail: employeeEmail || '',
       date,
       clockIn,
       clockOut: clockOut || null,
-      notes: notes || ''
+      notes: notes || '',
+      breaks
     });
 
     res.status(201).json(log);
@@ -257,26 +319,60 @@ router.post('/', async (req, res) => {
   }
 });
 
+// fix a bad punch. every change goes on the entry's own trail and in the audit log,
+// so the timesheet can show who moved what. locked entries are done, payroll paid them.
+const EDITABLE_FIELDS = ['clockIn', 'clockOut', 'notes'];
+
 router.put('/:id', async (req, res) => {
   try {
-    const updateData = { ...req.body };
-    delete updateData.userId;
+    const log = await TimeLogModel.findOne({ _id: req.params.id, userId: req.user.id });
+    if (!log) return res.status(404).json({ error: 'Time log not found' });
+    if (log.locked) {
+      return res.status(409).json({ error: 'This entry is locked. Payroll has already run on it.' });
+    }
 
-    // a punch is a record of where someone was, so it's read only once written.
-    // times and notes can still be corrected.
-    delete updateData.shiftId;
-    delete updateData.jobSite;
-    delete updateData.clockInLocation;
-    delete updateData.clockOutLocation;
-
-    const clockIn = updateData.clockIn;
-    const clockOut = updateData.clockOut;
+    const clockIn = req.body.clockIn ?? log.clockIn;
+    const clockOut = req.body.clockOut ?? log.clockOut;
     if (clockIn && clockOut && timeToMinutes(clockOut) <= timeToMinutes(clockIn)) {
       return res.status(400).json({ error: 'clockOut must be after clockIn' });
     }
 
-    const log = await updateUserScopedRecord(TimeLogModel, req.user.id, req.params.id, updateData);
-    if (!log) return res.status(404).json({ error: 'Time log not found' });
+    const editor = req.user.fullName || req.user.username || 'A manager';
+    const reason = req.body.reason || '';
+    const changes = [];
+
+    // a punch is a record of where someone was, so it's read only once written.
+    // times and notes can still be corrected.
+    for (const field of EDITABLE_FIELDS) {
+      if (req.body[field] === undefined) continue;
+
+      const from = log[field] ?? '';
+      const to = req.body[field] ?? '';
+      if (String(from) === String(to)) continue;
+
+      log[field] = to;
+      log.edits.push({ field, from: String(from), to: String(to), reason, editedByName: editor });
+      changes.push({ field, from: String(from), to: String(to) });
+    }
+
+    if (changes.length === 0) return res.json(log);
+
+    // back to pending, otherwise you could approve a week and then quietly change the hours
+    if (log.approvalStatus === 'approved') {
+      log.approvalStatus = 'pending';
+      log.reviewNote = '';
+    }
+
+    await log.save();
+
+    await recordAudit(req, {
+      action: 'update',
+      entityType: 'timeLog',
+      entityId: log._id,
+      entityName: `${log.employeeName} ${log.date}`,
+      changes,
+      summary: `${editor} corrected ${log.employeeName}'s time entry for ${log.date}`
+    });
 
     res.json(log);
   } catch (error) {
@@ -287,8 +383,22 @@ router.put('/:id', async (req, res) => {
 
 router.delete('/:id', async (req, res) => {
   try {
+    const existing = await TimeLogModel.findOne({ _id: req.params.id, userId: req.user.id });
+    if (!existing) return res.status(404).json({ error: 'Time log not found' });
+    if (existing.locked) {
+      return res.status(409).json({ error: 'This entry is locked and cannot be deleted.' });
+    }
+
     const log = await deleteUserScopedRecord(TimeLogModel, req.user.id, req.params.id);
-    if (!log) return res.status(404).json({ error: 'Time log not found' });
+
+    await recordAudit(req, {
+      action: 'delete',
+      entityType: 'timeLog',
+      entityId: log._id,
+      entityName: `${log.employeeName} ${log.date}`,
+      summary: `Deleted ${log.employeeName}'s time entry for ${log.date} (${log.clockIn}-${log.clockOut || 'open'})`
+    });
+
     res.json({ message: 'Time log deleted' });
   } catch (error) {
     console.error('Delete time log error:', error);

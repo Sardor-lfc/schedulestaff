@@ -3,19 +3,23 @@ const ShiftModel = require('../models/shift');
 const EmployeeModel = require('../models/employee');
 const SwapRequestModel = require('../models/swapRequest');
 const { authenticateToken } = require('../middleware/auth');
+const { requireCapability } = require('../middleware/rbac');
 const { openSwap, assignReplacement, findReplacements } = require('../services/swaps');
+const { createOpenShift, claim, cancelOpenShift } = require('../services/openShifts');
 const { publishBoardUpdate } = require('../services/boardEvents');
 
 const router = express.Router();
 
 router.use(authenticateToken);
 
-// list swap requests, newest first. ?status=open to filter to one state.
+// list swap requests, newest first. ?status=open filters to one state,
+// ?kind=open to just the shifts nobody is on yet.
 router.get('/', async (req, res) => {
   try {
-    const { status } = req.query;
+    const { status, kind } = req.query;
     const filter = { userId: req.user.id };
     if (status) filter.status = status;
+    if (kind) filter.kind = kind;
 
     const requests = await SwapRequestModel.find(filter).sort({ createdAt: -1 });
     res.json(requests);
@@ -25,15 +29,62 @@ router.get('/', async (req, res) => {
   }
 });
 
+// post a shift nobody is on. managers only, since it creates a shift.
+router.post('/open', requireCapability('schedule.manage'), async (req, res) => {
+  try {
+    const { date, time, timeEnd, company, position, notes } = req.body;
+    if (!date || !time || !timeEnd || !company) {
+      return res.status(400).json({ error: 'date, time, timeEnd and company are required' });
+    }
+    if (timeEnd <= time) {
+      return res.status(400).json({ error: 'The shift has to end after it starts' });
+    }
+
+    const { request } = await createOpenShift(req.user.id, {
+      date, time, timeEnd, company, position, notes
+    });
+
+    publishBoardUpdate(req.user.id);
+    res.status(201).json(request);
+  } catch (error) {
+    console.error('Create open shift error:', error);
+    res.status(500).json({ error: 'Failed to post the open shift' });
+  }
+});
+
+// hand up for an open shift or a swap. it isn't theirs until a manager runs /assign.
+router.post('/:id/claim', async (req, res) => {
+  try {
+    const { employeeId } = req.body;
+    if (!employeeId) return res.status(400).json({ error: 'employeeId is required' });
+
+    const request = await SwapRequestModel.findOne({ _id: req.params.id, userId: req.user.id });
+    if (!request) return res.status(404).json({ error: 'Request not found' });
+
+    const employee = await EmployeeModel.findOne({ _id: employeeId, userId: req.user.id });
+    if (!employee) return res.status(404).json({ error: 'Employee not found' });
+
+    const result = await claim(request, employee);
+    if (result.error) return res.status(409).json({ error: result.error });
+
+    publishBoardUpdate(req.user.id);
+    res.json({ message: `${employee.name} claimed this shift. Confirm it to make it theirs.`, request: result.request });
+  } catch (error) {
+    console.error('Claim shift error:', error);
+    res.status(500).json({ error: 'Failed to claim the shift' });
+  }
+});
+
 router.get('/stats', async (req, res) => {
   try {
     const userId = req.user.id;
-    const [open, claimed, filled] = await Promise.all([
+    const [open, claimed, filled, openShifts] = await Promise.all([
       SwapRequestModel.countDocuments({ userId, status: 'open' }),
       SwapRequestModel.countDocuments({ userId, status: 'claimed' }),
-      SwapRequestModel.countDocuments({ userId, status: 'filled' })
+      SwapRequestModel.countDocuments({ userId, status: 'filled' }),
+      SwapRequestModel.countDocuments({ userId, kind: 'open', status: 'open' })
     ]);
-    res.json({ open, claimed, filled });
+    res.json({ open, claimed, filled, openShifts });
   } catch (error) {
     console.error('Get swap stats error:', error);
     res.status(500).json({ error: 'Failed to fetch swap stats' });
@@ -115,12 +166,20 @@ router.post('/:id/assign', async (req, res) => {
   }
 });
 
+// a cancelled swap goes back to whoever had it. a cancelled open shift is deleted,
+// there's nobody to hand it back to.
 router.post('/:id/cancel', async (req, res) => {
   try {
     const request = await SwapRequestModel.findOne({ _id: req.params.id, userId: req.user.id });
-    if (!request) return res.status(404).json({ error: 'Swap request not found' });
+    if (!request) return res.status(404).json({ error: 'Request not found' });
     if (request.status === 'filled') {
-      return res.status(409).json({ error: 'This swap is already filled.' });
+      return res.status(409).json({ error: 'This one is already filled.' });
+    }
+
+    if (request.kind === 'open') {
+      await cancelOpenShift(req.user.id, request);
+      publishBoardUpdate(req.user.id);
+      return res.json({ message: 'Open shift pulled from the schedule.', request });
     }
 
     request.status = 'cancelled';
@@ -136,7 +195,7 @@ router.post('/:id/cancel', async (req, res) => {
     res.json({ message: 'Swap request cancelled.', request });
   } catch (error) {
     console.error('Cancel swap error:', error);
-    res.status(500).json({ error: 'Failed to cancel swap request' });
+    res.status(500).json({ error: 'Failed to cancel the request' });
   }
 });
 
