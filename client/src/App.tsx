@@ -26,6 +26,7 @@ import AIChat from './components/AIChat/AIChat';
 import SmsBookingPage from './components/SmsBooking/SmsBookingPage';
 import SwapsPage from './components/Swaps/SwapsPage';
 import TimeLogPage from './components/TimeLog/TimeLogPage';
+import TimesheetsPage from './components/Timesheets/TimesheetsPage';
 import BoardPage from './components/Board/BoardPage';
 import ShiftApprovalsPage from './components/ShiftApprovals/ShiftApprovalsPage';
 import HRHub from './components/HR/HRHub';
@@ -115,6 +116,11 @@ function AppContent() {
           {/* shift sign-off - managers/admins only */}
           <Route element={<RoleRoute capability="shifts.approve" />}>
             <Route path="/shift-approvals" element={<ShiftApprovalsPage />} />
+          </Route>
+
+          {/* timesheets and payroll export - managers/admins only */}
+          <Route element={<RoleRoute capability="timesheets.manage" />}>
+            <Route path="/timesheets" element={<TimesheetsPage />} />
           </Route>
 
           {/* HR suite - managers/admins only */}

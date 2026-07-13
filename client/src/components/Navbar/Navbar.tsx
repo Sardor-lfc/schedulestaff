@@ -19,6 +19,7 @@ import {
   MonitorPlay,
   Briefcase,
   ClipboardCheck,
+  FileSpreadsheet,
   Bell
 } from 'lucide-react';
 
@@ -95,6 +96,7 @@ function Navbar() {
     { path: '/shift-approvals', icon: ClipboardCheck, text: 'Approvals', capability: 'shifts.approve' },
     { path: '/swaps', icon: ArrowLeftRight, text: 'Swaps' },
     { path: '/time-clock', icon: Clock, text: 'Time Clock' },
+    { path: '/timesheets', icon: FileSpreadsheet, text: 'Timesheets', capability: 'timesheets.manage' },
     { path: '/hr', icon: Briefcase, text: 'HR', capability: 'hr.access' },
     { path: '/setting', icon: Settings, text: 'Settings' },
   ];
