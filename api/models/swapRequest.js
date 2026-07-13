@@ -9,13 +9,15 @@ const candidateSchema = new Schema({
   reasons: [String]
 }, { _id: false });
 
-// one row per "I can't work this shift, who can cover it". the shift stays with
-// the original person until a manager assigns a replacement (see services/swaps.js).
+//   open - a manager posted a shift nobody is on, so requestedByName is empty
+//          (services/openShifts.js).
 const swapRequestSchema = new Schema({
+  kind: { type: String, enum: ['swap', 'open'], default: 'swap' },
+
   shiftId: { type: Schema.Types.ObjectId, ref: 'Shift', required: true },
 
   requestedById: { type: Schema.Types.ObjectId, ref: 'Employee' },
-  requestedByName: { type: String, required: true },
+  requestedByName: { type: String, default: '' },
 
   // shift snapshot, so it still reads right after the shift moves
   date: { type: String, required: true },

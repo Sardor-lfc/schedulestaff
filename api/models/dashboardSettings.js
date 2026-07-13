@@ -47,6 +47,23 @@ const dashboardSettingsSchema = new Schema({
   // weekly labor budget in dollars. 0 means no budget set, which mutes the warnings.
   budget: {
     weeklyAmount: { type: Number, default: 0 }
+  },
+
+  // overtime and break rules. anything unset falls back to config/payRules.js,
+  // so an account that predates this still works.
+  payroll: {
+    dailyOvertimeAfter: { type: Number, default: 8 },
+    dailyDoubleAfter: { type: Number, default: 12 },
+    weeklyOvertimeAfter: { type: Number, default: 40 },
+    seventhDayRule: { type: Boolean, default: false },
+    overtimeMultiplier: { type: Number, default: 1.5 },
+    doubleMultiplier: { type: Number, default: 2 },
+    nightPremiumPerHour: { type: Number, default: 0 },
+    nightStartHour: { type: Number, min: 0, max: 23, default: 22 },
+    nightEndHour: { type: Number, min: 0, max: 23, default: 6 },
+    weekendPremiumPerHour: { type: Number, default: 0 },
+    breakRequiredAfterHours: { type: Number, default: 6 },
+    breakMinutes: { type: Number, default: 30 }
   }
 }, {
   timestamps: true

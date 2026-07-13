@@ -2,13 +2,20 @@ const mongoose = require('mongoose');
 const { Schema, model } = mongoose;
 
 const shiftSchema = new Schema({
-  title: { type: String, required: true }, // Employee name
+  // nobody is on an open shift yet, so it has no employee to name until someone
+  // takes it. see services/openShifts.js.
+  isOpen: { type: Boolean, default: false },
+
+  title: { type: String, required: function() { return !this.isOpen; }, default: '' }, // Employee name
   time: { type: String, required: true }, // Start time
   timeEnd: { type: String, required: true }, // End time
   date: { type: String, required: true }, // YYYY-MM-DD format
   day: { type: Number, required: true }, // Day value for calendar
-  email: { type: String, required: true }, // Employee email
+  email: { type: String, required: function() { return !this.isOpen; }, default: '' }, // Employee email
   company: { type: String, required: true }, // Company name
+
+  // what the shift needs, e.g. "Barista". used to rank who could take an open one.
+  position: { type: String, default: '' },
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true }, // User scoping
 
   // Additional fields from the frontend interface
