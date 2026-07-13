@@ -6,14 +6,15 @@ const ROLES = ['admin', 'manager', 'employee'];
 // admin and manager run the app. employees mostly view, chat, and raise issues.
 const CAPABILITIES = {
   admin: [
-    'schedule.manage',   // create/edit/delete shifts, autofill, templates
-    'employees.manage',  // add/edit/remove employees
-    'companies.manage',  // add/edit/remove companies
-    'hr.access',         // budgets, audit log, promotions, performance, etc.
-    'chat.broadcast',    // send to the broadcast-all room
-    'comments.resolve',  // resolve/reopen shift issues
-    'shifts.approve',    // approve/reject worked shifts
-    'roles.manage',      // change other users' roles
+    'schedule.manage',    // create/edit/delete shifts, autofill, templates, open shifts
+    'employees.manage',   // add/edit/remove employees
+    'companies.manage',   // add/edit/remove companies
+    'hr.access',          // budgets, audit log, promotions, performance, etc.
+    'chat.broadcast',     // send to the broadcast-all room
+    'comments.resolve',   // resolve/reopen shift issues
+    'shifts.approve',     // approve/reject worked shifts
+    'timesheets.manage',  // review, correct, approve and lock time entries, run payroll exports
+    'roles.manage',       // change other users' roles
   ],
   manager: [
     'schedule.manage',
@@ -23,6 +24,7 @@ const CAPABILITIES = {
     'chat.broadcast',
     'comments.resolve',
     'shifts.approve',
+    'timesheets.manage',
   ],
   employee: [
     // view, chat, and raise issues aren't gated, so nothing to list here
