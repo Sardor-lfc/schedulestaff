@@ -188,8 +188,12 @@ async function assignReplacement(userId, request, employee) {
   shift.confirmation = 'pending';
   shift.reminderSentAt = undefined;
   shift.swapRequested = false;
+  // an open shift now has someone on it, so it stops being open
+  shift.isOpen = false;
   shift.notes = (shift.notes ? shift.notes + ' | ' : '') +
-    `Reassigned from ${request.requestedByName} to ${employee.name} via swap`;
+    (request.kind === 'open'
+      ? `Open shift filled by ${employee.name}`
+      : `Reassigned from ${request.requestedByName} to ${employee.name} via swap`);
   await shift.save();
 
   request.status = 'filled';
