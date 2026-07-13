@@ -11,6 +11,7 @@ export type Capability =
   | 'chat.broadcast'
   | 'comments.resolve'
   | 'shifts.approve'
+  | 'timesheets.manage'
   | 'roles.manage';
 
 const CAPABILITIES: Record<Role, Capability[]> = {
@@ -22,6 +23,7 @@ const CAPABILITIES: Record<Role, Capability[]> = {
     'chat.broadcast',
     'comments.resolve',
     'shifts.approve',
+    'timesheets.manage',
     'roles.manage',
   ],
   manager: [
@@ -32,6 +34,7 @@ const CAPABILITIES: Record<Role, Capability[]> = {
     'chat.broadcast',
     'comments.resolve',
     'shifts.approve',
+    'timesheets.manage',
   ],
   employee: [],
 };
