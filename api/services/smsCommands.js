@@ -3,11 +3,11 @@ const { interpretMessage } = require('./smsNlp');
 const { sendTwimlResponse } = require('../utils/twiml');
 const { findEmployeeByPhone, logSmsBooking } = require('./smsBookingLog');
 const {
-  handleShiftBooking,
   handleStatus,
   handleCancel,
   handleConfirmation
 } = require('./smsShiftCommands');
+const { handleAvailability } = require('./smsAvailabilityCommands');
 const {
   handleSwap,
   handleOpenSwaps,
@@ -42,8 +42,11 @@ async function handleIncomingSms(res, { Body, From }) {
   }
 
   switch (parsed.command) {
-    case 'SHIFT':
-      return handleShiftBooking(res, From, Body, employee, parsed);
+    // texting in no longer books a shift. it raises an availability request
+    // that a manager has to approve. SHIFT/BOOK are parsed into AVAIL too, so
+    // there's only one door in.
+    case 'AVAIL':
+      return handleAvailability(res, From, Body, employee, parsed);
     case 'STATUS':
       return handleStatus(res, From, Body, employee);
     case 'CANCEL':
@@ -67,13 +70,15 @@ async function handleIncomingSms(res, { Body, From }) {
 
 async function handleHelp(res, phoneNumber, messageBody, employee) {
   const helpMsg =
-    `SMS Shift Booking Commands:\n\n` +
-    `SHIFT 2026-03-15 09:00 17:00\n` +
-    `  Book a shift on that date\n\n` +
-    `SHIFT tomorrow 09:00 17:00\n` +
-    `  Use "today" or "tomorrow"\n\n` +
-    `SHIFT 03/15 09:00-17:00\n` +
-    `  Short date + dash times\n\n` +
+    `SMS Commands:\n\n` +
+    `AVAIL 2026-03-15 09:00 17:00\n` +
+    `  Tell your manager you're free that day\n\n` +
+    `AVAIL mon,tue,wed 09:00 17:00\n` +
+    `  Several days, same hours\n\n` +
+    `AVAIL tomorrow 09:00-17:00\n` +
+    `  "today"/"tomorrow" and dash times work\n\n` +
+    `Your manager approves it and you get a text back.\n` +
+    `Nothing is booked until they do.\n\n` +
     `STATUS\n` +
     `  See your upcoming shifts\n\n` +
     `CANCEL 2026-03-15\n` +
