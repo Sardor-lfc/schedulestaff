@@ -29,6 +29,7 @@ import TimeLogPage from './components/TimeLog/TimeLogPage';
 import TimesheetsPage from './components/Timesheets/TimesheetsPage';
 import BoardPage from './components/Board/BoardPage';
 import ShiftApprovalsPage from './components/ShiftApprovals/ShiftApprovalsPage';
+import AvailabilityRequestsPage from './components/Availability/AvailabilityRequestsPage';
 import HRHub from './components/HR/HRHub';
 import AuditLogPage from './components/HR/AuditLogPage';
 import CompensationPage from './components/HR/CompensationPage';
@@ -116,6 +117,11 @@ function AppContent() {
           {/* shift sign-off - managers/admins only */}
           <Route element={<RoleRoute capability="shifts.approve" />}>
             <Route path="/shift-approvals" element={<ShiftApprovalsPage />} />
+          </Route>
+
+          {/* availability employees texted in, waiting to be scheduled */}
+          <Route element={<RoleRoute capability="availability.approve" />}>
+            <Route path="/availability" element={<AvailabilityRequestsPage />} />
           </Route>
 
           {/* timesheets and payroll export - managers/admins only */}
