@@ -1,14 +1,5 @@
-// parses incoming SMS messages into something we can work with
-// keeps it simple - we support a few commands and thats it
-//
-// supported formats:
-//   SHIFT 2026-03-15 09:00 17:00       (book a shift)
-//   SHIFT 2026-03-15 09:00-17:00       (same thing, dash separated)
-//   SHIFT 03/15 09:00 17:00            (without year, assumes current year)
-//   SHIFT tomorrow 09:00 17:00         (relative date)
-//   STATUS                              (see upcoming shifts)
-//   CANCEL 2026-03-15                   (cancel shift on that date)
-//   HELP                                (get instructions)
+
+const { timeToMinutes } = require('../utils/timeUtils');
 
 function parseSmsMessage(text) {
   if (!text || typeof text !== 'string') {
@@ -20,8 +11,9 @@ function parseSmsMessage(text) {
   const upper = cleaned.toUpperCase();
 
   // figure out what command they want
-  if (upper.startsWith('SHIFT') || upper.startsWith('BOOK')) {
-    return parseShiftCommand(cleaned);
+  if (upper.startsWith('AVAIL') || upper.startsWith('FREE') ||
+      upper.startsWith('SHIFT') || upper.startsWith('BOOK')) {
+    return parseAvailCommand(cleaned);
   }
 
   if (upper.startsWith('STATUS') || upper.startsWith('MY SHIFTS')) {
@@ -65,67 +57,100 @@ function parseSmsMessage(text) {
   };
 }
 
-function parseShiftCommand(text) {
-  // remove the command word (SHIFT or BOOK)
-  const parts = text.replace(/^(shift|book)\s+/i, '').trim();
+// AVAIL <date>[,<date>...] <start> <end>
+// the same hours apply to every date they list. that covers the common case
+// ("i can do 9-5 mon, tue and wed") without inventing a per-day syntax nobody
+// would remember. different hours per day means sending two texts.
+function parseAvailCommand(text) {
+  const parts = text.replace(/^(avail|available|availability|free|shift|book)\s+/i, '').trim();
 
   if (!parts) {
     return {
-      command: 'SHIFT',
-      error: 'Missing date and time. Example: SHIFT 2026-03-15 09:00 17:00'
+      command: 'AVAIL',
+      error: 'Missing date and time. Example: AVAIL 2026-03-15 09:00 17:00'
     };
   }
 
-  // try to pull out the date and times
-  const result = { command: 'SHIFT' };
+  let datePart;
+  let startRaw;
+  let endRaw;
 
-  // check for dash-separated times like 09:00-17:00
+  // dash-separated times like 09:00-17:00
   const dashTimeMatch = parts.match(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/);
 
   if (dashTimeMatch) {
-    result.timeStart = normalizeTime(dashTimeMatch[1]);
-    result.timeEnd = normalizeTime(dashTimeMatch[2]);
-
-    // everything before the time is the date
-    const datePart = parts.substring(0, dashTimeMatch.index).trim();
-    result.date = parseDate(datePart);
+    startRaw = dashTimeMatch[1];
+    endRaw = dashTimeMatch[2];
+    datePart = parts.substring(0, dashTimeMatch.index).trim();
   } else {
-    // try space-separated: DATE TIME_START TIME_END
+    // space-separated: DATES TIME_START TIME_END
     const tokens = parts.split(' ');
 
     if (tokens.length < 3) {
       return {
-        command: 'SHIFT',
-        error: 'Need date, start time, and end time. Example: SHIFT 2026-03-15 09:00 17:00'
+        command: 'AVAIL',
+        error: 'Need date, start time, and end time. Example: AVAIL 2026-03-15 09:00 17:00'
       };
     }
 
-    // last two tokens should be times, everything else is the date
-    const timeEndRaw = tokens.pop();
-    const timeStartRaw = tokens.pop();
-    const datePart = tokens.join(' ');
-
-    result.timeStart = normalizeTime(timeStartRaw);
-    result.timeEnd = normalizeTime(timeEndRaw);
-    result.date = parseDate(datePart);
+    endRaw = tokens.pop();
+    startRaw = tokens.pop();
+    datePart = tokens.join(' ');
   }
 
-  // validate what we got
-  if (!result.date) {
-    return {
-      command: 'SHIFT',
-      error: 'Could not understand the date. Use format like 2026-03-15 or 03/15'
-    };
-  }
+  const startTime = normalizeTime(startRaw);
+  const endTime = normalizeTime(endRaw);
 
-  if (!result.timeStart || !result.timeEnd) {
+  if (!startTime || !endTime) {
     return {
-      command: 'SHIFT',
+      command: 'AVAIL',
       error: 'Could not understand the times. Use format like 09:00 17:00'
     };
   }
 
-  return result;
+  if (timeToMinutes(endTime) <= timeToMinutes(startTime)) {
+    return {
+      command: 'AVAIL',
+      error: 'The end time has to be after the start time. Overnight shifts need to be entered by your manager.'
+    };
+  }
+
+  // "mon,tue, wed" or "2026-03-15, 2026-03-16" - split on commas and 'and'
+  const rawDates = datePart.split(/\s*(?:,|\band\b)\s*/i);
+
+  const slots = [];
+  const badDates = [];
+
+  for (const raw of rawDates) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+
+    const date = parseDate(trimmed);
+    if (!date) {
+      badDates.push(trimmed);
+      continue;
+    }
+
+    // texting the same day twice in one message is a typo, not two requests
+    if (slots.some(s => s.date === date)) continue;
+
+    slots.push({ date, startTime, endTime });
+  }
+
+  if (slots.length === 0) {
+    return {
+      command: 'AVAIL',
+      error: 'Could not understand the date. Use format like 2026-03-15, 03/15, tomorrow, or monday.'
+    };
+  }
+
+  // some dates read fine and some didn't. take the good ones and say which we
+  // dropped, rather than throwing the whole message away.
+  return {
+    command: 'AVAIL',
+    slots,
+    ignoredDates: badDates
+  };
 }
 
 function parseCancelCommand(text) {
@@ -190,9 +215,11 @@ function parseDate(input) {
     return formatDate(tomorrow);
   }
 
-  // handle day names like "monday", "tuesday" etc
+  // day names, long or short: "monday" and "mon" both work
   const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-  const dayIndex = dayNames.indexOf(cleaned);
+  const shortDayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  let dayIndex = dayNames.indexOf(cleaned);
+  if (dayIndex === -1) dayIndex = shortDayNames.indexOf(cleaned);
   if (dayIndex !== -1) {
     const target = new Date(today);
     const currentDay = today.getDay();

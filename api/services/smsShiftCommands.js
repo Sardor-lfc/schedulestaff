@@ -1,98 +1,13 @@
 const ShiftModel = require('../models/shift');
-const { timeToMinutes } = require('../utils/timeUtils');
 const { sendTwimlResponse } = require('../utils/twiml');
 const { logSmsBooking } = require('./smsBookingLog');
 const { publishBoardUpdate } = require('./boardEvents');
 
-// handlers for an employee's own shifts: book, view, cancel, confirm.
+// handlers for an employee's own shifts they already have: view, cancel, confirm.
 // the dispatcher in smsCommands.js routes here.
-
-async function handleShiftBooking(res, phoneNumber, messageBody, employee, parsed) {
-  if (parsed.error) {
-    await logSmsBooking({
-      phoneNumber,
-      messageBody,
-      parsedCommand: 'SHIFT',
-      employeeId: employee._id,
-      employeeName: employee.name,
-      userId: employee.userId,
-      status: 'parse_error',
-      errorDetails: parsed.error,
-      responseMessage: parsed.error
-    });
-
-    return sendTwimlResponse(res, parsed.error);
-  }
-
-  const existingShifts = await ShiftModel.find({
-    userId: employee.userId,
-    title: employee.name,
-    date: parsed.date
-  });
-
-  const hasConflict = existingShifts.some(shift => {
-    const existStart = timeToMinutes(shift.time);
-    const existEnd = timeToMinutes(shift.timeEnd);
-    const newStart = timeToMinutes(parsed.timeStart);
-    const newEnd = timeToMinutes(parsed.timeEnd);
-    return newStart < existEnd && newEnd > existStart;
-  });
-
-  if (hasConflict) {
-    const conflictMsg = `You already have a shift on ${parsed.date} that overlaps with ${parsed.timeStart}-${parsed.timeEnd}. Cancel the existing one first or pick a different time.`;
-
-    await logSmsBooking({
-      phoneNumber,
-      messageBody,
-      parsedCommand: 'SHIFT',
-      parsedDate: parsed.date,
-      parsedTimeStart: parsed.timeStart,
-      parsedTimeEnd: parsed.timeEnd,
-      employeeId: employee._id,
-      employeeName: employee.name,
-      userId: employee.userId,
-      status: 'conflict',
-      responseMessage: conflictMsg
-    });
-
-    return sendTwimlResponse(res, conflictMsg);
-  }
-
-  const shift = await ShiftModel.create({
-    title: employee.name,
-    time: parsed.timeStart,
-    timeEnd: parsed.timeEnd,
-    date: parsed.date,
-    day: new Date(parsed.date).valueOf(),
-    email: employee.email,
-    company: employee.company || '',
-    userId: employee.userId,
-    priority: 'medium',
-    notes: `Booked via SMS from ${phoneNumber}`,
-    status: 'scheduled'
-  });
-
-  publishBoardUpdate(employee.userId);
-
-  const confirmMsg = `Shift booked!\n${employee.name}\n${parsed.date}\n${parsed.timeStart} - ${parsed.timeEnd}\n\nText STATUS to see your upcoming shifts.`;
-
-  await logSmsBooking({
-    phoneNumber,
-    messageBody,
-    parsedCommand: 'SHIFT',
-    parsedDate: parsed.date,
-    parsedTimeStart: parsed.timeStart,
-    parsedTimeEnd: parsed.timeEnd,
-    employeeId: employee._id,
-    employeeName: employee.name,
-    shiftId: shift._id,
-    userId: employee.userId,
-    status: 'success',
-    responseMessage: confirmMsg
-  });
-
-  return sendTwimlResponse(res, confirmMsg);
-}
+//
+// booking used to live here too. it doesn't any more - texting in raises an
+// availability request a manager approves, see smsAvailabilityCommands.js.
 
 async function handleStatus(res, phoneNumber, messageBody, employee) {
   const today = new Date().toISOString().split('T')[0];
@@ -256,4 +171,4 @@ async function handleConfirmation(res, phoneNumber, messageBody, employee, decis
   return sendTwimlResponse(res, reply);
 }
 
-module.exports = { handleShiftBooking, handleStatus, handleCancel, handleConfirmation };
+module.exports = { handleStatus, handleCancel, handleConfirmation };
