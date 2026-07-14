@@ -13,6 +13,7 @@ const CAPABILITIES = {
     'chat.broadcast',     // send to the broadcast-all room
     'comments.resolve',   // resolve/reopen shift issues
     'shifts.approve',     // approve/reject worked shifts
+    'availability.approve', // approve/reject the availability employees text in
     'timesheets.manage',  // review, correct, approve and lock time entries, run payroll exports
     'roles.manage',       // change other users' roles
   ],
@@ -24,6 +25,7 @@ const CAPABILITIES = {
     'chat.broadcast',
     'comments.resolve',
     'shifts.approve',
+    'availability.approve',
     'timesheets.manage',
   ],
   employee: [

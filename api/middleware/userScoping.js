@@ -4,6 +4,7 @@ const LeaveModel = require('../models/leave');
 const ShiftModel = require('../models/shift');
 const ShiftTemplateModel = require('../models/shiftTemplate');
 const EmployeeAvailabilityModel = require('../models/employeeAvailability');
+const AvailabilityRequestModel = require('../models/availabilityRequest');
 const DashboardSettingsModel = require('../models/dashboardSettings');
 
 // internal lookup for checkOwnership
@@ -14,6 +15,7 @@ const modelMap = {
   'shift': ShiftModel,
   'shiftTemplate': ShiftTemplateModel,
   'employeeAvailability': EmployeeAvailabilityModel,
+  'availabilityRequest': AvailabilityRequestModel,
   'dashboardSettings': DashboardSettingsModel
 };
 
