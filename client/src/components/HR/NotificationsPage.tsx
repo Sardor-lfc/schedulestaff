@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Bell, RefreshCw, Cake, FileClock, CalendarCheck, ClipboardCheck, Check } from 'lucide-react';
+import { Bell, RefreshCw, Cake, FileClock, CalendarCheck, ClipboardCheck, UserCheck, Check } from 'lucide-react';
 import { apiGet, apiPost, apiPut } from '../../utils/api';
 
 interface Notification {
   _id: string;
-  type: 'birthday' | 'contract_expiry' | 'leave_request' | 'shift_comment' | 'shift_approval' | 'system';
+  type: 'birthday' | 'contract_expiry' | 'leave_request' | 'shift_comment' | 'shift_approval' | 'availability_request' | 'system';
   title: string;
   message: string;
   read: boolean;
@@ -17,6 +17,7 @@ const typeIcon: Record<string, any> = {
   leave_request: CalendarCheck,
   shift_comment: Bell,
   shift_approval: ClipboardCheck,
+  availability_request: UserCheck,
   system: Bell
 };
 
@@ -26,6 +27,7 @@ const typeColor: Record<string, string> = {
   leave_request: 'text-blue-600',
   shift_comment: 'text-blue-600',
   shift_approval: 'text-green-600',
+  availability_request: 'text-indigo-600',
   system: 'text-gray-500'
 };
 
