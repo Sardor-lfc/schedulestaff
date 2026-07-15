@@ -12,6 +12,7 @@ interface EmployeeGridProps {
   onSchedule: (employee: Employee) => void;
   onEdit: (employee: Employee) => void;
   onDelete: (employeeId: string) => void;
+  onInvite: (employee: Employee) => void;
   onAddEmployee: () => void;
 }
 
@@ -23,6 +24,7 @@ export const EmployeeGrid: React.FC<EmployeeGridProps> = ({
   onSchedule,
   onEdit,
   onDelete,
+  onInvite,
   onAddEmployee
 }) => {
   if (loading) {
@@ -64,6 +66,7 @@ export const EmployeeGrid: React.FC<EmployeeGridProps> = ({
           onSchedule={onSchedule}
           onEdit={onEdit}
           onDelete={onDelete}
+          onInvite={onInvite}
         />
       ))}
     </div>
