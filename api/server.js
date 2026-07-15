@@ -46,6 +46,7 @@ const notificationRoutes = require('./routes/notifications');
 const budgetRoutes = require('./routes/budget');
 const onboardingRoutes = require('./routes/onboarding');
 const performanceRoutes = require('./routes/performance');
+const meRoutes = require('./routes/me');
 
 const app = express();
 
@@ -121,6 +122,7 @@ app.use('/notifications', notificationRoutes);
 app.use('/budgets', budgetRoutes);
 app.use('/onboarding', onboardingRoutes);
 app.use('/performance', performanceRoutes);
+app.use('/me', meRoutes);
 
 // Debug and test routes (conditionally loaded)
 if (NODE_ENV !== 'production') {

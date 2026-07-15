@@ -108,12 +108,21 @@ const employeeSchema = new Schema(
     }],
 
     // Metadata
-    notes: String
+    notes: String,
+
+    // set once this employee accepts an invite and gets their own login, so they
+    // can see just their shifts and clock in. this is what ties record to user.
+    linkedUserId: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    inviteTokenHash: { type: String, default: null },  // sha256 of the token we hand out
+    inviteExpires: { type: Date, default: null }
   },
   {
     timestamps: true,
   },
 )
+
+employeeSchema.index({ linkedUserId: 1 })
+
 const EmployeeModel = model('Employee', employeeSchema)
 
 module.exports = EmployeeModel

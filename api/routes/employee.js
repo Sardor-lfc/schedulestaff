@@ -4,6 +4,8 @@ const EmployeeModel = require('../models/employee');
 const SalaryChangeModel = require('../models/salaryChange');
 const { uploadImage, deleteImage } = require('../config/s3');
 const { recordAudit, diffFields } = require('../services/audit');
+const { createInvite } = require('../services/employeeAccess');
+const { CLIENT_URL } = require('../config/constants');
 const { authenticateToken } = require('../middleware/auth');
 const { requireCapability } = require('../middleware/rbac');
 const {
@@ -121,6 +123,62 @@ router.get('/:employeeId', checkOwnership('employee', 'employeeId'), async (req,
   } catch (error) {
     console.error('Get employee error:', error);
     res.status(500).json({ error: 'Failed to fetch employee' });
+  }
+});
+
+// make a single-use invite link the manager hands over. the employee sets their
+// own login when they accept and it links back to this record.
+router.post('/:employeeId/invite', requireCapability('employees.manage'), checkOwnership('employee', 'employeeId'), async (req, res) => {
+  try {
+    const employee = req.resource;
+
+    if (employee.linkedUserId) {
+      return res.status(409).json({ error: 'This employee already has a login' });
+    }
+
+    const rawToken = await createInvite(employee);
+    const base = CLIENT_URL || '';
+    const inviteUrl = `${base}/accept-invite?token=${rawToken}`;
+
+    await recordAudit(req, {
+      action: 'employee.invite',
+      entityType: 'employee',
+      entityId: employee._id,
+      entityName: employee.name,
+      summary: `Invited ${employee.name} to create a login`
+    });
+
+    res.json({ inviteUrl, expiresAt: employee.inviteExpires });
+  } catch (error) {
+    console.error('Invite employee error:', error);
+    res.status(500).json({ error: 'Failed to create invite' });
+  }
+});
+
+// cut off an employee's login. we leave the User row alone so their history
+// stays, just drop the link so it no longer resolves to a record.
+router.post('/:employeeId/revoke-access', requireCapability('employees.manage'), checkOwnership('employee', 'employeeId'), async (req, res) => {
+  try {
+    const employee = req.resource;
+    const had = employee.linkedUserId;
+
+    employee.linkedUserId = null;
+    employee.inviteTokenHash = null;
+    employee.inviteExpires = null;
+    await employee.save();
+
+    await recordAudit(req, {
+      action: 'employee.revokeAccess',
+      entityType: 'employee',
+      entityId: employee._id,
+      entityName: employee.name,
+      summary: `Revoked ${employee.name}'s login access`
+    });
+
+    res.json({ revoked: Boolean(had) });
+  } catch (error) {
+    console.error('Revoke access error:', error);
+    res.status(500).json({ error: 'Failed to revoke access' });
   }
 });
 
