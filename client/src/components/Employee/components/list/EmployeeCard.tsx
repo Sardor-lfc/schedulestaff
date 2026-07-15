@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Calendar, Edit3, Eye, Trash2, Building2 } from 'lucide-react';
+import { Calendar, Edit3, Eye, Trash2, Building2, KeyRound, UserCheck } from 'lucide-react';
 import { Employee } from '../../../../types/employee';
 import { Button } from '../../../ui/button';
 import { getProfileCompletion, completionColor } from '../profile/profileCompletion';
@@ -11,6 +11,7 @@ interface EmployeeCardProps {
   onSchedule: (employee: Employee) => void;
   onEdit: (employee: Employee) => void;
   onDelete: (employeeId: string) => void;
+  onInvite: (employee: Employee) => void;
 }
 
 // Memoized to prevent unnecessary re-renders
@@ -20,7 +21,8 @@ const EmployeeCard: React.FC<EmployeeCardProps> = memo(({
   onViewProfile,
   onSchedule,
   onEdit,
-  onDelete
+  onDelete,
+  onInvite
 }) => {
   const completion = getProfileCompletion(employee);
 
@@ -113,6 +115,26 @@ const EmployeeCard: React.FC<EmployeeCardProps> = memo(({
             <Edit3 className="w-4 h-4 mr-1" />
             Edit
           </Button>
+          {employee.linkedUserId ? (
+            <span className="inline-flex items-center px-2 text-sm font-semibold text-green-700 dark:text-green-400">
+              <UserCheck className="w-4 h-4 mr-1" />
+              Has login
+            </span>
+          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onInvite(employee);
+              }}
+              className="font-semibold text-blue-700 dark:text-blue-300 border-2 border-blue-300 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+            >
+              <KeyRound className="w-4 h-4 mr-1" />
+              Invite
+            </Button>
+          )}
         </div>
         <Button
           size="sm"
@@ -142,7 +164,8 @@ const EmployeeCard: React.FC<EmployeeCardProps> = memo(({
     prevProps.employee.name === nextProps.employee.name &&
     prevProps.employee.position === nextProps.employee.position &&
     prevProps.employee.email === nextProps.employee.email &&
-    prevProps.employee.company === nextProps.employee.company
+    prevProps.employee.company === nextProps.employee.company &&
+    prevProps.employee.linkedUserId === nextProps.employee.linkedUserId
   );
 });
 

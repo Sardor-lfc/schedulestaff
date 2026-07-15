@@ -16,6 +16,13 @@ import CompanyForm from './components/Company/CompanyForm';
 import NotFound from './components/NotFound';
 import ProtectedRoute from './components/Authentication/ProtectedRoute';
 import RoleRoute from './components/Authentication/RoleRoute';
+import EmployeeRoute from './components/Authentication/EmployeeRoute';
+import AcceptInvitePage from './components/Authentication/AcceptInvitePage';
+import MySchedulePage from './components/Me/MySchedulePage';
+import MyClockPage from './components/Me/MyClockPage';
+import MyTimesheetPage from './components/Me/MyTimesheetPage';
+import { Navigate } from 'react-router-dom';
+import { normalizeRole } from './utils/permissions';
 import { UserContextProvider, useUserContext } from './UserContext';
 import AuthCallback from './components/Authentication/AuthCallback';
 import LeavePage from './components/Leave/LeavePage';
@@ -66,6 +73,16 @@ function App() {
   );
 }
 
+// employees don't own any org data, so the manager dashboard is empty for them.
+// send them to their own schedule instead; everyone else gets the dashboard.
+function RoleLanding() {
+  const context = useUserContext();
+  if (normalizeRole(context?.userInfo?.role) === 'employee') {
+    return <Navigate to="/me/schedule" replace />;
+  }
+  return <Dashboard />;
+}
+
 function AppContent() {
   const context = useUserContext();
   if (!context) return null;
@@ -80,12 +97,20 @@ function AppContent() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/auth/success" element={<AuthCallback />} />
+        <Route path="/accept-invite" element={<AcceptInvitePage />} />
 
         {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>
-          {/* open to every signed-in role */}
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/dashboard" element={<Dashboard />} />
+          {/* employee self-service - only for employee logins */}
+          <Route element={<EmployeeRoute />}>
+            <Route path="/me/schedule" element={<MySchedulePage />} />
+            <Route path="/me/clock" element={<MyClockPage />} />
+            <Route path="/me/timesheet" element={<MyTimesheetPage />} />
+          </Route>
+
+          {/* landing sends employees to their portal, everyone else to the dashboard */}
+          <Route path="/" element={<RoleLanding />} />
+          <Route path="/dashboard" element={<RoleLanding />} />
           <Route path="/shifts" element={<Shifts />} />
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/setting" element={<Setting />} />

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import EventModal from '../Shifts/CalendarComponents/EventModal';
 import { Employee } from '../../types/employee';
+import { apiPost } from '../../utils/api';
+import { InviteLinkModal } from './components/ui/InviteLinkModal';
 import { useEmployees } from './hooks/useEmployees';
 import { EmployeeFilters } from './components/list/EmployeeFilters';
 import { EmployeeHeader } from './components/list/EmployeeHeader';
@@ -33,6 +35,8 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
   const [showEventModal, setShowEventModal] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [invite, setInvite] = useState<{ name: string; url: string } | null>(null);
+  const [inviteError, setInviteError] = useState('');
 
   const handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -65,6 +69,22 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
   const handleCloseDeleteModal = () => {
     setOpenDeleteModal(false);
     setSelectedEmployeeId(null);
+  };
+
+  // make an invite and show the link for the manager to copy. the "Has login"
+  // badge flips over once the employee accepts and the list refetches.
+  const handleInvite = async (employee: Employee) => {
+    setActionLoading(employee._id);
+    setInviteError('');
+    try {
+      const res = await apiPost(`/employees/${employee._id}/invite`, {});
+      setInvite({ name: employee.name, url: res.inviteUrl });
+    } catch (e: any) {
+      setInviteError(e.message || 'Could not create invite');
+      setInvite({ name: employee.name, url: '' });
+    } finally {
+      setActionLoading(null);
+    }
   };
 
   const handleOpenEventModal = (employee: Employee) => {
@@ -118,6 +138,7 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
                   onSchedule={handleOpenEventModal}
                   onEdit={onOpenForm}
                   onDelete={handleOpenDeleteModal}
+                  onInvite={handleInvite}
                   onAddEmployee={() => onOpenForm()}
                 />
               </div>
@@ -145,6 +166,18 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
         onConfirm={handleDeleteEmployee}
         loading={actionLoading === selectedEmployeeId}
       />
+
+      {invite && (
+        <InviteLinkModal
+          name={invite.name}
+          url={invite.url}
+          error={inviteError}
+          onClose={() => {
+            setInvite(null);
+            setInviteError('');
+          }}
+        />
+      )}
     </div>
   );
 };
