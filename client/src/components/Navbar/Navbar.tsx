@@ -83,6 +83,7 @@ function Navbar() {
   };
 
   const role = userInfo?.role;
+  const isEmployee = normalizeRole(role) === 'employee';
 
   // a link with a capability only shows if the role has it. the rest show for everyone.
   const allNavLinks: { path: string; icon: any; text: string; capability?: Capability }[] = [
@@ -103,7 +104,18 @@ function Navbar() {
     { path: '/setting', icon: Settings, text: 'Settings' },
   ];
 
-  const navLinks = allNavLinks.filter((link) => !link.capability || can(role, link.capability));
+  // employees don't run the org, so they get their own short nav pointed at the
+  // self-service pages instead of the (empty) manager tools.
+  const employeeNavLinks = [
+    { path: '/me/schedule', icon: CalendarDays, text: 'My Schedule' },
+    { path: '/me/clock', icon: Clock, text: 'Time Clock' },
+    { path: '/me/timesheet', icon: FileSpreadsheet, text: 'My Timesheet' },
+    { path: '/setting', icon: Settings, text: 'Settings' },
+  ];
+
+  const navLinks = isEmployee
+    ? employeeNavLinks
+    : allNavLinks.filter((link) => !link.capability || can(role, link.capability));
 
   const isActiveLink = (path: string) => pathname.includes(path);
 

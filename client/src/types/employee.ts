@@ -97,6 +97,9 @@ export interface Employee {
   // Documents
   documents?: EmployeeDocument[];
 
+  // set once this employee has been given their own login (accepted an invite)
+  linkedUserId?: string | null;
+
   // Metadata
   createdAt?: Date;
   updatedAt?: Date;
