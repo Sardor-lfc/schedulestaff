@@ -1,6 +1,4 @@
-// Global error handling middleware
 const errorHandler = (err, req, res, next) => {
-  // Check if headers already sent
   if (res.headersSent) {
     console.error('Headers already sent, cannot send error response:', err);
     return next(err);
@@ -8,7 +6,6 @@ const errorHandler = (err, req, res, next) => {
 
   console.error(err.stack);
 
-  // Handle different types of errors
   if (err.name === 'ValidationError') {
     return res.status(400).json({
       message: 'Validation Error',
@@ -32,14 +29,12 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
-  // Default error
   res.status(500).json({
     message: 'Something broke!',
     error: process.env.NODE_ENV === 'development' ? err.message : undefined
   });
 };
 
-// 404 handler
 const notFound = (req, res, next) => {
   res.status(404).json({
     message: 'Route not found',

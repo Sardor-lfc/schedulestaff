@@ -1,8 +1,3 @@
-/**
- * Guest Authentication Controller
- * Creates real guest users in database and deletes everything on logout
- */
-
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const EmployeeModel = require('../models/employee');
@@ -14,19 +9,12 @@ const EmployeeAvailabilityModel = require('../models/employeeAvailability');
 const DashboardSettingsModel = require('../models/dashboardSettings');
 const { JWT_SECRET, NODE_ENV } = require('../config/constants');
 
-/**
- * Create a guest login
- * POST /auth/guest
- * Creates a real user in the database with isGuest flag
- */
 const guestLogin = async (req, res) => {
   try {
-    // Generate random guest ID
     const guestId = Math.random().toString(36).substring(2, 8).toUpperCase();
     const username = `guest_${guestId}`;
     const fullName = `Guest User ${guestId}`;
 
-    // Create real guest user in database with all required fields
     const guestUser = await User.create({
       username: username,
       firstName: 'Guest',
@@ -78,15 +66,7 @@ const guestLogin = async (req, res) => {
   }
 };
 
-/**
- * Guest logout Deletes ALL data associated with the guest user
- * POST /auth/guest/logout
- * Deletes:
- * - All employees created by this guest
- * - All leaves created by this guest
- * - All shifts created by this guest
- * - The guest user itself
- */
+// wipes the guest user and everything they created
 const guestLogout = async (req, res) => {
   try {
     const userId = req.user?.id;
@@ -97,7 +77,6 @@ const guestLogout = async (req, res) => {
       });
     }
 
-    // Verify this is actually a guest user
     const user = await User.findById(userId);
 
     if (!user) {
@@ -124,10 +103,8 @@ const guestLogout = async (req, res) => {
 
     await User.findByIdAndDelete(userId);
 
-    // Clear the token cookie
     res.clearCookie('token');
 
-    // Destroy session if exists
     if (req.session) {
       req.session.destroy((err) => {
         if (err) {
