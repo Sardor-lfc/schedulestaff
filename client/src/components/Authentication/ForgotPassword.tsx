@@ -46,7 +46,7 @@ export default function ForgotPassword() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 px-4 py-8">
         <div className="max-w-2xl mx-auto">
-          {/* Header */}
+          {/* header */}
           <div className="mb-8">
             <div className="flex items-center space-x-3 mb-6">
               <div className="w-12 h-12 bg-green-600 dark:bg-green-500 rounded-xl flex items-center justify-center">
@@ -59,7 +59,7 @@ export default function ForgotPassword() {
             </div>
           </div>
 
-          {/* Success Card */}
+          {/* success card */}
           <Card className="border-gray-200 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-800">
             <CardHeader className="text-center pb-4">
               <div className="w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -110,7 +110,7 @@ export default function ForgotPassword() {
             </CardContent>
           </Card>
 
-          {/* Footer */}
+          {/* footer */}
           <div className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
             <div className="flex items-center justify-center space-x-6 text-xs text-gray-500 dark:text-gray-400">
               <a href="/contact" className="hover:text-gray-700 dark:hover:text-gray-300">Contact</a>
@@ -128,7 +128,7 @@ export default function ForgotPassword() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 px-4 py-8">
       <div className="max-w-2xl mx-auto">
-        {/* Header */}
+        {/* header */}
         <div className="mb-8">
           <div className="flex items-center space-x-3 mb-6">
             <div className="w-12 h-12 bg-gray-900 dark:bg-blue-600 rounded-xl flex items-center justify-center">
@@ -141,7 +141,7 @@ export default function ForgotPassword() {
           </div>
         </div>
 
-        {/* Forgot Password Form */}
+        {/* forgot password form */}
         <Card className="border-gray-200 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-800">
           <CardHeader className="text-center pb-4">
             <div className="w-20 h-20 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -156,7 +156,7 @@ export default function ForgotPassword() {
           </CardHeader>
           <CardContent className="space-y-6">
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Email Field */}
+              {/* email field */}
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   Email Address
@@ -177,14 +177,14 @@ export default function ForgotPassword() {
                 </div>
               </div>
 
-              {/* Error Message */}
+              {/* error message */}
               {error && (
                 <div className="p-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
                   {error}
                 </div>
               )}
 
-              {/* Send Reset Link Button */}
+              {/* send reset link button */}
               <Button
                 type="submit"
                 className="w-full h-12"
@@ -203,7 +203,7 @@ export default function ForgotPassword() {
                 )}
               </Button>
 
-              {/* Back to Login */}
+              {/* back to login */}
               <div className="text-center">
                 <Button
                   type="button"
@@ -219,7 +219,7 @@ export default function ForgotPassword() {
           </CardContent>
         </Card>
 
-        {/* Help Section */}
+        {/* help section */}
         <div className="mt-8 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
           <h3 className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-3">Need Help?</h3>
           <div className="space-y-2 text-sm text-blue-800 dark:text-blue-400">
@@ -229,7 +229,7 @@ export default function ForgotPassword() {
           </div>
         </div>
 
-        {/* Footer */}
+        {/* footer */}
         <div className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-center space-x-6 text-xs text-gray-500 dark:text-gray-400">
             <a href="/contact" className="hover:text-gray-700 dark:hover:text-gray-300">Contact</a>

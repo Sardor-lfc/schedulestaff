@@ -15,7 +15,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
       className={`flex ${isUser ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-2 duration-300`}
     >
       <div className={`flex items-start gap-3 max-w-[85%] ${isUser ? 'flex-row-reverse' : ''}`}>
-        {/* Little icon showing who sent the message */}
+        {/* little icon showing who sent the message */}
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm ${
           isUser
             ? 'bg-gradient-to-br from-blue-500 to-indigo-600'
@@ -28,7 +28,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
           )}
         </div>
 
-        {/* The actual message content */}
+        {/* the actual message content */}
         <div
           className={`px-4 py-3 rounded-xl shadow-sm ${
             isUser

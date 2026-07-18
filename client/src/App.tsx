@@ -91,7 +91,7 @@ function AppContent() {
     <>
       <Navbar />
       <Routes>
-        {/* Public Routes */}
+        {/* public routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -99,7 +99,7 @@ function AppContent() {
         <Route path="/auth/success" element={<AuthCallback />} />
         <Route path="/accept-invite" element={<AcceptInvitePage />} />
 
-        {/* Protected Routes */}
+        {/* protected routes */}
         <Route element={<ProtectedRoute />}>
           {/* employee self-service - only for employee logins */}
           <Route element={<EmployeeRoute />}>
