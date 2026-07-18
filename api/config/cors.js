@@ -2,7 +2,7 @@ const cors = require('cors');
 
 const corsOptions = {
   origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps or curl requests)
+    // no origin header means curl, mobile apps or same-origin, so let it through
     if (!origin) return callback(null, true);
 
     const allowedOrigins = [
@@ -12,9 +12,9 @@ const corsOptions = {
       'http://localhost:4000',
       'https://schedulestaff.vercel.app',
       'https://schedulestaff.onrender.com'
-    ].filter(Boolean); // Remove any undefined values
+    ].filter(Boolean); // drops CLIENT_URL when it isn't set
 
-    // Remove trailing slash from origin for comparison
+    // strip a trailing slash so the match doesn't miss on it
     const normalizedOrigin = origin.replace(/\/$/, '');
 
     if (allowedOrigins.includes(normalizedOrigin)) {

@@ -28,7 +28,7 @@ const createTransporter = async () => {
   }
 
   const testAccount = await nodemailer.createTestAccount();
-  console.log('📧 No SES keys set - using Ethereal test inbox:', testAccount.user);
+  console.log('No SES keys set - using Ethereal test inbox:', testAccount.user);
 
   return nodemailer.createTransport({
     host: testAccount.smtp.host,
@@ -75,17 +75,17 @@ const sendPasswordResetEmail = async (email, resetToken, fullName) => {
 
   try {
     const info = await transporter.sendMail(mailOptions);
-    console.log('📧 Password reset email sent:', info.messageId);
+    console.log('Password reset email sent:', info.messageId);
 
     // Ethereal gives us a preview link, SES doesn't - so only log it when present
     const previewUrl = nodemailer.getTestMessageUrl(info);
     if (previewUrl) {
-      console.log('📧 Preview email at:', previewUrl);
+      console.log('Preview email at:', previewUrl);
     }
 
     return { success: true, messageId: info.messageId, previewUrl };
   } catch (error) {
-    console.error('❌ Error sending password reset email:', error);
+    console.error('Error sending password reset email:', error);
     return { success: false, error: error.message };
   }
 };
@@ -103,16 +103,16 @@ const sendEmail = async (to, subject, html) => {
 
   try {
     const info = await transporter.sendMail(mailOptions);
-    console.log('📧 Email sent:', info.messageId);
+    console.log('Email sent:', info.messageId);
 
     const previewUrl = nodemailer.getTestMessageUrl(info);
     if (previewUrl) {
-      console.log('📧 Preview email at:', previewUrl);
+      console.log('Preview email at:', previewUrl);
     }
 
     return { success: true, messageId: info.messageId };
   } catch (error) {
-    console.error('❌ Error sending email:', error);
+    console.error('Error sending email:', error);
     return { success: false, error: error.message };
   }
 };

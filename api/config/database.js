@@ -13,7 +13,7 @@ const connectDatabase = async () => {
       family: 4
     });
   } catch (err) {
-    console.error('❌ Database connection error:', err);
+    console.error('Database connection error:', err);
     console.log('Please ensure MongoDB is running and check your connection string');
     process.exit(1);
   }
