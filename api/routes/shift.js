@@ -7,7 +7,7 @@ const { checkShiftConflicts, createRecurringShifts } = require('../services/shif
 const { checkWeeklyHours } = require('../services/hoursGuard');
 const { requireCapability } = require('../middleware/rbac');
 const { checkBudget, getWeekLaborCost } = require('../services/laborCost');
-const { generateDraft } = require('../services/autofill');
+const { draftSchedule } = require('../services/optimizerClient');
 const { publishBoardUpdate } = require('../services/boardEvents');
 const {
   attachUserId,
@@ -172,7 +172,7 @@ router.post('/autofill', requireCapability('schedule.manage'), async (req, res) 
       return res.status(400).json({ error: 'each slot needs date, time and timeEnd' });
     }
 
-    const draft = await generateDraft(req.user.id, slots, options || {});
+    const draft = await draftSchedule(req.user.id, slots, options || {});
     res.json(draft);
   } catch (error) {
     console.error('Autofill error:', error);
