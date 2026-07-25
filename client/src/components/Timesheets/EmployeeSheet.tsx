@@ -1,34 +1,31 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronRight, Pencil, Lock, Check, X, Coffee } from 'lucide-react';
-import { apiPost } from '../../utils/api';
 import { EmployeeSheet as Sheet, TimesheetEntry } from './types';
 import { money, breakLabel, statusBadge } from './timesheetUtils';
 import EditEntryModal from './EditEntryModal';
+import { Period, useTimesheetAction } from './queries';
 
 interface Props {
   sheet: Sheet;
-  period: { from: string; to: string };
-  onChanged: () => void;
+  period: Period;
 }
 
 // one person's week: pay summary on top, their punches underneath
-function EmployeeSheetCard({ sheet, period, onChanged }: Props) {
+function EmployeeSheetCard({ sheet, period }: Props) {
+  const runAction = useTimesheetAction(period);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<TimesheetEntry | null>(null);
-  const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+
+  const busy = runAction.isPending;
 
   // approve, reject and lock take the same body, so one helper covers all three
   const act = async (action: 'approve' | 'reject' | 'lock') => {
-    setBusy(action);
     setError('');
     try {
-      await apiPost(`/timesheets/${action}`, { ...period, employeeName: sheet.name });
-      onChanged();
+      await runAction.mutateAsync({ action, employeeName: sheet.name });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong');
-    } finally {
-      setBusy('');
     }
   };
 
@@ -174,8 +171,8 @@ function EmployeeSheetCard({ sheet, period, onChanged }: Props) {
         <EditEntryModal
           entry={editing}
           employeeName={sheet.name}
+          period={period}
           onClose={() => setEditing(null)}
-          onSaved={onChanged}
         />
       )}
     </div>

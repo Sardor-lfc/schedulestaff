@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { Calendar, Clock, User, RefreshCw, Check, X, Megaphone } from 'lucide-react';
-import { apiPost } from '../../utils/api';
 import { SwapRequest } from './types';
+import { useAssignSwap, useCancelSwap, useRefreshCandidates } from './queries';
 
 interface Props {
   request: SwapRequest;
-  onChanged: () => void;
 }
 
 const statusBadge: Record<SwapRequest['status'], string> = {
@@ -15,37 +14,36 @@ const statusBadge: Record<SwapRequest['status'], string> = {
   cancelled: 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
 };
 
-function SwapCard({ request, onChanged }: Props) {
-  const [busy, setBusy] = useState(false);
+function SwapCard({ request }: Props) {
+  const assignSwap = useAssignSwap();
+  const cancelSwap = useCancelSwap();
+  const refreshCandidates = useRefreshCandidates();
   const [error, setError] = useState('');
 
   const active = request.status === 'open' || request.status === 'claimed';
   const isOpenShift = request.kind === 'open';
+  const busy = assignSwap.isPending || cancelSwap.isPending || refreshCandidates.isPending;
 
   // claimer is the obvious pick, even if scored lower
   const claimer = request.claimedByName
-    ? request.candidates.find(c => c.name === request.claimedByName)
+    ? request.candidates.find((c) => c.name === request.claimedByName)
     : null;
 
   const run = async (fn: () => Promise<unknown>) => {
-    setBusy(true);
     setError('');
     try {
       await fn();
-      onChanged();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong');
-    } finally {
-      setBusy(false);
     }
   };
 
-  const assign = (employeeId: string) =>
-    run(() => apiPost(`/swaps/${request._id}/assign`, { employeeId }));
+  const assign = (employeeId: string, employeeName: string) =>
+    run(() => assignSwap.mutateAsync({ swapId: request._id, employeeId, employeeName }));
 
-  const cancel = () => run(() => apiPost(`/swaps/${request._id}/cancel`, {}));
+  const cancel = () => run(() => cancelSwap.mutateAsync(request._id));
 
-  const refresh = () => run(() => apiPost(`/swaps/${request._id}/refresh`, {}));
+  const refresh = () => run(() => refreshCandidates.mutateAsync(request._id));
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
@@ -90,7 +88,7 @@ function SwapCard({ request, onChanged }: Props) {
             <strong>{claimer.name}</strong> claimed this shift. Confirm to give it to them.
           </p>
           <button
-            onClick={() => assign(claimer.employeeId)}
+            onClick={() => assign(claimer.employeeId, claimer.name)}
             disabled={busy}
             className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 transition-colors"
           >
@@ -110,7 +108,7 @@ function SwapCard({ request, onChanged }: Props) {
               disabled={busy}
               className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} /> Refresh
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshCandidates.isPending ? 'animate-spin' : ''}`} /> Refresh
             </button>
           </div>
 
@@ -120,7 +118,7 @@ function SwapCard({ request, onChanged }: Props) {
             </p>
           ) : (
             <ul className="space-y-2">
-              {request.candidates.map(c => (
+              {request.candidates.map((c) => (
                 <li
                   key={c.employeeId}
                   className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-gray-50 dark:bg-gray-700/40"
@@ -130,7 +128,7 @@ function SwapCard({ request, onChanged }: Props) {
                     <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{c.reasons.join(' · ')}</p>
                   </div>
                   <button
-                    onClick={() => assign(c.employeeId)}
+                    onClick={() => assign(c.employeeId, c.name)}
                     disabled={busy}
                     className="shrink-0 px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
                   >

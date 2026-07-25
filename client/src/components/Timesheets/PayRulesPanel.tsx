@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { apiPut } from '../../utils/api';
 import { PayRules } from './types';
+import { Period, useSavePayRules } from './queries';
 
 interface Props {
   rules: PayRules;
-  onSaved: () => void;
+  period: Period;
 }
 
 // every rule except the seventh day one is a plain number, so they all render the same
@@ -25,9 +25,9 @@ const NUMBER_FIELDS: { key: NumberKey; label: string; hint: string; step?: numbe
   { key: 'weekendPremiumPerHour', label: 'Weekend premium', hint: 'extra dollars an hour on sat/sun', step: 0.5 }
 ];
 
-function PayRulesPanel({ rules, onSaved }: Props) {
+function PayRulesPanel({ rules, period }: Props) {
+  const savePayRules = useSavePayRules(period);
   const [draft, setDraft] = useState<PayRules>(rules);
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   const set = (key: keyof PayRules, value: number | boolean) => {
@@ -35,15 +35,11 @@ function PayRulesPanel({ rules, onSaved }: Props) {
   };
 
   const save = async () => {
-    setSaving(true);
     setError('');
     try {
-      await apiPut('/timesheets/pay-rules', draft);
-      onSaved();
+      await savePayRules.mutateAsync(draft);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save the rules');
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -93,10 +89,10 @@ function PayRulesPanel({ rules, onSaved }: Props) {
 
       <button
         onClick={save}
-        disabled={saving}
+        disabled={savePayRules.isPending}
         className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
       >
-        {saving ? 'Saving...' : 'Save rules'}
+        {savePayRules.isPending ? 'Saving...' : 'Save rules'}
       </button>
     </div>
   );

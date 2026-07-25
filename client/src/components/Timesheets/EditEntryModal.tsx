@@ -1,40 +1,42 @@
 import React, { useState } from 'react';
 import { X, History } from 'lucide-react';
-import { apiPut } from '../../utils/api';
 import { TimesheetEntry } from './types';
+import { Period, useEditEntry } from './queries';
 
 interface Props {
   entry: TimesheetEntry;
   employeeName: string;
+  period: Period;
   onClose: () => void;
-  onSaved: () => void;
 }
 
 // the reason is optional, but we ask. six weeks later nobody remembers why a clock
 // out moved by 40 minutes.
-function EditEntryModal({ entry, employeeName, onClose, onSaved }: Props) {
+function EditEntryModal({ entry, employeeName, period, onClose }: Props) {
+  const editEntry = useEditEntry(period);
   const [clockIn, setClockIn] = useState(entry.clockIn);
   const [clockOut, setClockOut] = useState(entry.clockOut || '');
   const [notes, setNotes] = useState(entry.notes || '');
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
 
   const save = async () => {
     if (clockOut && clockOut <= clockIn) {
       setError('The clock out has to be after the clock in');
       return;
     }
-    setSaving(true);
     setError('');
     try {
-      await apiPut(`/time-logs/${entry._id}`, { clockIn, clockOut: clockOut || null, notes, reason });
-      onSaved();
+      await editEntry.mutateAsync({
+        entryId: entry._id,
+        clockIn,
+        clockOut: clockOut || null,
+        notes,
+        reason
+      });
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save the change');
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -126,10 +128,10 @@ function EditEntryModal({ entry, employeeName, onClose, onSaved }: Props) {
           </button>
           <button
             onClick={save}
-            disabled={saving}
+            disabled={editEntry.isPending}
             className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            {saving ? 'Saving...' : 'Save'}
+            {editEntry.isPending ? 'Saving...' : 'Save'}
           </button>
         </div>
       </div>

@@ -1,52 +1,28 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { MapPin, Play, AlertTriangle, Loader2 } from 'lucide-react';
-import { apiGet, apiPost } from '../../utils/api';
 import { getCurrentCoords } from '../../utils/geolocation';
-import { MyShifts, ShiftToStart } from './types';
+import { ShiftToStart } from './types';
+import { useMyShifts, useStartShift } from './queries';
+import { Skeleton } from '../ui/skeleton';
 
 interface Props {
   employee: string;
-  onPunch: () => void; // refresh the entries list after a successful clock in
 }
 
 // today's shifts for one person, each with the job site and a start button.
 // the server does the real distance check, we just hand it the coords.
-function ShiftClock({ employee, onPunch }: Props) {
-  const [data, setData] = useState<MyShifts | null>(null);
-  const [loading, setLoading] = useState(false);
+function ShiftClock({ employee }: Props) {
+  const { data, isPending, isFetching } = useMyShifts(employee);
+  const startShift = useStartShift(employee);
   const [starting, setStarting] = useState('');
   const [error, setError] = useState('');
-
-  const load = useCallback(async () => {
-    if (!employee) {
-      setData(null);
-      return;
-    }
-    setLoading(true);
-    try {
-      const result = (await apiGet(
-        `/time-logs/my-shifts?employee=${encodeURIComponent(employee)}`
-      )) as MyShifts;
-      setData(result);
-    } catch (e) {
-      console.error('Failed to load shifts:', e);
-    } finally {
-      setLoading(false);
-    }
-  }, [employee]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   const start = async (row: ShiftToStart) => {
     setError('');
     setStarting(row.shift._id);
     try {
       const coords = await getCurrentCoords();
-      await apiPost('/time-logs/clock-in', { shiftId: row.shift._id, coords });
-      await load();
-      onPunch();
+      await startShift.mutateAsync({ shiftId: row.shift._id, coords });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not clock in');
     } finally {
@@ -62,8 +38,18 @@ function ShiftClock({ employee, onPunch }: Props) {
         <h3 className="font-semibold text-gray-900 dark:text-white">
           {employee}'s shifts today
         </h3>
-        {loading && <Loader2 className="w-4 h-4 animate-spin text-gray-400" />}
+        {isFetching && !isPending && <Loader2 className="w-4 h-4 animate-spin text-gray-400" />}
       </div>
+
+      {isPending && (
+        <div className="flex items-center justify-between gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-52" />
+            <Skeleton className="h-3.5 w-64" />
+          </div>
+          <Skeleton className="h-9 w-28 rounded-lg" />
+        </div>
+      )}
 
       {data?.shifts.length === 0 && (
         <p className="text-sm text-gray-500 dark:text-gray-400">

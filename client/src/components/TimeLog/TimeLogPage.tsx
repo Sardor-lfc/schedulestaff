@@ -1,12 +1,20 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { Clock, RefreshCw, LogOut, Trash2, Plus, MapPin, Coffee, Play } from 'lucide-react';
-import { apiGet, apiPost, apiDelete } from '../../utils/api';
 import { getCurrentCoords } from '../../utils/geolocation';
 import { useEmployees } from '../../hooks/useEmployeesQuery';
-import { TimeLog, WeeklySummary } from './types';
+import { TimeLog } from './types';
 import WeeklySummaryTable from './WeeklySummary';
 import ShiftClock from './ShiftClock';
 import PunchDetails from './PunchDetails';
+import {
+  useTimeLogs,
+  useWeeklySummary,
+  useClockOut,
+  useToggleBreak,
+  useDeleteTimeLog,
+  useAddManualEntry
+} from './queries';
+import { Skeleton, SkeletonTableRows } from '../ui/skeleton';
 
 function toMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number);
@@ -41,11 +49,16 @@ function hoursLabel(log: TimeLog): string {
 
 function TimeLogPage() {
   const { data: employees = [] } = useEmployees();
-  const [logs, setLogs] = useState<TimeLog[]>([]);
-  const [summary, setSummary] = useState<WeeklySummary | null>(null);
-  const [loading, setLoading] = useState(true);
+  const logsQuery = useTimeLogs();
+  const summaryQuery = useWeeklySummary();
+
+  const clockOutMutation = useClockOut();
+  const toggleBreakMutation = useToggleBreak();
+  const deleteLog = useDeleteTimeLog();
+  const addManualEntry = useAddManualEntry();
+
   const [selected, setSelected] = useState('');
-  const [busy, setBusy] = useState('');
+  const [clockingOut, setClockingOut] = useState('');
   const [error, setError] = useState('');
   const [openDetails, setOpenDetails] = useState(''); // id of the entry showing its location
 
@@ -58,67 +71,44 @@ function TimeLogPage() {
     breakMinutes: ''
   });
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [logData, summaryData] = await Promise.all([
-        apiGet('/time-logs') as Promise<TimeLog[]>,
-        apiGet('/time-logs/weekly-summary') as Promise<WeeklySummary>
-      ]);
-      setLogs(logData);
-      setSummary(summaryData);
-    } catch (err) {
-      console.error('Failed to load time logs:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-
+  const logs = logsQuery.data || [];
   const selectedEmployee = employees.find((e) => e.name === selected);
+
+  const refreshAll = () => {
+    logsQuery.refetch();
+    summaryQuery.refetch();
+  };
 
   // entries that started from a shift carry a job site, so they need coords to
   // close out. manual ones have nothing to check against and just close.
   const clockOut = async (log: TimeLog) => {
-    setBusy(log._id);
+    setClockingOut(log._id);
     setError('');
     try {
-      const body = log.jobSite ? { coords: await getCurrentCoords() } : {};
-      await apiPost(`/time-logs/${log._id}/clock-out`, body);
-      await fetchData();
+      const coords = log.jobSite ? await getCurrentCoords() : undefined;
+      await clockOutMutation.mutateAsync({ logId: log._id, coords });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not clock out');
     } finally {
-      setBusy('');
+      setClockingOut('');
     }
   };
 
-  // you're either on a break or you aren't, so one button covers both
   const toggleBreak = async (log: TimeLog) => {
-    setBusy(log._id);
     setError('');
     try {
-      await apiPost(`/time-logs/${log._id}/${isOnBreak(log) ? 'break-end' : 'break-start'}`, {});
-      await fetchData();
+      await toggleBreakMutation.mutateAsync({ logId: log._id, onBreak: isOnBreak(log) });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not update the break');
-    } finally {
-      setBusy('');
     }
   };
 
   const removeLog = async (id: string) => {
-    setBusy(id);
+    setError('');
     try {
-      await apiDelete(`/time-logs/${id}`);
-      await fetchData();
+      await deleteLog.mutateAsync(id);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not delete');
-    } finally {
-      setBusy('');
     }
   };
 
@@ -132,9 +122,8 @@ function TimeLogPage() {
       return;
     }
     setError('');
-    setBusy('manual');
     try {
-      await apiPost('/time-logs', {
+      await addManualEntry.mutateAsync({
         employeeName: selected,
         employeeEmail: selectedEmployee?.email || '',
         date: form.date,
@@ -144,11 +133,8 @@ function TimeLogPage() {
       });
       setForm({ date: new Date().toISOString().split('T')[0], clockIn: '', clockOut: '', breakMinutes: '' });
       setShowForm(false);
-      await fetchData();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save entry');
-    } finally {
-      setBusy('');
     }
   };
 
@@ -170,10 +156,10 @@ function TimeLogPage() {
             </p>
           </div>
           <button
-            onClick={fetchData}
+            onClick={refreshAll}
             className="p-2 self-start text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
           >
-            <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-5 h-5 ${logsQuery.isFetching ? 'animate-spin' : ''}`} />
           </button>
         </div>
 
@@ -228,7 +214,7 @@ function TimeLogPage() {
               />
               <button
                 onClick={addManual}
-                disabled={busy === 'manual'}
+                disabled={addManualEntry.isPending}
                 className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
               >
                 Save entry
@@ -240,7 +226,7 @@ function TimeLogPage() {
         </div>
 
         {/* today's shifts for the person picked above, this is where they start */}
-        <ShiftClock employee={selected} onPunch={fetchData} />
+        <ShiftClock employee={selected} />
 
         {/* currently on the clock */}
         {openEntries.length > 0 && (
@@ -275,20 +261,19 @@ function TimeLogPage() {
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => toggleBreak(log)}
-                        disabled={busy === log._id}
-                        className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-700 disabled:opacity-50 transition-colors"
+                        className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-700 transition-colors"
                       >
                         {onBreak ? <Play className="w-4 h-4" /> : <Coffee className="w-4 h-4" />}
                         {onBreak ? 'Back from break' : 'Start break'}
                       </button>
                       <button
                         onClick={() => clockOut(log)}
-                        disabled={busy === log._id || onBreak}
+                        disabled={clockingOut === log._id || onBreak}
                         title={onBreak ? 'End the break first' : ''}
                         className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-50 transition-colors"
                       >
                         <LogOut className="w-4 h-4" />
-                        {busy === log._id ? 'Checking location...' : 'Clock out'}
+                        {clockingOut === log._id ? 'Checking location...' : 'Clock out'}
                       </button>
                     </div>
                   </div>
@@ -299,14 +284,34 @@ function TimeLogPage() {
         )}
 
         {/* weekly summary */}
-        <WeeklySummaryTable summary={summary} />
+        {summaryQuery.isPending ? (
+          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+              <Skeleton className="h-5 w-64" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+            <div className="divide-y divide-gray-100 dark:divide-gray-700">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="px-5 py-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-4 w-16" />
+                  </div>
+                  <Skeleton className="h-2 w-full rounded-full" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <WeeklySummaryTable summary={summaryQuery.data || null} />
+        )}
 
         {/* recent entries */}
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
             <h3 className="font-semibold text-gray-900 dark:text-white">Recent entries</h3>
           </div>
-          {doneEntries.length === 0 ? (
+          {!logsQuery.isPending && doneEntries.length === 0 ? (
             <div className="p-8 text-center text-gray-500 dark:text-gray-400">No entries yet</div>
           ) : (
             <div className="overflow-x-auto">
@@ -324,45 +329,48 @@ function TimeLogPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                  {doneEntries.map((log) => (
-                    <React.Fragment key={log._id}>
-                      <tr className="text-gray-900 dark:text-gray-200">
-                        <td className="px-5 py-2.5 font-medium">{log.employeeName}</td>
-                        <td className="px-5 py-2.5">{log.date}</td>
-                        <td className="px-5 py-2.5">{log.clockIn}</td>
-                        <td className="px-5 py-2.5">{log.clockOut}</td>
-                        <td className="px-5 py-2.5 text-gray-500 dark:text-gray-400">
-                          {unpaidBreakMinutes(log) > 0 ? `${unpaidBreakMinutes(log)}m` : '—'}
-                        </td>
-                        <td className="px-5 py-2.5">{hoursLabel(log)}</td>
-                        <td className="px-5 py-2.5">
-                          <button
-                            onClick={() => setOpenDetails(openDetails === log._id ? '' : log._id)}
-                            className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline"
-                          >
-                            <MapPin className="w-3.5 h-3.5" />
-                            {log.jobSite?.companyName || 'manual'}
-                          </button>
-                        </td>
-                        <td className="px-5 py-2.5 text-right">
-                          <button
-                            onClick={() => removeLog(log._id)}
-                            disabled={busy === log._id}
-                            className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </td>
-                      </tr>
-                      {openDetails === log._id && (
-                        <tr className="bg-gray-50 dark:bg-gray-900/40">
-                          <td colSpan={8} className="px-5 py-3">
-                            <PunchDetails log={log} />
+                  {logsQuery.isPending ? (
+                    <SkeletonTableRows rows={5} columns={8} />
+                  ) : (
+                    doneEntries.map((log) => (
+                      <React.Fragment key={log._id}>
+                        <tr className="text-gray-900 dark:text-gray-200">
+                          <td className="px-5 py-2.5 font-medium">{log.employeeName}</td>
+                          <td className="px-5 py-2.5">{log.date}</td>
+                          <td className="px-5 py-2.5">{log.clockIn}</td>
+                          <td className="px-5 py-2.5">{log.clockOut}</td>
+                          <td className="px-5 py-2.5 text-gray-500 dark:text-gray-400">
+                            {unpaidBreakMinutes(log) > 0 ? `${unpaidBreakMinutes(log)}m` : '—'}
+                          </td>
+                          <td className="px-5 py-2.5">{hoursLabel(log)}</td>
+                          <td className="px-5 py-2.5">
+                            <button
+                              onClick={() => setOpenDetails(openDetails === log._id ? '' : log._id)}
+                              className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline"
+                            >
+                              <MapPin className="w-3.5 h-3.5" />
+                              {log.jobSite?.companyName || 'manual'}
+                            </button>
+                          </td>
+                          <td className="px-5 py-2.5 text-right">
+                            <button
+                              onClick={() => removeLog(log._id)}
+                              className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
                           </td>
                         </tr>
-                      )}
-                    </React.Fragment>
-                  ))}
+                        {openDetails === log._id && (
+                          <tr className="bg-gray-50 dark:bg-gray-900/40">
+                            <td colSpan={8} className="px-5 py-3">
+                              <PunchDetails log={log} />
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
