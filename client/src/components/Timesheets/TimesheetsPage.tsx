@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { FileSpreadsheet, RefreshCw, ChevronLeft, ChevronRight, Download, Settings2, Check, Lock } from 'lucide-react';
-import { apiGet, apiPost } from '../../utils/api';
-import { Timesheet } from './types';
 import { money, weekOf, shiftWeek } from './timesheetUtils';
 import EmployeeSheetCard from './EmployeeSheet';
 import PayRulesPanel from './PayRulesPanel';
+import { useTimesheet, useTimesheetAction } from './queries';
+import { Skeleton } from '../ui/skeleton';
 
 // apiGet expects JSON and this comes back as a file, so fetch the blob and click a link at it
 async function downloadCsv(from: string, to: string, detail: 'summary' | 'entries') {
@@ -27,64 +27,68 @@ async function downloadCsv(from: string, to: string, detail: 'summary' | 'entrie
   URL.revokeObjectURL(url);
 }
 
+function SheetCardSkeleton() {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 px-5 py-4">
+      <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+        <Skeleton className="h-5 w-40 min-w-[180px]" />
+        <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="space-y-1.5">
+              <Skeleton className="h-3 w-16" />
+              <Skeleton className="h-4 w-12" />
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-2 shrink-0">
+          <Skeleton className="h-8 w-28 rounded-lg" />
+          <Skeleton className="h-8 w-10 rounded-lg" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function TimesheetsPage() {
-  const [sheet, setSheet] = useState<Timesheet | null>(null);
   const [period, setPeriod] = useState(() => weekOf(new Date()));
-  const [loading, setLoading] = useState(true);
+  const { data: sheet, isPending, isFetching, refetch } = useTimesheet(period);
+  const runAction = useTimesheetAction(period);
+
   const [showRules, setShowRules] = useState(false);
-  const [busy, setBusy] = useState('');
+  const [exporting, setExporting] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  const fetchSheet = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await apiGet(`/timesheets?from=${period.from}&to=${period.to}`) as Timesheet;
-      setSheet(data);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load the timesheet');
-    } finally {
-      setLoading(false);
-    }
-  }, [period]);
-
-  useEffect(() => {
-    fetchSheet();
-  }, [fetchSheet]);
-
   // no employeeName, so this hits everyone in the period
-  const actOnPeriod = async (path: 'approve' | 'lock') => {
-    setBusy(path);
+  const actOnPeriod = async (action: 'approve' | 'lock') => {
     setError('');
     setMessage('');
     try {
-      const result = await apiPost(`/timesheets/${path}`, period) as { message: string };
+      const result = await runAction.mutateAsync({ action });
       setMessage(result.message);
-      await fetchSheet();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong');
-    } finally {
-      setBusy('');
     }
   };
 
   const exportCsv = async (detail: 'summary' | 'entries') => {
-    setBusy('export');
+    setExporting(true);
     setError('');
     try {
       await downloadCsv(period.from, period.to, detail);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not export');
     } finally {
-      setBusy('');
+      setExporting(false);
     }
   };
 
   const totals = sheet?.totals;
+  const busy = exporting || runAction.isPending;
 
   // you can only lock a week once everyone in it has been signed off
   const employees = sheet?.employees || [];
-  const readyToLock = employees.length > 0 && employees.every(e => e.approved || e.locked);
+  const readyToLock = employees.length > 0 && employees.every((e) => e.approved || e.locked);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300 pt-20">
@@ -109,10 +113,10 @@ function TimesheetsPage() {
               <Settings2 className="w-5 h-5" />
             </button>
             <button
-              onClick={fetchSheet}
+              onClick={() => refetch()}
               className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
             >
-              <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-5 h-5 ${isFetching ? 'animate-spin' : ''}`} />
             </button>
           </div>
         </div>
@@ -144,7 +148,16 @@ function TimesheetsPage() {
               </button>
             </div>
 
-            {totals && (
+            {isPending ? (
+              <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="space-y-1.5">
+                    <Skeleton className="h-3 w-16" />
+                    <Skeleton className="h-4 w-14" />
+                  </div>
+                ))}
+              </div>
+            ) : totals ? (
               <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                 <div>
                   <p className="text-xs text-gray-500 dark:text-gray-400">Hours</p>
@@ -165,20 +178,20 @@ function TimesheetsPage() {
                   </p>
                 </div>
               </div>
-            )}
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
             <button
               onClick={() => actOnPeriod('approve')}
-              disabled={!!busy || !totals || totals.pending === 0}
+              disabled={busy || !totals || totals.pending === 0}
               className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700 disabled:opacity-40"
             >
               <Check className="w-4 h-4" /> Approve everyone
             </button>
             <button
               onClick={() => exportCsv('summary')}
-              disabled={!!busy}
+              disabled={busy}
               title="One row per person, approved hours only. This is the file payroll wants."
               className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40"
             >
@@ -186,7 +199,7 @@ function TimesheetsPage() {
             </button>
             <button
               onClick={() => exportCsv('entries')}
-              disabled={!!busy}
+              disabled={busy}
               title="Every punch, for checking the summary against"
               className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40"
             >
@@ -194,7 +207,7 @@ function TimesheetsPage() {
             </button>
             <button
               onClick={() => actOnPeriod('lock')}
-              disabled={!!busy || !readyToLock}
+              disabled={busy || !readyToLock}
               title={readyToLock ? 'Freeze these hours, payroll has run' : 'Approve the whole week first'}
               className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-40"
             >
@@ -212,12 +225,14 @@ function TimesheetsPage() {
           {error && <p className="text-sm text-red-600 dark:text-red-400 mt-3">{error}</p>}
         </div>
 
-        {showRules && sheet && <PayRulesPanel rules={sheet.rules} onSaved={fetchSheet} />}
+        {showRules && sheet && <PayRulesPanel rules={sheet.rules} period={period} />}
 
         {/* one card per person */}
-        {loading ? (
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center text-gray-500 dark:text-gray-400">
-            Loading...
+        {isPending ? (
+          <div className="space-y-3">
+            <SheetCardSkeleton />
+            <SheetCardSkeleton />
+            <SheetCardSkeleton />
           </div>
         ) : !sheet || sheet.employees.length === 0 ? (
           <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center text-gray-500 dark:text-gray-400">
@@ -230,7 +245,6 @@ function TimesheetsPage() {
                 key={employee.name}
                 sheet={employee}
                 period={sheet.period}
-                onChanged={fetchSheet}
               />
             ))}
           </div>

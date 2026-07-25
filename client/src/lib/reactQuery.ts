@@ -1,30 +1,28 @@
 import { QueryClient } from '@tanstack/react-query';
 
-// Create a client with optimized defaults
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // Cache data for 5 minutes
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      gcTime: 10 * 60 * 1000, // 10 minutes (formerly cacheTime)
+      // fresh for 5 minutes, so going back to a page costs no request
+      staleTime: 5 * 60 * 1000,
+      // kept for another 10 after nothing uses it, in case you come back
+      gcTime: 10 * 60 * 1000,
 
-      // Retry failed requests
       retry: 1,
       retryDelay: 1000,
 
-      // Refetch options
-      refetchOnWindowFocus: false, // Don't refetch on window focus
-      refetchOnReconnect: true, // Refetch on reconnect
-      refetchOnMount: false, // Don't refetch on mount if data is fresh
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      // only refetch on mount when stale, so skeletons show on the first visit only
+      refetchOnMount: true,
     },
     mutations: {
-      // Retry mutations once on failure
       retry: 1,
     },
   },
 });
 
-// Query keys for type safety and consistency
+// Every cache key. Invalidating ['shifts'] also clears ['shifts', 'detail', id].
 export const queryKeys = {
   employees: {
     all: ['employees'] as const,
@@ -38,12 +36,49 @@ export const queryKeys = {
   shifts: {
     all: ['shifts'] as const,
     detail: (id: string) => ['shifts', 'detail', id] as const,
+    pendingApproval: ['shifts', 'pending-approval'] as const,
+    laborCost: ['shifts', 'labor-cost'] as const,
   },
-  analytics: {
-    all: ['analytics'] as const,
+  swaps: {
+    all: ['swaps'] as const,
+    stats: ['swaps', 'stats'] as const,
+  },
+  availability: {
+    pending: ['availability-requests', 'pending'] as const,
+  },
+  timeLogs: {
+    all: ['time-logs'] as const,
+    weeklySummary: ['time-logs', 'weekly-summary'] as const,
+    forEmployee: (name: string) => ['time-logs', 'employee', name] as const,
+  },
+  timesheets: {
+    period: (from: string, to: string) => ['timesheets', from, to] as const,
   },
   leave: {
     all: ['leave'] as const,
     summary: ['leave', 'summary'] as const,
+    pending: ['leave', 'pending'] as const,
+  },
+  me: {
+    schedule: ['me', 'schedule'] as const,
+    today: ['me', 'today'] as const,
+    // the prefix, so invalidating it clears every week at once
+    allTimesheets: ['me', 'timesheet'] as const,
+    timesheet: (week: string) => ['me', 'timesheet', week] as const,
+  },
+  sms: {
+    logs: (page: number) => ['sms', 'logs', page] as const,
+    stats: ['sms', 'stats'] as const,
+    configStatus: ['sms', 'config-status'] as const,
+  },
+  hr: {
+    promotions: ['promotions'] as const,
+    onboarding: ['onboarding'] as const,
+    performance: ['performance'] as const,
+    notifications: ['notifications'] as const,
+    audit: ['audit'] as const,
+    budgets: (period: string) => ['budgets', period] as const,
+    attendance: (month: string) => ['attendance', 'analytics', month] as const,
+    salaryHistory: (employeeId: string) => ['salary-history', employeeId] as const,
   },
 } as const;
