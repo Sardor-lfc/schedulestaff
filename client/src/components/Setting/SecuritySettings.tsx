@@ -1,80 +1,67 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Shield } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Message } from './Message';
-import { apiGet, apiPut, apiPost } from '../../utils/api';
 import { validatePassword, getPasswordRequirements } from './settingsHelpers';
-import { API_ENDPOINTS, MESSAGES } from './settingsConstants';
+import { MESSAGES } from './settingsConstants';
+import { useCreatePassword, useProfile, useUpdateProfile } from '../../hooks/useProfileQuery';
+import { Skeleton } from '../ui/skeleton';
 
 const SecuritySettings = () => {
+  // same cache the account tab uses, so switching tabs is instant
+  const { data: profile, isPending: checkingPassword } = useProfile();
+  const createPassword = useCreatePassword();
+  const updateProfile = useUpdateProfile();
+
   const [passwordData, setPasswordData] = useState({
     currentPassword: '',
     newPassword: '',
     confirmPassword: ''
   });
-  const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState({ type: '', text: '' });
-  const [hasPassword, setHasPassword] = useState(true);
-  const [checkingPassword, setCheckingPassword] = useState(true);
-  const [authProvider, setAuthProvider] = useState('');
 
-  useEffect(() => {
-    const checkUserPassword = async () => {
-      try {
-        const data = await apiGet(API_ENDPOINTS.profile);
-        setHasPassword(data.hasPassword);
-        setAuthProvider(data.authProvider || '');
-      } catch (error) {
-        console.error('Error checking user password:', error);
-      } finally {
-        setCheckingPassword(false);
-      }
-    };
-    checkUserPassword();
-  }, []);
+  const passwordLoading = createPassword.isPending || updateProfile.isPending;
+  // github and google logins have no password until they set one
+  const hasPassword = profile?.hasPassword ?? true;
+  const authProvider = profile?.authProvider || '';
 
   const handlePasswordChange = (field: string, value: string) => {
     setPasswordData(prev => ({ ...prev, [field]: value }));
   };
 
   const handlePasswordSubmit = async () => {
-    setPasswordLoading(true);
     setPasswordMessage({ type: '', text: '' });
 
     const isCreating = !hasPassword;
+    const fail = (text: string) => setPasswordMessage({ type: 'error', text });
 
     if (hasPassword && !passwordData.currentPassword) {
-      setPasswordMessage({ type: 'error', text: MESSAGES.allFieldsRequired });
-      setPasswordLoading(false);
+      fail(MESSAGES.allFieldsRequired);
       return;
     }
     if (!passwordData.newPassword || !passwordData.confirmPassword) {
-      setPasswordMessage({ type: 'error', text: isCreating ? 'Both password fields are required' : MESSAGES.allFieldsRequired });
-      setPasswordLoading(false);
+      fail(isCreating ? 'Both password fields are required' : MESSAGES.allFieldsRequired);
       return;
     }
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setPasswordMessage({ type: 'error', text: MESSAGES.passwordsDoNotMatch });
-      setPasswordLoading(false);
+      fail(MESSAGES.passwordsDoNotMatch);
       return;
     }
     const validationError = validatePassword(passwordData.newPassword);
     if (validationError) {
-      setPasswordMessage({ type: 'error', text: validationError });
-      setPasswordLoading(false);
+      fail(validationError);
       return;
     }
 
     try {
       if (isCreating) {
-        await apiPost(API_ENDPOINTS.createPassword, { newPassword: passwordData.newPassword });
+        await createPassword.mutateAsync(passwordData.newPassword);
         setPasswordMessage({ type: 'success', text: MESSAGES.passwordCreated });
-        setHasPassword(true);
       } else {
-        await apiPut(API_ENDPOINTS.profile, {
+        await updateProfile.mutateAsync({
           currentPassword: passwordData.currentPassword,
           newPassword: passwordData.newPassword
         });
@@ -84,18 +71,25 @@ const SecuritySettings = () => {
     } catch (error) {
       console.error(`Error ${isCreating ? 'creating' : 'updating'} password:`, error);
       const fallback = isCreating ? 'Failed to create password' : MESSAGES.passwordUpdateFailed;
-      setPasswordMessage({ type: 'error', text: error instanceof Error ? error.message : fallback });
-    } finally {
-      setPasswordLoading(false);
+      fail(error instanceof Error ? error.message : fallback);
     }
   };
 
   if (checkingPassword) {
     return (
       <div className="p-6 space-y-6">
-        <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span className="ml-3 text-gray-600 dark:text-gray-400">Loading security settings...</span>
+        <div className="border-b border-gray-200 dark:border-gray-700 pb-6 space-y-2">
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="h-4 w-80" />
+        </div>
+        <div className="space-y-4 max-w-md">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="space-y-2">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+            </div>
+          ))}
+          <Skeleton className="h-10 w-36 rounded-lg" />
         </div>
       </div>
     );

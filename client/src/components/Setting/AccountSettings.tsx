@@ -5,8 +5,9 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Message } from './Message';
-import { apiGet, apiPut } from '../../utils/api';
-import { API_ENDPOINTS, MESSAGES } from './settingsConstants';
+import { MESSAGES } from './settingsConstants';
+import { Profile, useProfile, useUpdateProfile } from '../../hooks/useProfileQuery';
+import { Skeleton } from '../ui/skeleton';
 
 const emptyUser = {
   firstName: '',
@@ -16,66 +17,63 @@ const emptyUser = {
   bio: ''
 };
 
+// the form edits these five, the cached profile holds more
+const toForm = (profile: Profile) => ({
+  firstName: profile.firstName || '',
+  lastName: profile.lastName || '',
+  email: profile.email || '',
+  phone: profile.phone || '',
+  bio: profile.bio || ''
+});
+
 const AccountSettings = () => {
+  const { data: profile, isPending, error: loadError } = useProfile();
+  const updateProfile = useUpdateProfile();
+
   const [userData, setUserData] = useState(emptyUser);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
 
   useEffect(() => {
-    const loadProfile = async () => {
-      try {
-        const data = await apiGet(API_ENDPOINTS.profile);
-        setUserData({
-          firstName: data.firstName || '',
-          lastName: data.lastName || '',
-          email: data.email || '',
-          phone: data.phone || '',
-          bio: data.bio || ''
-        });
-      } catch (error) {
-        console.error('Error fetching user data:', error);
-        setMessage({ type: 'error', text: MESSAGES.profileLoadFailed });
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadProfile();
-  }, []);
+    if (profile) setUserData(toForm(profile));
+  }, [profile]);
+
+  useEffect(() => {
+    if (loadError) setMessage({ type: 'error', text: MESSAGES.profileLoadFailed });
+  }, [loadError]);
 
   const handleInputChange = (field: string, value: string) => {
     setUserData(prev => ({ ...prev, [field]: value }));
   };
 
   const handleSave = async () => {
-    setSaving(true);
     setMessage({ type: '', text: '' });
 
     try {
-      const updated = await apiPut(API_ENDPOINTS.profile, userData);
-      setUserData({
-        firstName: updated.firstName || '',
-        lastName: updated.lastName || '',
-        email: updated.email || '',
-        phone: updated.phone || '',
-        bio: updated.bio || ''
-      });
+      await updateProfile.mutateAsync(userData);
       setMessage({ type: 'success', text: MESSAGES.profileUpdated });
     } catch (error) {
       console.error('Error updating profile:', error);
       setMessage({ type: 'error', text: error instanceof Error ? error.message : MESSAGES.profileUpdateFailed });
-    } finally {
-      setSaving(false);
     }
   };
 
-  if (loading) {
+  if (isPending) {
     return (
       <div className="p-6 space-y-6">
-        <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span className="ml-3 text-gray-600 dark:text-gray-400">Loading profile...</span>
+        <div className="border-b border-gray-200 dark:border-gray-700 pb-6 space-y-2">
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="h-4 w-80" />
         </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="space-y-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+            </div>
+          ))}
+        </div>
+        <Skeleton className="h-24 w-full rounded-lg" />
+        <Skeleton className="h-10 w-32 rounded-lg" />
       </div>
     );
   }
@@ -156,10 +154,10 @@ const AccountSettings = () => {
           </div>
           <Button
             onClick={handleSave}
-            disabled={saving}
+            disabled={updateProfile.isPending}
             className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium"
           >
-            {saving ? (
+            {updateProfile.isPending ? (
               <>
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                 Saving...

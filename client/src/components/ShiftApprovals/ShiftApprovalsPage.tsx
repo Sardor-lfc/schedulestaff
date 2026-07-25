@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ClipboardCheck,
   Check,
@@ -8,74 +8,64 @@ import {
   Mail,
   Building,
   CalendarDays,
-  FileText
+  FileText,
+  AlertTriangle
 } from 'lucide-react';
-import { apiGet, apiPut } from '../../utils/api';
 import { calculateHoursBetweenTimes } from '../../utils/timeCalculations';
+import { usePendingShifts, useApproveShift, useRejectShift } from './queries';
+import { Skeleton } from '../ui/skeleton';
 
-interface PendingShift {
-  _id: string;
-  title: string;   // employee name
-  email: string;
-  company: string;
-  date: string;
-  time: string;
-  timeEnd: string;
-  notes?: string;
+function ApprovalCardSkeleton() {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+      <div className="flex items-start justify-between gap-3">
+        <Skeleton className="h-6 w-44" />
+        <Skeleton className="h-5 w-24 rounded-full" />
+      </div>
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-4 w-40" />
+        ))}
+      </div>
+      <div className="mt-4 flex justify-end gap-2 border-t border-gray-100 dark:border-gray-700 pt-4">
+        <Skeleton className="h-9 w-28 rounded-lg" />
+        <Skeleton className="h-9 w-24 rounded-lg" />
+      </div>
+    </div>
+  );
 }
 
 function ShiftApprovalsPage() {
-  const [shifts, setShifts] = useState<PendingShift[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const { data: shifts = [], isPending } = usePendingShifts();
+  const approveShift = useApproveShift();
+  const rejectShift = useRejectShift();
 
   // which card currently has its reason box open
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [note, setNote] = useState('');
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = (await apiGet('/shifts/pending-approval')) as PendingShift[];
-      setShifts(data);
-    } catch (err) {
-      console.error('Failed to load shifts waiting for approval:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  // once a shift is decided it drops off this list, so just remove it locally
-  const removeFromList = (id: string) =>
-    setShifts((list) => list.filter((s) => s._id !== id));
+  const [error, setError] = useState('');
 
   const approve = async (id: string) => {
-    setBusyId(id);
+    setError('');
     try {
-      await apiPut(`/shifts/${id}/approve`, {});
-      removeFromList(id);
+      await approveShift.mutateAsync(id);
     } catch (err) {
-      console.error('Approve failed:', err);
-    } finally {
-      setBusyId(null);
+      setError(err instanceof Error ? err.message : 'Could not approve that one.');
     }
   };
 
   const reject = async (id: string) => {
-    setBusyId(id);
+    const reason = note;
+
+    // close the box, the card has already left the list
+    setRejectingId(null);
+    setNote('');
+    setError('');
+
     try {
-      await apiPut(`/shifts/${id}/reject`, { note });
-      removeFromList(id);
-      setRejectingId(null);
-      setNote('');
+      await rejectShift.mutateAsync({ id, note: reason });
     } catch (err) {
-      console.error('Disapprove failed:', err);
-    } finally {
-      setBusyId(null);
+      setError(err instanceof Error ? err.message : 'Could not disapprove that one.');
     }
   };
 
@@ -103,15 +93,26 @@ function ShiftApprovalsPage() {
           </p>
         </div>
 
+        {error && (
+          <div className="flex items-start gap-2 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/30 p-3 text-sm text-red-700 dark:text-red-300">
+            <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
         <div className="space-y-4">
-          {shifts.length === 0 ? (
+          {isPending ? (
+            <>
+              <ApprovalCardSkeleton />
+              <ApprovalCardSkeleton />
+            </>
+          ) : shifts.length === 0 ? (
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center text-gray-500 dark:text-gray-400">
-              {loading ? 'Loading...' : 'Nothing waiting. All worked shifts have been reviewed.'}
+              Nothing waiting. All worked shifts have been reviewed.
             </div>
           ) : (
             shifts.map((shift) => {
               const hours = calculateHoursBetweenTimes(shift.time, shift.timeEnd);
-              const isBusy = busyId === shift._id;
               const isRejecting = rejectingId === shift._id;
 
               return (
@@ -166,15 +167,13 @@ function ShiftApprovalsPage() {
                       <div className="flex justify-end gap-2">
                         <button
                           onClick={() => setRejectingId(null)}
-                          disabled={isBusy}
                           className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
                         >
                           Cancel
                         </button>
                         <button
                           onClick={() => reject(shift._id)}
-                          disabled={isBusy}
-                          className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg disabled:opacity-60"
+                          className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg"
                         >
                           <X className="w-4 h-4" />
                           Confirm disapprove
@@ -185,16 +184,14 @@ function ShiftApprovalsPage() {
                     <div className="mt-4 flex justify-end gap-2 border-t border-gray-100 dark:border-gray-700 pt-4">
                       <button
                         onClick={() => startReject(shift._id)}
-                        disabled={isBusy}
-                        className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900 rounded-lg disabled:opacity-60"
+                        className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900 rounded-lg"
                       >
                         <X className="w-4 h-4" />
                         Disapprove
                       </button>
                       <button
                         onClick={() => approve(shift._id)}
-                        disabled={isBusy}
-                        className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-green-600 hover:bg-green-700 rounded-lg disabled:opacity-60"
+                        className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-green-600 hover:bg-green-700 rounded-lg"
                       >
                         <Check className="w-4 h-4" />
                         Approve

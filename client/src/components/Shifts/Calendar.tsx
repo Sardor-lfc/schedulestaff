@@ -7,6 +7,7 @@ import WeekView from "./CalendarComponents/WeekView";
 import DayView from "./CalendarComponents/DayView";
 import GlobalContext from "./context/GlobalContext";
 import EventModal from "./CalendarComponents/EventModal";
+import { Skeleton } from "../ui/skeleton";
 import dayjs from "dayjs";
 
 interface CalendarProps {
@@ -14,9 +15,47 @@ interface CalendarProps {
 	onTabChange?: (tab: string) => void;
 }
 
+// empty day cells, so the grid is drawn before the shifts arrive
+function CalendarSkeleton() {
+	return (
+		<div className="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-6 lg:gap-8 h-full">
+			<div className="lg:col-span-1">
+				<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm p-4 space-y-3">
+					<Skeleton className="h-5 w-32" />
+					<Skeleton className="h-40 w-full rounded-lg" />
+					<Skeleton className="h-4 w-24" />
+					{[0, 1, 2].map((i) => (
+						<Skeleton key={i} className="h-4 w-full" />
+					))}
+				</div>
+			</div>
+
+			<div className="lg:col-span-4 lg:pl-2">
+				<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm">
+					<div className="grid grid-cols-7 border-b border-gray-100 dark:border-gray-700">
+						{Array.from({ length: 7 }).map((_, i) => (
+							<div key={i} className="p-2 flex justify-center">
+								<Skeleton className="h-3.5 w-8" />
+							</div>
+						))}
+					</div>
+					<div className="grid grid-cols-7 grid-rows-5">
+						{Array.from({ length: 35 }).map((_, i) => (
+							<div key={i} className="border border-gray-100 dark:border-gray-700 min-h-[90px] p-2 space-y-2">
+								<Skeleton className="h-3 w-5" />
+								{i % 4 === 0 && <Skeleton className="h-4 w-full rounded" />}
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+}
+
 function Calendar({ activeTab, onTabChange }: CalendarProps) {
 	const [currentMonth, setCurrentMonth] = useState(getMonth());
-	const { monthIndex, showEventModal, calendarView } = useContext(GlobalContext);
+	const { monthIndex, showEventModal, calendarView, loading } = useContext(GlobalContext);
 
 	useEffect(() => {
 		setCurrentMonth(getMonth(monthIndex));
@@ -25,6 +64,9 @@ function Calendar({ activeTab, onTabChange }: CalendarProps) {
 	const currentDate = dayjs().month(monthIndex);
 
 	const renderCalendarView = () => {
+		// first load only, after that the shifts sit in context
+		if (loading) return <CalendarSkeleton />;
+
 		switch (calendarView) {
 			case 'week':
 				return (

@@ -4,20 +4,15 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { User, Save, X, CheckCircle, AlertCircle } from 'lucide-react';
-
-interface ProfileData {
-  username: string;
-  firstName: string;
-  lastName: string;
-  fullName: string;
-  email: string;
-  profilePicture?: string;
-}
+import { Profile as ProfileData, useProfile, useUpdateProfile } from '../../hooks/useProfileQuery';
+import { Skeleton } from '../ui/skeleton';
 
 function Profile() {
+  const { data, isPending, error: loadError } = useProfile();
+  const updateProfile = useUpdateProfile();
+
+  // local copy so typing doesn't fight the cache. resets when fresh data lands.
   const [profile, setProfile] = useState<ProfileData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [editMode, setEditMode] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -25,28 +20,8 @@ function Profile() {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
-    fetch(`${process.env.REACT_APP_SERVER_URL}/profile`, {
-      credentials: 'include',
-      headers: {
-        'Accept': 'application/json',
-      }
-    })
-    .then(response => {
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-      return response.json();
-    })
-    .then(data => {
-      setProfile(data);
-      setLoading(false);
-    })
-    .catch(error => {
-      console.error('Error fetching profile:', error);
-      setError('Failed to load profile');
-      setLoading(false);
-    });
-  }, []);
+    if (data) setProfile(data);
+  }, [data]);
 
   // auto-dismiss messages after 5s
   useEffect(() => {
@@ -71,27 +46,14 @@ function Profile() {
     const lastName = spaceIdx === -1 ? '' : trimmed.slice(spaceIdx + 1);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/profile`, {
-        method: 'PUT',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          firstName: profile?.firstName || firstName,
-          lastName: profile?.lastName || lastName,
-          email: profile?.email,
-          currentPassword,
-          newPassword: newPassword || undefined,
-        }),
+      await updateProfile.mutateAsync({
+        firstName: profile?.firstName || firstName,
+        lastName: profile?.lastName || lastName,
+        email: profile?.email,
+        currentPassword,
+        newPassword: newPassword || undefined,
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to update profile');
-      }
-
-      const updatedProfile = await response.json();
-      setProfile(updatedProfile);
       setMessage({ type: 'success', text: 'Profile updated successfully!' });
       setEditMode(false);
       setCurrentPassword('');
@@ -111,19 +73,36 @@ function Profile() {
     else setProfile(prev => ({ ...prev!, [name]: value }));
   };
 
-  if (loading) {
+  if (isPending) {
     return (
-      <div className="flex justify-center items-center min-h-screen pt-20 bg-gray-50 dark:bg-gray-900">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-        <span className="ml-3 text-gray-600 dark:text-gray-400">Loading profile...</span>
+      <div className="min-h-screen pt-20 bg-gray-50 dark:bg-gray-900">
+        <div className="max-w-2xl mx-auto p-4 sm:p-6">
+          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+            <div className="flex items-center gap-4 mb-6">
+              <Skeleton className="w-16 h-16 rounded-full" />
+              <div className="space-y-2">
+                <Skeleton className="h-6 w-40" />
+                <Skeleton className="h-4 w-52" />
+              </div>
+            </div>
+            <div className="space-y-4">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-10 w-full rounded-lg" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
-  if (error) {
+  if (loadError || !profile) {
     return (
       <div className="flex justify-center items-center min-h-screen pt-20 bg-gray-50 dark:bg-gray-900">
-        <p className="text-red-500">Error: {error}</p>
+        <p className="text-red-500">Error: Failed to load profile</p>
       </div>
     );
   }
