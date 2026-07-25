@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, Plus, Menu, X, AlertCircle } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../shared/ui/Card';
@@ -8,15 +8,41 @@ import CompanyFilters from './CompanyFilters';
 import CompanyStats from './CompanyStats';
 import CompanyCard from './CompanyCard';
 import { Company } from './types';
+import { useCompanies, useDeleteCompany } from '../queries';
+import { Skeleton } from '../../ui/skeleton';
 
 interface CompanyShowProps {
   theme?: string;
 }
 
+// same layout as CompanyCard so the grid doesn't jump
+function CompanyCardSkeleton() {
+  return (
+    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6">
+      <div className="flex items-start gap-4">
+        <Skeleton className="w-12 h-12 rounded-xl" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-5 w-36" />
+          <Skeleton className="h-4 w-24" />
+        </div>
+      </div>
+      <div className="mt-4 space-y-2">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-2/3" />
+      </div>
+      <div className="flex gap-2 mt-5">
+        <Skeleton className="h-9 flex-1 rounded-lg" />
+        <Skeleton className="h-9 w-9 rounded-lg" />
+      </div>
+    </div>
+  );
+}
+
 const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
   const navigate = useNavigate();
-  const [companies, setCompanies] = useState<Company[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: companies = [], isPending, error: loadError } = useCompanies();
+  const deleteCompany = useDeleteCompany();
+
   const [modalOpen, setModalOpen] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -25,56 +51,17 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
   const [cityFilter, setCityFilter] = useState('All');
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const getAllCompanies = async () => {
+  const handleDelete = async (_id: string) => {
+    setError(null);
+    setModalOpen(false);
     try {
-      setLoading(true);
-      setError(null);
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`, {
-        credentials: 'include',
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (Array.isArray(data)) setCompanies(data);
-      } else {
-        const errorData = await response.json();
-        setError(errorData.message || 'Failed to fetch companies');
-      }
+      await deleteCompany.mutateAsync(_id);
     } catch (err) {
-      console.error('Error fetching companies:', err);
-      setError('Failed to connect to server. Please check your internet connection.');
-    } finally {
-      setLoading(false);
+      setError(err instanceof Error ? err.message : 'Failed to delete company. Please try again.');
     }
   };
 
-  const deleteCompany = async (_id: string) => {
-    try {
-      setError(null);
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow/${_id}`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-      });
-
-      if (response.ok) {
-        setModalOpen(false);
-        getAllCompanies();
-      } else {
-        const errorData = await response.json();
-        setError(errorData.message || 'Failed to delete company');
-        setModalOpen(false);
-      }
-    } catch (err) {
-      console.error('Error:', err);
-      setError('Failed to delete company. Please try again.');
-      setModalOpen(false);
-    }
-  };
-
-  useEffect(() => {
-    getAllCompanies();
-  }, []);
+  const shownError = error || loadError?.message;
 
   const filteredCompanies = useMemo(() => companies.filter(c => {
     const q = searchFilter.toLowerCase();
@@ -165,14 +152,14 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
           </div>
 
           <div className="p-4 lg:p-6 space-y-6">
-            {error && (
+            {shownError && (
               <Card className="border-red-200 bg-red-50">
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
                     <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
                     <div className="flex-1">
                       <h3 className="text-sm font-semibold text-red-900">Error</h3>
-                      <p className="text-sm text-red-700 mt-1">{error}</p>
+                      <p className="text-sm text-red-700 mt-1">{shownError}</p>
                     </div>
                     <Button
                       variant="ghost"
@@ -210,9 +197,11 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
               </CardHeader>
 
               <CardContent>
-                {loading ? (
-                  <div className="flex justify-center items-center h-64">
-                    <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+                {isPending ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <CompanyCardSkeleton key={i} />
+                    ))}
                   </div>
                 ) : filteredCompanies.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -260,7 +249,7 @@ const CompanyShow: React.FC<CompanyShowProps> = ({ theme }) => {
           setModalOpen(false);
           setCompanyToDelete(null);
         }}
-        onConfirm={() => companyToDelete && deleteCompany(companyToDelete._id)}
+        onConfirm={() => companyToDelete && handleDelete(companyToDelete._id)}
         companyName={companyToDelete?.companyName}
         title="Delete Company"
         confirmText="Delete"

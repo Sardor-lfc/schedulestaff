@@ -1,75 +1,20 @@
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useContext, useMemo } from 'react';
 import GlobalContext from '../Shifts/context/GlobalContext';
 import dayjs from 'dayjs';
 import { Users, Building2, Calendar, Clock, BarChart3, TrendingUp } from 'lucide-react';
 import LaborCostWidget from './LaborCostWidget';
-
-interface Employee {
-  _id: string;
-  name: string;
-}
+import { useEmployees } from '../../hooks/useEmployeesQuery';
+import { useCompanies } from '../Company/queries';
+import { Skeleton, SkeletonTableRows } from '../ui/skeleton';
 
 const DashboardPage = () => {
-  // we only need the counts, not the full arrays
-  const [companyCount, setCompanyCount] = useState(0);
-  const [employeeCount, setEmployeeCount] = useState(0);
-  const { savedEvents } = useContext(GlobalContext);
-  
-  const getAllCompany = async (signal: AbortSignal) => {
-    try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`, {
-        signal,
-        credentials: 'include'
-      });
-      if (!response.ok) {
-        if (response.status === 401) {
-          console.error('Unauthorized - please login');
-          return;
-        }
-        throw new Error('Failed to fetch companies');
-      }
-      const data = await response.json();
-      if (Array.isArray(data)) {
-        setCompanyCount(data.length);
-      }
-    } catch (error: any) {
-      if (error.name !== 'AbortError') {
-        console.error('Error fetching companies:', error);
-      }
-    }
-  };
+  // shared caches, so coming here from Employees or Companies costs nothing
+  const employeesQuery = useEmployees();
+  const companiesQuery = useCompanies();
+  const { savedEvents, loading: shiftsLoading } = useContext(GlobalContext);
 
-  const getAllEmployees = async (signal: AbortSignal) => {
-    try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, {
-        signal,
-        credentials: 'include'
-      });
-      if (!response.ok) {
-        if (response.status === 401) {
-          console.error('Unauthorized - please login');
-          return;
-        }
-        throw new Error('Network response was not ok');
-      }
-      const data: Employee[] = await response.json();
-      setEmployeeCount(data.length);
-    } catch (error: any) {
-      if (error.name !== 'AbortError') {
-        console.error('Error fetching employees:', error);
-      }
-    }
-  };
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getAllCompany(controller.signal);
-    getAllEmployees(controller.signal);
-
-    return () => {
-      controller.abort(); 
-    };
-  }, []);
+  const employeeCount = employeesQuery.data?.length ?? 0;
+  const companyCount = companiesQuery.data?.length ?? 0;
 
   const recentShifts = useMemo(() => {
     if (!savedEvents || !Array.isArray(savedEvents)) return [];
@@ -103,11 +48,12 @@ const DashboardPage = () => {
     return d.isValid() ? d.format('MMM DD, YYYY') : 'Invalid Date';
   };
 
+  // shift counts come from context, the other two are fetched
   const stats = [
-    { title: "Total Employees", value: employeeCount, icon: Users },
-    { title: "Active Companies", value: companyCount, icon: Building2 },
-    { title: "Today's Shifts", value: shiftsToday, icon: Calendar },
-    { title: "Total Shifts", value: totalShifts, icon: BarChart3 },
+    { title: "Total Employees", value: employeeCount, icon: Users, loading: employeesQuery.isPending },
+    { title: "Active Companies", value: companyCount, icon: Building2, loading: companiesQuery.isPending },
+    { title: "Today's Shifts", value: shiftsToday, icon: Calendar, loading: shiftsLoading },
+    { title: "Total Shifts", value: totalShifts, icon: BarChart3, loading: shiftsLoading },
   ];
 
   return (
@@ -124,7 +70,11 @@ const DashboardPage = () => {
                 </div>
               </div>
               <div className="space-y-1">
-                <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{stat.value}</h3>
+                {stat.loading ? (
+                  <Skeleton className="h-8 sm:h-9 w-16" />
+                ) : (
+                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{stat.value}</h3>
+                )}
                 <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base font-medium">{stat.title}</p>
               </div>
             </div>
@@ -187,7 +137,9 @@ const DashboardPage = () => {
               </tr>
             </thead>
             <tbody>
-              {recentShifts.length > 0 ? (
+              {shiftsLoading ? (
+                <SkeletonTableRows rows={5} columns={5} />
+              ) : recentShifts.length > 0 ? (
                 recentShifts.map((event: any) => (
                   <tr key={event.id} className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-200">
                     <td className="p-3 sm:p-4">

@@ -1,32 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import dayjs from 'dayjs';
 import { DollarSign, AlertTriangle, Check, Pencil } from 'lucide-react';
-import { apiGet, apiCall } from '../../utils/api';
-
-interface DayCost {
-  date: string;
-  cost: number;
-}
-
-interface EmployeeCost {
-  name: string;
-  hours: number;
-  rate: number;
-  hasRate: boolean;
-  cost: number;
-}
-
-interface LaborCost {
-  week: { start: string; end: string };
-  budget: number;
-  totalCost: number;
-  straightCost: number;
-  overtimePremium: number;
-  overBudget: number;
-  byDay: DayCost[];
-  byEmployee: EmployeeCost[];
-  unratedCount: number;
-}
+import { useLaborCost, useSaveWeeklyBudget } from './queries';
+import { Skeleton } from '../ui/skeleton';
 
 const money = (amount: number) =>
   new Intl.NumberFormat('en-US', {
@@ -35,35 +11,47 @@ const money = (amount: number) =>
     maximumFractionDigits: 0
   }).format(amount);
 
+function LaborCostSkeleton() {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center space-x-3">
+          <Skeleton className="w-10 h-10 rounded-xl" />
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+        </div>
+        <Skeleton className="h-9 w-28 rounded-lg" />
+      </div>
+      <Skeleton className="h-9 w-40 mb-2" />
+      <Skeleton className="h-3 w-full rounded-full mb-6" />
+      <div className="space-y-2">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="flex items-center space-x-3">
+            <Skeleton className="h-4 w-12" />
+            <Skeleton className="h-6 flex-1 rounded-md" />
+            <Skeleton className="h-4 w-20" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const LaborCostWidget = () => {
-  const [data, setData] = useState<LaborCost | null>(null);
+  const { data, isPending } = useLaborCost();
+  const saveWeeklyBudget = useSaveWeeklyBudget();
   const [editing, setEditing] = useState(false);
   const [budgetInput, setBudgetInput] = useState('');
-
-  const load = async () => {
-    try {
-      const result = await apiGet('/shifts/labor-cost');
-      setData(result);
-    } catch (error) {
-      console.error('Failed to load labor cost:', error);
-    }
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
 
   const saveBudget = async () => {
     const value = Number(budgetInput);
     if (Number.isNaN(value) || value < 0) return;
 
+    setEditing(false);
     try {
-      await apiCall('/dashboard/settings/budget.weeklyAmount', {
-        method: 'PATCH',
-        body: JSON.stringify({ value })
-      });
-      setEditing(false);
-      await load();
+      await saveWeeklyBudget.mutateAsync(value);
     } catch (error) {
       console.error('Failed to save budget:', error);
     }
@@ -74,6 +62,7 @@ const LaborCostWidget = () => {
     setEditing(true);
   };
 
+  if (isPending) return <LaborCostSkeleton />;
   if (!data) return null;
 
   const { budget, totalCost, overtimePremium, overBudget, byDay, unratedCount } = data;

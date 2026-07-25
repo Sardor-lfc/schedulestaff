@@ -9,6 +9,8 @@ import LogoUpload from './LogoUpload';
 import JobSitePanel from './JobSitePanel';
 import { validateCompanyForm } from './editCompanyValidation';
 import { CompanyData, ValidationErrors } from './types';
+import { useCompany } from '../queries';
+import { Skeleton } from '../../ui/skeleton';
 
 const emptyCompany: CompanyData = {
   companyName: '',
@@ -23,7 +25,8 @@ const EditCompany: React.FC = () => {
   const { companyId } = useParams<{ companyId: string }>();
   const navigate = useNavigate();
 
-  const [loading, setLoading] = useState(true);
+  const { data: company, isPending, error: loadError } = useCompany(companyId);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successModalOpen, setSuccessModalOpen] = useState(false);
@@ -32,38 +35,18 @@ const EditCompany: React.FC = () => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [companyData, setCompanyData] = useState<CompanyData>(emptyCompany);
 
+  // fill the form once, then it belongs to whoever is typing
   useEffect(() => {
-    if (!companyId) return;
+    if (!company) return;
+    setCompanyData(company);
+    if (company.companyPhoto) {
+      setPreviewUrl(`${process.env.REACT_APP_SERVER_URL}/${company.companyPhoto}`);
+    }
+  }, [company]);
 
-    const fetchCompanyData = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const response = await fetch(
-          `${process.env.REACT_APP_SERVER_URL}/companyshow/${companyId}`,
-          { credentials: 'include' }
-        );
-
-        if (response.ok) {
-          const data = await response.json();
-          setCompanyData(data);
-          if (data.companyPhoto) {
-            setPreviewUrl(`${process.env.REACT_APP_SERVER_URL}/${data.companyPhoto}`);
-          }
-        } else {
-          const errorData = await response.json();
-          setError(errorData.message || 'Failed to fetch company data');
-        }
-      } catch (err) {
-        console.error('Error fetching company data:', err);
-        setError('Failed to connect to server. Please try again.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCompanyData();
-  }, [companyId]);
+  useEffect(() => {
+    if (loadError) setError('Failed to load company data. Try again.');
+  }, [loadError]);
 
   useEffect(() => {
     if (!files || !files[0]) return;
@@ -125,15 +108,34 @@ const EditCompany: React.FC = () => {
     }
   };
 
-  if (loading) {
+  if (isPending) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <Card className="p-8 bg-white border-gray-200">
-          <div className="flex items-center gap-4">
-            <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-            <span className="text-base font-medium text-gray-900 dark:text-white">Loading company data...</span>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-24 px-4 pb-8 md:px-8">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex items-center gap-4 mb-6">
+            <Skeleton className="h-10 w-10 rounded-lg" />
+            <Skeleton className="h-7 w-48" />
           </div>
-        </Card>
+          <Card className="p-6 space-y-6">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-4 w-72" />
+            </div>
+            <Skeleton className="h-32 w-full rounded-xl" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="space-y-2">
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-10 w-full rounded-lg" />
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-3">
+              <Skeleton className="h-10 w-32 rounded-lg" />
+              <Skeleton className="h-10 w-24 rounded-lg" />
+            </div>
+          </Card>
+        </div>
       </div>
     );
   }
