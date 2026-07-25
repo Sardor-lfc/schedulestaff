@@ -3,6 +3,7 @@ import { Employee } from '../../../../types/employee';
 import LeaveStatsCards from './LeaveStatsCards';
 import LeaveControls from './LeaveControls';
 import EmployeeLeaveCard from './EmployeeLeaveCard';
+import { Skeleton } from '../../../ui/skeleton';
 
 interface LeaveData {
   _id: string;
@@ -22,6 +23,7 @@ interface LeaveData {
 interface LeaveDashboardProps {
   employees: Employee[];
   leaveData: LeaveData[];
+  loading: boolean;
   getRemainingDays: (employeeId: string) => number;
   getEmployeeAllowance: (employeeId: string) => number;
   getEmployeeUsedDays: (employeeId: string) => number;
@@ -33,6 +35,7 @@ interface LeaveDashboardProps {
 const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
   employees,
   leaveData,
+  loading,
   getRemainingDays,
   getEmployeeAllowance,
   getEmployeeUsedDays,
@@ -79,6 +82,21 @@ const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
       />
 
       <div className="space-y-6">
+        {loading &&
+          [0, 1, 2].map((i) => (
+            <div key={i} className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+              <div className="flex items-center gap-4">
+                <Skeleton className="w-12 h-12 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3 w-28" />
+                </div>
+                <Skeleton className="h-8 w-24 rounded-lg" />
+              </div>
+              <Skeleton className="h-2 w-full rounded-full mt-5" />
+            </div>
+          ))}
+
         {employees
           .filter(emp => emp.name.toLowerCase().includes(searchTerm.toLowerCase()))
           .map((employee) => {

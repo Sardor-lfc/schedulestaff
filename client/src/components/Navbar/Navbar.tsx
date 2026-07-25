@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useUserContext } from '../../UserContext';
+import { apiGet } from '../../utils/api';
 import { can, normalizeRole, ROLE_LABELS, Capability } from '../../utils/permissions';
 import {
   LayoutDashboard,
@@ -29,31 +31,23 @@ function Navbar() {
   const location = useLocation();
   const { pathname } = location;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
 
   const userInfo = context?.userInfo;
 
-  // unread count for the bell badge. re-runs on route change so it drops
-  // right after you read them.
+  // bell badge. polls every minute, and on route change so it drops after you read them.
+  const { data: unread, refetch: refetchUnread } = useQuery({
+    queryKey: ['notifications', 'unread-count'],
+    queryFn: (): Promise<{ count: number }> => apiGet('/notifications/unread-count'),
+    enabled: !!userInfo,
+    refetchInterval: 60000,
+    staleTime: 30 * 1000
+  });
+
+  const unreadCount = unread?.count || 0;
+
   useEffect(() => {
-    if (!userInfo) return;
-    let active = true;
-    const fetchCount = async () => {
-      try {
-        const res = await fetch(`${process.env.REACT_APP_SERVER_URL}/notifications/unread-count`, {
-          credentials: 'include'
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (active) setUnreadCount(data.count || 0);
-      } catch {
-        // ignore - the badge just won't update
-      }
-    };
-    fetchCount();
-    const timer = setInterval(fetchCount, 60000);
-    return () => { active = false; clearInterval(timer); };
-  }, [userInfo, pathname]);
+    if (userInfo) refetchUnread();
+  }, [pathname, userInfo, refetchUnread]);
 
   const isAuthPage = pathname === '/login' || pathname === '/register';
 

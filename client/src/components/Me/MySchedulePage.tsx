@@ -1,18 +1,6 @@
-import { useEffect, useState } from 'react';
 import { CalendarDays, MapPin, Clock } from 'lucide-react';
-import { apiGet } from '../../utils/api';
-
-interface Shift {
-  _id: string;
-  title: string;
-  time: string;
-  timeEnd: string;
-  date: string;
-  company: string;
-  position?: string;
-  status: string;
-  notes?: string;
-}
+import { MyShift, useMySchedule } from './queries';
+import { Skeleton } from '../ui/skeleton';
 
 // "2026-07-15" -> "Tue 15 Jul"
 function prettyDate(date: string) {
@@ -28,20 +16,25 @@ const STATUS_STYLES: Record<string, string> = {
   cancelled: 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
 };
 
-function MySchedulePage() {
-  const [shifts, setShifts] = useState<Shift[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+function ShiftSkeleton() {
+  return (
+    <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm">
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-2">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-4 w-44" />
+        </div>
+        <Skeleton className="h-6 w-20 rounded-full" />
+      </div>
+    </div>
+  );
+}
 
-  useEffect(() => {
-    apiGet('/me/schedule')
-      .then((data) => setShifts(data.shifts || []))
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, []);
+function MySchedulePage() {
+  const { data: shifts = [], isPending, error } = useMySchedule();
 
   // group by date so the same day's shifts sit together
-  const byDate = shifts.reduce<Record<string, Shift[]>>((acc, s) => {
+  const byDate = shifts.reduce<Record<string, MyShift[]>>((acc, s) => {
     (acc[s.date] = acc[s.date] || []).push(s);
     return acc;
   }, {});
@@ -54,10 +47,23 @@ function MySchedulePage() {
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">My Schedule</h1>
       </div>
 
-      {loading && <p className="text-gray-500">Loading your shifts...</p>}
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p className="text-red-600">{error.message}</p>}
 
-      {!loading && !error && dates.length === 0 && (
+      {isPending && (
+        <div className="space-y-6">
+          {[0, 1].map((group) => (
+            <div key={group}>
+              <Skeleton className="h-4 w-28 mb-2" />
+              <div className="space-y-3">
+                <ShiftSkeleton />
+                <ShiftSkeleton />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!isPending && !error && dates.length === 0 && (
         <div className="rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center text-gray-500">
           Nothing scheduled for the next 30 days.
         </div>

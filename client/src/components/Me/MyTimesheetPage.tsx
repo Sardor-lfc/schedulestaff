@@ -1,21 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { FileSpreadsheet, ChevronLeft, ChevronRight } from 'lucide-react';
-import { apiGet } from '../../utils/api';
-
-interface Entry {
-  id: string;
-  date: string;
-  clockIn: string;
-  clockOut: string | null;
-  hours: number;
-  approvalStatus: string;
-  locked: boolean;
-}
-interface Timesheet {
-  week: { start: string; end: string };
-  totalHours: number;
-  entries: Entry[];
-}
+import { useMyTimesheet } from './queries';
+import { SkeletonTableRows } from '../ui/skeleton';
 
 const STATUS_STYLES: Record<string, string> = {
   pending: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300',
@@ -36,29 +22,12 @@ function prettyDate(date: string) {
 }
 
 function MyTimesheetPage() {
+  // empty means this week, the server works it out
   const [week, setWeek] = useState('');
-  const [data, setData] = useState<Timesheet | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { data, isPending, error } = useMyTimesheet(week);
 
-  const load = useCallback(async (anchor?: string) => {
-    setLoading(true);
-    setError('');
-    try {
-      const qs = anchor ? `?week=${anchor}` : '';
-      const res = await apiGet(`/me/timesheet${qs}`);
-      setData(res);
-      setWeek(res.week.start);
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  // page off the week we got back, so the arrows work on first load
+  const anchor = week || data?.week.start || '';
 
   return (
     <div className="max-w-3xl mx-auto px-4 pt-24 pb-12">
@@ -69,7 +38,7 @@ function MyTimesheetPage() {
 
       <div className="flex items-center justify-between mb-4">
         <button
-          onClick={() => load(addDays(week, -7))}
+          onClick={() => anchor && setWeek(addDays(anchor, -7))}
           className="p-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
         >
           <ChevronLeft className="w-5 h-5" />
@@ -78,14 +47,14 @@ function MyTimesheetPage() {
           {data ? `${prettyDate(data.week.start)} - ${prettyDate(data.week.end)}` : ''}
         </span>
         <button
-          onClick={() => load(addDays(week, 7))}
+          onClick={() => anchor && setWeek(addDays(anchor, 7))}
           className="p-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
         >
           <ChevronRight className="w-5 h-5" />
         </button>
       </div>
 
-      {error && <p className="text-red-600 mb-4">{error}</p>}
+      {error && <p className="text-red-600 mb-4">{error.message}</p>}
 
       <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden shadow-sm">
         <div className="flex items-center justify-between px-5 py-4 bg-blue-50 dark:bg-blue-900/20 border-b border-gray-200 dark:border-gray-700">
@@ -95,9 +64,9 @@ function MyTimesheetPage() {
           </span>
         </div>
 
-        {loading ? (
-          <p className="px-5 py-6 text-gray-500">Loading...</p>
-        ) : data && data.entries.length > 0 ? (
+        {!isPending && (!data || data.entries.length === 0) ? (
+          <p className="px-5 py-6 text-gray-500">No hours logged this week.</p>
+        ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -110,24 +79,26 @@ function MyTimesheetPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.entries.map((e) => (
-                  <tr key={e.id} className="border-b border-gray-50 dark:border-gray-700/50">
-                    <td className="px-5 py-3 text-gray-800 dark:text-gray-200">{prettyDate(e.date)}</td>
-                    <td className="px-5 py-3 text-gray-600 dark:text-gray-400">{e.clockIn}</td>
-                    <td className="px-5 py-3 text-gray-600 dark:text-gray-400">{e.clockOut || '—'}</td>
-                    <td className="px-5 py-3 text-right font-semibold text-gray-900 dark:text-white">{e.hours}</td>
-                    <td className="px-5 py-3 text-right">
-                      <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${STATUS_STYLES[e.approvalStatus] || STATUS_STYLES.pending}`}>
-                        {e.locked ? 'locked' : e.approvalStatus}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                {isPending ? (
+                  <SkeletonTableRows rows={5} columns={5} />
+                ) : (
+                  data?.entries.map((e) => (
+                    <tr key={e.id} className="border-b border-gray-50 dark:border-gray-700/50">
+                      <td className="px-5 py-3 text-gray-800 dark:text-gray-200">{prettyDate(e.date)}</td>
+                      <td className="px-5 py-3 text-gray-600 dark:text-gray-400">{e.clockIn}</td>
+                      <td className="px-5 py-3 text-gray-600 dark:text-gray-400">{e.clockOut || '—'}</td>
+                      <td className="px-5 py-3 text-right font-semibold text-gray-900 dark:text-white">{e.hours}</td>
+                      <td className="px-5 py-3 text-right">
+                        <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${STATUS_STYLES[e.approvalStatus] || STATUS_STYLES.pending}`}>
+                          {e.locked ? 'locked' : e.approvalStatus}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
-        ) : (
-          <p className="px-5 py-6 text-gray-500">No hours logged this week.</p>
         )}
       </div>
     </div>
