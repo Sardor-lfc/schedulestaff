@@ -6,22 +6,22 @@ import { BasicInfoSection } from './components/form/BasicInfoSection';
 import { ContactInfoSection } from './components/form/ContactInfoSection';
 import { EmploymentDetailsSection } from './components/form/EmploymentDetailsSection';
 import { FileUploadSection } from './components/form/FileUploadSection';
-import { EmployeeService } from './services';
 import { DEFAULT_EMPLOYEE_FORM_DATA } from './constants';
 import { EmployeeFormProps } from './types';
+import { useCompanyNames, useSaveEmployee } from './queries';
 
 const EmployeeForm: React.FC<EmployeeFormProps> = ({
   open,
   onClose,
-  employee,
-  setEmployees
+  employee
 }) => {
   const [formData, setFormData] = useState<Employee>(DEFAULT_EMPLOYEE_FORM_DATA as any);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [availableCompanies, setAvailableCompanies] = useState<string[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+
+  const { data: availableCompanies = [] } = useCompanyNames();
+  const saveEmployee = useSaveEmployee();
 
   useEffect(() => {
     if (employee) {
@@ -30,19 +30,6 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
       setFormData(DEFAULT_EMPLOYEE_FORM_DATA as any);
     }
   }, [employee]);
-
-  useEffect(() => {
-    const fetchCompanies = async () => {
-      try {
-        const companyNames = await EmployeeService.fetchCompanies();
-        setAvailableCompanies(companyNames);
-      } catch (error) {
-        console.error('Error fetching companies:', error);
-      }
-    };
-
-    fetchCompanies();
-  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -81,25 +68,12 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsSubmitting(true);
 
     try {
-      const newEmployee = employee
-        ? await EmployeeService.updateEmployee(employee._id, formData, selectedFile)
-        : await EmployeeService.createEmployee(formData, selectedFile);
-
-      setEmployees((prev) => {
-        if (employee) {
-          return prev.map((emp) => (emp._id === newEmployee._id ? newEmployee : emp));
-        }
-        return [...prev, newEmployee];
-      });
-
+      await saveEmployee.mutateAsync({ existing: employee, data: formData, file: selectedFile });
       onClose();
     } catch (error) {
       console.error('Error saving employee:', error);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -178,9 +152,9 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
               </Button>
               <Button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={saveEmployee.isPending}
               >
-                {isSubmitting ? (
+                {saveEmployee.isPending ? (
                   <div className="flex items-center space-x-2">
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                     <span>{employee ? 'Updating...' : 'Adding...'}</span>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import EventModal from '../Shifts/CalendarComponents/EventModal';
 import { Employee } from '../../types/employee';
 import { apiPost } from '../../utils/api';
@@ -20,7 +20,6 @@ export const EmployeeList: React.FC<EmployeeListProps> = ({
 }) => {
   const {
     employees,
-    setEmployees,
     employeeCount,
     loading,
     filters,

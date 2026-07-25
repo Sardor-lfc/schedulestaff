@@ -1,16 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Employee } from '../../types/employee';
 import { EmployeeList } from './EmployeeList';
 import { EmployeeProfile } from './components/profile/EmployeeProfile';
 import EmployeeForm from './EmployeeForm';
 import { EmployeeService } from './services';
+import { useUpdateEmployeeDetails } from './queries';
 
 export const EmployeeManagement: React.FC = () => {
-  const [employees, setEmployees] = useState<Employee[]>([]);
   const [openEditModal, setOpenEditModal] = useState(false);
   const [editedEmployee, setEditedEmployee] = useState<Employee | null>(null);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [profileEmployee, setProfileEmployee] = useState<Employee | null>(null);
+
+  const updateEmployee = useUpdateEmployeeDetails();
 
   const handleOpenEditModal = (employee: Employee | null = null) => {
     setEditedEmployee(employee);
@@ -23,7 +25,7 @@ export const EmployeeManagement: React.FC = () => {
   };
 
   const handleOpenProfileModal = async (employee: Employee) => {
-    // get fresh data from the server
+    // the card only has the list fields, the profile needs the full record
     try {
       const latestEmployee = await EmployeeService.fetchEmployeeById(employee._id);
       setProfileEmployee(latestEmployee);
@@ -41,15 +43,8 @@ export const EmployeeManagement: React.FC = () => {
 
   const handleEmployeeUpdate = async (updatedEmployee: Employee) => {
     try {
-      const savedEmployee = await EmployeeService.updateEmployeeJSON(
-        updatedEmployee._id,
-        updatedEmployee
-      );
-
-      setEmployees(prev =>
-        prev.map(emp => emp._id === savedEmployee._id ? savedEmployee : emp)
-      );
-      setProfileEmployee(savedEmployee);
+      const saved = await updateEmployee.mutateAsync(updatedEmployee);
+      setProfileEmployee(saved);
     } catch (error) {
       console.error('Error updating employee:', error);
     }
@@ -66,7 +61,6 @@ export const EmployeeManagement: React.FC = () => {
         open={openEditModal}
         onClose={handleCloseEditModal}
         employee={editedEmployee}
-        setEmployees={setEmployees}
       />
 
       {showProfileModal && profileEmployee && (
