@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { MonitorPlay, AlertTriangle, Clock3, CheckCircle2, Wifi, WifiOff, ArrowLeftRight } from 'lucide-react';
 import { trpcClient } from '../../utils/trpcClient';
 import { Board, BoardShift, ShiftState, shiftState } from './types';
+import { Skeleton, SkeletonStatTiles } from '../ui/skeleton';
 
 // dynamic router, cast so TS doesn't complain (same as the chat client)
 const boardClient = (trpcClient as any).board;
@@ -73,18 +74,22 @@ function BoardPage() {
 
         {/* summary tiles */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <Tile label="Shifts" value={summary?.total ?? 0} color="text-gray-900 dark:text-white" />
-          <Tile label="Confirmed" value={summary?.confirmed ?? 0} color="text-green-600 dark:text-green-400" />
-          <Tile label="Awaiting" value={summary?.pending ?? 0} color="text-amber-600 dark:text-amber-400" />
-          <Tile label="Declined" value={summary?.declined ?? 0} color="text-red-600 dark:text-red-400" />
-          <Tile label="Open swaps" value={summary?.openSwaps ?? 0} color="text-blue-600 dark:text-blue-400" />
+          {!summary ? (
+            <SkeletonStatTiles count={5} />
+          ) : (
+            <>
+              <Tile label="Shifts" value={summary.total} color="text-gray-900 dark:text-white" />
+              <Tile label="Confirmed" value={summary.confirmed} color="text-green-600 dark:text-green-400" />
+              <Tile label="Awaiting" value={summary.pending} color="text-amber-600 dark:text-amber-400" />
+              <Tile label="Declined" value={summary.declined} color="text-red-600 dark:text-red-400" />
+              <Tile label="Open swaps" value={summary.openSwaps} color="text-blue-600 dark:text-blue-400" />
+            </>
+          )}
         </div>
 
         {/* columns */}
         {!board ? (
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-12 text-center text-gray-500 dark:text-gray-400">
-            Loading board...
-          </div>
+          <BoardSkeleton />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {COLUMNS.map((col) => {
@@ -112,6 +117,40 @@ function BoardPage() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+// the columns never change, so only the cards inside need faking
+function BoardSkeleton() {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      {COLUMNS.map((col) => {
+        const Icon = col.icon;
+        return (
+          <div key={col.key} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700">
+              <div className={`flex items-center gap-2 font-semibold ${col.accent}`}>
+                <Icon className="w-5 h-5" />
+                {col.label}
+              </div>
+              <Skeleton className="h-4 w-6" />
+            </div>
+            <div className="p-3 space-y-2 min-h-[120px]">
+              {[0, 1].map((i) => (
+                <div key={i} className="rounded-lg border border-gray-200 dark:border-gray-700 p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-4 w-28" />
+                    <Skeleton className="h-3 w-20" />
+                  </div>
+                  <Skeleton className="h-3.5 w-40" />
+                  <Skeleton className="h-4 w-24 rounded" />
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

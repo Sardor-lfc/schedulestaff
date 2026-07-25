@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   CalendarCheck,
   Check,
@@ -9,23 +9,14 @@ import {
   MessageSquare,
   AlertTriangle
 } from 'lucide-react';
-import { apiGet, apiPut } from '../../utils/api';
 import { calculateHoursBetweenTimes } from '../../utils/timeCalculations';
-
-interface AvailabilityRequest {
-  _id: string;
-  employeeName: string;
-  employeeEmail: string;
-  company: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  batchId: string;
-  source: 'sms' | 'web';
-  sourcePhone: string;
-  rawMessage: string;
-  createdAt: string;
-}
+import {
+  AvailabilityRequest,
+  usePendingAvailability,
+  useApproveAvailability,
+  useDeclineAvailability
+} from './queries';
+import { Skeleton } from '../ui/skeleton';
 
 // grouped by day, because the question a manager actually asks is "who can work
 // tuesday", not "what did sardor send me".
@@ -58,65 +49,57 @@ function formatDay(date: string) {
   });
 }
 
+function RequestSkeleton() {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+      <div className="flex items-start justify-between gap-3">
+        <Skeleton className="h-5 w-36" />
+        <Skeleton className="h-5 w-14 rounded-full" />
+      </div>
+      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <Skeleton className="h-4 w-44" />
+        <Skeleton className="h-4 w-32" />
+      </div>
+      <div className="mt-4 flex justify-end gap-2 border-t border-gray-100 dark:border-gray-700 pt-4">
+        <Skeleton className="h-9 w-24 rounded-lg" />
+        <Skeleton className="h-9 w-44 rounded-lg" />
+      </div>
+    </div>
+  );
+}
+
 function AvailabilityRequestsPage() {
-  const [requests, setRequests] = useState<AvailabilityRequest[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const { data: requests = [], isPending } = usePendingAvailability();
+  const approveRequest = useApproveAvailability();
+  const declineRequest = useDeclineAvailability();
+
   const [error, setError] = useState<string | null>(null);
 
   // which card has its reason box open
   const [decliningId, setDecliningId] = useState<string | null>(null);
   const [note, setNote] = useState('');
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = (await apiGet('/availability-requests/pending')) as AvailabilityRequest[];
-      setRequests(data);
-    } catch (err) {
-      console.error('Failed to load availability requests:', err);
-      setError('Could not load requests. Try refreshing.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const removeFromList = (id: string) =>
-    setRequests((list) => list.filter((r) => r._id !== id));
-
   const approve = async (id: string) => {
-    setBusyId(id);
     setError(null);
     try {
-      await apiPut(`/availability-requests/${id}/approve`, {});
-      removeFromList(id);
+      await approveRequest.mutateAsync(id);
     } catch (err: any) {
-      // a 409 means the employee got scheduled over this slot while the request
-      // was sitting here. worth showing, it's not a bug.
-      console.error('Approve failed:', err);
+      // usually a 409: someone scheduled them over this slot. rollback restores the card.
       setError(err.message || 'Could not approve that one.');
-    } finally {
-      setBusyId(null);
     }
   };
 
   const decline = async (id: string) => {
-    setBusyId(id);
+    const reason = note;
+
+    setDecliningId(null);
+    setNote('');
     setError(null);
+
     try {
-      await apiPut(`/availability-requests/${id}/reject`, { note });
-      removeFromList(id);
-      setDecliningId(null);
-      setNote('');
+      await declineRequest.mutateAsync({ id, note: reason });
     } catch (err: any) {
-      console.error('Decline failed:', err);
       setError(err.message || 'Could not decline that one.');
-    } finally {
-      setBusyId(null);
     }
   };
 
@@ -153,11 +136,15 @@ function AvailabilityRequestsPage() {
           </div>
         )}
 
-        {groups.length === 0 ? (
+        {isPending ? (
+          <div className="space-y-3">
+            <Skeleton className="h-6 w-48" />
+            <RequestSkeleton />
+            <RequestSkeleton />
+          </div>
+        ) : groups.length === 0 ? (
           <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center text-gray-500 dark:text-gray-400">
-            {loading
-              ? 'Loading...'
-              : 'Nothing waiting. Nobody has sent in new availability.'}
+            Nothing waiting. Nobody has sent in new availability.
           </div>
         ) : (
           groups.map((group) => (
@@ -173,7 +160,6 @@ function AvailabilityRequestsPage() {
 
               {group.requests.map((req) => {
                 const hours = calculateHoursBetweenTimes(req.startTime, req.endTime);
-                const isBusy = busyId === req._id;
                 const isDeclining = decliningId === req._id;
 
                 return (
@@ -222,15 +208,13 @@ function AvailabilityRequestsPage() {
                         <div className="flex justify-end gap-2">
                           <button
                             onClick={() => setDecliningId(null)}
-                            disabled={isBusy}
                             className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
                           >
                             Cancel
                           </button>
                           <button
                             onClick={() => decline(req._id)}
-                            disabled={isBusy}
-                            className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg disabled:opacity-60"
+                            className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg"
                           >
                             <X className="w-4 h-4" />
                             Confirm decline
@@ -241,16 +225,14 @@ function AvailabilityRequestsPage() {
                       <div className="mt-4 flex justify-end gap-2 border-t border-gray-100 dark:border-gray-700 pt-4">
                         <button
                           onClick={() => startDecline(req._id)}
-                          disabled={isBusy}
-                          className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900 rounded-lg disabled:opacity-60"
+                          className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900 rounded-lg"
                         >
                           <X className="w-4 h-4" />
                           Decline
                         </button>
                         <button
                           onClick={() => approve(req._id)}
-                          disabled={isBusy}
-                          className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-green-600 hover:bg-green-700 rounded-lg disabled:opacity-60"
+                          className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-green-600 hover:bg-green-700 rounded-lg"
                         >
                           <Check className="w-4 h-4" />
                           Approve &amp; schedule

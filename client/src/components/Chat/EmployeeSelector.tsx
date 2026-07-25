@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { trpcClient } from "../../utils/trpcClient";
 import { useUserContext } from "../../UserContext";
 import { can } from "../../utils/permissions";
+import { useEmployees } from "../../hooks/useEmployeesQuery";
+import { Skeleton } from "../ui/skeleton";
 
 const chatClient = (trpcClient as any).chat;
 
@@ -29,13 +31,16 @@ interface EmployeeSelectorProps {
 }
 
 export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId, isAllSelected }: EmployeeSelectorProps) {
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [filteredEmployees, setFilteredEmployees] = useState<Employee[]>([]);
+  const { data: roster = [], isPending: isLoading, error: loadError } = useEmployees();
   const [searchQuery, setSearchQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const [unreadByRoom, setUnreadByRoom] = useState<Record<string, number>>({});
+
+  // drop yourself, you can't message you
+  const employees = useMemo(
+    () => roster.filter((emp) => emp._id !== currentUserId),
+    [roster, currentUserId]
+  );
 
   const userContext = useUserContext();
   const canBroadcast = can(userContext?.userInfo?.role, "chat.broadcast");
@@ -64,50 +69,17 @@ export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId,
     };
   }, [employees, currentUserId]);
 
-  useEffect(() => {
-    async function fetchEmployees() {
-      try {
-        setIsLoading(true);
-        setError(null);
-
-        const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, {
-          credentials: "include",
-        });
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch employees");
-        }
-
-        const data = await response.json();
-        const filteredData = data.filter((emp: Employee) => emp._id !== currentUserId);
-        setEmployees(filteredData);
-        setFilteredEmployees(filteredData);
-      } catch (err) {
-        console.error("Error fetching employees:", err);
-        setError("Failed to load employees");
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    fetchEmployees();
-  }, [currentUserId]);
-
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setFilteredEmployees(employees);
-      return;
-    }
+  const filteredEmployees = useMemo(() => {
+    if (!searchQuery.trim()) return employees;
 
     const query = searchQuery.toLowerCase();
-    const filtered = employees.filter(
+    return employees.filter(
       (emp) =>
         emp.name?.toLowerCase().includes(query) ||
         emp.position?.toLowerCase().includes(query) ||
         emp.department?.toLowerCase().includes(query) ||
         emp.email?.toLowerCase().includes(query)
     );
-    setFilteredEmployees(filtered);
   }, [searchQuery, employees]);
 
   const handleSelectEmployee = (employee: Employee) => {
@@ -133,11 +105,27 @@ export function EmployeeSelector({ onSelectEmployee, onSelectAll, currentUserId,
   };
 
   if (isLoading) {
-    return <div className="p-5 text-center text-gray-500 dark:text-gray-400">Loading employees...</div>;
+    return (
+      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700 mb-5">
+        <Skeleton className="h-6 w-48 mb-4" />
+        <Skeleton className="h-10 w-full rounded-lg mb-4" />
+        <div className="space-y-2">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="flex items-center gap-3 p-3">
+              <Skeleton className="w-10 h-10 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-3 w-20" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
   }
 
-  if (error) {
-    return <div className="p-5 text-center text-red-500 dark:text-red-400">{error}</div>;
+  if (loadError) {
+    return <div className="p-5 text-center text-red-500 dark:text-red-400">Failed to load employees</div>;
   }
 
   return (
