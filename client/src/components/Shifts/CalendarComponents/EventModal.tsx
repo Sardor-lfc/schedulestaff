@@ -3,6 +3,7 @@ import GlobalContext from '../context/GlobalContext';
 import dayjs from 'dayjs';
 import { Save } from 'lucide-react';
 import { Employee } from '../../../types/employee';
+import { useEmployees } from '../../../hooks/useEmployeesQuery';
 import EventModalHeader from '../FormComponents/EventModalHeader';
 import EmployeeSelector from '../FormComponents/EmployeeSelector';
 import DateTimeSelector from '../FormComponents/DateTimeSelector';
@@ -31,7 +32,8 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
     createRecurringShifts,
   } = useContext(GlobalContext);
 
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  const { data: employees = [] } = useEmployees();
+
   const [selectedEmployee, setSelectedEmployee] = useState<{
     name: string;
     email: string;
@@ -67,10 +69,6 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
   const canManage = can(userContext?.userInfo?.role, 'schedule.manage');
 
   useEffect(() => {
-    fetchEmployees();
-  }, []);
-
-  useEffect(() => {
     if (initialEmployee) {
       setSelectedEmployee({
         name: initialEmployee.name,
@@ -98,24 +96,6 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
       setConflicts(foundConflicts.filter(conflict => conflict.id !== selectedEvent?.id));
     }
   }, [selectedEmployee.name, selectedEmployee.company, selectedEmployee.email, time, timeEnd, eventDate, checkConflicts, selectedEvent?.id]);
-
-  const fetchEmployees = async () => {
-    try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, {
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!response.ok) {
-        throw new Error(`Failed to fetch employees: ${response.status} ${response.statusText}`);
-      }
-      const data = await response.json();
-      setEmployees(data);
-    } catch (error) {
-      console.error('Error fetching employees:', error);
-    }
-  };
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

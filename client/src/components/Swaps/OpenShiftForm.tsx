@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { apiPost } from '../../utils/api';
 import { useEmployees } from '../../hooks/useEmployeesQuery';
+import { usePostOpenShift } from './queries';
 
 interface Props {
   onPosted: () => void;
@@ -10,6 +10,7 @@ interface Props {
 // ranking a swap uses.
 function OpenShiftForm({ onPosted }: Props) {
   const { data: employees = [] } = useEmployees();
+  const postOpenShift = usePostOpenShift();
   const [form, setForm] = useState({
     date: new Date().toISOString().split('T')[0],
     time: '09:00',
@@ -19,7 +20,6 @@ function OpenShiftForm({ onPosted }: Props) {
     notes: ''
   });
   const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
 
   // no companies hook on this page, but every employee carries theirs
   const companies: string[] = [];
@@ -46,16 +46,13 @@ function OpenShiftForm({ onPosted }: Props) {
       return;
     }
 
-    setSubmitting(true);
     setError('');
     try {
-      await apiPost('/swaps/open', form);
+      await postOpenShift.mutateAsync(form);
       setForm({ ...form, position: '', notes: '' });
       onPosted();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not post the shift');
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -125,10 +122,10 @@ function OpenShiftForm({ onPosted }: Props) {
 
       <button
         onClick={post}
-        disabled={submitting}
+        disabled={postOpenShift.isPending}
         className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
       >
-        {submitting ? 'Posting...' : 'Post open shift'}
+        {postOpenShift.isPending ? 'Posting...' : 'Post open shift'}
       </button>
     </div>
   );

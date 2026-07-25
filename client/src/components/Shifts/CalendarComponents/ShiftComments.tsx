@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Check, MessageSquare, Send } from 'lucide-react';
 import { trpcClient } from '../../../utils/trpcClient';
 import { useUserContext } from '../../../UserContext';
+import { Skeleton } from '../../ui/skeleton';
 
 // trpc client is typed as any, grab the comment router once
 const commentClient = (trpcClient as any).shiftComment;
@@ -34,6 +35,9 @@ function timeAgo(date: string): string {
   return new Date(date).toLocaleDateString();
 }
 
+// drawn locally, still waiting to come back over the socket
+const isPending = (c: ShiftComment) => c._id.startsWith('pending-');
+
 const roleStyles: Record<string, string> = {
   admin: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
   manager: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
@@ -53,12 +57,17 @@ export default function ShiftComments({ shiftId, ownerId }: ShiftCommentsProps) 
   const [error, setError] = useState<string | null>(null);
   const listEndRef = useRef<HTMLDivElement>(null);
 
-  // replace the comment if we have it (handles resolve), else add it
+  // replace it if we have it, else add it. one of ours also clears its placeholder.
   const upsertComment = (incoming: ShiftComment) => {
     setComments((prev) => {
-      const idx = prev.findIndex((c) => c._id === incoming._id);
-      if (idx === -1) return [...prev, incoming];
-      const next = [...prev];
+      const withoutPlaceholder = prev.filter(
+        (c) => !(isPending(c) && c.authorId === incoming.authorId && c.text === incoming.text)
+      );
+
+      const idx = withoutPlaceholder.findIndex((c) => c._id === incoming._id);
+      if (idx === -1) return [...withoutPlaceholder, incoming];
+
+      const next = [...withoutPlaceholder];
       next[idx] = incoming;
       return next;
     });
@@ -98,18 +107,42 @@ export default function ShiftComments({ shiftId, ownerId }: ShiftCommentsProps) 
     listEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [comments]);
 
+  // show it now and clear the box. the socket swaps in the saved one after.
   const handlePost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim() || sending) return;
-    setSending(true);
+
+    // read the form before we clear it
+    const body = text.trim();
+    const flagged = isIssue;
+    const mentions = notifyManager && ownerId ? [ownerId] : [];
+    const placeholderId = `pending-${Date.now()}`;
+
+    setComments((prev) => [
+      ...prev,
+      {
+        _id: placeholderId,
+        authorId: currentUserId,
+        authorName: context?.userInfo?.username || 'You',
+        authorRole: context?.userInfo?.role || 'employee',
+        text: body,
+        isIssue: flagged,
+        resolved: false,
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+    setText('');
+    setIsIssue(false);
+    setNotifyManager(false);
     setError(null);
+    setSending(true);
+
     try {
-      const mentions = notifyManager && ownerId ? [ownerId] : [];
-      await commentClient.add.mutate({ shiftId, text: text.trim(), isIssue, mentions });
-      setText('');
-      setIsIssue(false);
-      setNotifyManager(false);
+      await commentClient.add.mutate({ shiftId, text: body, isIssue: flagged, mentions });
     } catch {
+      setComments((prev) => prev.filter((c) => c._id !== placeholderId));
+      setText(body);
+      setIsIssue(flagged);
       setError('Failed to post comment');
     } finally {
       setSending(false);
@@ -117,9 +150,17 @@ export default function ShiftComments({ shiftId, ownerId }: ShiftCommentsProps) 
   };
 
   const toggleResolved = async (comment: ShiftComment) => {
+    const flipped = !comment.resolved;
+    setComments((prev) =>
+      prev.map((c) => (c._id === comment._id ? { ...c, resolved: flipped } : c))
+    );
+
     try {
-      await commentClient.resolve.mutate({ commentId: comment._id, resolved: !comment.resolved });
+      await commentClient.resolve.mutate({ commentId: comment._id, resolved: flipped });
     } catch {
+      setComments((prev) =>
+        prev.map((c) => (c._id === comment._id ? { ...c, resolved: comment.resolved } : c))
+      );
       setError('Failed to update comment');
     }
   };
@@ -150,7 +191,17 @@ export default function ShiftComments({ shiftId, ownerId }: ShiftCommentsProps) 
 
       <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
         {loading ? (
-          <div className="text-sm text-gray-400 py-4 text-center">Loading comments...</div>
+          [0, 1].map((i) => (
+            <div key={i} className="p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/40">
+              <div className="flex items-center gap-2 mb-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-16 rounded" />
+                <Skeleton className="h-3 w-12 ml-auto" />
+              </div>
+              <Skeleton className="h-3.5 w-full" />
+              <Skeleton className="h-3.5 w-2/3 mt-1.5" />
+            </div>
+          ))
         ) : comments.length === 0 ? (
           <div className="text-sm text-gray-400 py-4 text-center">
             No comments yet. Raise an issue or leave a note about this shift.
@@ -161,11 +212,11 @@ export default function ShiftComments({ shiftId, ownerId }: ShiftCommentsProps) 
             return (
               <div
                 key={c._id}
-                className={`p-3 rounded-xl border ${
+                className={`p-3 rounded-xl border transition-opacity ${
                   c.isIssue && !c.resolved
                     ? 'border-red-200 bg-red-50/60 dark:border-red-900/40 dark:bg-red-900/10'
                     : 'border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-700/40'
-                }`}
+                } ${isPending(c) ? 'opacity-60' : ''}`}
               >
                 <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                   <span className="text-sm font-semibold text-gray-900 dark:text-white">

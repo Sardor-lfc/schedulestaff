@@ -1,24 +1,18 @@
-import { useState, useEffect } from 'react';
-import { Employee } from '../../../types/employee';
+import { useState } from 'react';
+import { useEmployees } from '../../../hooks/useEmployeesQuery';
 import { Slot, DraftAssignment, AutofillDraft, AutofillOptions, SaveResult } from './types';
 
 export function useAutofill() {
   const serverUrl = process.env.REACT_APP_SERVER_URL;
 
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  // shared cache, same one the employees page fills
+  const { data: employees = [] } = useEmployees();
   const [draft, setDraft] = useState<AutofillDraft | null>(null);
   const [rows, setRows] = useState<DraftAssignment[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveResult, setSaveResult] = useState<SaveResult | null>(null);
-
-  useEffect(() => {
-    fetch(`${serverUrl}/employees`, { credentials: 'include' })
-      .then(res => (res.ok ? res.json() : []))
-      .then(setEmployees)
-      .catch(() => setEmployees([]));
-  }, [serverUrl]);
 
   const generate = async (slots: Slot[], options: AutofillOptions) => {
     setError('');

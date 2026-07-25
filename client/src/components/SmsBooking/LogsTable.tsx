@@ -1,7 +1,8 @@
 import React from 'react';
-import { RefreshCw, Smartphone, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Smartphone, ChevronLeft, ChevronRight } from 'lucide-react';
 import LogRow from './LogRow';
 import { SmsLog } from './types';
+import { Skeleton } from '../ui/skeleton';
 
 interface Props {
   logs: SmsLog[];
@@ -11,12 +12,35 @@ interface Props {
   onPageChange: (p: number) => void;
 }
 
+// same 12 column grid as a real row, so nothing shifts on load
+function LogRowSkeleton() {
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-12 gap-4 px-6 py-4 border-b border-gray-100 dark:border-gray-700">
+      <Skeleton className="h-4 md:col-span-2" />
+      <Skeleton className="h-4 md:col-span-2" />
+      <Skeleton className="h-4 md:col-span-1" />
+      <Skeleton className="h-4 md:col-span-3" />
+      <Skeleton className="h-4 md:col-span-3" />
+      <Skeleton className="h-4 md:col-span-1" />
+    </div>
+  );
+}
+
 function LogsTable({ logs, loading, page, totalPages, onPageChange }: Props) {
   if (loading) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-12 text-center">
-        <RefreshCw className="w-8 h-8 text-gray-400 animate-spin mx-auto mb-3" />
-        <p className="text-gray-500 dark:text-gray-400">Loading messages...</p>
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-gray-50 dark:bg-gray-750 border-b border-gray-200 dark:border-gray-700 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+          <div className="col-span-2">Time</div>
+          <div className="col-span-2">From</div>
+          <div className="col-span-1">Command</div>
+          <div className="col-span-3">Message</div>
+          <div className="col-span-3">Response</div>
+          <div className="col-span-1">Status</div>
+        </div>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <LogRowSkeleton key={i} />
+        ))}
       </div>
     );
   }

@@ -2,7 +2,7 @@ import React, { useState, useContext, useEffect } from 'react';
 import dayjs from 'dayjs';
 import { Download, CheckCircle } from 'lucide-react';
 import GlobalContext, { CalendarEvent, ShiftTemplate } from '../context/GlobalContext';
-import { Employee } from '../../../types/employee';
+import { useEmployees } from '../../../hooks/useEmployeesQuery';
 import AdvancedCalendarHeader from '../CalendarComponents/AdvancedCalendarHeader';
 import TemplateGenerator from './TemplateGenerator';
 import BulkShiftTable from './BulkShiftTable';
@@ -17,7 +17,8 @@ interface BulkSchedulingProps {
 const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange }) => {
   const { dispatchCalEvent, checkConflicts, shiftTemplates } = useContext(GlobalContext);
 
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  const { data: employees = [] } = useEmployees();
+
   const [bulkShifts, setBulkShifts] = useState<BulkShiftData[]>([]);
   const [selectedTemplate, setSelectedTemplate] = useState<ShiftTemplate | null>(null);
   const [dateRange, setDateRange] = useState({
@@ -26,21 +27,6 @@ const BulkScheduling: React.FC<BulkSchedulingProps> = ({ activeTab, onTabChange 
   });
   const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
   const [conflicts, setConflicts] = useState<{ [key: number]: CalendarEvent[] }>({});
-
-  useEffect(() => {
-    const fetchEmployees = async () => {
-      try {
-        const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, {
-          credentials: 'include',
-        });
-        if (!response.ok) throw new Error('Failed to fetch employees');
-        setEmployees(await response.json());
-      } catch (error) {
-        console.error('Error fetching employees:', error);
-      }
-    };
-    fetchEmployees();
-  }, []);
 
   useEffect(() => {
     const newConflicts: { [key: number]: CalendarEvent[] } = {};

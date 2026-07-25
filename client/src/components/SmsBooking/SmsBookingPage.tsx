@@ -1,43 +1,26 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { Smartphone, CheckCircle, XCircle, AlertTriangle, HelpCircle, RefreshCw } from 'lucide-react';
-import { apiGet } from '../../utils/api';
-import { SmsLog, SmsStats, LogsResponse } from './types';
 import StatCard from './StatCard';
 import LogsTable from './LogsTable';
 import SetupGuide from './SetupGuide';
+import { useSmsLogs, useSmsStats, useTwilioStatus } from './queries';
+import { SkeletonStatTiles } from '../ui/skeleton';
 
 function SmsBookingPage() {
   const [activeTab, setActiveTab] = useState<'logs' | 'setup'>('logs');
-  const [logs, setLogs] = useState<SmsLog[]>([]);
-  const [stats, setStats] = useState<SmsStats>({ total: 0, successful: 0, failed: 0, unknownNumber: 0 });
-  const [twilioConfigured, setTwilioConfigured] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [logsData, statsData, configData] = await Promise.all([
-        apiGet(`/sms/logs?page=${page}&limit=20`) as Promise<LogsResponse>,
-        apiGet('/sms/stats') as Promise<SmsStats>,
-        apiGet('/sms/config-status') as Promise<{ configured: boolean }>
-      ]);
+  const logsQuery = useSmsLogs(page);
+  const statsQuery = useSmsStats();
+  const { data: config } = useTwilioStatus();
 
-      setLogs(logsData.logs);
-      setTotalPages(logsData.totalPages);
-      setStats(statsData);
-      setTwilioConfigured(configData.configured);
-    } catch (err) {
-      console.error('Failed to load SMS data:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, [page]);
+  const stats = statsQuery.data || { total: 0, successful: 0, failed: 0, unknownNumber: 0 };
+  const twilioConfigured = config?.configured ?? false;
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  const refreshAll = () => {
+    logsQuery.refetch();
+    statsQuery.refetch();
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300 pt-20">
@@ -65,10 +48,10 @@ function SmsBookingPage() {
             </div>
 
             <button
-              onClick={fetchData}
+              onClick={refreshAll}
               className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
             >
-              <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-5 h-5 ${logsQuery.isFetching ? 'animate-spin' : ''}`} />
             </button>
           </div>
         </div>
@@ -99,18 +82,24 @@ function SmsBookingPage() {
 
         {/* stats cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <StatCard label="Total Messages" value={stats.total} icon={<Smartphone className="w-5 h-5" />} color="blue" />
-          <StatCard label="Shifts Booked" value={stats.successful} icon={<CheckCircle className="w-5 h-5" />} color="green" />
-          <StatCard label="Failed" value={stats.failed} icon={<XCircle className="w-5 h-5" />} color="red" />
-          <StatCard label="Unknown Numbers" value={stats.unknownNumber} icon={<HelpCircle className="w-5 h-5" />} color="yellow" />
+          {statsQuery.isPending ? (
+            <SkeletonStatTiles count={4} />
+          ) : (
+            <>
+              <StatCard label="Total Messages" value={stats.total} icon={<Smartphone className="w-5 h-5" />} color="blue" />
+              <StatCard label="Shifts Booked" value={stats.successful} icon={<CheckCircle className="w-5 h-5" />} color="green" />
+              <StatCard label="Failed" value={stats.failed} icon={<XCircle className="w-5 h-5" />} color="red" />
+              <StatCard label="Unknown Numbers" value={stats.unknownNumber} icon={<HelpCircle className="w-5 h-5" />} color="yellow" />
+            </>
+          )}
         </div>
 
         {activeTab === 'logs' ? (
           <LogsTable
-            logs={logs}
-            loading={loading}
+            logs={logsQuery.data?.logs || []}
+            loading={logsQuery.isPending}
             page={page}
-            totalPages={totalPages}
+            totalPages={logsQuery.data?.totalPages || 1}
             onPageChange={setPage}
           />
         ) : (

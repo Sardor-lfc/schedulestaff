@@ -1,7 +1,7 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext } from 'react';
 import { Users, CheckCircle, XCircle, Calendar } from 'lucide-react';
 import GlobalContext, { EmployeeAvailability as AvailabilityType } from '../context/GlobalContext';
-import { Employee } from '../../../types/employee';
+import { useEmployees } from '../../../hooks/useEmployeesQuery';
 import AdvancedCalendarHeader from '../CalendarComponents/AdvancedCalendarHeader';
 import EmployeePicker from './EmployeePicker';
 import AvailabilityRow from './AvailabilityRow';
@@ -15,25 +15,10 @@ interface EmployeeAvailabilityProps {
 
 const EmployeeAvailability: React.FC<EmployeeAvailabilityProps> = ({ activeTab, onTabChange }) => {
   const { employeeAvailability, setEmployeeAvailability } = useContext(GlobalContext);
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  const { data: employees = [] } = useEmployees();
   const [selectedEmployee, setSelectedEmployee] = useState<string>('');
   const [editingAvailability, setEditingAvailability] = useState<string | null>(null);
   const [tempAvailability, setTempAvailability] = useState<AvailabilityType | null>(null);
-
-  useEffect(() => {
-    const fetchEmployees = async () => {
-      try {
-        const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, {
-          credentials: 'include',
-        });
-        if (!response.ok) throw new Error('Failed to fetch employees');
-        setEmployees(await response.json());
-      } catch (error) {
-        console.error('Error fetching employees:', error);
-      }
-    };
-    fetchEmployees();
-  }, []);
 
   const findAvailability = (employeeId: string, dayOfWeek: number) =>
     employeeAvailability.find(a => a.employeeId === employeeId && a.dayOfWeek === dayOfWeek);
