@@ -5,34 +5,21 @@ import { LeaveDashboard } from './components/dashboard';
 import { LeaveApprovalDashboard } from './components/approval';
 import { AddLeaveModal, SetAllowanceModal } from './components/shared';
 import { useUserContext } from '../../UserContext';
-
-
-interface LeaveData {
-  _id: string;
-  employeeId: string;
-  startDate: Date;
-  endDate: Date;
-  type: string;
-  description: string;
-  annualAllowance: number;
-  usedDays: number;
-  status?: 'pending' | 'approved' | 'rejected';
-  approvedBy?: string;
-  approvedAt?: Date;
-  rejectionReason?: string;
-}
+import { useCreateLeave, useDeleteLeave, useSetAllowance } from './queries';
 
 const LeavePage = () => {
   const {
     employees,
     leaveData,
+    loading,
     getRemainingDays,
     getEmployeeAllowance,
-    getEmployeeUsedDays,
-    handleRefreshData,
-    fetchLeaveData,
-    fetchLeaveSummary
+    getEmployeeUsedDays
   } = useLeaveData();
+
+  const createLeave = useCreateLeave();
+  const deleteLeave = useDeleteLeave();
+  const setAllowance = useSetAllowance();
 
   const userContext = useUserContext();
   const currentUserId = userContext?.userInfo?.id ?? '';
@@ -52,26 +39,15 @@ const LeavePage = () => {
     if (!selectedEmployee || !startDate || !endDate || !leaveType) return;
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/leave`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          employeeId: selectedEmployee,
-          startDate,
-          endDate,
-          type: leaveType,
-          description,
-        }),
+      await createLeave.mutateAsync({
+        employeeId: selectedEmployee,
+        startDate,
+        endDate,
+        type: leaveType,
+        description
       });
-
-      if (response.ok) {
-        await fetchLeaveData();
-        setOpenModal(false);
-        resetForm();
-      }
+      setOpenModal(false);
+      resetForm();
     } catch (error) {
       console.error('Error submitting leave:', error);
     }
@@ -81,24 +57,10 @@ const LeavePage = () => {
     if (!selectedEmployee || !annualAllowance) return;
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/leave/allowance/${selectedEmployee}`, {
-        method: 'PUT',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          annualAllowance,
-        }),
-      });
-
-      if (response.ok) {
-        await fetchLeaveData();
-        await fetchLeaveSummary();
-        setAllowanceModal(false);
-        setAnnualAllowance(0);
-        setSelectedEmployee('');
-      }
+      await setAllowance.mutateAsync({ employeeId: selectedEmployee, annualAllowance });
+      setAllowanceModal(false);
+      setAnnualAllowance(0);
+      setSelectedEmployee('');
     } catch (error) {
       console.error('Error setting allowance:', error);
     }
@@ -112,19 +74,8 @@ const LeavePage = () => {
     setDescription('');
   };
 
-
-  const handleDeleteLeave = async (leaveId: string) => {
-    try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/leave/${leaveId}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-      if (response.ok) {
-        handleRefreshData();
-      }
-    } catch (error) {
-      console.error('Error deleting leave:', error);
-    }
+  const handleDeleteLeave = (leaveId: string) => {
+    deleteLeave.mutate(leaveId);
   };
 
 
@@ -137,6 +88,7 @@ const LeavePage = () => {
           <LeaveDashboard
             employees={employees}
             leaveData={leaveData}
+            loading={loading}
             getRemainingDays={getRemainingDays}
             getEmployeeAllowance={getEmployeeAllowance}
             getEmployeeUsedDays={getEmployeeUsedDays}

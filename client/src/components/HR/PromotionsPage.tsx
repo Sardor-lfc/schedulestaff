@@ -1,28 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { TrendingUp, RefreshCw, Plus, Check, X } from 'lucide-react';
-import { apiGet, apiPost, apiPut } from '../../utils/api';
-
-interface Employee {
-  _id: string;
-  name: string;
-  position?: string;
-  salary?: number;
-}
-
-interface Promotion {
-  _id: string;
-  employeeName: string;
-  fromPosition: string;
-  toPosition: string;
-  fromSalary: number;
-  newSalary: number;
-  reason: string;
-  status: 'pending' | 'manager_approved' | 'approved' | 'rejected';
-  requestedByName: string;
-  managerApprovedByName?: string;
-  hrApprovedByName?: string;
-  rejectionReason?: string;
-}
+import { useEmployees } from '../../hooks/useEmployeesQuery';
+import { usePromotions, useCreatePromotion, useActOnPromotion, PromotionAction } from './queries';
+import { SkeletonCardList } from '../ui/skeleton';
 
 const statusStyles: Record<string, string> = {
   pending: 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300',
@@ -43,33 +23,14 @@ function money(n?: number) {
 }
 
 function PromotionsPage() {
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [promotions, setPromotions] = useState<Promotion[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: employees = [] } = useEmployees();
+  const { data: promotions = [], isPending, isFetching, refetch } = usePromotions();
+  const createPromotion = useCreatePromotion();
+  const actOnPromotion = useActOnPromotion();
+
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ employeeId: '', toPosition: '', newSalary: '', reason: '' });
-  const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [emps, promos] = await Promise.all([
-        apiGet('/employees') as Promise<Employee[]>,
-        apiGet('/promotions') as Promise<Promotion[]>
-      ]);
-      setEmployees(emps);
-      setPromotions(promos);
-    } catch (err) {
-      console.error('Failed to load promotions:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   const submit = async () => {
     if (!form.employeeId || !form.toPosition) {
@@ -77,9 +38,8 @@ function PromotionsPage() {
       return;
     }
     setError('');
-    setBusy('create');
     try {
-      await apiPost('/promotions', {
+      await createPromotion.mutateAsync({
         employeeId: form.employeeId,
         toPosition: form.toPosition,
         newSalary: form.newSalary ? Number(form.newSalary) : undefined,
@@ -87,23 +47,17 @@ function PromotionsPage() {
       });
       setForm({ employeeId: '', toPosition: '', newSalary: '', reason: '' });
       setShowForm(false);
-      await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not create request');
-    } finally {
-      setBusy('');
     }
   };
 
-  const act = async (id: string, path: string) => {
-    setBusy(id);
+  const act = async (id: string, action: PromotionAction) => {
+    setError('');
     try {
-      await apiPut(`/promotions/${id}/${path}`, path === 'reject' ? { rejectionReason: 'Not approved' } : {});
-      await load();
+      await actOnPromotion.mutateAsync({ id, action });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Action failed');
-    } finally {
-      setBusy('');
     }
   };
 
@@ -121,8 +75,8 @@ function PromotionsPage() {
             </p>
           </div>
           <div className="flex gap-2">
-            <button onClick={load} className="p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
-              <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+            <button onClick={() => refetch()} className="p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+              <RefreshCw className={`w-5 h-5 ${isFetching ? 'animate-spin' : ''}`} />
             </button>
             <button
               onClick={() => setShowForm((v) => !v)}
@@ -168,7 +122,7 @@ function PromotionsPage() {
             </div>
             <button
               onClick={submit}
-              disabled={busy === 'create'}
+              disabled={createPromotion.isPending}
               className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
             >
               Submit request
@@ -179,62 +133,61 @@ function PromotionsPage() {
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
         <div className="space-y-3">
-          {promotions.length === 0 && (
+          {isPending ? (
+            <SkeletonCardList count={3} />
+          ) : promotions.length === 0 ? (
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center text-gray-500 dark:text-gray-400">
-              {loading ? 'Loading...' : 'No promotion requests yet'}
+              No promotion requests yet
             </div>
-          )}
-
-          {promotions.map((p) => (
-            <div key={p._id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="font-semibold text-gray-900 dark:text-white">{p.employeeName}</span>
-                    <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${statusStyles[p.status]}`}>
-                      {statusLabel[p.status]}
-                    </span>
+          ) : (
+            promotions.map((p) => (
+              <div key={p._id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="font-semibold text-gray-900 dark:text-white">{p.employeeName}</span>
+                      <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${statusStyles[p.status]}`}>
+                        {statusLabel[p.status]}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                      {p.fromPosition || '—'} <span className="text-gray-400">→</span> {p.toPosition}
+                      <span className="text-gray-400 mx-2">·</span>
+                      {money(p.fromSalary)} <span className="text-gray-400">→</span> {money(p.newSalary)}
+                    </p>
+                    {p.reason && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{p.reason}</p>}
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-300">
-                    {p.fromPosition || '—'} <span className="text-gray-400">→</span> {p.toPosition}
-                    <span className="text-gray-400 mx-2">·</span>
-                    {money(p.fromSalary)} <span className="text-gray-400">→</span> {money(p.newSalary)}
-                  </p>
-                  {p.reason && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{p.reason}</p>}
+
+                  {(p.status === 'pending' || p.status === 'manager_approved') && (
+                    <div className="flex gap-2">
+                      {p.status === 'pending' && (
+                        <button
+                          onClick={() => act(p._id, 'manager-approve')}
+                          className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700"
+                        >
+                          <Check className="w-4 h-4" /> Manager OK
+                        </button>
+                      )}
+                      {p.status === 'manager_approved' && (
+                        <button
+                          onClick={() => act(p._id, 'hr-approve')}
+                          className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700"
+                        >
+                          <Check className="w-4 h-4" /> HR approve
+                        </button>
+                      )}
+                      <button
+                        onClick={() => act(p._id, 'reject')}
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                      >
+                        <X className="w-4 h-4" /> Reject
+                      </button>
+                    </div>
+                  )}
                 </div>
-
-                {(p.status === 'pending' || p.status === 'manager_approved') && (
-                  <div className="flex gap-2">
-                    {p.status === 'pending' && (
-                      <button
-                        onClick={() => act(p._id, 'manager-approve')}
-                        disabled={busy === p._id}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-                      >
-                        <Check className="w-4 h-4" /> Manager OK
-                      </button>
-                    )}
-                    {p.status === 'manager_approved' && (
-                      <button
-                        onClick={() => act(p._id, 'hr-approve')}
-                        disabled={busy === p._id}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700 disabled:opacity-50"
-                      >
-                        <Check className="w-4 h-4" /> HR approve
-                      </button>
-                    )}
-                    <button
-                      onClick={() => act(p._id, 'reject')}
-                      disabled={busy === p._id}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50"
-                    >
-                      <X className="w-4 h-4" /> Reject
-                    </button>
-                  </div>
-                )}
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
     </div>

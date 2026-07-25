@@ -1,25 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { Star, RefreshCw, Plus, Trash2 } from 'lucide-react';
-import { apiGet, apiPost, apiDelete } from '../../utils/api';
-
-interface Review {
-  employeeId: string;
-  employeeName: string;
-  employeePosition?: string;
-  index: number;
-  reviewDate?: string;
-  reviewer?: string;
-  overallRating?: number;
-  goals?: string[];
-  achievements?: string[];
-  areasForImprovement?: string[];
-  nextReviewDate?: string;
-}
-
-interface Employee {
-  _id: string;
-  name: string;
-}
+import { useEmployees } from '../../hooks/useEmployeesQuery';
+import { useReviews, useAddReview, useDeleteReview } from './queries';
+import { Review } from './types';
+import { SkeletonCardList } from '../ui/skeleton';
 
 // little row of stars for the overall rating
 function Stars({ rating }: { rating?: number }) {
@@ -34,11 +18,12 @@ function Stars({ rating }: { rating?: number }) {
 }
 
 function PerformancePage() {
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: employees = [] } = useEmployees();
+  const { data: reviews = [], isPending, isFetching, refetch } = useReviews();
+  const addReview = useAddReview();
+  const deleteReview = useDeleteReview();
+
   const [showForm, setShowForm] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
     employeeId: '',
     overallRating: '4',
@@ -49,34 +34,14 @@ function PerformancePage() {
     nextReviewDate: ''
   });
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [emps, revs] = await Promise.all([
-        apiGet('/employees') as Promise<Employee[]>,
-        apiGet('/performance') as Promise<Review[]>
-      ]);
-      setEmployees(emps);
-      setReviews(revs);
-    } catch (err) {
-      console.error('Failed to load reviews:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
   // comma separated text -> trimmed array, dropping blanks
   const toList = (text: string) => text.split(',').map((s) => s.trim()).filter(Boolean);
 
   const submit = async () => {
     if (!form.employeeId) return;
-    setBusy(true);
     try {
-      await apiPost(`/performance/${form.employeeId}`, {
+      await addReview.mutateAsync({
+        employeeId: form.employeeId,
         overallRating: Number(form.overallRating),
         reviewer: form.reviewer,
         achievements: toList(form.achievements),
@@ -86,17 +51,13 @@ function PerformancePage() {
       });
       setForm({ employeeId: '', overallRating: '4', reviewer: '', achievements: '', areasForImprovement: '', goals: '', nextReviewDate: '' });
       setShowForm(false);
-      await load();
     } catch (err) {
       console.error('Failed to add review:', err);
-    } finally {
-      setBusy(false);
     }
   };
 
-  const remove = async (r: Review) => {
-    await apiDelete(`/performance/${r.employeeId}/${r.index}`);
-    await load();
+  const remove = (r: Review) => {
+    deleteReview.mutate({ employeeId: r.employeeId, index: r.index });
   };
 
   return (
@@ -113,8 +74,8 @@ function PerformancePage() {
             </p>
           </div>
           <div className="flex gap-2">
-            <button onClick={load} className="p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
-              <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+            <button onClick={() => refetch()} className="p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+              <RefreshCw className={`w-5 h-5 ${isFetching ? 'animate-spin' : ''}`} />
             </button>
             <button
               onClick={() => setShowForm((v) => !v)}
@@ -180,7 +141,7 @@ function PerformancePage() {
             />
             <button
               onClick={submit}
-              disabled={busy || !form.employeeId}
+              disabled={addReview.isPending || !form.employeeId}
               className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
             >
               Save review
@@ -189,46 +150,48 @@ function PerformancePage() {
         )}
 
         <div className="space-y-3">
-          {reviews.length === 0 && (
+          {isPending ? (
+            <SkeletonCardList count={3} lines={3} />
+          ) : reviews.length === 0 ? (
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center text-gray-500 dark:text-gray-400">
-              {loading ? 'Loading...' : 'No reviews yet'}
+              No reviews yet
             </div>
-          )}
-
-          {reviews.map((r) => (
-            <div key={`${r.employeeId}-${r.index}`} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1">
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="font-semibold text-gray-900 dark:text-white">{r.employeeName}</span>
-                    <Stars rating={r.overallRating} />
-                    <span className="text-xs text-gray-400">
-                      {r.reviewDate ? new Date(r.reviewDate).toLocaleDateString() : ''}
-                      {r.reviewer ? ` · by ${r.reviewer}` : ''}
-                    </span>
+          ) : (
+            reviews.map((r) => (
+              <div key={`${r.employeeId}-${r.index}`} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className="font-semibold text-gray-900 dark:text-white">{r.employeeName}</span>
+                      <Stars rating={r.overallRating} />
+                      <span className="text-xs text-gray-400">
+                        {r.reviewDate ? new Date(r.reviewDate).toLocaleDateString() : ''}
+                        {r.reviewer ? ` · by ${r.reviewer}` : ''}
+                      </span>
+                    </div>
+                    {r.achievements && r.achievements.length > 0 && (
+                      <p className="text-sm text-gray-600 dark:text-gray-300"><span className="font-medium">Wins:</span> {r.achievements.join(', ')}</p>
+                    )}
+                    {r.areasForImprovement && r.areasForImprovement.length > 0 && (
+                      <p className="text-sm text-gray-600 dark:text-gray-300"><span className="font-medium">Improve:</span> {r.areasForImprovement.join(', ')}</p>
+                    )}
+                    {r.goals && r.goals.length > 0 && (
+                      <p className="text-sm text-gray-600 dark:text-gray-300"><span className="font-medium">Goals:</span> {r.goals.join(', ')}</p>
+                    )}
+                    {r.nextReviewDate && (
+                      <p className="text-xs text-gray-400 mt-1">Next review: {new Date(r.nextReviewDate).toLocaleDateString()}</p>
+                    )}
                   </div>
-                  {r.achievements && r.achievements.length > 0 && (
-                    <p className="text-sm text-gray-600 dark:text-gray-300"><span className="font-medium">Wins:</span> {r.achievements.join(', ')}</p>
-                  )}
-                  {r.areasForImprovement && r.areasForImprovement.length > 0 && (
-                    <p className="text-sm text-gray-600 dark:text-gray-300"><span className="font-medium">Improve:</span> {r.areasForImprovement.join(', ')}</p>
-                  )}
-                  {r.goals && r.goals.length > 0 && (
-                    <p className="text-sm text-gray-600 dark:text-gray-300"><span className="font-medium">Goals:</span> {r.goals.join(', ')}</p>
-                  )}
-                  {r.nextReviewDate && (
-                    <p className="text-xs text-gray-400 mt-1">Next review: {new Date(r.nextReviewDate).toLocaleDateString()}</p>
-                  )}
+                  <button
+                    onClick={() => remove(r)}
+                    className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
-                <button
-                  onClick={() => remove(r)}
-                  className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
     </div>
