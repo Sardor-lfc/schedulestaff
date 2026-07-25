@@ -1,26 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { DollarSign, RefreshCw, ChevronDown, ChevronRight } from 'lucide-react';
-import { apiGet, apiPut } from '../../utils/api';
-
-interface Employee {
-  _id: string;
-  name: string;
-  position?: string;
-  department?: string;
-  salary?: number;
-  hourlyRate?: number;
-}
-
-interface SalaryChange {
-  _id: string;
-  field: 'salary' | 'hourlyRate';
-  oldValue: number;
-  newValue: number;
-  reason: string;
-  source: string;
-  effectiveDate: string;
-  changedByName: string;
-}
+import { Employee, useEmployees } from '../../hooks/useEmployeesQuery';
+import { useSalaryHistory, useUpdatePay } from './queries';
+import { Skeleton, SkeletonRows } from '../ui/skeleton';
 
 function money(n?: number) {
   if (!n) return '—';
@@ -28,65 +10,40 @@ function money(n?: number) {
 }
 
 function CompensationPage() {
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [expanded, setExpanded] = useState<string>('');
-  const [history, setHistory] = useState<Record<string, SalaryChange[]>>({});
+  const { data: employees = [], isPending, isFetching, refetch } = useEmployees();
+
+  // one row open at a time, so one history query covers the page
+  const [expanded, setExpanded] = useState('');
   const [form, setForm] = useState({ salary: '', hourlyRate: '', reason: '' });
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const loadEmployees = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = (await apiGet('/employees')) as Employee[];
-      setEmployees(data);
-    } catch (err) {
-      console.error('Failed to load employees:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const history = useSalaryHistory(expanded);
+  const updatePay = useUpdatePay(expanded);
 
-  useEffect(() => {
-    loadEmployees();
-  }, [loadEmployees]);
-
-  const openRow = async (emp: Employee) => {
+  const openRow = (emp: Employee) => {
     if (expanded === emp._id) {
       setExpanded('');
       return;
     }
     setExpanded(emp._id);
     setError('');
-    setForm({ salary: emp.salary ? String(emp.salary) : '', hourlyRate: emp.hourlyRate ? String(emp.hourlyRate) : '', reason: '' });
-    if (!history[emp._id]) {
-      try {
-        const rows = (await apiGet(`/salary-history/${emp._id}`)) as SalaryChange[];
-        setHistory((h) => ({ ...h, [emp._id]: rows }));
-      } catch (err) {
-        console.error('Failed to load salary history:', err);
-      }
-    }
+    setForm({
+      salary: emp.salary ? String(emp.salary) : '',
+      hourlyRate: emp.hourlyRate ? String(emp.hourlyRate) : '',
+      reason: ''
+    });
   };
 
-  const savePay = async (emp: Employee) => {
+  const savePay = async () => {
     setError('');
-    setBusy(true);
     try {
-      await apiPut(`/salary-history/${emp._id}`, {
+      await updatePay.mutateAsync({
         salary: form.salary === '' ? undefined : Number(form.salary),
         hourlyRate: form.hourlyRate === '' ? undefined : Number(form.hourlyRate),
         reason: form.reason
       });
-      // pull fresh history + employees so the new numbers show
-      const rows = (await apiGet(`/salary-history/${emp._id}`)) as SalaryChange[];
-      setHistory((h) => ({ ...h, [emp._id]: rows }));
-      await loadEmployees();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not update pay');
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -103,16 +60,16 @@ function CompensationPage() {
               Update pay and see the full history of every change
             </p>
           </div>
-          <button onClick={loadEmployees} className="p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
-            <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+          <button onClick={() => refetch()} className="p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+            <RefreshCw className={`w-5 h-5 ${isFetching ? 'animate-spin' : ''}`} />
           </button>
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
-          {employees.length === 0 && (
-            <div className="p-8 text-center text-gray-500 dark:text-gray-400">
-              {loading ? 'Loading...' : 'No employees yet'}
-            </div>
+          {isPending && <SkeletonRows count={6} />}
+
+          {!isPending && employees.length === 0 && (
+            <div className="p-8 text-center text-gray-500 dark:text-gray-400">No employees yet</div>
           )}
 
           {employees.map((emp) => (
@@ -159,8 +116,8 @@ function CompensationPage() {
                       className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                     />
                     <button
-                      onClick={() => savePay(emp)}
-                      disabled={busy}
+                      onClick={savePay}
+                      disabled={updatePay.isPending}
                       className="px-4 py-2 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 transition-colors"
                     >
                       Update pay
@@ -171,11 +128,17 @@ function CompensationPage() {
                   {/* history */}
                   <div>
                     <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">History</h4>
-                    {(history[emp._id] || []).length === 0 ? (
+                    {history.isPending ? (
+                      <div className="space-y-1.5">
+                        {[0, 1, 2].map((i) => (
+                          <Skeleton key={i} className="h-9 w-full rounded-lg" />
+                        ))}
+                      </div>
+                    ) : (history.data || []).length === 0 ? (
                       <p className="text-sm text-gray-400">No changes recorded yet</p>
                     ) : (
                       <div className="space-y-1.5">
-                        {(history[emp._id] || []).map((h) => (
+                        {(history.data || []).map((h) => (
                           <div key={h._id} className="flex items-center justify-between text-sm py-1.5 px-3 rounded-lg bg-gray-50 dark:bg-gray-900/40">
                             <div>
                               <span className="font-medium text-gray-900 dark:text-white">

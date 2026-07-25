@@ -1,14 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { BarChart3, RefreshCw, Clock, UserX, CalendarDays } from 'lucide-react';
-import { apiGet } from '../../utils/api';
-
-interface Analytics {
-  month: string;
-  totals: { scheduledShifts: number; lateArrivals: number; avgHours: number; absenteePercent: number; absentCount: number };
-  daily: { date: string; present: number }[];
-  lateArrivals: { employeeName: string; date: string; scheduled: string; actual: string; minutesLate: number }[];
-  perEmployee: { name: string; scheduled: number; worked: number; late: number; absent: number; hours: number }[];
-}
+import { useAttendanceAnalytics } from './queries';
+import { Skeleton, SkeletonStatTiles, SkeletonTableRows } from '../ui/skeleton';
 
 // small stat card used across the top row
 function Stat({ icon: Icon, label, value, color }: { icon: any; label: string; value: string; color: string }) {
@@ -25,24 +18,7 @@ function Stat({ icon: Icon, label, value, color }: { icon: any; label: string; v
 
 function AttendanceAnalyticsPage() {
   const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
-  const [data, setData] = useState<Analytics | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = (await apiGet(`/attendance/analytics?month=${month}`)) as Analytics;
-      setData(res);
-    } catch (err) {
-      console.error('Failed to load attendance analytics:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, [month]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const { data, isPending, isFetching, refetch } = useAttendanceAnalytics(month);
 
   // tallest bar sets the scale so the chart fills the height
   const peak = data ? Math.max(1, ...data.daily.map((d) => d.present)) : 1;
@@ -67,11 +43,33 @@ function AttendanceAnalyticsPage() {
               onChange={(e) => setMonth(e.target.value)}
               className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
             />
-            <button onClick={load} className="p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
-              <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+            <button onClick={() => refetch()} className="p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+              <RefreshCw className={`w-5 h-5 ${isFetching ? 'animate-spin' : ''}`} />
             </button>
           </div>
         </div>
+
+        {isPending && (
+          <>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <SkeletonStatTiles count={4} />
+            </div>
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+              <Skeleton className="h-5 w-48 mb-4" />
+              <Skeleton className="h-40 w-full" />
+            </div>
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+              <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+                <Skeleton className="h-5 w-28" />
+              </div>
+              <table className="w-full text-sm">
+                <tbody>
+                  <SkeletonTableRows rows={5} columns={6} />
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
 
         {data && (
           <>

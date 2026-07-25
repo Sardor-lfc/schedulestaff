@@ -1,24 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { History, RefreshCw, Monitor } from 'lucide-react';
-import { apiGet } from '../../utils/api';
-
-interface Change {
-  field: string;
-  from: any;
-  to: any;
-}
-
-interface AuditEntry {
-  _id: string;
-  actorName: string;
-  action: string;
-  entityType?: string;
-  entityName?: string;
-  changes: Change[];
-  summary?: string;
-  ipAddress: string;
-  createdAt: string;
-}
+import { useAuditLog } from './queries';
+import { SkeletonRows } from '../ui/skeleton';
 
 // turns 'salary.update' into 'Salary update' for the badge
 function actionLabel(action: string) {
@@ -31,25 +14,8 @@ function fmt(value: any) {
 }
 
 function AuditLogPage() {
-  const [logs, setLogs] = useState<AuditEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: logs = [], isPending, isFetching, refetch } = useAuditLog();
   const [filter, setFilter] = useState('');
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = (await apiGet('/audit')) as AuditEntry[];
-      setLogs(data);
-    } catch (err) {
-      console.error('Failed to load audit log:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   const shown = filter
     ? logs.filter((l) =>
@@ -71,10 +37,10 @@ function AuditLogPage() {
             </p>
           </div>
           <button
-            onClick={load}
+            onClick={() => refetch()}
             className="p-2 self-start text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
           >
-            <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-5 h-5 ${isFetching ? 'animate-spin' : ''}`} />
           </button>
         </div>
 
@@ -86,9 +52,11 @@ function AuditLogPage() {
         />
 
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-          {shown.length === 0 ? (
+          {isPending ? (
+            <SkeletonRows count={8} />
+          ) : shown.length === 0 ? (
             <div className="p-8 text-center text-gray-500 dark:text-gray-400">
-              {loading ? 'Loading...' : 'Nothing recorded yet'}
+              {filter ? 'Nothing matches that search' : 'Nothing recorded yet'}
             </div>
           ) : (
             <div className="divide-y divide-gray-100 dark:divide-gray-700">

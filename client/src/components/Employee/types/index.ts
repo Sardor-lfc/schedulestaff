@@ -18,7 +18,6 @@ export interface EmployeeFormProps {
   open: boolean;
   onClose: () => void;
   employee: Employee | null;
-  setEmployees: React.Dispatch<React.SetStateAction<Employee[]>>;
 }
 
 export interface EmployeeListProps {
@@ -108,14 +107,11 @@ export interface DeleteConfirmationModalProps {
 // Hook return types
 export interface UseEmployeesReturn {
   employees: Employee[];
-  setEmployees: React.Dispatch<React.SetStateAction<Employee[]>>;
   employeeCount: number;
   loading: boolean;
   filters: EmployeeFilters;
   setFilters: React.Dispatch<React.SetStateAction<EmployeeFilters>>;
   filterOptions: FilterOptions;
-  availableCompanies: string[];
-  getAllEmployees: () => Promise<void>;
   deleteEmployee: (employeeId: string) => Promise<boolean>;
 }
 

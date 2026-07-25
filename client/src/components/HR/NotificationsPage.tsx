@@ -1,15 +1,12 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React from 'react';
 import { Bell, RefreshCw, Cake, FileClock, CalendarCheck, ClipboardCheck, UserCheck, Check } from 'lucide-react';
-import { apiGet, apiPost, apiPut } from '../../utils/api';
-
-interface Notification {
-  _id: string;
-  type: 'birthday' | 'contract_expiry' | 'leave_request' | 'shift_comment' | 'shift_approval' | 'availability_request' | 'system';
-  title: string;
-  message: string;
-  read: boolean;
-  createdAt: string;
-}
+import {
+  useNotifications,
+  useRunNotificationChecks,
+  useMarkNotificationRead,
+  useMarkAllNotificationsRead
+} from './queries';
+import { SkeletonRows } from '../ui/skeleton';
 
 const typeIcon: Record<string, any> = {
   birthday: Cake,
@@ -32,48 +29,13 @@ const typeColor: Record<string, string> = {
 };
 
 function NotificationsPage() {
-  const [items, setItems] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = (await apiGet('/notifications')) as Notification[];
-      setItems(data);
-    } catch (err) {
-      console.error('Failed to load notifications:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  // run the birthday + contract checks now, then reload
-  const refresh = async () => {
-    setLoading(true);
-    try {
-      await apiPost('/notifications/refresh', {});
-      await load();
-    } catch (err) {
-      console.error('Refresh failed:', err);
-      setLoading(false);
-    }
-  };
-
-  const markRead = async (id: string) => {
-    await apiPut(`/notifications/${id}/read`, {});
-    setItems((list) => list.map((n) => (n._id === id ? { ...n, read: true } : n)));
-  };
-
-  const markAll = async () => {
-    await apiPut('/notifications/read-all', {});
-    setItems((list) => list.map((n) => ({ ...n, read: true })));
-  };
+  const { data: items = [], isPending, isFetching } = useNotifications();
+  const runChecks = useRunNotificationChecks();
+  const markRead = useMarkNotificationRead();
+  const markAll = useMarkAllNotificationsRead();
 
   const unread = items.filter((n) => !n.read).length;
+  const busy = isFetching || runChecks.isPending;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300 pt-20">
@@ -95,20 +57,28 @@ function NotificationsPage() {
           </div>
           <div className="flex gap-2">
             {unread > 0 && (
-              <button onClick={markAll} className="px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+              <button
+                onClick={() => markAll.mutate()}
+                className="px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+              >
                 Mark all read
               </button>
             )}
-            <button onClick={refresh} className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-amber-600 text-white hover:bg-amber-700">
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Check now
+            <button
+              onClick={() => runChecks.mutate()}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-amber-600 text-white hover:bg-amber-700"
+            >
+              <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} /> Check now
             </button>
           </div>
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
-          {items.length === 0 ? (
+          {isPending ? (
+            <SkeletonRows count={5} />
+          ) : items.length === 0 ? (
             <div className="p-8 text-center text-gray-500 dark:text-gray-400">
-              {loading ? 'Loading...' : 'Nothing here yet. Hit "Check now" to scan for birthdays and expiring contracts.'}
+              Nothing here yet. Hit "Check now" to scan for birthdays and expiring contracts.
             </div>
           ) : (
             items.map((n) => {
@@ -125,7 +95,7 @@ function NotificationsPage() {
                   </div>
                   {!n.read && (
                     <button
-                      onClick={() => markRead(n._id)}
+                      onClick={() => markRead.mutate(n._id)}
                       className="p-1.5 text-gray-400 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg"
                       title="Mark as read"
                     >
