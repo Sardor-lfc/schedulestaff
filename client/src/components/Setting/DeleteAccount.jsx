@@ -39,23 +39,40 @@ function DeleteAccount() {
   const [open, setOpen] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
   const [error, setError] = React.useState('');
+  const [password, setPassword] = React.useState('');
+
+  // OAuth and guest accounts have no password to confirm, and the client can't
+  // tell which kind this is from the user context. So we try the delete, and if
+  // the server comes back asking for a password we show the field and retry.
+  const [needsPassword, setNeedsPassword] = React.useState(false);
 
   const handleOpen = () => {
     setOpen(true);
     setError('');
+    setPassword('');
+    setNeedsPassword(false);
   };
 
   const handleClose = () => {
     setOpen(false);
     setError('');
+    setPassword('');
+    setNeedsPassword(false);
   };
 
   const handleDelete = async () => {
+    if (needsPassword && !password) {
+      setError('Enter your password to confirm');
+      return;
+    }
+
     setDeleting(true);
     setError('');
 
     try {
-      await apiDelete(API_ENDPOINTS.deleteAccount);
+      // the server re-checks the password before deleting, so a stolen session
+      // cookie on its own isn't enough to destroy someone's account
+      await apiDelete(API_ENDPOINTS.deleteAccount, password ? { password } : undefined);
 
       // Clear user context
       context.setUserInfo(null);
@@ -68,7 +85,12 @@ function DeleteAccount() {
       }, 2000);
     } catch (error) {
       console.error('Error deleting account:', error);
-      setError(error instanceof Error ? error.message : MESSAGES.accountDeleteFailed);
+      const message = error instanceof Error ? error.message : MESSAGES.accountDeleteFailed;
+
+      // the server asks for the password when the account has one
+      if (/password/i.test(message)) setNeedsPassword(true);
+
+      setError(message);
       setDeleting(false);
     }
   };
@@ -198,6 +220,26 @@ function DeleteAccount() {
               </p>
             </div>
 
+            {/* Re-authentication. Shown once the server tells us this account has
+                a password, so OAuth and guest accounts aren't asked for one. */}
+            {needsPassword && (
+              <div className="mb-6">
+                <label htmlFor="delete-confirm-password" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Confirm your password
+                </label>
+                <input
+                  id="delete-confirm-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={deleting}
+                  className="w-full h-12 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 text-sm text-gray-900 dark:text-white focus:border-red-500 focus:ring-2 focus:ring-red-500 disabled:opacity-50"
+                  placeholder="Your current password"
+                />
+              </div>
+            )}
+
             {/* Error Message */}
             {error && (
               <div className="bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 rounded-xl p-4 mb-4">
@@ -216,7 +258,7 @@ function DeleteAccount() {
               </button>
               <button
                 onClick={handleDelete}
-                disabled={deleting}
+                disabled={deleting || (needsPassword && !password)}
                 className="flex-1 flex items-center justify-center space-x-2 px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {deleting ? (

@@ -187,11 +187,10 @@ const RegisterForm = ({ state, onChange, onSubmit, loading, error, onGoToLogin }
         >
           <option value="manager">Manager - schedule, employees, HR, broadcast</option>
           <option value="employee">Employee - view schedule, chat, raise shift issues</option>
-          <option value="admin">Admin - full access</option>
         </select>
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          Sets what you can do in the app. Managers and admins run scheduling; employees
-          get a read-only view plus chat and shift comments.
+          Sets what you can do in the app. Managers run scheduling; employees get a
+          read-only view plus chat and shift comments.
         </p>
       </div>
 

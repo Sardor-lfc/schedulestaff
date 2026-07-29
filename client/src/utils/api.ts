@@ -51,5 +51,10 @@ export const apiPut = (url: string, data: any) =>
     body: JSON.stringify(data)
   });
 
-export const apiDelete = (url: string) =>
-  apiCall(url, { method: 'DELETE' });
+// data is optional - account deletion sends the current password with it, so the
+// server can re-check who's asking before it wipes everything
+export const apiDelete = (url: string, data?: any) =>
+  apiCall(url, {
+    method: 'DELETE',
+    ...(data === undefined ? {} : { body: JSON.stringify(data) })
+  });

@@ -18,8 +18,10 @@ export const OAUTH_ERROR_MESSAGES = {
   default: 'Authentication failed. Please try again.'
 } as const;
 
-// Validation rules
-export const PASSWORD_MIN_LENGTH = 6;
+// Validation rules. Has to match the server (api/utils/password.js) - this was
+// 6 while the server rejected anything under 8, so the form said a 6 character
+// password was fine and then the request failed.
+export const PASSWORD_MIN_LENGTH = 8;
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Reset link expiry time
