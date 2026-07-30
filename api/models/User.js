@@ -42,6 +42,13 @@ const UserSchema = new mongoose.Schema({
   },
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: Date },
+
+  // tokens older than this are refused, so a leaked cookie dies on reset
+  passwordChangedAt: { type: Date },
+
+  // brute force: count wrong passwords, then park the account for a while
+  failedLoginAttempts: { type: Number, default: 0 },
+  lockUntil: { type: Date, default: null },
   theme: {
     type: String,
     enum: ['light', 'dark', 'auto'],
@@ -54,9 +61,15 @@ const UserSchema = new mongoose.Schema({
   timestamps: true
 })
 
+// strip these here so a stray res.json(user) can't leak the hash or a reset token
 UserSchema.methods.toJSON = function() {
   const obj = this.toObject();
   delete obj.password;
+  delete obj.resetPasswordToken;
+  delete obj.resetPasswordExpires;
+  delete obj.githubAccessToken;
+  delete obj.failedLoginAttempts;
+  delete obj.lockUntil;
   return obj;
 };
 

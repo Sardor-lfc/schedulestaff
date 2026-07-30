@@ -1,11 +1,11 @@
 const express = require('express');
-const multer = require('multer');
 const EmployeeModel = require('../models/employee');
 const SalaryChangeModel = require('../models/salaryChange');
 const { uploadImage, deleteImage } = require('../config/s3');
 const { recordAudit, diffFields } = require('../services/audit');
 const { createInvite } = require('../services/employeeAccess');
 const { CLIENT_URL } = require('../config/constants');
+const { detectImage, imageUploadMiddleware } = require('../utils/imageUpload');
 const { authenticateToken } = require('../middleware/auth');
 const { requireCapability } = require('../middleware/rbac');
 const {
@@ -20,17 +20,20 @@ const {
 const router = express.Router();
 
 // keep the file in memory instead of writing to disk - we hand the buffer
-// straight to S3. still cap at 5mb and only allow images.
-const uploadMiddleware = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (!/^image\//.test(file.mimetype)) {
-      return cb(new Error('Only image uploads are allowed'));
-    }
-    cb(null, true);
+// straight to S3. 5mb cap and real images only, see utils/imageUpload.js.
+const uploadMiddleware = imageUploadMiddleware();
+
+// send on the type we detected, not what the client claimed. an HTML file labelled
+// image/png would get stored as text/html and served back as a page.
+async function putPhoto(file) {
+  const detected = detectImage(file.buffer);
+  if (!detected) {
+    const err = new Error('That file is not a valid image');
+    err.statusCode = 400;
+    throw err;
   }
-});
+  return uploadImage(file.buffer, detected.ext, detected.mime);
+}
 
 // Apply authentication to all routes
 router.use(authenticateToken);
@@ -74,7 +77,7 @@ router.post('/', requireCapability('employees.manage'), attachUserId, uploadMidd
 
     // upload the photo to S3 and store the URL it gives back
     if (req.file) {
-      const { url } = await uploadImage(req.file.buffer, req.file.originalname, req.file.mimetype);
+      const { url } = await putPhoto(req.file);
       employeeData.picture = url;
     }
 
@@ -101,6 +104,7 @@ router.post('/', requireCapability('employees.manage'), attachUserId, uploadMidd
     res.json(employeeDoc);
   } catch (error) {
     console.error('Create employee error:', error);
+    if (error.statusCode === 400) return res.status(400).json({ error: error.message });
     res.status(500).json({ error: 'Failed to create Employee' });
   }
 });
@@ -288,7 +292,7 @@ async function handleEmployeeUpdate(req, res) {
     if (notes !== undefined) updateData.notes = notes;
 
     if (req.file) {
-      const { url } = await uploadImage(req.file.buffer, req.file.originalname, req.file.mimetype);
+      const { url } = await putPhoto(req.file);
       updateData.picture = url;
 
       // get rid of the old photo so we don't pile up orphaned files in S3
@@ -349,6 +353,7 @@ async function handleEmployeeUpdate(req, res) {
     res.status(200).json(updatedEmployee);
   } catch (err) {
     console.error('Update error:', err);
+    if (err.statusCode === 400) return res.status(400).json({ error: err.message });
     res.status(500).json({ error: 'Internal Server Error' });
   }
 }

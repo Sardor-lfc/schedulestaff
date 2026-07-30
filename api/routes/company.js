@@ -1,8 +1,8 @@
 const express = require('express');
-const multer = require('multer');
+const path = require('path');
 const fs = require('fs/promises');
-const fssync = require('fs');
 const CompanyModel = require('../models/company');
+const { detectImage, safeFileName, imageUploadMiddleware } = require('../utils/imageUpload');
 const { authenticateToken } = require('../middleware/auth');
 const { requireCapability } = require('../middleware/rbac');
 const {
@@ -17,16 +17,37 @@ const {
 
 const router = express.Router();
 
-const uploadMiddleware = multer({
-  dest: 'uploads/',
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (!/^image\//.test(file.mimetype)) {
-      return cb(new Error('Only image uploads are allowed'));
-    }
-    cb(null, true);
+const uploadMiddleware = imageUploadMiddleware();
+
+// logos live here, and its the only dir we write to or delete from
+const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
+
+// write the image out under our own name, with the extension the bytes say it is
+async function storeLogo(file) {
+  const detected = detectImage(file.buffer);
+  if (!detected) {
+    throw new Error('That file is not a valid image');
   }
-});
+
+  const fileName = safeFileName(detected.ext);
+  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOAD_DIR, fileName), file.buffer);
+
+  // relative, so the stored value still works if the app moves host
+  return `uploads/${fileName}`;
+}
+
+// stay inside the uploads dir, or a bad db value points this at ../.env
+async function removeLogo(storedPath) {
+  if (!storedPath) return;
+
+  const fileName = path.basename(storedPath);
+  const target = path.resolve(UPLOAD_DIR, fileName);
+
+  if (!target.startsWith(path.resolve(UPLOAD_DIR) + path.sep)) return;
+
+  await fs.unlink(target).catch(() => {});
+}
 
 // Apply authentication to all routes
 router.use(authenticateToken);
@@ -43,11 +64,7 @@ router.post('/companyshow', attachUserId, uploadMiddleware.single('file'), async
 
   if (req.file) {
     try {
-      const { originalname, path } = req.file;
-      const parts = originalname.split('.');
-      const ext = parts[parts.length - 1];
-      newPath = `${path}.${ext}`;
-      await fs.rename(path, newPath);
+      newPath = await storeLogo(req.file);
     } catch (fileError) {
       console.error('File upload error:', fileError);
       return res.status(400).json({
@@ -172,9 +189,7 @@ router.delete('/companyshow/:id', checkOwnership('company', 'id'), async (req, r
   const companyId = req.params.id;
 
   try {
-    if (req.resource.companyPhoto && fssync.existsSync(req.resource.companyPhoto)) {
-      await fs.unlink(req.resource.companyPhoto).catch(() => {});
-    }
+    await removeLogo(req.resource.companyPhoto);
 
     await deleteUserScopedRecord(CompanyModel, req.user.id, companyId);
     res.status(200).json({ message: 'Company deleted successfully' });
@@ -232,15 +247,14 @@ router.put('/companyshow/:id', checkOwnership('company', 'id'), uploadMiddleware
   let newPath = null;
 
   if (req.file) {
-    const { originalname, path } = req.file;
-    const parts = originalname.split('.');
-    const ext = parts[parts.length - 1];
-    newPath = `${path}.${ext}`;
-    await fs.rename(path, newPath);
-
-    if (req.resource.companyPhoto && fssync.existsSync(req.resource.companyPhoto)) {
-      await fs.unlink(req.resource.companyPhoto).catch(() => {});
+    try {
+      newPath = await storeLogo(req.file);
+    } catch (fileError) {
+      console.error('File upload error:', fileError);
+      return res.status(400).json({ message: 'File upload failed', error: fileError.message });
     }
+
+    await removeLogo(req.resource.companyPhoto);
   }
 
   try {
@@ -264,7 +278,7 @@ router.put('/companyshow/:id', checkOwnership('company', 'id'), uploadMiddleware
     res.status(200).json({ message: 'Company updated successfully', company: updatedCompany });
   } catch (err) {
     console.error('Error updating company:', err);
-    res.status(500).json({ message: 'Failed to update company', error: err });
+    res.status(500).json({ message: 'Failed to update company' });
   }
 });
 

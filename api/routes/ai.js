@@ -4,6 +4,8 @@ const EmployeeModel = require('../models/employee');
 const LeaveModel = require('../models/leave');
 const { authenticateToken } = require('../middleware/auth');
 const { createUserScopedRecord } = require('../middleware/userScoping');
+const { escapeRegex } = require('../utils/escapeRegex');
+const { aiLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
 
@@ -36,8 +38,8 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-// AI Chat endpoint
-router.post('/chat', async (req, res) => {
+// AI Chat endpoint. aiLimiter counts per address, checkRateLimit below per user.
+router.post('/chat', aiLimiter, async (req, res) => {
   const { messages } = req.body;
 
   // Check rate limit first
@@ -49,6 +51,14 @@ router.post('/chat', async (req, res) => {
 
   if (!messages || !Array.isArray(messages)) {
     return res.status(400).json({ error: 'Invalid request: messages array is required' });
+  }
+
+  // we only send the last 5 turns on, but the whole array gets walked first
+  if (messages.length > 50) {
+    return res.status(400).json({ error: 'Too many messages in one request' });
+  }
+  if (messages.some((msg) => typeof msg?.content === 'string' && msg.content.length > 4000)) {
+    return res.status(400).json({ error: 'That message is too long' });
   }
 
   // only accept user messages from the client. if we trusted role here a
@@ -71,9 +81,8 @@ router.post('/chat', async (req, res) => {
   }
 
   try {
-    // Log the messages for debugging
+    // count only. these are staff details and logs end up in third party tools.
     console.log('AI Chat Request - Number of messages:', messages.length);
-    console.log('Last user message:', messages[messages.length - 1]);
 
     // Limit conversation history to prevent excessive token usage
     const recentMessages = messages.slice(-5); // Only keep last 5 messages
@@ -151,9 +160,12 @@ router.post('/chat', async (req, res) => {
           return res.json({ message: 'Missing required information for booking leave. Please provide employee name, start date, and end date.' });
         }
 
-        // Find the employee by name (user-scoped) - handle partial matches
+        // Find the employee by name (user-scoped) - handle partial matches.
+        // the name comes out of the model's reply, so escape it. "(a+)+$" in there
+        // would leave the database chewing on it.
+        const namePattern = escapeRegex(employeeName).replace(/\s+/g, '\\s+');
         const employee = await EmployeeModel.findOne({
-          name: { $regex: new RegExp(employeeName.replace(/\s+/g, '\\s+'), 'i') },
+          name: { $regex: new RegExp(namePattern, 'i') },
           userId: req.user.id
         });
 
@@ -203,7 +215,7 @@ router.post('/chat', async (req, res) => {
           .split('|');
 
         const employee = await EmployeeModel.findOne({
-          name: { $regex: new RegExp(employeeName, 'i') },
+          name: { $regex: new RegExp(escapeRegex(employeeName), 'i') },
           userId: req.user.id
         });
 
@@ -240,30 +252,21 @@ router.post('/chat', async (req, res) => {
 
     res.json({ message: response });
   } catch (error) {
+    // keep the detail in the log. error.message names our api keys and billing state.
     console.error('AI Error:', error);
-
-    // Provide more detailed error messages
-    let errorMessage = 'AI processing failed';
-
     if (error.response) {
-      // OpenAI API error
-      console.error('OpenAI API Error:', error.response.data);
-      if (error.response.status === 401) {
-        errorMessage = 'OpenAI API authentication failed. Please check API key.';
-      } else if (error.response.status === 429) {
-        errorMessage = 'OpenAI API rate limit exceeded. Please try again later.';
-      } else if (error.response.status === 400) {
-        errorMessage = 'Invalid request to OpenAI API.';
-      } else {
-        errorMessage = `OpenAI API error: ${error.response.data?.error?.message || 'Unknown error'}`;
-      }
-    } else if (error.code === 'ENOTFOUND' || error.code === 'ECONNREFUSED') {
-      errorMessage = 'Cannot connect to OpenAI API. Please check internet connection.';
-    } else if (error.message) {
-      errorMessage = error.message;
+      console.error('OpenAI API Error:', error.response.status, error.response.data);
     }
 
-    res.status(500).json({ error: errorMessage });
+    let errorMessage = 'The assistant is unavailable right now. Please try again.';
+    let status = 502;
+
+    if (error.response?.status === 429) {
+      errorMessage = 'The assistant is busy right now. Please try again in a moment.';
+      status = 429;
+    }
+
+    res.status(status).json({ error: errorMessage });
   }
 });
 
