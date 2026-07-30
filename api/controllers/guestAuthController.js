@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const EmployeeModel = require('../models/employee');
@@ -11,7 +12,8 @@ const { JWT_SECRET, NODE_ENV } = require('../config/constants');
 
 const guestLogin = async (req, res) => {
   try {
-    const guestId = Math.random().toString(36).substring(2, 8).toUpperCase();
+    // this becomes the username, so crypto - Math.random is easy enough to guess
+    const guestId = crypto.randomBytes(4).toString('hex').toUpperCase();
     const username = `guest_${guestId}`;
     const fullName = `Guest User ${guestId}`;
 
@@ -44,6 +46,7 @@ const guestLogin = async (req, res) => {
       httpOnly: true,
       secure: NODE_ENV === 'production',
       sameSite: 'lax',
+      path: '/',
       maxAge: 24 * 60 * 60 * 1000
     });
 

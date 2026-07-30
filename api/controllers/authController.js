@@ -9,6 +9,7 @@ const tokenCookieOpts = {
   httpOnly: true,
   secure: NODE_ENV === 'production',
   sameSite: 'lax',
+  path: '/',
   maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
 };
 
@@ -28,6 +29,25 @@ function signUserToken(user, provider) {
   );
 }
 
+// new session id, same contents. resolves either way so a failure can't block login.
+function regenerateSession(req) {
+  return new Promise((resolve) => {
+    if (!req.session || typeof req.session.regenerate !== 'function') return resolve();
+
+    const passportData = req.session.passport;
+
+    req.session.regenerate((err) => {
+      if (err) {
+        console.error('Session regenerate failed:', err);
+        return resolve();
+      }
+      // put passport's login back, or the next request won't know who they are
+      if (passportData) req.session.passport = passportData;
+      resolve();
+    });
+  });
+}
+
 // Google and GitHub callbacks do the exact same thing once passport has
 // resolved the user, so build the handler from the provider name.
 function oauthCallback(provider) {
@@ -39,6 +59,9 @@ function oauthCallback(provider) {
       }
 
       const token = signUserToken(req.user, provider);
+
+      // fresh id now they're signed in, or an id planted before the login still works
+      await regenerateSession(req);
 
       req.session.user = req.user;
       res.cookie('token', token, tokenCookieOpts);
@@ -60,13 +83,10 @@ function oauthCallback(provider) {
   };
 }
 
+// oauthCallback sets the cookie itself. don't take a ?token= here, that lets anyone
+// log someone else into an account they picked.
 function authSuccess(req, res) {
-  const { token } = req.query;
-  if (token) {
-    res.cookie('token', token, tokenCookieOpts).redirect(`${CLIENT_URL}/dashboard`);
-  } else {
-    res.redirect(`${CLIENT_URL}/login`);
-  }
+  res.redirect(`${CLIENT_URL}/dashboard`);
 }
 
 const isAuthenticated = (req, res, next) => {
@@ -145,7 +165,7 @@ async function logout(req, res) {
     }
 
     const finishLogout = () => {
-      res.clearCookie('token');
+      res.clearCookie('token', tokenCookieOpts);
       if (req.session) {
         return req.session.destroy(() => res.json({ success: true }));
       }

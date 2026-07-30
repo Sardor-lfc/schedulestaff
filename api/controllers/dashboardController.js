@@ -54,15 +54,21 @@ async function getSettings(req, res) {
   }
 }
 
+// the only sections this endpoint writes. handing it req.body let a caller send
+// $unset, or edit payroll, which belongs behind timesheets.manage.
+const SETTINGS_SECTIONS = ['calendarView', 'preferences', 'labels', 'notifications', 'layout', 'budget'];
+
 async function updateSettings(req, res) {
   try {
-    const updateData = req.body;
-    delete updateData.userId;
+    const updateData = {};
+    for (const key of SETTINGS_SECTIONS) {
+      if (req.body[key] !== undefined) updateData[key] = req.body[key];
+    }
 
     const settings = await DashboardSettingsModel.findOneAndUpdate(
       { userId: req.user.id },
-      updateData,
-      { new: true, upsert: true }
+      { $set: updateData },
+      { new: true, upsert: true, runValidators: true }
     );
 
     res.json(settings);
@@ -130,6 +136,11 @@ async function updateLabel(req, res) {
     const { labelIndex } = req.params;
     const { label, checked, color } = req.body;
 
+    // this goes into a dotted $set path below, so digits only or the write moves
+    if (!/^\d+$/.test(labelIndex)) {
+      return res.status(400).json({ error: 'Invalid label index' });
+    }
+
     const updateObj = {};
     if (label !== undefined) updateObj[`labels.${labelIndex}.label`] = label;
     if (checked !== undefined) updateObj[`labels.${labelIndex}.checked`] = checked;
@@ -155,6 +166,10 @@ async function updateLabel(req, res) {
 async function deleteLabel(req, res) {
   try {
     const { labelIndex } = req.params;
+
+    if (!/^\d+$/.test(labelIndex)) {
+      return res.status(400).json({ error: 'Invalid label index' });
+    }
 
     const settings = await DashboardSettingsModel.findOne({ userId: req.user.id });
     if (!settings) {

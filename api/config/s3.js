@@ -2,7 +2,6 @@
 
 const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const crypto = require('crypto');
-const path = require('path');
 
 const REGION = process.env.AWS_REGION;
 const BUCKET = process.env.S3_BUCKET;
@@ -26,16 +25,20 @@ function buildUrl(key) {
 }
 
 // upload a file buffer to S3 and return its public URL.
-// suffix so two people uploading "photo.jpg" don't overwrite each other.
-async function uploadImage(buffer, originalName, mimetype) {
-  const ext = path.extname(originalName); // keeps .jpg / .png etc
-  const key = `employees/${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+// ext and mime are sniffed off the bytes (utils/imageUpload.js) and we pick the
+// key, so nothing the client sent decides where this lands.
+async function uploadImage(buffer, ext, mimetype) {
+  const safeExt = /^\.[a-z0-9]{2,5}$/.test(String(ext)) ? ext : '';
+  const key = `employees/${Date.now()}-${crypto.randomBytes(6).toString('hex')}${safeExt}`;
 
   await s3.send(new PutObjectCommand({
     Bucket: BUCKET,
     Key: key,
     Body: buffer,
-    ContentType: mimetype
+    ContentType: mimetype,
+    // keys are never reused, so these can cache forever
+    CacheControl: 'public, max-age=31536000, immutable',
+    ContentDisposition: 'inline'
   }));
 
   return { key, url: buildUrl(key) };
@@ -52,9 +55,10 @@ function keyFromUrl(url) {
 }
 
 // delete a file from S3. used when an employee is removed or swaps their photo.
+// only under employees/, so a bad picture value can't reach anything else.
 async function deleteImage(url) {
   const key = keyFromUrl(url);
-  if (!key) return;
+  if (!key || !key.startsWith('employees/')) return;
 
   await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }));
 }

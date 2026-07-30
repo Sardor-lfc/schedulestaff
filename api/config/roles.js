@@ -33,9 +33,10 @@ const CAPABILITIES = {
   ],
 };
 
-// missing or bad role becomes manager, so old accounts and old tokens still work
+// an unknown role gets the least access, not the most. real roles come off the
+// user record in middleware/auth.js, where the default is still manager.
 function normalizeRole(role) {
-  return ROLES.includes(role) ? role : 'manager';
+  return ROLES.includes(role) ? role : 'employee';
 }
 
 function can(role, capability) {
