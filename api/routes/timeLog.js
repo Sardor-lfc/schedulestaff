@@ -5,6 +5,7 @@ const { authenticateToken } = require('../middleware/auth');
 const { getWeeklySummary, isOnBreak } = require('../services/timeLogs');
 const { recordAudit } = require('../services/audit');
 const { timeToMinutes, minutesToTime } = require('../utils/timeUtils');
+const { containsRegex } = require('../utils/escapeRegex');
 const {
   MAX_CLOCK_OUT_DRIFT_METERS,
   distanceMeters,
@@ -35,11 +36,14 @@ router.get('/', async (req, res) => {
     const { employee, from, to } = req.query;
 
     const filter = { userId: req.user.id };
-    if (employee) filter.employeeName = { $regex: new RegExp(employee, 'i') };
-    if (from || to) {
+    // escaped, otherwise "(a+)+$" is enough to stall the database
+    if (typeof employee === 'string' && employee) {
+      filter.employeeName = { $regex: containsRegex(employee) };
+    }
+    if (typeof from === 'string' || typeof to === 'string') {
       filter.date = {};
-      if (from) filter.date.$gte = from;
-      if (to) filter.date.$lte = to;
+      if (typeof from === 'string' && from) filter.date.$gte = from;
+      if (typeof to === 'string' && to) filter.date.$lte = to;
     }
 
     const logs = await TimeLogModel.find(filter)
@@ -69,9 +73,13 @@ router.get('/weekly-summary', async (req, res) => {
 router.get('/my-shifts', async (req, res) => {
   try {
     const { employee } = req.query;
-    if (!employee) return res.status(400).json({ error: 'employee is required' });
+    if (!employee || typeof employee !== 'string') {
+      return res.status(400).json({ error: 'employee is required' });
+    }
 
-    const date = req.query.date || nowParts().date;
+    const date = typeof req.query.date === 'string' && req.query.date
+      ? req.query.date
+      : nowParts().date;
 
     const shifts = await ShiftModel.find({
       userId: req.user.id,

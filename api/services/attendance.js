@@ -3,6 +3,7 @@
 
 const ShiftModel = require('../models/shift');
 const TimeLogModel = require('../models/timeLog');
+const { startsWithRegex } = require('../utils/escapeRegex');
 
 // minutes past the scheduled start that still count as on time
 const GRACE_MINUTES = 5;
@@ -22,7 +23,8 @@ function durationHours(log) {
 
 // month is 'YYYY-MM'. dates are 'YYYY-MM-DD' strings so a prefix match works.
 async function attendanceAnalytics(userId, month) {
-  const monthRegex = new RegExp('^' + month);
+  // escaped, month comes straight off a query string
+  const monthRegex = startsWithRegex(month);
 
   const [shifts, logs] = await Promise.all([
     ShiftModel.find({ userId, date: monthRegex, status: { $ne: 'cancelled' } }),

@@ -4,24 +4,37 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const User = require('../models/User');
 const { JWT_SECRET, NODE_ENV } = require('../config/constants');
-const { ROLES } = require('../config/roles');
 const { sendPasswordResetEmail } = require('../config/email');
 const { findByInvite } = require('../services/employeeAccess');
+const { authLimiter } = require('../middleware/rateLimit');
+const { checkPassword } = require('../utils/password');
 
 const router = express.Router();
 
 // hash the reset token before saving so a db leak cant be used to reset passwords
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
-const PASSWORD_MIN_LENGTH = 8;
+// what someone can pick for themselves at signup. admin isn't here on purpose, its
+// the only role with roles.manage, so promote one from the database instead.
+const SELF_SIGNUP_ROLES = ['manager', 'employee'];
 
-const loginCookieOpts = {
+// wrong passwords allowed before the account is parked, and for how long
+const MAX_FAILED_LOGINS = 8;
+const LOCK_MINUTES = 15;
+
+// clearCookie needs the same attributes the cookie was set with, minus the maxAge.
+// leave that in and the browser gets a future expiry and keeps the cookie.
+const clearCookieOpts = {
   httpOnly: true,
   secure: NODE_ENV === 'production',
   sameSite: 'lax',
-  path: '/',
-  maxAge: 24 * 60 * 60 * 1000
+  path: '/'
 };
+
+const loginCookieOpts = { ...clearCookieOpts, maxAge: 24 * 60 * 60 * 1000 };
+
+// every route in here is worth guessing at, so they all get the tight limiter
+router.use(authLimiter);
 
 // Registration
 router.post('/register', async (req, res) => {
@@ -31,14 +44,22 @@ router.post('/register', async (req, res) => {
     return res.status(400).json({ message: 'Required fields are missing' });
   }
 
-  // signup can pick a role; anything odd becomes manager.
-  // for a real launch you'd stop the public form from sending 'admin'.
-  const requestedRole = ROLES.includes(role) ? role : 'manager';
+  if (typeof password !== 'string' || typeof username !== 'string') {
+    return res.status(400).json({ message: 'Username and password must be text' });
+  }
+
+  // local signups only. claiming 'google' here makes an account with no password.
+  if (authProvider !== 'local') {
+    return res.status(400).json({ message: 'Use the provider sign-in buttons for social accounts' });
+  }
+
+  const requestedRole = SELF_SIGNUP_ROLES.includes(role) ? role : 'manager';
 
   const trimmedPassword = password.trim();
 
-  if (trimmedPassword.length < PASSWORD_MIN_LENGTH) {
-    return res.status(400).json({ message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters` });
+  const passwordError = checkPassword(trimmedPassword);
+  if (passwordError) {
+    return res.status(400).json({ message: passwordError });
   }
 
   try {
@@ -102,11 +123,19 @@ router.post('/register', async (req, res) => {
 });
 
 // Login
+// every failure returns the same 401, and we run the compare even with no user.
+// a 404 or a fast reply would both give away which usernames are real.
+const DUMMY_HASH = '$2b$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidinv';
+
 router.post('/login', async (req, res) => {
   const { username, password } = req.body;
 
-  // Trim whitespace from password
+  if (typeof username !== 'string' || typeof password !== 'string' || !username || !password) {
+    return res.status(400).json('Username and password are required');
+  }
+
   const trimmedPassword = password.trim();
+  const badCredentials = () => res.status(401).json('User not found or Wrong password');
 
   try {
     // Find user by email or username
@@ -117,39 +146,56 @@ router.post('/login', async (req, res) => {
       ]
     });
 
-    if (!userDoc) {
-      return res.status(404).json('User not found or Wrong password');
+    if (userDoc && userDoc.lockUntil && userDoc.lockUntil > new Date()) {
+      const minutes = Math.ceil((userDoc.lockUntil - Date.now()) / 60000);
+      return res.status(429).json(`Too many failed attempts. Try again in ${minutes} minute(s).`);
     }
 
-    const passOk = await bcrypt.compare(trimmedPassword, userDoc.password);
+    const passOk = await bcrypt.compare(trimmedPassword, (userDoc && userDoc.password) || DUMMY_HASH);
 
-    if (passOk) {
-      const token = jwt.sign({
-        username: userDoc.username,
-        email: userDoc.email,
-        firstName: userDoc.firstName,
-        lastName: userDoc.lastName,
-        fullName: userDoc.fullName,
-        phone: userDoc.phone,
-        bio: userDoc.bio,
-        role: userDoc.role,
-        id: userDoc._id
-      }, JWT_SECRET, { expiresIn: '24h' });
-
-      res.cookie('token', token, loginCookieOpts).json({
-        id: userDoc._id,
-        username: userDoc.username,
-        email: userDoc.email,
-        firstName: userDoc.firstName,
-        lastName: userDoc.lastName,
-        fullName: userDoc.fullName,
-        phone: userDoc.phone,
-        bio: userDoc.bio,
-        role: userDoc.role
-      });
-    } else {
-      res.status(401).json('User not found or Wrong password');
+    if (!userDoc || !passOk) {
+      if (userDoc) {
+        const attempts = (userDoc.failedLoginAttempts || 0) + 1;
+        userDoc.failedLoginAttempts = attempts;
+        if (attempts >= MAX_FAILED_LOGINS) {
+          userDoc.lockUntil = new Date(Date.now() + LOCK_MINUTES * 60 * 1000);
+          userDoc.failedLoginAttempts = 0;
+        }
+        await userDoc.save();
+      }
+      return badCredentials();
     }
+
+    // good password, so clear whatever the counter was on
+    if (userDoc.failedLoginAttempts || userDoc.lockUntil) {
+      userDoc.failedLoginAttempts = 0;
+      userDoc.lockUntil = null;
+      await userDoc.save();
+    }
+
+    const token = jwt.sign({
+      username: userDoc.username,
+      email: userDoc.email,
+      firstName: userDoc.firstName,
+      lastName: userDoc.lastName,
+      fullName: userDoc.fullName,
+      phone: userDoc.phone,
+      bio: userDoc.bio,
+      role: userDoc.role,
+      id: userDoc._id
+    }, JWT_SECRET, { expiresIn: '24h' });
+
+    res.cookie('token', token, loginCookieOpts).json({
+      id: userDoc._id,
+      username: userDoc.username,
+      email: userDoc.email,
+      firstName: userDoc.firstName,
+      lastName: userDoc.lastName,
+      fullName: userDoc.fullName,
+      phone: userDoc.phone,
+      bio: userDoc.bio,
+      role: userDoc.role
+    });
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json('Login failed');
@@ -158,7 +204,7 @@ router.post('/login', async (req, res) => {
 
 // Logout
 router.post('/logout', (req, res) => {
-  res.clearCookie('token').json({ message: 'Logout successful' });
+  res.clearCookie('token', clearCookieOpts).json({ message: 'Logout successful' });
 });
 
 // Forgot Password
@@ -171,7 +217,8 @@ router.post('/forgot-password', async (req, res) => {
     message: 'If an account with that email exists, we have sent a password reset link.'
   };
 
-  if (!email) {
+  // string only. {"$ne": null} would find any user and mail them a reset link.
+  if (!email || typeof email !== 'string') {
     return res.status(400).json({ message: 'Email is required' });
   }
 
@@ -212,8 +259,13 @@ router.post('/reset-password', async (req, res) => {
     return res.status(400).json({ message: 'Token and new password are required' });
   }
 
-  if (newPassword.length < PASSWORD_MIN_LENGTH) {
-    return res.status(400).json({ message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters long` });
+  if (typeof token !== 'string') {
+    return res.status(400).json({ message: 'Invalid or expired reset token' });
+  }
+
+  const passwordError = checkPassword(newPassword);
+  if (passwordError) {
+    return res.status(400).json({ message: passwordError });
   }
 
   try {
@@ -234,6 +286,10 @@ router.post('/reset-password', async (req, res) => {
     user.password = hashedPassword;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
+    // cuts off any session already signed in on this account
+    user.passwordChangedAt = new Date();
+    user.failedLoginAttempts = 0;
+    user.lockUntil = null;
     await user.save();
 
     res.json({ message: 'Password has been reset successfully. You can now login with your new password.' });
@@ -271,9 +327,14 @@ router.post('/accept-invite', async (req, res) => {
     return res.status(400).json({ message: 'Invite, username and password are required' });
   }
 
+  if (typeof username !== 'string' || typeof password !== 'string' || typeof token !== 'string') {
+    return res.status(400).json({ message: 'Invite, username and password must be text' });
+  }
+
   const trimmedPassword = password.trim();
-  if (trimmedPassword.length < PASSWORD_MIN_LENGTH) {
-    return res.status(400).json({ message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters` });
+  const passwordError = checkPassword(trimmedPassword);
+  if (passwordError) {
+    return res.status(400).json({ message: passwordError });
   }
 
   try {

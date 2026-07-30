@@ -107,9 +107,14 @@ router.get('/export.csv', async (req, res) => {
     const sheet = await buildTimesheet(req.user.id, req.query.from, req.query.to, onlyApproved);
 
     const csv = req.query.detail === 'entries' ? toEntriesCsv(sheet) : toPayrollCsv(sheet);
-    const name = `timesheet-${sheet.period.from}-to-${sheet.period.to}.csv`;
+
+    // these come off the query string and go in a header, so date characters only.
+    // a quote in there lets the caller add their own filename attributes.
+    const safe = (value) => String(value || '').replace(/[^0-9-]/g, '').slice(0, 10);
+    const name = `timesheet-${safe(sheet.period.from)}-to-${safe(sheet.period.to)}.csv`;
 
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
     res.send(csv);
   } catch (error) {

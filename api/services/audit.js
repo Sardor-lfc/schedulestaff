@@ -2,13 +2,7 @@
 // which feature called it.
 
 const AuditLogModel = require('../models/auditLog');
-
-// caller's IP, preferring the proxy header since we sit behind a load balancer
-function clientIp(req) {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (forwarded) return forwarded.split(',')[0].trim();
-  return req.socket?.remoteAddress || req.ip || 'unknown';
-}
+const { clientIp } = require('../utils/requestInfo');
 
 // never throws - a failed log shouldn't undo the action that triggered it
 async function recordAudit(req, { action, entityType, entityId, entityName, changes = [], summary }) {
@@ -23,7 +17,7 @@ async function recordAudit(req, { action, entityType, entityId, entityName, chan
       entityName,
       changes,
       summary,
-      ipAddress: clientIp(req)
+      ipAddress: clientIp(req) || 'unknown'
     });
   } catch (err) {
     console.error('[audit] failed to record:', err.message);
