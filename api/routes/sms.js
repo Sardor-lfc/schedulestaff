@@ -2,18 +2,23 @@ const express = require('express');
 const SmsBookingModel = require('../models/SmsBooking');
 const { isTwilioConfigured } = require('../services/twilioClient');
 const { authenticateToken } = require('../middleware/auth');
+const { verifyTwilioSignature } = require('../middleware/twilioSignature');
+const { smsWebhookLimiter } = require('../middleware/rateLimit');
 const { handleIncomingSms } = require('../services/smsCommands');
 const { sendTwimlResponse } = require('../utils/twiml');
 
 const router = express.Router();
 
-// Twilio calls this when an SMS comes in. No auth here since the caller
-// is Twilio, not a logged-in user.
-router.post('/webhook', async (req, res) => {
+// Twilio calls this when an SMS comes in. no logged-in user, so the signature is
+// the only proof it really came from Twilio.
+router.post('/webhook', smsWebhookLimiter, verifyTwilioSignature, async (req, res) => {
   const { Body, From } = req.body;
 
-  if (!Body || !From) {
-    return res.status(400).send('<Response><Message>Bad request</Message></Response>');
+  // check the types, both of these end up in a mongo query below
+  if (!Body || !From || typeof Body !== 'string' || typeof From !== 'string') {
+    return res.status(400).type('text/xml').send(
+      '<?xml version="1.0" encoding="UTF-8"?><Response><Message>Bad request</Message></Response>'
+    );
   }
 
   try {
@@ -30,18 +35,20 @@ router.post('/webhook', async (req, res) => {
 
 router.get('/logs', authenticateToken, async (req, res) => {
   try {
-    const { page = 1, limit = 50 } = req.query;
-    const skip = (parseInt(page) - 1) * parseInt(limit);
+    // clamp both, ?limit=1000000 would pull the whole collection into memory
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
+    const skip = (page - 1) * limit;
 
     const [logs, total] = await Promise.all([
       SmsBookingModel.find({ userId: req.user.id })
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(parseInt(limit)),
+        .limit(limit),
       SmsBookingModel.countDocuments({ userId: req.user.id })
     ]);
 
-    res.json({ logs, total, page: parseInt(page), totalPages: Math.ceil(total / parseInt(limit)) });
+    res.json({ logs, total, page, totalPages: Math.ceil(total / limit) });
   } catch (error) {
     console.error('Get SMS logs error:', error);
     res.status(500).json({ error: 'Failed to fetch SMS logs' });

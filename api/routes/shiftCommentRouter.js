@@ -4,6 +4,7 @@ const { observable } = require("@trpc/server/observable");
 const mongoose = require("mongoose");
 const ShiftComment = require("../models/shiftComment");
 const Shift = require("../models/shift");
+const Employee = require("../models/employee");
 const User = require("../models/User");
 const Notification = require("../models/notification");
 const { can } = require("../config/roles");
@@ -37,6 +38,22 @@ async function loadOwnedShift(shiftId, userId) {
   return shift;
 }
 
+// keep only ids on this account: the owner, or an employee record with a login
+async function allowedMentions(mentions, ownerId) {
+  const ids = [...new Set(mentions.filter((id) => mongoose.Types.ObjectId.isValid(id)))];
+  if (ids.length === 0) return [];
+
+  const linked = await Employee.find({
+    userId: ownerId,
+    linkedUserId: { $in: ids }
+  }).select('linkedUserId').lean();
+
+  const allowed = new Set(linked.map((e) => String(e.linkedUserId)));
+  allowed.add(String(ownerId));
+
+  return ids.filter((id) => allowed.has(String(id)));
+}
+
 const shiftCommentRouter = t.router({
   list: protectedProcedure
     .input(z.object({ shiftId: z.string().min(1) }))
@@ -63,9 +80,8 @@ const shiftCommentRouter = t.router({
       const authorName = author?.fullName || author?.username || ctx.user.username || "Unknown";
       const authorRole = author?.role || "employee";
 
-      const validMentions = input.mentions.filter((id) =>
-        mongoose.Types.ObjectId.isValid(id)
-      );
+      // a mention notifies that person, with the shift date and comment text in it
+      const validMentions = await allowedMentions(input.mentions, shift.userId);
 
       const comment = await ShiftComment.create({
         shiftId: input.shiftId,

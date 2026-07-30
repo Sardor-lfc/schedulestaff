@@ -3,6 +3,7 @@ const ShiftModel = require('../models/shift');
 const NotificationModel = require('../models/notification');
 const { authenticateToken } = require('../middleware/auth');
 const { buildPeriodDateFilter } = require('../utils/dateRange');
+const { containsRegex } = require('../utils/escapeRegex');
 const { checkShiftConflicts, createRecurringShifts } = require('../services/shiftScheduling');
 const { checkWeeklyHours } = require('../services/hoursGuard');
 const { requireCapability } = require('../middleware/rbac');
@@ -67,9 +68,11 @@ router.get('/', async (req, res) => {
 
     let filter = { userId: req.user.id };
 
-    if (date) filter.date = date;
-    if (employee) filter.title = { $regex: new RegExp(employee, 'i') };
-    if (company) filter.company = { $regex: new RegExp(company, 'i') };
+    // strings only. ?date[$ne]= arrives as an object and becomes a query operator.
+    if (typeof date === 'string' && date) filter.date = date;
+    // escaped, so "(a+)+" is matched as text instead of chewing up the database
+    if (typeof employee === 'string' && employee) filter.title = { $regex: containsRegex(employee) };
+    if (typeof company === 'string' && company) filter.company = { $regex: containsRegex(company) };
 
     // filter by month/year if provided. roll over to january of the next year
     // when month is december, otherwise we end up with a bogus month 13
@@ -180,13 +183,22 @@ router.post('/autofill', requireCapability('schedule.manage'), async (req, res) 
   }
 });
 
+// what schedule.manage can edit here. keeps approvalStatus and reviewedBy behind
+// shifts.approve, which deleting userId and passing the rest to $set did not.
+const SHIFT_EDITABLE_FIELDS = [
+  'title', 'time', 'timeEnd', 'date', 'email', 'company', 'position',
+  'isRecurring', 'recurringPattern', 'recurringEndDate', 'templateId',
+  'priority', 'notes', 'status', 'isOpen'
+];
+
 router.put('/:shiftId', requireCapability('schedule.manage'), checkOwnership('shift', 'shiftId'), async (req, res) => {
   try {
     const { shiftId } = req.params;
-    const updateData = req.body;
 
-    // never let the client move a shift to another user
-    delete updateData.userId;
+    const updateData = {};
+    for (const field of SHIFT_EDITABLE_FIELDS) {
+      if (req.body[field] !== undefined) updateData[field] = req.body[field];
+    }
 
     if (updateData.time || updateData.timeEnd || updateData.date) {
       const updatedShiftData = { ...req.resource.toObject(), ...updateData };
@@ -287,8 +299,8 @@ router.get('/employee-hours', async (req, res) => {
     let filter = { userId: req.user.id };
     filter.date = buildPeriodDateFilter(period);
 
-    if (employee) {
-      filter.title = { $regex: new RegExp(employee, 'i') };
+    if (typeof employee === 'string' && employee) {
+      filter.title = { $regex: containsRegex(employee) };
     }
 
     const pipeline = [
