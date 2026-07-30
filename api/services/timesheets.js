@@ -169,12 +169,16 @@ async function lockPeriod(userId, { from, to, employeeName }) {
   return result.modifiedCount;
 }
 
-// quote anything with a comma, quote or newline in it. names like "Lee, Ann" break the file otherwise.
+// quote anything with a comma, quote or newline, or names like "Lee, Ann" break it.
+// excel runs a cell starting with = + - or @, so an apostrophe keeps it as text.
 function csvCell(value) {
   if (value === null || value === undefined) return '';
 
-  const text = String(value);
-  if (/[",\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  let text = String(value);
+  // only free text needs it, numbers we worked out ourselves are fine
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+
+  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
 
   return text;
 }

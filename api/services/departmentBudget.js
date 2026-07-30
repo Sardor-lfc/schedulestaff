@@ -3,6 +3,7 @@
 
 const EmployeeModel = require('../models/employee');
 const TimeLogModel = require('../models/timeLog');
+const { startsWithRegex } = require('../utils/escapeRegex');
 
 function toMinutes(hhmm) {
   if (!hhmm || !hhmm.includes(':')) return null;
@@ -22,7 +23,7 @@ async function departmentSpend(userId, month) {
   const employees = await EmployeeModel.find({ userId });
   const logs = await TimeLogModel.find({
     userId,
-    date: new RegExp('^' + month),
+    date: startsWithRegex(month), // escaped, month comes from ?period=
     clockOut: { $ne: null }
   });
 
