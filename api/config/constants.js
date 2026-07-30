@@ -10,6 +10,23 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+// a weak secret means anyone can make a token that says they are you. warn only,
+// a running deploy shouldn't die on a boot check.
+// new one: node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+const MIN_SECRET_LENGTH = 32;
+const PLACEHOLDERS = ['your-jwt-secret-key-here', 'secret', 'changeme', 'generate-a-secret'];
+
+for (const key of ['JWT_SECRET', 'SESSION_SECRET']) {
+  const value = process.env[key] || '';
+
+  if (value.length < MIN_SECRET_LENGTH) {
+    console.warn(`[security] ${key} is only ${value.length} characters, use at least ${MIN_SECRET_LENGTH}`);
+  }
+  if (PLACEHOLDERS.some((p) => value.toLowerCase().includes(p))) {
+    console.error(`[security] ${key} still looks like the example value, replace it`);
+  }
+}
+
 module.exports = {
   PORT: process.env.PORT || 4000,
   JWT_SECRET: process.env.JWT_SECRET,

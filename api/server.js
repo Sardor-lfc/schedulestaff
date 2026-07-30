@@ -7,6 +7,7 @@ process.emitWarning = (warning, type, code) => {
 
 const express = require('express');
 const path = require('path');
+const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const session = require('express-session');
 const MongoStore = require('connect-mongo');
@@ -19,6 +20,8 @@ const { connectDatabase } = require('./config/database');
 
 // Import middleware
 const { errorHandler, notFound } = require('./middleware/error');
+const { verifyOrigin } = require('./middleware/csrf');
+const { generalLimiter } = require('./middleware/rateLimit');
 const passport = require('./middleware/passport');
 
 // Import routes
@@ -49,17 +52,76 @@ const performanceRoutes = require('./routes/performance');
 const meRoutes = require('./routes/me');
 
 const app = express();
+const isProduction = NODE_ENV === 'production';
 
 // Connect to database
 connectDatabase();
 
+// one proxy in front of us in production. without this req.ip is the proxy and
+// secure cookies never get set. don't raise it, a client can forge the rest.
+app.set('trust proxy', isProduction ? 1 : false);
+
 // middleware setup
 app.set('view engine', 'ejs');
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.disable('x-powered-by');
+
+// we serve json and the react build, so the CSP has to allow the bundle's own
+// inline styles and nothing from anywhere else
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      // CRA and MUI add styles at runtime, so inline styles have to stay
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      scriptSrc: ["'self'"],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      connectSrc: ["'self'", 'https:', 'wss:', 'ws:'],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"], // clickjacking, the CSP version of X-Frame-Options
+      upgradeInsecureRequests: isProduction ? [] : null
+    }
+  },
+  hsts: { maxAge: 31536000, includeSubDomains: true, preload: false },
+  // helmet defaults this to SAMEORIGIN, but nothing here should be framed at all
+  frameguard: { action: 'deny' },
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  crossOriginOpenerPolicy: { policy: 'same-origin' },
+  // require-corp would break google fonts and the S3 images
+  crossOriginEmbedderPolicy: false,
+  crossOriginResourcePolicy: { policy: 'same-site' }
+}));
+
+// no helmet helper for this one. geolocation is the clock-in geofence.
+app.use((req, res, next) => {
+  res.setHeader(
+    'Permissions-Policy',
+    'geolocation=(self), camera=(), microphone=(), payment=(), usb=()'
+  );
+  next();
+});
+
+// cap the body, or a big enough form eats memory before we ever look at it
+app.use(express.urlencoded({ extended: true, limit: '100kb', parameterLimit: 200 }));
+app.use(express.json({ limit: '200kb' }));
 app.use(cookieParser());
 app.use(corsConfig);
-app.use('/uploads', express.static(__dirname + '/uploads'));
+app.use(generalLimiter);
+app.use(verifyOrigin);
+
+// company logos. never let the browser guess the type, an "image" that's really
+// HTML would run as script on our own origin, so hand them over as downloads.
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+  dotfiles: 'deny',
+  index: false,
+  setHeaders: (res) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', 'attachment');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+  }
+}));
 
 // Session configuration
 const sessionStore = MongoStore.create({
@@ -78,15 +140,18 @@ sessionStore.on('error', (error) => {
 });
 
 app.use(session({
+  name: 'sid', // the default connect.sid tells everyone what we're running
+
   secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   rolling: false, // Don't reset cookie expiration on every request
   cookie: {
-    secure: NODE_ENV === 'production',
+    secure: isProduction,
     httpOnly: true,
     maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-    sameSite: 'lax'
+    sameSite: 'lax',
+    path: '/'
   },
   store: sessionStore
 }));
