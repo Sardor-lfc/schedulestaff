@@ -20,6 +20,17 @@ public class Employee {
     // no availability rows: treat as open all week or unavailable. mirrors node.
     private boolean assumeAvailableIfUnset;
 
+    // 0 means node had no rate on file, cost rule stays quiet
+    private double hourlyRate;
+
+    // copied from api/config/payRules.js so both sides agree on overtime.
+    // null threshold = no weekly overtime.
+    private Integer weeklyOvertimeAfterMinutes;
+    private double overtimeMultiplier = 1.5;
+
+    // shortest gap between two shifts. 0 turns it off.
+    private int minRestMinutes;
+
     private List<Avail> availability = new ArrayList<>();
     private List<DateRange> leave = new ArrayList<>();
     private List<BusyInterval> busy = new ArrayList<>();
@@ -47,6 +58,30 @@ public class Employee {
 
     public int existingMinutesInWeek(String weekStart) {
         return minutesByWeek.getOrDefault(weekStart, 0);
+    }
+
+    // a booked shift sitting too close. in-plan pairs are the constraint's job.
+    public boolean restTooShortAgainstExisting(long slotStartAbs, long slotEndAbs) {
+        if (minRestMinutes <= 0) return false;
+        for (BusyInterval b : busy) {
+            if (b.crossesMidnight()) continue;
+            long gap = Rest.gapMinutes(b.startAbsMin(), b.endAbsMin(), slotStartAbs, slotEndAbs);
+            if (Rest.tooShort(gap, minRestMinutes)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // extra money the premium costs, in cents. straight time isn't in it, we pay
+    // that whoever works the shift.
+    public long overtimePremiumCents(int totalMinutes) {
+        if (weeklyOvertimeAfterMinutes == null || hourlyRate <= 0 || overtimeMultiplier <= 1) {
+            return 0;
+        }
+        int over = totalMinutes - weeklyOvertimeAfterMinutes;
+        if (over <= 0) return 0;
+        return Math.round((over / 60.0) * hourlyRate * (overtimeMultiplier - 1) * 100);
     }
 
     public String getId() {
@@ -111,6 +146,30 @@ public class Employee {
 
     public void setAssumeAvailableIfUnset(boolean assumeAvailableIfUnset) {
         this.assumeAvailableIfUnset = assumeAvailableIfUnset;
+    }
+
+    public void setHourlyRate(double hourlyRate) {
+        this.hourlyRate = hourlyRate;
+    }
+
+    public Integer getWeeklyOvertimeAfterMinutes() {
+        return weeklyOvertimeAfterMinutes;
+    }
+
+    public void setWeeklyOvertimeAfterMinutes(Integer weeklyOvertimeAfterMinutes) {
+        this.weeklyOvertimeAfterMinutes = weeklyOvertimeAfterMinutes;
+    }
+
+    public void setOvertimeMultiplier(double overtimeMultiplier) {
+        this.overtimeMultiplier = overtimeMultiplier;
+    }
+
+    public int getMinRestMinutes() {
+        return minRestMinutes;
+    }
+
+    public void setMinRestMinutes(int minRestMinutes) {
+        this.minRestMinutes = minRestMinutes;
     }
 
     public List<Avail> getAvailability() {
