@@ -4,16 +4,19 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
 import java.util.Map;
 
-// the json node sends. separate from the domain so planning fields (the assigned
-// employee) never come from outside.
+// the json node sends, seperate from the domain so planning fields never come
+// from outside. the @Size caps sit above any real roster - solve time grows with
+// slots x employees, so without a bound one big request eats the heap.
 public record SolveRequest(
-        @NotEmpty List<@Valid Slot> slots,
-        @NotNull List<@Valid Employee> employees) {
+        @NotEmpty @Size(max = 2000, message = "too many slots") List<@Valid Slot> slots,
+        @NotNull @Size(max = 2000, message = "too many employees") List<@Valid Employee> employees) {
 
+    // pinned/originalEmployeeId/notified are replan only, autofill skips them.
     public record Slot(
             @NotBlank String id,
             @NotBlank String date,
@@ -21,9 +24,14 @@ public record SolveRequest(
             int dayOfWeek,
             int startMin,
             int endMin,
-            String position) {
+            String position,
+            boolean pinned,
+            String originalEmployeeId,
+            boolean notified) {
     }
 
+    // pay fields are boxed so we can tell "not sent" from "zero". null hourlyRate
+    // means no rate on file and the cost rule stays out of it.
     public record Employee(
             @NotBlank String id,
             String name,
@@ -33,10 +41,14 @@ public record SolveRequest(
             String workType,
             Integer weeklyCapMinutes,
             boolean assumeAvailableIfUnset,
-            List<Avail> availability,
-            List<Range> leave,
-            List<Busy> busy,
-            Map<String, Integer> minutesByWeek) {
+            Double hourlyRate,
+            Integer weeklyOvertimeAfterMinutes,
+            Double overtimeMultiplier,
+            Integer minRestMinutes,
+            @Size(max = 500) List<Avail> availability,
+            @Size(max = 500) List<Range> leave,
+            @Size(max = 2000) List<Busy> busy,
+            @Size(max = 500) Map<String, Integer> minutesByWeek) {
     }
 
     public record Avail(int dayOfWeek, int startMin, int endMin) {
