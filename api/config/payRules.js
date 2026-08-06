@@ -20,7 +20,11 @@ const DEFAULT_PAY_RULES = {
   // shifts longer than this get a break deducted whether or not the person
   // logged one. set requiredAfterHours to 0 to only count breaks people log.
   breakRequiredAfterHours: 6,
-  breakMinutes: 30
+  breakMinutes: 30,
+
+  // shortest gap between two shifts. only the optimizer reads it, as a hard rule.
+  // 0 is off and that's the default, so no existing schedule stops solving.
+  minRestHours: 0
 };
 
 function resolvePayRules(settings) {

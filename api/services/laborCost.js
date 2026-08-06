@@ -154,4 +154,4 @@ async function checkBudget(userId, shift, excludeShiftId = null) {
   };
 }
 
-module.exports = { checkBudget, getWeekLaborCost, summariseWeek };
+module.exports = { checkBudget, getWeekLaborCost, summariseWeek, getPayRules };

@@ -10,6 +10,7 @@ const EmployeeAvailabilityModel = require('../models/employeeAvailability');
 const { timeToMinutes } = require('../utils/timeUtils');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
 const { WEEKLY_CAPS } = require('./hoursGuard');
+const { getPayRules } = require('./laborCost');
 const { generateDraft } = require('./autofill');
 
 function dayOfWeek(dateString) {
@@ -28,16 +29,20 @@ function slotMinutes(time, timeEnd) {
   return mins > 0 ? mins : 0;
 }
 
-// gathers what the solver needs and shapes it into the json the java service
-// reads. also returns lookups to rebuild the draft from the answer.
+// gathers what the solver needs and shapes it into the json java reads. also
+// returns lookups to rebuild the draft from the answer.
+//
+// excludeShiftIds is for replans - shifts we're sending as slots have to come out
+// of busy and minutesByWeek or the solver counts the same hours twice.
 async function buildPayload(userId, slots, options = {}) {
   const assumeAvailableIfUnset = options.assumeAvailableIfUnset === true;
+  const excludeShiftIds = new Set((options.excludeShiftIds || []).map(String));
 
   const dates = slots.map(s => s.date).sort();
   const loadStart = buildWeekRangeForDate(dates[0]).start;
   const loadEnd = buildWeekRangeForDate(dates[dates.length - 1]).end;
 
-  const [employees, availability, existingShifts, leaves] = await Promise.all([
+  const [employees, availability, allExistingShifts, leaves, payRules] = await Promise.all([
     EmployeeModel.find({ userId, employmentStatus: 'Active' }),
     EmployeeAvailabilityModel.find({ userId, isAvailable: true }),
     ShiftModel.find({
@@ -45,8 +50,19 @@ async function buildPayload(userId, slots, options = {}) {
       status: { $ne: 'cancelled' },
       date: { $gte: loadStart, $lte: loadEnd }
     }),
-    LeaveModel.find({ userId, status: 'approved' })
+    LeaveModel.find({ userId, status: 'approved' }),
+    getPayRules(userId)
   ]);
+
+  const existingShifts = allExistingShifts.filter(s => !excludeShiftIds.has(String(s._id)));
+
+  // pay rules are per company but the solver reads them off each employe
+  const overtimeAfterMinutes = payRules.weeklyOvertimeAfter > 0
+    ? Math.round(payRules.weeklyOvertimeAfter * 60)
+    : null;
+  const minRestMinutes = payRules.minRestHours > 0
+    ? Math.round(payRules.minRestHours * 60)
+    : 0;
 
   const nameById = new Map();
   employees.forEach(emp => nameById.set(emp._id.toString(), emp.name));
@@ -106,6 +122,13 @@ async function buildPayload(userId, slots, options = {}) {
       workType: emp.workType,
       weeklyCapMinutes: cap ? cap * 60 : null,
       assumeAvailableIfUnset,
+
+      // no rate on file and the cost rule sits them out instead of pricing at 0
+      hourlyRate: emp.hourlyRate || 0,
+      weeklyOvertimeAfterMinutes: overtimeAfterMinutes,
+      overtimeMultiplier: payRules.overtimeMultiplier,
+      minRestMinutes,
+
       availability: availByName.get(emp.name) || [],
       leave: leaveByName.get(emp.name) || [],
       busy: busyByName.get(emp.name) || [],
@@ -115,7 +138,9 @@ async function buildPayload(userId, slots, options = {}) {
 
   const slotById = new Map();
   const payloadSlots = slots.map((slot, index) => {
-    const id = String(index);
+    // prefix so a shift id and an index can't collide. a replan gets poked at
+    // minutes later and "shift:abc123" still means somehting, "slot:4" doesn't.
+    const id = slot.shiftId ? `shift:${slot.shiftId}` : `slot:${index}`;
     slotById.set(id, slot);
     return {
       id,
@@ -124,7 +149,12 @@ async function buildPayload(userId, slots, options = {}) {
       dayOfWeek: dayOfWeek(slot.date),
       startMin: timeToMinutes(slot.time),
       endMin: timeToMinutes(slot.timeEnd),
-      position: slot.position || ''
+      position: slot.position || '',
+
+      // replan only. autofill leaves these off so every slot is free.
+      pinned: slot.pinned === true,
+      originalEmployeeId: slot.employeeId ? String(slot.employeeId) : null,
+      notified: slot.notified === true
     };
   });
 

@@ -63,7 +63,11 @@ const dashboardSettingsSchema = new Schema({
     nightEndHour: { type: Number, min: 0, max: 23, default: 6 },
     weekendPremiumPerHour: { type: Number, default: 0 },
     breakRequiredAfterHours: { type: Number, default: 6 },
-    breakMinutes: { type: Number, default: 30 }
+    breakMinutes: { type: Number, default: 30 },
+
+    // shortest gap between two shifts. 0 is off and that's the default, turning
+    // it on can make a week that used to fill impossible.
+    minRestHours: { type: Number, min: 0, max: 24, default: 0 }
   }
 }, {
   timestamps: true
