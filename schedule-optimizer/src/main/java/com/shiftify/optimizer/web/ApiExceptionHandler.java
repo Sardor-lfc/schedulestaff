@@ -20,4 +20,11 @@ public class ApiExceptionHandler {
                 .orElse("invalid request");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", message));
     }
+
+    // ReplanService throws this when it's full. a come back later, not a 500.
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, String>> onBusy(IllegalStateException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("error", ex.getMessage() == null ? "optimizer busy" : ex.getMessage()));
+    }
 }

@@ -5,11 +5,14 @@ import ai.timefold.solver.core.api.domain.solution.PlanningScore;
 import ai.timefold.solver.core.api.domain.solution.PlanningSolution;
 import ai.timefold.solver.core.api.domain.solution.ProblemFactCollectionProperty;
 import ai.timefold.solver.core.api.domain.valuerange.ValueRangeProvider;
-import ai.timefold.solver.core.api.score.buildin.hardsoft.HardSoftScore;
+import ai.timefold.solver.core.api.score.buildin.hardmediumsoft.HardMediumSoftScore;
 
 import java.util.List;
 
-// the whole problem: slots to fill, people to fill them, and the score.
+// the whole problem: slots, people, score.
+// hard can't break, medium is covering the slot, soft is preference.
+// used to be hard/soft with fill worth 1000 soft, which broke once the cost rule
+// started adding real dollars to the same level.
 @PlanningSolution
 public class Roster {
 
@@ -21,7 +24,7 @@ public class Roster {
     private List<Employee> employees;
 
     @PlanningScore
-    private HardSoftScore score;
+    private HardMediumSoftScore score;
 
     public Roster() {
     }
@@ -47,11 +50,11 @@ public class Roster {
         this.employees = employees;
     }
 
-    public HardSoftScore getScore() {
+    public HardMediumSoftScore getScore() {
         return score;
     }
 
-    public void setScore(HardSoftScore score) {
+    public void setScore(HardMediumSoftScore score) {
         this.score = score;
     }
 }
