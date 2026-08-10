@@ -50,6 +50,8 @@ const budgetRoutes = require('./routes/budget');
 const onboardingRoutes = require('./routes/onboarding');
 const performanceRoutes = require('./routes/performance');
 const meRoutes = require('./routes/me');
+const forecastRoutes = require('./routes/forecast');
+const riskRoutes = require('./routes/risk');
 
 const app = express();
 const isProduction = NODE_ENV === 'production';
@@ -188,6 +190,8 @@ app.use('/budgets', budgetRoutes);
 app.use('/onboarding', onboardingRoutes);
 app.use('/performance', performanceRoutes);
 app.use('/me', meRoutes);
+app.use('/forecast', forecastRoutes);
+app.use('/risk', riskRoutes);
 
 // Debug and test routes (conditionally loaded)
 if (NODE_ENV !== 'production') {

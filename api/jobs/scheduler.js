@@ -7,12 +7,15 @@ const {
   generateBirthdayNotifications,
   generateContractExpiryNotifications
 } = require('../services/notificationFeed');
+const { isEnabled } = require('../services/analyticsClient');
+const { trainEveryAccount } = require('../services/riskClient');
 
 // reminders go out the evening before, digest goes out first thing in the morning
 const REMINDER_CRON = process.env.REMINDER_CRON || '0 18 * * *';
 const DIGEST_CRON = process.env.DIGEST_CRON || '0 7 * * *';
 // birthday + contract-expiry checks, once a day
 const FEED_CRON = process.env.FEED_CRON || '0 6 * * *';
+const RISK_TRAINING_CRON = process.env.RISK_TRAINING_CRON || '0 3 * * *';
 
 function startNotificationJobs() {
   cron.schedule(REMINDER_CRON, async () => {
@@ -43,7 +46,22 @@ function startNotificationJobs() {
     }
   });
 
+  if (isEnabled()) {
+    cron.schedule(RISK_TRAINING_CRON, async () => {
+      try {
+        const result = await trainEveryAccount();
+        console.log(
+          `[risk] training run: ${result.trained} model, ${result.baseline} baseline, ` +
+          `${result.failed} failed of ${result.accounts} accounts`
+        );
+      } catch (error) {
+        console.error('[risk] training job failed:', error.message);
+      }
+    });
+  }
+
   console.log(`[notify] scheduled reminders (${REMINDER_CRON}), digest (${DIGEST_CRON}), feed (${FEED_CRON})`);
+  if (isEnabled()) console.log(`[risk] scheduled no-show model training (${RISK_TRAINING_CRON})`);
 }
 
 module.exports = { startNotificationJobs };
