@@ -6,15 +6,8 @@
 // so an hour already paid as daily overtime doesn't get upgraded twice.
 
 const { timeToMinutes } = require('../utils/timeUtils');
+const { round1, round2 } = require('../utils/numbers');
 const { entryHours, unpaidBreakMinutes } = require('./timeLogs');
-
-function round1(n) {
-  return Math.round(n * 10) / 10;
-}
-
-function round2(n) {
-  return Math.round(n * 100) / 100;
-}
 
 // days since epoch, so a run of consecutive dates is just n, n+1, n+2
 function dayNumber(dateString) {

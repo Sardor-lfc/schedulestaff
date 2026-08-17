@@ -10,37 +10,14 @@ const ShiftModel = require('../models/shift');
 const SwapRequestModel = require('../models/swapRequest');
 const TimeLogModel = require('../models/timeLog');
 const { timeToMinutes } = require('../utils/timeUtils');
-const { buildWeekRangeForDate } = require('../utils/dateRange');
+const { buildWeekRangeForDate, today, addDays, dayOfWeek } = require('../utils/dateRange');
+const { round1, round2 } = require('../utils/numbers');
 const { request } = require('./analyticsClient');
 
 const LATE_GRACE_MINUTES = 5;
 const HISTORY_DAYS = 365;
 // read only. bumpCounter always makes a fresh object so this never gets written to.
 const NO_HISTORY = { shifts: 0, noShows: 0, lates: 0 };
-
-function today() {
-  return new Date().toISOString().split('T')[0];
-}
-
-function addDays(dateString, days) {
-  const [y, m, d] = dateString.split('-').map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d));
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().split('T')[0];
-}
-
-function dayOfWeek(dateString) {
-  const [y, m, d] = dateString.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-}
-
-function round1(n) {
-  return Math.round(n * 10) / 10;
-}
-
-function round2(n) {
-  return Math.round(n * 100) / 100;
-}
 
 function shiftHours(shift) {
   const minutes = timeToMinutes(shift.timeEnd) - timeToMinutes(shift.time);
@@ -180,31 +157,51 @@ function bumpCounter(counters, name, outcome) {
   counters.set(name, current);
 }
 
-// everything the walk needs, in one round trip. cancelled shifts are not no-shows
-// since nobody was expected, and open ones have nobody on them to miss.
-async function loadContext(userId, from, to) {
-  const [shifts, logs, swaps, availability, employees] = await Promise.all([
+// account-wide and date independent, so a scoring run loads these once and shares
+// them between the history walk and the upcoming shifts.
+async function loadLookups(userId) {
+  const [swaps, availability, employees] = await Promise.all([
+    SwapRequestModel.find({ userId }).select('requestedByName date'),
+    EmployeeAvailabilityModel.find({ userId, isAvailable: true }),
+    EmployeeModel.find({ userId }).select('name workType')
+  ]);
+
+  return {
+    swapDates: groupSwapDatesByName(swaps),
+    availByName: groupAvailByName(availability),
+    workTypeByName: new Map(employees.map(e => [e.name, e.workType]))
+  };
+}
+
+// cancelled shifts are not no-shows since nobody was expected, and open ones have
+// nobody on them to miss.
+async function loadWindow(userId, from, to) {
+  const [shifts, logs] = await Promise.all([
     ShiftModel.find({
       userId,
       date: { $gte: from, $lte: to },
       status: { $ne: 'cancelled' },
       isOpen: { $ne: true }
     }).select('title date time timeEnd confirmation reminderSentAt createdAt position'),
-    TimeLogModel.find({ userId, date: { $gte: from, $lte: to } }).select('employeeName date clockIn'),
-    SwapRequestModel.find({ userId }).select('requestedByName date'),
-    EmployeeAvailabilityModel.find({ userId, isAvailable: true }),
-    EmployeeModel.find({ userId }).select('name workType')
+    TimeLogModel.find({ userId, date: { $gte: from, $lte: to } }).select('employeeName date clockIn')
   ]);
 
-  const named = shifts.filter(shift => shift.title).sort(byDateThenTime);
+  return {
+    shifts: shifts.filter(shift => shift.title).sort(byDateThenTime),
+    logsByKey: groupLogsByKey(logs)
+  };
+}
+
+async function loadContext(userId, from, to) {
+  const [lookups, period] = await Promise.all([
+    loadLookups(userId),
+    loadWindow(userId, from, to)
+  ]);
 
   return {
-    shifts: named,
-    logsByKey: groupLogsByKey(logs),
-    swapDates: groupSwapDatesByName(swaps),
-    availByName: groupAvailByName(availability),
-    workTypeByName: new Map(employees.map(e => [e.name, e.workType])),
-    hoursByWeek: tallyHoursByWeek(named),
+    ...lookups,
+    ...period,
+    hoursByWeek: tallyHoursByWeek(period.shifts),
     counters: new Map()
   };
 }
@@ -235,20 +232,28 @@ async function buildTrainingRows(userId, lookbackDays = HISTORY_DAYS) {
 async function buildUpcomingRows(userId, days) {
   const start = today();
   const end = addDays(start, Math.max(1, days) - 1);
-  const historyFrom = addDays(start, -HISTORY_DAYS);
 
-  const history = await loadContext(userId, historyFrom, addDays(start, -1));
+  const [lookups, past, future] = await Promise.all([
+    loadLookups(userId),
+    loadWindow(userId, addDays(start, -HISTORY_DAYS), addDays(start, -1)),
+    loadWindow(userId, start, end)
+  ]);
+
+  const history = { ...past, counters: new Map() };
   walkHistory(history);
 
-  const upcoming = await loadContext(userId, start, end);
-  upcoming.counters = history.counters;
-  // hours earlier in the same week are already past, so they only exist in the
-  // history load. without this a wednesday shift looks like a light week.
-  upcoming.hoursByWeek = tallyHoursByWeek([...history.shifts, ...upcoming.shifts]);
+  const upcoming = {
+    ...lookups,
+    ...future,
+    counters: history.counters,
+    // hours earlier in the same week are already past, so they only exist in the
+    // history load. without this a wednesday shift looks like a light week.
+    hoursByWeek: tallyHoursByWeek([...past.shifts, ...future.shifts])
+  };
 
   return {
-    rows: upcoming.shifts.map(shift => makeRow(shift, upcoming)),
-    shiftsById: new Map(upcoming.shifts.map(shift => [String(shift._id), shift]))
+    rows: future.shifts.map(shift => makeRow(shift, upcoming)),
+    shiftsById: new Map(future.shifts.map(shift => [String(shift._id), shift]))
   };
 }
 

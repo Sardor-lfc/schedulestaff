@@ -5,12 +5,9 @@ const EmployeeModel = require('../models/employee');
 const TimeLogModel = require('../models/timeLog');
 const { minutesBetween } = require('../utils/timeUtils');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
+const { round1 } = require('../utils/numbers');
 const { getPayRules, entryHours, unpaidBreakMinutes, isOnBreak } = require('./timeLogs');
 const { computeEmployeePay } = require('./payroll');
-
-function round1(n) {
-  return Math.round(n * 10) / 10;
-}
 
 // no dates given means the current week
 function resolvePeriod(from, to) {

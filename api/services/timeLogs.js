@@ -7,12 +7,9 @@ const TimeLogModel = require('../models/timeLog');
 const DashboardSettingsModel = require('../models/dashboardSettings');
 const { minutesBetween } = require('../utils/timeUtils');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
+const { round1 } = require('../utils/numbers');
 const { resolvePayRules } = require('../config/payRules');
 const { WEEKLY_CAPS } = require('./hoursGuard');
-
-function round1(n) {
-  return Math.round(n * 10) / 10;
-}
 
 async function getPayRules(userId) {
   const settings = await DashboardSettingsModel.findOne({ userId });
