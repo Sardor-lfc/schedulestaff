@@ -244,36 +244,33 @@ router.get('/summary', async (req, res) => {
       { userId: req.user.id },
       '_id name position email'
     );
-    const summary = [];
+    const leaves = await LeaveModel.find({ userId: req.user.id })
+      .select('employeeId annualAllowance status startDate endDate');
 
-    for (const employee of employees) {
-      // Get allowance (from any leave record for this employee)
-      const allowanceRecord = await LeaveModel.findOne({
-        employeeId: employee._id,
-        userId: req.user.id
-      });
-      const annualAllowance = allowanceRecord?.annualAllowance || 0;
+    const allowanceByEmployee = new Map();
+    const usedDaysByEmployee = new Map();
 
-      // Calculate used days from approved leave requests
-      const approvedLeaves = await LeaveModel.find({
-        employeeId: employee._id,
-        userId: req.user.id,
-        status: 'approved',
-        startDate: { $exists: true },
-        endDate: { $exists: true }
-      });
+    for (const leave of leaves) {
+      const key = String(leave.employeeId);
 
-      let usedDays = 0;
-      approvedLeaves.forEach(leave => {
-        if (leave.startDate && leave.endDate) {
-          const start = new Date(leave.startDate);
-          const end = new Date(leave.endDate);
-          const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-          usedDays += days;
-        }
-      });
+      if (!allowanceByEmployee.has(key)) {
+        allowanceByEmployee.set(key, leave.annualAllowance || 0);
+      }
 
-      summary.push({
+      if (leave.status !== 'approved' || !leave.startDate || !leave.endDate) continue;
+
+      const start = new Date(leave.startDate);
+      const end = new Date(leave.endDate);
+      const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+      usedDaysByEmployee.set(key, (usedDaysByEmployee.get(key) || 0) + days);
+    }
+
+    const summary = employees.map(employee => {
+      const key = String(employee._id);
+      const annualAllowance = allowanceByEmployee.get(key) || 0;
+      const usedDays = usedDaysByEmployee.get(key) || 0;
+
+      return {
         employeeId: employee._id,
         employeeName: employee.name,
         employeePosition: employee.position,
@@ -281,8 +278,8 @@ router.get('/summary', async (req, res) => {
         annualAllowance,
         usedDays,
         remainingDays: annualAllowance - usedDays
-      });
-    }
+      };
+    });
 
     res.json(summary);
   } catch (error) {

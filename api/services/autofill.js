@@ -3,7 +3,7 @@ const ShiftModel = require('../models/shift');
 const LeaveModel = require('../models/leave');
 const EmployeeAvailabilityModel = require('../models/employeeAvailability');
 const { timeToMinutes } = require('../utils/timeUtils');
-const { buildWeekRangeForDate } = require('../utils/dateRange');
+const { buildWeekRangeForDate, dayOfWeek } = require('../utils/dateRange');
 const { WEEKLY_CAPS } = require('./hoursGuard');
 
 function slotHours(time, timeEnd) {
@@ -21,11 +21,6 @@ function toDay(value) {
   if (!value) return null;
   if (typeof value === 'string') return value.slice(0, 10);
   return new Date(value).toISOString().split('T')[0];
-}
-
-function dayOfWeek(dateString) {
-  const [y, m, d] = dateString.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
 
 // builds the draft schedule. nothing is written to the db here - the manager

@@ -8,6 +8,7 @@ const { authenticateToken } = require('../middleware/auth');
 const { requireEmployeeSelf } = require('../middleware/employeeContext');
 const { getPayRules, entryHours, isOnBreak } = require('../services/timeLogs');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
+const { round1 } = require('../utils/numbers');
 const { timeToMinutes } = require('../utils/timeUtils');
 const {
   MAX_CLOCK_OUT_DRIFT_METERS,
@@ -33,10 +34,6 @@ function shiftDate(base, days) {
   const [y, m, d] = base.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + days));
   return dt.toISOString().split('T')[0];
-}
-
-function round1(n) {
-  return Math.round(n * 10) / 10;
 }
 
 // who am i. no notes or salary, just what i need to see.

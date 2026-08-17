@@ -2,21 +2,15 @@
 // the board tiles show. this is what the live board renders.
 
 const ShiftModel = require('../models/shift');
-
-function addDays(dateString, days) {
-  const [y, m, d] = dateString.split('-').map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d));
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().split('T')[0];
-}
+const { today, addDays } = require('../utils/dateRange');
 
 async function buildBoard(userId) {
-  const today = new Date().toISOString().split('T')[0];
-  const end = addDays(today, 7);
+  const start = today();
+  const end = addDays(start, 7);
 
   const shifts = await ShiftModel.find({
     userId,
-    date: { $gte: today, $lte: end },
+    date: { $gte: start, $lte: end },
     status: { $ne: 'cancelled' }
   }).sort({ date: 1, time: 1 }).lean();
 
@@ -45,7 +39,7 @@ async function buildBoard(userId) {
 
   return {
     generatedAt: new Date().toISOString(),
-    range: { start: today, end },
+    range: { start, end },
     summary,
     shifts: rows
   };

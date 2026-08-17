@@ -31,7 +31,6 @@ const companyRoutes = require('./routes/company');
 const employeeRoutes = require('./routes/employee');
 const leaveRoutes = require('./routes/leave');
 const aiRoutes = require('./routes/ai');
-const debugRoutes = require('./routes/debug');
 const authRoutes = require('./routes/auth');
 const shiftRoutes = require('./routes/shift');
 const shiftTemplateRoutes = require('./routes/shiftTemplate');
@@ -192,11 +191,6 @@ app.use('/performance', performanceRoutes);
 app.use('/me', meRoutes);
 app.use('/forecast', forecastRoutes);
 app.use('/risk', riskRoutes);
-
-// Debug and test routes (conditionally loaded)
-if (NODE_ENV !== 'production') {
-  app.use('/', debugRoutes);
-}
 
 // Error handling middleware (must be last)
 app.use(notFound);
