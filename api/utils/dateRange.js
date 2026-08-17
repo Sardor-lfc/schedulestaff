@@ -2,6 +2,22 @@ function toDateString(date) {
   return date.toISOString().split('T')[0];
 }
 
+function today() {
+  return toDateString(new Date());
+}
+
+function addDays(dateString, days) {
+  const [y, m, d] = dateString.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  date.setUTCDate(date.getUTCDate() + days);
+  return toDateString(date);
+}
+
+function dayOfWeek(dateString) {
+  const [y, m, d] = dateString.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
 // Builds the { $gte, $lte } date filter for a reporting period. Used by the
 // shift stats and employee-hours endpoints so they stay in sync.
 function buildPeriodDateFilter(period, now = new Date()) {
@@ -44,4 +60,10 @@ function buildWeekRangeForDate(dateString) {
   return { start: fmt(start), end: fmt(end) };
 }
 
-module.exports = { buildPeriodDateFilter, buildWeekRangeForDate };
+module.exports = {
+  today,
+  addDays,
+  dayOfWeek,
+  buildPeriodDateFilter,
+  buildWeekRangeForDate
+};
