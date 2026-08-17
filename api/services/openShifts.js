@@ -5,12 +5,7 @@
 const ShiftModel = require('../models/shift');
 const SwapRequestModel = require('../models/swapRequest');
 const { findReplacements } = require('./swaps');
-
-// the calendar stores a day number alongside the date, so keep them in step
-function dayOfWeek(dateString) {
-  const [y, m, d] = dateString.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-}
+const { dayOfWeek } = require('../utils/dateRange');
 
 // the unassigned shift, plus the request that puts it in front of people
 async function createOpenShift(userId, { date, time, timeEnd, company, position, notes }) {

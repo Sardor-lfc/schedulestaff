@@ -7,30 +7,13 @@ const ShiftModel = require('../models/shift');
 const TimeLogModel = require('../models/timeLog');
 const DashboardSettingsModel = require('../models/dashboardSettings');
 const { timeToMinutes } = require('../utils/timeUtils');
+const { today, addDays } = require('../utils/dateRange');
+const { round1, round2 } = require('../utils/numbers');
 const { request } = require('./analyticsClient');
 
 const DEFAULT_WEEKS = 8;
 const MIN_TIME_LOGS = 20;
 const MAX_SLOTS = 500;
-
-function today() {
-  return new Date().toISOString().split('T')[0];
-}
-
-function addDays(dateString, days) {
-  const [y, m, d] = dateString.split('-').map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d));
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().split('T')[0];
-}
-
-function round1(n) {
-  return Math.round(n * 10) / 10;
-}
-
-function round2(n) {
-  return Math.round(n * 100) / 100;
-}
 
 // shifts into headcount per hour. someone on 09:30-10:00 adds half a person to
 // hour 9, not a whole one.

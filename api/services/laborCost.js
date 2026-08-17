@@ -6,19 +6,12 @@ const ShiftModel = require('../models/shift');
 const DashboardSettingsModel = require('../models/dashboardSettings');
 const { timeToMinutes } = require('../utils/timeUtils');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
+const { round1, round2 } = require('../utils/numbers');
 const { resolvePayRules } = require('../config/payRules');
 
 function shiftHours(shift) {
   const minutes = timeToMinutes(shift.timeEnd) - timeToMinutes(shift.time);
   return minutes > 0 ? minutes / 60 : 0;
-}
-
-function round1(n) {
-  return Math.round(n * 10) / 10;
-}
-
-function round2(n) {
-  return Math.round(n * 100) / 100;
 }
 
 function money(amount) {
