@@ -4,6 +4,7 @@ import {
   passwordsMatch,
   validateRequiredFields,
 } from '../utils/auth.utils';
+import { PASSWORD_MIN_LENGTH } from '../constants/auth.constants';
 
 
 
@@ -20,10 +21,9 @@ describe('auth.utils', () => {
   });
 
   // Test 3
-  // The rule is at least 6 characters, so 5 should fail and 6 should pass.
   it('requires the password to meet the minimum length', () => {
-    expect(isValidPassword('12345')).toBe(false);
-    expect(isValidPassword('123456')).toBe(true);
+    expect(isValidPassword('a'.repeat(PASSWORD_MIN_LENGTH - 1))).toBe(false);
+    expect(isValidPassword('a'.repeat(PASSWORD_MIN_LENGTH))).toBe(true);
   });
 
   // Test 4

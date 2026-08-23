@@ -1,20 +1,32 @@
 /// <reference types="@testing-library/jest-dom" />
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import CompanyShow from '../CompanyShow';
-import '@testing-library/jest-dom/extend-expect';
+import { apiGet, apiDelete } from '../../../utils/api';
+import '@testing-library/jest-dom';
 
-// Mock fetch function
-const mockFetch = jest.fn();
-global.fetch = mockFetch;
+jest.mock('../../../utils/api', () => ({
+  apiGet: jest.fn(),
+  apiDelete: jest.fn()
+}));
 
-// Mock company data
+const mockNavigate = jest.fn();
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigate
+}));
+
+const mockApiGet = apiGet as jest.Mock;
+const mockApiDelete = apiDelete as jest.Mock;
+
 const mockCompanies = [
   {
     _id: '1',
     companyName: 'Test Company 1',
     companyCity: 'Test City 1',
+    companyCountry: 'Testland',
     companyRegisteredDate: '2024-01-01',
     companyCategory: 'Technology',
     companyPhoto: 'test1.jpg',
@@ -24,6 +36,7 @@ const mockCompanies = [
     _id: '2',
     companyName: 'Test Company 2',
     companyCity: 'Test City 2',
+    companyCountry: 'Testland',
     companyRegisteredDate: '2024-01-02',
     companyCategory: 'Finance',
     companyPhoto: 'test2.jpg',
@@ -31,12 +44,21 @@ const mockCompanies = [
   }
 ];
 
-// Helper function to render component
+// retry off so a rejected query fails the first time instead of after a backoff
 const renderCompanyShow = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, gcTime: 0 },
+      mutations: { retry: false }
+    }
+  });
+
   return render(
-    <BrowserRouter>
-      <CompanyShow theme="light" />
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <CompanyShow theme="light" />
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 };
 
@@ -45,198 +67,106 @@ describe('CompanyShow Component', () => {
     jest.clearAllMocks();
   });
 
-  it('renders loading state initially', () => {
+  it('shows neither cards nor the empty state while the query is pending', () => {
+    mockApiGet.mockReturnValueOnce(new Promise(() => {}));
+
     renderCompanyShow();
-    const loadingElement = screen.getByTestId('loading-spinner');
-    expect(loadingElement).toBeInTheDocument();
+
+    expect(screen.queryByText('Test Company 1')).not.toBeInTheDocument();
+    expect(screen.queryByText('No Companies Found')).not.toBeInTheDocument();
   });
 
   it('renders companies after successful fetch', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockCompanies,
-    });
+    mockApiGet.mockResolvedValueOnce(mockCompanies);
 
     renderCompanyShow();
 
     await waitFor(() => {
       expect(screen.getByText('Test Company 1')).toBeInTheDocument();
-      expect(screen.getByText('Test Company 2')).toBeInTheDocument();
-      expect(screen.getByText('Test City 1')).toBeInTheDocument();
-      expect(screen.getByText('Test City 2')).toBeInTheDocument();
-      expect(screen.getAllByText('Technology')[0]).toBeInTheDocument();
-      expect(screen.getAllByText('Finance')[0]).toBeInTheDocument();
     });
+    expect(screen.getByText('Test Company 2')).toBeInTheDocument();
+    expect(screen.getByText('Test City 1, Testland')).toBeInTheDocument();
+    expect(screen.getByText('Test City 2, Testland')).toBeInTheDocument();
   });
 
   it('shows correct company count', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockCompanies,
-    });
+    mockApiGet.mockResolvedValueOnce(mockCompanies);
 
     renderCompanyShow();
 
     await waitFor(() => {
-      expect(screen.getByText('Companies (2)')).toBeInTheDocument();
+      expect(screen.getByText('2 Companies')).toBeInTheDocument();
     });
+    expect(screen.getByText('2 companies found')).toBeInTheDocument();
   });
 
   it('opens delete confirmation modal when delete button is clicked', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockCompanies,
-    });
+    mockApiGet.mockResolvedValueOnce(mockCompanies);
 
     renderCompanyShow();
 
     await waitFor(() => {
-      const deleteButtons = screen.getAllByLabelText('Delete');
-      fireEvent.click(deleteButtons[0]);
+      expect(screen.getAllByRole('button', { name: /delete/i })).toHaveLength(2);
     });
 
-    expect(screen.getByText(/Are you sure you want to delete/i)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: /delete/i })[0]);
+
+    expect(screen.getByText(/Are you sure you want to delete "Test Company 1"/i)).toBeInTheDocument();
   });
 
   it('deletes company when confirmed', async () => {
-    // Mock initial fetch
-    mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockCompanies,
-      })
-      // Mock delete request
-      .mockResolvedValueOnce({
-        ok: true,
-      })
-      // Mock refetch after delete
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockCompanies.slice(1),
-      });
-
-    renderCompanyShow();
-
-    // Wait for companies to load
-    await waitFor(() => {
-      const deleteButtons = screen.getAllByLabelText('Delete');
-      fireEvent.click(deleteButtons[0]);
-    });
-
-    // Confirm deletion
-    const confirmButton = screen.getByRole('button', { name: /confirm/i });
-    fireEvent.click(confirmButton);
-
-    await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith(
-        `${process.env.REACT_APP_SERVER_URL}/companyshow/1`,
-        expect.objectContaining({
-          method: 'DELETE',
-          credentials: 'include',
-        })
-      );
-    });
-  });
-
-  it('opens edit modal when edit button is clicked', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockCompanies,
-    });
+    mockApiGet.mockResolvedValue(mockCompanies);
+    mockApiDelete.mockResolvedValueOnce({});
 
     renderCompanyShow();
 
     await waitFor(() => {
-      const editButtons = screen.getAllByLabelText('Edit');
-      fireEvent.click(editButtons[0]);
+      expect(screen.getAllByRole('button', { name: /delete/i })).toHaveLength(2);
     });
 
-    expect(screen.getByText('Edit Company')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('Test Company 1')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('Test City 1')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('Technology')).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: /delete/i })[0]);
+
+    // the cards have Delete buttons too, so confirm from inside the modal
+    const modal = screen.getByRole('heading', { name: 'Delete Company' }).parentElement as HTMLElement;
+    fireEvent.click(within(modal).getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => {
+      expect(mockApiDelete).toHaveBeenCalledWith('/companyshow/1');
+    });
   });
 
-  it('updates company when edit form is submitted', async () => {
-    // Mock initial fetch
-    mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockCompanies,
-      })
-      // Mock update request
-      .mockResolvedValueOnce({
-        ok: true,
-      })
-      // Mock refetch after update
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => [{
-          ...mockCompanies[0],
-          companyName: 'Updated Company',
-          companyCity: 'Updated City',
-          companyCategory: 'Updated Category'
-        }, mockCompanies[1]],
-      });
+  it('navigates to the edit page when edit is clicked', async () => {
+    mockApiGet.mockResolvedValueOnce(mockCompanies);
 
     renderCompanyShow();
 
-    // Wait for companies to load and click edit
     await waitFor(() => {
-      const editButtons = screen.getAllByLabelText('Edit');
-      fireEvent.click(editButtons[0]);
+      expect(screen.getAllByRole('button', { name: /edit/i })).toHaveLength(2);
     });
 
-    // Update form fields
-    fireEvent.change(screen.getByLabelText('Company Name'), {
-      target: { value: 'Updated Company' }
-    });
-    fireEvent.change(screen.getByLabelText('City'), {
-      target: { value: 'Updated City' }
-    });
-    fireEvent.change(screen.getByLabelText('Category'), {
-      target: { value: 'Updated Category' }
-    });
+    fireEvent.click(screen.getAllByRole('button', { name: /edit/i })[0]);
 
-    // Submit form
-    fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
-
-    await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith(
-        `${process.env.REACT_APP_SERVER_URL}/companyshow/1`,
-        expect.objectContaining({
-          method: 'PUT',
-          body: expect.stringContaining('Updated Company')
-        })
-      );
-    });
+    expect(mockNavigate).toHaveBeenCalledWith('/edit-company/1');
   });
 
-  it('renders "Add Company" link', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockCompanies,
-    });
+  it('navigates to the form when "Add Company" is clicked', async () => {
+    mockApiGet.mockResolvedValueOnce(mockCompanies);
 
     renderCompanyShow();
 
-    expect(screen.getByText('Add Company')).toBeInTheDocument();
-    const addCompanyLink = screen.getByText('Add Company').closest('a');
-    expect(addCompanyLink).toHaveAttribute('href', '/form');
+    fireEvent.click(screen.getByRole('button', { name: /add company/i }));
+
+    expect(mockNavigate).toHaveBeenCalledWith('/form');
   });
 
-  it('handles fetch error gracefully', async () => {
-    mockFetch.mockRejectedValueOnce(new Error('Failed to fetch'));
+  it('shows the error when the fetch fails', async () => {
+    mockApiGet.mockRejectedValueOnce(new Error('Failed to load companies'));
 
     renderCompanyShow();
 
-    // Should show loading first
-    const loadingElement = screen.getByTestId('loading-spinner');
-    expect(loadingElement).toBeInTheDocument();
-
-    // Should finish loading even after error
     await waitFor(() => {
-      expect(screen.queryByTestId('loading-spinner')).not.toBeInTheDocument();
+      expect(screen.getByText('Failed to load companies')).toBeInTheDocument();
     });
+    expect(screen.getByText('No Companies Found')).toBeInTheDocument();
   });
-}); 
+});

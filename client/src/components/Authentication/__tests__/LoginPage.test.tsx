@@ -1,10 +1,10 @@
 /// <reference types="@testing-library/jest-dom" />
-import '../../../jest.setup';
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { useUserContext } from '../../../UserContext';
 import LoginPage from '../LoginPage';
+import { API_BASE_URL, AUTH_ROUTES } from '../constants';
 import '@testing-library/jest-dom';
 
 // Create a mock context
@@ -48,7 +48,7 @@ describe('LoginPage Component', () => {
 
     // Check for main elements
     expect(screen.getByText('Shiftify')).toBeInTheDocument();
-    expect(screen.getByText('Welcome back!')).toBeInTheDocument();
+    expect(screen.getByText('Sign in to your account')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Enter your email or username')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Enter your password')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument();
@@ -56,11 +56,11 @@ describe('LoginPage Component', () => {
     // Check for social login buttons
     expect(screen.getByRole('button', { name: /google/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /github/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /continue as guest/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /guest/i })).toBeInTheDocument();
 
     // Check for links
     expect(screen.getByText("Don't have an account?")).toBeInTheDocument();
-    expect(screen.getByText('Forgot Password?')).toBeInTheDocument();
+    expect(screen.getByText('Forgot your password?')).toBeInTheDocument();
   });
 
   it('shows validation error when submitting empty form', async () => {
@@ -94,7 +94,7 @@ describe('LoginPage Component', () => {
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
-        `${process.env.SERVER_URL}/login`,
+        `${API_BASE_URL}/login`,
         expect.any(Object)
       );
       expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
@@ -142,7 +142,7 @@ describe('LoginPage Component', () => {
     fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('Network error. Please check your connection.')).toBeInTheDocument();
+      expect(screen.getByText('Network error')).toBeInTheDocument();
     });
   });
 
@@ -156,11 +156,11 @@ describe('LoginPage Component', () => {
     renderLoginPage();
 
     // Click guest login button
-    fireEvent.click(screen.getByRole('button', { name: /continue as guest/i }));
+    fireEvent.click(screen.getByRole('button', { name: /guest/i }));
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
-        'http://localhost:4000/auth/guest',
+        `${API_BASE_URL}/auth/guest`,
         expect.any(Object)
       );
       expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
@@ -177,11 +177,11 @@ describe('LoginPage Component', () => {
 
     // Test Google login
     fireEvent.click(screen.getByRole('button', { name: /google/i }));
-    expect(window.location.href).toBe('http://localhost:4000/auth/google');
+    expect(window.location.href).toBe(AUTH_ROUTES.GOOGLE_AUTH);
 
     // Test GitHub login
     fireEvent.click(screen.getByRole('button', { name: /github/i }));
-    expect(window.location.href).toBe('http://localhost:4000/auth/github');
+    expect(window.location.href).toBe(AUTH_ROUTES.GITHUB_AUTH);
 
     // Restore original window.location
     window.location = originalLocation;
