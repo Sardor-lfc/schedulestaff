@@ -3,7 +3,8 @@ const NotificationModel = require('../models/notification');
 const { authenticateToken } = require('../middleware/auth');
 const {
   generateBirthdayNotifications,
-  generateContractExpiryNotifications
+  generateContractExpiryNotifications,
+  generateCredentialExpiryNotifications
 } = require('../services/notificationFeed');
 
 const router = express.Router();
@@ -34,15 +35,20 @@ router.get('/unread-count', async (req, res) => {
   }
 });
 
-// run the birthday + contract checks now (this account only) so the page
+// run the birthday + expiry checks now (this account only) so the page
 // fills without waiting for the nightly cron
 router.post('/refresh', async (req, res) => {
   try {
-    const [birthdays, contracts] = await Promise.all([
+    const [birthdays, contracts, credentials] = await Promise.all([
       generateBirthdayNotifications({ userId: req.user.id }),
-      generateContractExpiryNotifications({ userId: req.user.id })
+      generateContractExpiryNotifications({ userId: req.user.id }),
+      generateCredentialExpiryNotifications({ userId: req.user.id })
     ]);
-    res.json({ birthdays: birthdays.created, contracts: contracts.created });
+    res.json({
+      birthdays: birthdays.created,
+      contracts: contracts.created,
+      credentials: credentials.created
+    });
   } catch (error) {
     console.error('Refresh notifications error:', error);
     res.status(500).json({ error: 'Failed to refresh notifications' });

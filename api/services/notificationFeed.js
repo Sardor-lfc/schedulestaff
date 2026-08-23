@@ -1,9 +1,11 @@
-// builds the notification feed: birthdays, contract expiries, leave requests.
-// the cron runs the birthday/contract generators daily; the leave route calls
+// builds the notification feed: birthdays, contract and credential expiries,
+// leave requests.
+// the cron runs the birthday/expiry generators daily; the leave route calls
 // createNotification directly.
 
 const NotificationModel = require('../models/notification');
 const EmployeeModel = require('../models/employee');
+const CredentialModel = require('../models/credential');
 
 // skip if an identical one already went out today, so the daily cron doesn't
 // stack up the same alert.
@@ -77,8 +79,36 @@ async function generateContractExpiryNotifications({ today = new Date(), days = 
   return { created };
 }
 
+async function generateCredentialExpiryNotifications({ today = new Date(), days = 30, userId } = {}) {
+  const cutoff = new Date(today);
+  cutoff.setDate(cutoff.getDate() + days);
+
+  const filter = { expiresOn: { $ne: null, $gte: today, $lte: cutoff } };
+  if (userId) filter.userId = userId;
+
+  const credentials = await CredentialModel.find(filter);
+  let created = 0;
+
+  for (const cred of credentials) {
+    const end = new Date(cred.expiresOn);
+    const daysLeft = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+    const who = cred.employeeName || 'An employee';
+    await createNotification({
+      userId: cred.userId,
+      type: 'credential_expiry',
+      title: 'Credential expiring soon',
+      message: `${who}'s ${cred.type} expires ${end.toISOString().split('T')[0]} (${daysLeft} day${daysLeft === 1 ? '' : 's'} left).`,
+      relatedType: 'credential',
+      relatedId: cred._id
+    });
+    created++;
+  }
+  return { created };
+}
+
 module.exports = {
   createNotification,
   generateBirthdayNotifications,
-  generateContractExpiryNotifications
+  generateContractExpiryNotifications,
+  generateCredentialExpiryNotifications
 };

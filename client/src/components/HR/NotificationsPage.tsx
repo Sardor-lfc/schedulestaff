@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, RefreshCw, Cake, FileClock, CalendarCheck, ClipboardCheck, UserCheck, Check } from 'lucide-react';
+import { Bell, RefreshCw, Cake, FileClock, ShieldCheck, CalendarCheck, ClipboardCheck, UserCheck, Check } from 'lucide-react';
 import {
   useNotifications,
   useRunNotificationChecks,
@@ -11,6 +11,7 @@ import { SkeletonRows } from '../ui/skeleton';
 const typeIcon: Record<string, any> = {
   birthday: Cake,
   contract_expiry: FileClock,
+  credential_expiry: ShieldCheck,
   leave_request: CalendarCheck,
   shift_comment: Bell,
   shift_approval: ClipboardCheck,
@@ -21,6 +22,7 @@ const typeIcon: Record<string, any> = {
 const typeColor: Record<string, string> = {
   birthday: 'text-pink-600',
   contract_expiry: 'text-amber-600',
+  credential_expiry: 'text-purple-600',
   leave_request: 'text-blue-600',
   shift_comment: 'text-blue-600',
   shift_approval: 'text-green-600',
@@ -78,14 +80,14 @@ function NotificationsPage() {
             <SkeletonRows count={5} />
           ) : items.length === 0 ? (
             <div className="p-8 text-center text-gray-500 dark:text-gray-400">
-              Nothing here yet. Hit "Check now" to scan for birthdays and expiring contracts.
+              Nothing here yet. Hit "Check now" to scan for birthdays and expiring contracts or credentials.
             </div>
           ) : (
             items.map((n) => {
-              const Icon = typeIcon[n.type];
+              const Icon = typeIcon[n.type] || Bell;
               return (
                 <div key={n._id} className={`flex items-start gap-3 p-4 sm:px-5 ${n.read ? '' : 'bg-amber-50/50 dark:bg-amber-900/10'}`}>
-                  <div className={`p-2 rounded-lg bg-gray-100 dark:bg-gray-700 ${typeColor[n.type]}`}>
+                  <div className={`p-2 rounded-lg bg-gray-100 dark:bg-gray-700 ${typeColor[n.type] || typeColor.system}`}>
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="flex-1">

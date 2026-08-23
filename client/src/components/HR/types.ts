@@ -57,6 +57,7 @@ export interface Review {
 export type NotificationType =
   | 'birthday'
   | 'contract_expiry'
+  | 'credential_expiry'
   | 'leave_request'
   | 'shift_comment'
   | 'shift_approval'
