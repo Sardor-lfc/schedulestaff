@@ -5,7 +5,8 @@ const cron = require('node-cron');
 const { sendShiftReminders, sendDailyDigest } = require('../services/notifications');
 const {
   generateBirthdayNotifications,
-  generateContractExpiryNotifications
+  generateContractExpiryNotifications,
+  generateCredentialExpiryNotifications
 } = require('../services/notificationFeed');
 const { isEnabled } = require('../services/analyticsClient');
 const { trainEveryAccount } = require('../services/riskClient');
@@ -13,7 +14,7 @@ const { trainEveryAccount } = require('../services/riskClient');
 // reminders go out the evening before, digest goes out first thing in the morning
 const REMINDER_CRON = process.env.REMINDER_CRON || '0 18 * * *';
 const DIGEST_CRON = process.env.DIGEST_CRON || '0 7 * * *';
-// birthday + contract-expiry checks, once a day
+// birthday + expiry checks, once a day
 const FEED_CRON = process.env.FEED_CRON || '0 6 * * *';
 const RISK_TRAINING_CRON = process.env.RISK_TRAINING_CRON || '0 3 * * *';
 
@@ -40,7 +41,11 @@ function startNotificationJobs() {
     try {
       const birthdays = await generateBirthdayNotifications();
       const contracts = await generateContractExpiryNotifications();
-      console.log(`[notify] feed run: ${birthdays.created} birthday, ${contracts.created} contract alerts`);
+      const credentials = await generateCredentialExpiryNotifications();
+      console.log(
+        `[notify] feed run: ${birthdays.created} birthday, ${contracts.created} contract, ` +
+        `${credentials.created} credential alerts`
+      );
     } catch (error) {
       console.error('[notify] feed job failed:', error.message);
     }
