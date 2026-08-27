@@ -65,6 +65,8 @@ export const queryKeys = {
     // the prefix, so invalidating it clears every week at once
     allTimesheets: ['me', 'timesheet'] as const,
     timesheet: (week: string) => ['me', 'timesheet', week] as const,
+    offers: ['me', 'offers'] as const,
+    calendar: ['me', 'calendar'] as const,
   },
   sms: {
     logs: (page: number) => ['sms', 'logs', page] as const,

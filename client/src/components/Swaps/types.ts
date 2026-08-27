@@ -21,9 +21,21 @@ export interface SwapRequest {
   reason: string;
   candidates: SwapCandidate[];
   status: 'open' | 'claimed' | 'filled' | 'cancelled';
+  claimedById?: string;
   claimedByName?: string;
   filledByName?: string;
+  offers?: OfferSummary | null;
+  offersExhaustedAt?: string | null;
   createdAt: string;
+}
+
+export interface OfferSummary {
+  sent: number;
+  accepted: number;
+  declined: number;
+  expired: number;
+  withdrawn: number;
+  tier: number;
 }
 
 export interface SwapStats {

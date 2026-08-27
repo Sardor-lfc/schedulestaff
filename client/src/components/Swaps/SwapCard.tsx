@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Calendar, Clock, User, RefreshCw, Check, X, Megaphone } from 'lucide-react';
-import { SwapRequest } from './types';
+import { Calendar, Clock, User, RefreshCw, Check, X, Megaphone, Send } from 'lucide-react';
+import { OfferSummary, SwapRequest } from './types';
 import { useAssignSwap, useCancelSwap, useRefreshCandidates } from './queries';
 
 interface Props {
@@ -14,6 +14,47 @@ const statusBadge: Record<SwapRequest['status'], string> = {
   cancelled: 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
 };
 
+function offerLine(offers: OfferSummary, exhausted: boolean) {
+  if (offers.accepted > 0) return 'Somebody took it, confirm them below.';
+
+  const answered = [];
+  if (offers.declined > 0) answered.push(`${offers.declined} passed`);
+  if (offers.expired > 0) answered.push(`${offers.expired} ran out of time`);
+
+  const tail = answered.length ? ` (${answered.join(', ')})` : '';
+
+  if (exhausted) {
+    return `Asked everyone who could work it, round ${offers.tier}${tail}. Nobody took it.`;
+  }
+  if (offers.sent > 0) {
+    return `Waiting on ${offers.sent} ${offers.sent === 1 ? 'person' : 'people'}, round ${offers.tier}${tail}.`;
+  }
+  return `Round ${offers.tier} is up, widening shortly${tail}.`;
+}
+
+function OfferStrip({ request }: Props) {
+  const offers = request.offers;
+  if (!offers) return null;
+
+  const total = offers.sent + offers.accepted + offers.declined + offers.expired + offers.withdrawn;
+  if (total === 0) return null;
+
+  const exhausted = !!request.offersExhaustedAt;
+
+  return (
+    <div className={`mt-3 flex items-start gap-2 p-2.5 rounded-lg text-sm ${
+      exhausted
+        ? 'bg-red-50 dark:bg-red-900/10 text-red-700 dark:text-red-400'
+        : 'bg-blue-50 dark:bg-blue-900/10 text-blue-700 dark:text-blue-400'
+    }`}>
+      <Send className="w-4 h-4 mt-0.5 shrink-0" />
+      <span>
+        Offered to {total} {total === 1 ? 'person' : 'people'}. {offerLine(offers, exhausted)}
+      </span>
+    </div>
+  );
+}
+
 function SwapCard({ request }: Props) {
   const assignSwap = useAssignSwap();
   const cancelSwap = useCancelSwap();
@@ -25,8 +66,9 @@ function SwapCard({ request }: Props) {
   const busy = assignSwap.isPending || cancelSwap.isPending || refreshCandidates.isPending;
 
   // claimer is the obvious pick, even if scored lower
-  const claimer = request.claimedByName
+  const claimer = request.claimedByName && request.claimedById
     ? request.candidates.find((c) => c.name === request.claimedByName)
+      || { employeeId: request.claimedById, name: request.claimedByName, score: 0, reasons: [] }
     : null;
 
   const run = async (fn: () => Promise<unknown>) => {
@@ -75,6 +117,8 @@ function SwapCard({ request }: Props) {
           {request.status}
         </span>
       </div>
+
+      <OfferStrip request={request} />
 
       {request.status === 'filled' && request.filledByName && (
         <p className="mt-3 text-sm text-green-700 dark:text-green-400">
