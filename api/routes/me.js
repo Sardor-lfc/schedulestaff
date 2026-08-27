@@ -7,6 +7,9 @@ const ShiftModel = require('../models/shift');
 const { authenticateToken } = require('../middleware/auth');
 const { requireEmployeeSelf } = require('../middleware/employeeContext');
 const { getPayRules, entryHours, isOnBreak } = require('../services/timeLogs');
+const { myOffers, acceptOffer, declineOffer } = require('../services/shiftOffers');
+const { ensureToken, rotateToken, feedUrl } = require('../services/calendarFeed');
+const { publishBoardUpdate } = require('../services/boardEvents');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
 const { round1 } = require('../utils/numbers');
 const { timeToMinutes } = require('../utils/timeUtils');
@@ -101,6 +104,71 @@ router.get('/timesheet', async (req, res) => {
   } catch (error) {
     console.error('My timesheet error:', error);
     res.status(500).json({ error: 'Failed to load your timesheet' });
+  }
+});
+
+router.get('/offers', async (req, res) => {
+  try {
+    const offers = await myOffers(req.employee);
+    res.json({ offers });
+  } catch (error) {
+    console.error('My offers error:', error);
+    res.status(500).json({ error: 'Failed to load your offers' });
+  }
+});
+
+router.post('/offers/:id/accept', async (req, res) => {
+  try {
+    const result = await acceptOffer(req.employee, req.params.id);
+    if (result.error) return res.status(409).json({ error: result.error });
+
+    publishBoardUpdate(req.ownerId);
+
+    res.json({
+      message: result.assigned
+        ? 'The shift is yours, it is on your schedule now.'
+        : 'Nice one. Your manager just has to confirm it.',
+      offer: result.offer,
+      assigned: result.assigned
+    });
+  } catch (error) {
+    console.error('Accept offer error:', error);
+    res.status(500).json({ error: 'Failed to take the shift' });
+  }
+});
+
+router.post('/offers/:id/decline', async (req, res) => {
+  try {
+    const result = await declineOffer(req.employee, req.params.id);
+    if (result.error) return res.status(409).json({ error: result.error });
+
+    res.json({ message: 'No problem, we will pass it on.', offer: result.offer });
+  } catch (error) {
+    console.error('Decline offer error:', error);
+    res.status(500).json({ error: 'Failed to pass on the shift' });
+  }
+});
+
+router.get('/calendar', async (req, res) => {
+  try {
+    const token = await ensureToken(req.employee);
+    res.json({ url: feedUrl(req, token) });
+  } catch (error) {
+    console.error('Calendar link error:', error);
+    res.status(500).json({ error: 'Failed to build your calendar link' });
+  }
+});
+
+router.post('/calendar/rotate', async (req, res) => {
+  try {
+    const token = await rotateToken(req.employee);
+    res.json({
+      url: feedUrl(req, token),
+      message: 'Old link is dead. Re-subscribe with the new one.'
+    });
+  } catch (error) {
+    console.error('Calendar rotate error:', error);
+    res.status(500).json({ error: 'Failed to make a new calendar link' });
   }
 });
 

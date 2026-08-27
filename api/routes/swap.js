@@ -7,6 +7,11 @@ const { requireCapability } = require('../middleware/rbac');
 const { openSwap, assignReplacement, findReplacements } = require('../services/swaps');
 const { createOpenShift, claim, cancelOpenShift } = require('../services/openShifts');
 const { publishBoardUpdate } = require('../services/boardEvents');
+const {
+  startOffers,
+  withdrawForRequest,
+  summarizeByRequest
+} = require('../services/shiftOffers');
 
 const router = express.Router();
 
@@ -22,7 +27,12 @@ router.get('/', async (req, res) => {
     if (kind) filter.kind = kind;
 
     const requests = await SwapRequestModel.find(filter).sort({ createdAt: -1 });
-    res.json(requests);
+    const offers = await summarizeByRequest(req.user.id, requests.map((r) => r._id));
+
+    res.json(requests.map((request) => ({
+      ...request.toObject(),
+      offers: offers[String(request._id)] || null
+    })));
   } catch (error) {
     console.error('Get swaps error:', error);
     res.status(500).json({ error: 'Failed to fetch swap requests' });
@@ -44,8 +54,10 @@ router.post('/open', requireCapability('schedule.manage'), async (req, res) => {
       date, time, timeEnd, company, position, notes
     });
 
+    const offers = await startOffers(req.user.id, request);
+
     publishBoardUpdate(req.user.id);
-    res.status(201).json(request);
+    res.status(201).json({ ...request.toObject(), offersSent: offers.sent });
   } catch (error) {
     console.error('Create open shift error:', error);
     res.status(500).json({ error: 'Failed to post the open shift' });
@@ -110,8 +122,10 @@ router.post('/', async (req, res) => {
     }
 
     const request = await openSwap(req.user.id, shift, reason || '');
+    const offers = await startOffers(req.user.id, request);
+
     publishBoardUpdate(req.user.id);
-    res.status(201).json(request);
+    res.status(201).json({ ...request.toObject(), offersSent: offers.sent });
   } catch (error) {
     console.error('Create swap error:', error);
     res.status(500).json({ error: 'Failed to create swap request' });
@@ -158,6 +172,8 @@ router.post('/:id/assign', async (req, res) => {
     const result = await assignReplacement(req.user.id, request, employee);
     if (result.error) return res.status(409).json({ error: result.error });
 
+    await withdrawForRequest(request._id);
+
     publishBoardUpdate(req.user.id);
     res.json({ message: `Shift reassigned to ${employee.name}.`, request, shift: result.shift });
   } catch (error) {
@@ -175,6 +191,8 @@ router.post('/:id/cancel', async (req, res) => {
     if (request.status === 'filled') {
       return res.status(409).json({ error: 'This one is already filled.' });
     }
+
+    await withdrawForRequest(request._id);
 
     if (request.kind === 'open') {
       await cancelOpenShift(req.user.id, request);
