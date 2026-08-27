@@ -61,10 +61,18 @@ const aiLimiter = limiter({
   message: 'Too many AI requests. Wait a minute and try again.',
 });
 
+const calendarLimiter = limiter({
+  windowMs: 60 * 60 * 1000,
+  max: 120,
+  message: 'Too many calendar requests. Try again later.',
+  keyGenerator: (req) => `cal:${req.params.token || ipKeyGenerator(req.ip)}`,
+});
+
 module.exports = {
   generalLimiter,
   authLimiter,
   guestLimiter,
   smsWebhookLimiter,
   aiLimiter,
+  calendarLimiter,
 };

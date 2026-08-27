@@ -51,6 +51,7 @@ const performanceRoutes = require('./routes/performance');
 const meRoutes = require('./routes/me');
 const forecastRoutes = require('./routes/forecast');
 const riskRoutes = require('./routes/risk');
+const calendarRoutes = require('./routes/calendar');
 
 const app = express();
 const isProduction = NODE_ENV === 'production';
@@ -191,6 +192,7 @@ app.use('/performance', performanceRoutes);
 app.use('/me', meRoutes);
 app.use('/forecast', forecastRoutes);
 app.use('/risk', riskRoutes);
+app.use('/calendar', calendarRoutes);
 
 // Error handling middleware (must be last)
 app.use(notFound);

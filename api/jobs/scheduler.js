@@ -10,6 +10,7 @@ const {
 } = require('../services/notificationFeed');
 const { isEnabled } = require('../services/analyticsClient');
 const { trainEveryAccount } = require('../services/riskClient');
+const { runEscalations } = require('../services/shiftOffers');
 
 // reminders go out the evening before, digest goes out first thing in the morning
 const REMINDER_CRON = process.env.REMINDER_CRON || '0 18 * * *';
@@ -17,6 +18,7 @@ const DIGEST_CRON = process.env.DIGEST_CRON || '0 7 * * *';
 // birthday + expiry checks, once a day
 const FEED_CRON = process.env.FEED_CRON || '0 6 * * *';
 const RISK_TRAINING_CRON = process.env.RISK_TRAINING_CRON || '0 3 * * *';
+const OFFER_CRON = process.env.OFFER_CRON || '*/2 * * * *';
 
 function startNotificationJobs() {
   cron.schedule(REMINDER_CRON, async () => {
@@ -51,6 +53,20 @@ function startNotificationJobs() {
     }
   });
 
+  cron.schedule(OFFER_CRON, async () => {
+    try {
+      const result = await runEscalations();
+      if (result.expired > 0) {
+        console.log(
+          `[offers] cascade run: ${result.expired} expired, ` +
+          `${result.widened} widened, ${result.sent} new offers`
+        );
+      }
+    } catch (error) {
+      console.error('[offers] cascade job failed:', error.message);
+    }
+  });
+
   if (isEnabled()) {
     cron.schedule(RISK_TRAINING_CRON, async () => {
       try {
@@ -66,6 +82,7 @@ function startNotificationJobs() {
   }
 
   console.log(`[notify] scheduled reminders (${REMINDER_CRON}), digest (${DIGEST_CRON}), feed (${FEED_CRON})`);
+  console.log(`[offers] scheduled the offer cascade (${OFFER_CRON})`);
   if (isEnabled()) console.log(`[risk] scheduled no-show model training (${RISK_TRAINING_CRON})`);
 }
 

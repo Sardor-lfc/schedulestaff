@@ -49,6 +49,15 @@ const dashboardSettingsSchema = new Schema({
     weeklyAmount: { type: Number, default: 0 }
   },
 
+  offers: {
+    enabled: { type: Boolean, default: true },
+    firstTierSize: { type: Number, min: 1, max: 20, default: 3 },
+    tierSize: { type: Number, min: 1, max: 50, default: 5 },
+    tierMinutes: { type: Number, min: 5, max: 1440, default: 20 },
+    maxTiers: { type: Number, min: 1, max: 10, default: 4 },
+    autoAssign: { type: Boolean, default: false }
+  },
+
   // overtime and break rules. anything unset falls back to config/payRules.js,
   // so an account that predates this still works.
   payroll: {
