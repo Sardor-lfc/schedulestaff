@@ -1,6 +1,7 @@
 const ShiftModel = require('../models/shift');
 const SwapRequestModel = require('../models/swapRequest');
 const { openSwap } = require('./swaps');
+const { startOffers } = require('./shiftOffers');
 const { timeToMinutes } = require('../utils/timeUtils');
 const { sendTwimlResponse } = require('../utils/twiml');
 const { logSmsBooking } = require('./smsBookingLog');
@@ -46,6 +47,7 @@ async function handleSwap(res, phoneNumber, messageBody, employee, parsed) {
   }
 
   const request = await openSwap(employee.userId, shift, `Requested via SMS from ${phoneNumber}`);
+  await startOffers(employee.userId, request);
 
   const found = request.candidates.length;
   const msg = found > 0
