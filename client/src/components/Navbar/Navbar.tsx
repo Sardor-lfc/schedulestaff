@@ -23,7 +23,8 @@ import {
   ClipboardCheck,
   FileSpreadsheet,
   UserCheck,
-  Bell
+  Bell,
+  Hand
 } from 'lucide-react';
 
 function Navbar() {
@@ -44,6 +45,19 @@ function Navbar() {
   });
 
   const unreadCount = unread?.count || 0;
+
+  const { data: offers } = useQuery({
+    queryKey: ['me', 'offers', 'count'],
+    queryFn: async (): Promise<number> => {
+      const data = await apiGet('/me/offers');
+      return (data.offers || []).length;
+    },
+    enabled: !!userInfo && normalizeRole(userInfo.role) === 'employee',
+    refetchInterval: 60000,
+    staleTime: 30 * 1000
+  });
+
+  const offerCount = offers || 0;
 
   useEffect(() => {
     if (userInfo) refetchUnread();
@@ -80,7 +94,7 @@ function Navbar() {
   const isEmployee = normalizeRole(role) === 'employee';
 
   // a link with a capability only shows if the role has it. the rest show for everyone.
-  const allNavLinks: { path: string; icon: any; text: string; capability?: Capability }[] = [
+  const allNavLinks: { path: string; icon: any; text: string; capability?: Capability; badge?: number }[] = [
     { path: '/dashboard', icon: LayoutDashboard, text: 'Dashboard' },
     { path: '/shifts', icon: CalendarDays, text: 'Shifts' },
     { path: '/board', icon: MonitorPlay, text: 'Board' },
@@ -102,6 +116,7 @@ function Navbar() {
   // self-service pages instead of the (empty) manager tools.
   const employeeNavLinks = [
     { path: '/me/schedule', icon: CalendarDays, text: 'My Schedule' },
+    { path: '/me/offers', icon: Hand, text: 'Offers', badge: offerCount },
     { path: '/me/clock', icon: Clock, text: 'Time Clock' },
     { path: '/me/timesheet', icon: FileSpreadsheet, text: 'My Timesheet' },
     { path: '/setting', icon: Settings, text: 'Settings' },
@@ -148,6 +163,11 @@ function Navbar() {
                   >
                     <Icon className="w-5 h-5" />
                     <span>{link.text}</span>
+                    {!!link.badge && (
+                      <span className="min-w-[20px] h-5 px-1.5 flex items-center justify-center text-[11px] font-bold text-white bg-red-500 rounded-full">
+                        {link.badge > 9 ? '9+' : link.badge}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -269,7 +289,12 @@ function Navbar() {
                         }`}
                       >
                         <Icon className="w-5 h-5" />
-                        <span>{link.text}</span>
+                        <span className="flex-1">{link.text}</span>
+                        {!!link.badge && (
+                          <span className="min-w-[20px] h-5 px-1.5 flex items-center justify-center text-[11px] font-bold text-white bg-red-500 rounded-full">
+                            {link.badge > 9 ? '9+' : link.badge}
+                          </span>
+                        )}
                       </Link>
                     );
                   })}

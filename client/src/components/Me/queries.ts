@@ -53,6 +53,20 @@ export interface TimesheetEntry {
   locked: boolean;
 }
 
+export interface ShiftOffer {
+  _id: string;
+  kind: 'swap' | 'open';
+  date: string;
+  time: string;
+  timeEnd: string;
+  company: string;
+  position: string;
+  notes: string;
+  tier: number;
+  reasons: string[];
+  expiresAt: string;
+}
+
 export interface MyTimesheet {
   week: { start: string; end: string };
   totalHours: number;
@@ -97,6 +111,49 @@ export const usePunch = () => {
     onSuccess: () => {
       client.invalidateQueries({ queryKey: queryKeys.me.today });
       client.invalidateQueries({ queryKey: queryKeys.me.allTimesheets });
+    }
+  });
+};
+
+export const useMyOffers = () =>
+  useQuery({
+    queryKey: queryKeys.me.offers,
+    queryFn: async (): Promise<ShiftOffer[]> => {
+      const data = await apiGet('/me/offers');
+      return data.offers || [];
+    },
+    staleTime: 20 * 1000,
+    refetchInterval: 60 * 1000
+  });
+
+export const useAnswerOffer = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, answer }: { id: string; answer: 'accept' | 'decline' }) =>
+      apiPost(`/me/offers/${id}/${answer}`, {}),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: queryKeys.me.offers });
+      client.invalidateQueries({ queryKey: queryKeys.me.schedule });
+      client.invalidateQueries({ queryKey: queryKeys.me.today });
+    }
+  });
+};
+
+export const useMyCalendarUrl = () =>
+  useQuery({
+    queryKey: queryKeys.me.calendar,
+    queryFn: (): Promise<{ url: string }> => apiGet('/me/calendar'),
+    staleTime: Infinity
+  });
+
+export const useRotateCalendarUrl = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (): Promise<{ url: string }> => apiPost('/me/calendar/rotate', {}),
+    onSuccess: (data) => {
+      client.setQueryData(queryKeys.me.calendar, { url: data.url });
     }
   });
 };

@@ -1,5 +1,6 @@
 import { CalendarDays, MapPin, Clock } from 'lucide-react';
 import { MyShift, useMySchedule } from './queries';
+import CalendarSubscribeCard from './CalendarSubscribeCard';
 import { Skeleton } from '../ui/skeleton';
 
 // "2026-07-15" -> "Tue 15 Jul"
@@ -46,6 +47,8 @@ function MySchedulePage() {
         <CalendarDays className="w-7 h-7 text-blue-600" />
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">My Schedule</h1>
       </div>
+
+      <CalendarSubscribeCard />
 
       {error && <p className="text-red-600">{error.message}</p>}
 
