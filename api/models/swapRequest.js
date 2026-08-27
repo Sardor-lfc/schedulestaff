@@ -40,6 +40,8 @@ const swapRequestSchema = new Schema({
 
   filledByName: { type: String },
 
+  offersExhaustedAt: { type: Date, default: null },
+
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true }
 }, {
   timestamps: true

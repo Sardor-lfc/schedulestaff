@@ -114,7 +114,9 @@ const employeeSchema = new Schema(
     // can see just their shifts and clock in. this is what ties record to user.
     linkedUserId: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     inviteTokenHash: { type: String, default: null },  // sha256 of the token we hand out
-    inviteExpires: { type: Date, default: null }
+    inviteExpires: { type: Date, default: null },
+
+    calendarToken: { type: String, default: null }
   },
   {
     timestamps: true,
@@ -122,6 +124,7 @@ const employeeSchema = new Schema(
 )
 
 employeeSchema.index({ linkedUserId: 1 })
+employeeSchema.index({ calendarToken: 1 }, { sparse: true })
 
 const EmployeeModel = model('Employee', employeeSchema)
 
