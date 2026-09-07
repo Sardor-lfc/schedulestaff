@@ -22,6 +22,9 @@ const companySchema = new Schema({
 } , {
     timestamps: true,
   },)
+companySchema.index({ userId: 1 })
+companySchema.index({ userId: 1, companyName: 1 })
+
 const CompanyModel = model('Company', companySchema)
 
 module.exports = CompanyModel

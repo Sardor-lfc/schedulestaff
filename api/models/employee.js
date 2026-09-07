@@ -123,6 +123,8 @@ const employeeSchema = new Schema(
   },
 )
 
+employeeSchema.index({ userId: 1 })
+employeeSchema.index({ userId: 1, name: 1 })
 employeeSchema.index({ linkedUserId: 1 })
 employeeSchema.index({ calendarToken: 1 }, { sparse: true })
 

@@ -76,5 +76,6 @@ const shiftSchema = new Schema({
 shiftSchema.index({ userId: 1, date: 1 });
 shiftSchema.index({ userId: 1, title: 1 }); // For employee-based queries
 shiftSchema.index({ userId: 1, company: 1 }); // For company-based queries
+shiftSchema.index({ userId: 1, date: 1, status: 1 });
 
 module.exports = model('Shift', shiftSchema);

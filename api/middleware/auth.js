@@ -1,6 +1,29 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { JWT_SECRET } = require('../config/constants');
+const cache = require('../services/cache');
+
+const IDENTITY_FIELDS = 'username email firstName lastName fullName phone bio role isGuest passwordChangedAt';
+
+function identityKey(userId) {
+  return cache.key('auth', userId);
+}
+
+function loadIdentity(userId) {
+  if (cache.TTL.auth <= 0) {
+    return User.findById(userId).select(IDENTITY_FIELDS).lean();
+  }
+
+  return cache.getOrSet(
+    identityKey(userId),
+    { ttl: cache.TTL.auth, tags: cache.tagsFor('auth', userId) },
+    () => User.findById(userId).select(IDENTITY_FIELDS).lean()
+  );
+}
+
+function forgetIdentity(userId) {
+  return cache.invalidate('auth', userId);
+}
 
 // check the signature, then read the role off the user record instead of the token.
 // tokens last 24h (30 days on oauth), so a role change would sit unused until then.
@@ -20,9 +43,7 @@ const authenticateToken = async (req, res, next) => {
   }
 
   try {
-    const user = await User.findById(decoded.id)
-      .select('username email firstName lastName fullName phone bio role isGuest passwordChangedAt')
-      .lean();
+    const user = await loadIdentity(decoded.id);
 
     if (!user) {
       res.clearCookie('token');
@@ -59,4 +80,4 @@ const authenticateToken = async (req, res, next) => {
   }
 };
 
-module.exports = { authenticateToken };
+module.exports = { authenticateToken, loadIdentity, forgetIdentity };

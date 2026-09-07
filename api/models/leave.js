@@ -22,4 +22,7 @@ const leaveSchema = new Schema({
   timestamps: true
 });
 
-module.exports = model('Leave', leaveSchema); 
+leaveSchema.index({ userId: 1, status: 1 });
+leaveSchema.index({ userId: 1, employeeId: 1 });
+
+module.exports = model('Leave', leaveSchema);
