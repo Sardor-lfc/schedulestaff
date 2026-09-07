@@ -1,13 +1,13 @@
 // costs a week of shifts and warns when the total goes over budget.
 // like the hours guard, it's a heads up, not a hard stop.
 
-const EmployeeModel = require('../models/employee');
 const ShiftModel = require('../models/shift');
-const DashboardSettingsModel = require('../models/dashboardSettings');
 const { timeToMinutes } = require('../utils/timeUtils');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
 const { round1, round2 } = require('../utils/numbers');
-const { resolvePayRules } = require('../config/payRules');
+const { getPayRules, getWeeklyBudget } = require('./settings');
+const { getRateMap } = require('./employeeDirectory');
+const cache = require('./cache');
 
 function shiftHours(shift) {
   const minutes = timeToMinutes(shift.timeEnd) - timeToMinutes(shift.time);
@@ -23,8 +23,7 @@ function money(amount) {
 // overtime threshold comes from the same pay rules payroll uses, so the estimate
 // here and the real timesheet don't disagree.
 async function summariseWeek(userId, weekShifts, budget = 0, rules = null) {
-  const employees = await EmployeeModel.find({ userId });
-  const employeeByName = new Map(employees.map(e => [e.name, e]));
+  const rateByName = await getRateMap(userId);
   const payRules = rules || await getPayRules(userId);
 
   // total each person's hours first, since overtime depends on the weekly total
@@ -38,7 +37,7 @@ async function summariseWeek(userId, weekShifts, budget = 0, rules = null) {
 
     hoursByName.set(shift.title, (hoursByName.get(shift.title) || 0) + hours);
 
-    const rate = employeeByName.get(shift.title)?.hourlyRate || 0;
+    const rate = rateByName.get(shift.title) || 0;
     // per-day total is straight time only. overtime goes on the week total.
     costByDate.set(shift.date, (costByDate.get(shift.date) || 0) + hours * rate);
   }
@@ -51,8 +50,7 @@ async function summariseWeek(userId, weekShifts, budget = 0, rules = null) {
   const byEmployee = [];
 
   for (const [name, hours] of hoursByName) {
-    const employee = employeeByName.get(name);
-    const rate = employee?.hourlyRate || 0;
+    const rate = rateByName.get(name) || 0;
     const hasRate = rate > 0;
     if (!hasRate) unratedCount += 1;
 
@@ -91,30 +89,26 @@ async function summariseWeek(userId, weekShifts, budget = 0, rules = null) {
   };
 }
 
-async function getWeeklyBudget(userId) {
-  const settings = await DashboardSettingsModel.findOne({ userId });
-  return settings?.budget?.weeklyAmount || 0;
-}
-
-async function getPayRules(userId) {
-  const settings = await DashboardSettingsModel.findOne({ userId });
-  return resolvePayRules(settings);
-}
-
 // feeds the dashboard widget. anchorDate picks the week, defaults to today's.
 async function getWeekLaborCost(userId, anchorDate) {
   const anchor = anchorDate || new Date().toISOString().split('T')[0];
   const { start, end } = buildWeekRangeForDate(anchor);
 
-  const weekShifts = await ShiftModel.find({
-    userId,
-    date: { $gte: start, $lte: end },
-    status: { $ne: 'cancelled' }
-  });
+  return cache.getOrSet(
+    cache.key('laborcost', userId, start),
+    { ttl: cache.TTL.laborcost, tags: cache.tagsFor('laborcost', userId) },
+    async () => {
+      const weekShifts = await ShiftModel.find({
+        userId,
+        date: { $gte: start, $lte: end },
+        status: { $ne: 'cancelled' }
+      }).select('title date time timeEnd isOpen').lean();
 
-  const budget = await getWeeklyBudget(userId);
-  const summary = await summariseWeek(userId, weekShifts, budget);
-  return { week: { start, end }, ...summary };
+      const budget = await getWeeklyBudget(userId);
+      const summary = await summariseWeek(userId, weekShifts, budget);
+      return { week: { start, end }, ...summary };
+    }
+  );
 }
 
 // warns when saving this shift takes the week over budget, else null.
@@ -131,7 +125,7 @@ async function checkBudget(userId, shift, excludeShiftId = null) {
   };
   if (excludeShiftId) filter._id = { $ne: excludeShiftId };
 
-  const weekShifts = await ShiftModel.find(filter);
+  const weekShifts = await ShiftModel.find(filter).select('title date time timeEnd isOpen').lean();
   // the saved shift isn't in this result, so add it to get the post-save total
   weekShifts.push(shift);
 

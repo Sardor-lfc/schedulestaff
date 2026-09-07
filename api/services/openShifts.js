@@ -6,6 +6,7 @@ const ShiftModel = require('../models/shift');
 const SwapRequestModel = require('../models/swapRequest');
 const { findReplacements } = require('./swaps');
 const { dayOfWeek } = require('../utils/dateRange');
+const { invalidateShifts } = require('./scheduleCache');
 
 // the unassigned shift, plus the request that puts it in front of people
 async function createOpenShift(userId, { date, time, timeEnd, company, position, notes }) {
@@ -42,6 +43,7 @@ async function createOpenShift(userId, { date, time, timeEnd, company, position,
     candidates: candidates.slice(0, 5)
   });
 
+  await invalidateShifts(userId);
   return { shift, request };
 }
 
@@ -65,6 +67,7 @@ async function cancelOpenShift(userId, request) {
   await ShiftModel.deleteOne({ _id: request.shiftId, userId, isOpen: true });
   request.status = 'cancelled';
   await request.save();
+  await invalidateShifts(userId);
   return request;
 }
 

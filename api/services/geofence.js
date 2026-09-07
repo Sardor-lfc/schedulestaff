@@ -56,8 +56,12 @@ async function findJobSite(userId, companyName) {
   const company = await CompanyModel.findOne({
     userId,
     companyName: new RegExp(`^${escapeRegex(companyName)}$`, 'i')
-  });
+  }).lean();
 
+  return toJobSite(company);
+}
+
+function toJobSite(company) {
   const site = company?.jobSite;
   if (!site || site.lat == null || site.lng == null) return null;
 
@@ -68,6 +72,26 @@ async function findJobSite(userId, companyName) {
     lng: site.lng,
     radiusMeters: site.radiusMeters || DEFAULT_RADIUS_METERS
   };
+}
+
+async function findJobSites(userId, companyNames) {
+  const wanted = [...new Set((companyNames || []).filter(Boolean))];
+  const sites = new Map();
+  if (wanted.length === 0) return sites;
+
+  const companies = await CompanyModel.find({
+    userId,
+    companyName: { $in: wanted.map((n) => new RegExp(`^${escapeRegex(n)}$`, 'i')) }
+  }).lean();
+
+  for (const name of wanted) {
+    const match = companies.find(
+      (c) => String(c.companyName).toLowerCase() === String(name).toLowerCase()
+    );
+    sites.set(name, toJobSite(match));
+  }
+
+  return sites;
 }
 
 // what we store about one punch. written once, never edited after.
@@ -88,5 +112,6 @@ module.exports = {
   distanceMeters,
   validateCoords,
   findJobSite,
+  findJobSites,
   buildPunch
 };

@@ -24,6 +24,27 @@ async function createNotification({ userId, type, title, message, relatedType, r
   return NotificationModel.create({ userId, type, title, message, relatedType, relatedId });
 }
 
+async function createNotifications(type, rows) {
+  if (rows.length === 0) return 0;
+
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+
+  const existing = await NotificationModel.find({
+    type,
+    relatedId: { $in: rows.map((row) => row.relatedId) },
+    createdAt: { $gte: startOfDay }
+  }).select('relatedId').lean();
+
+  const seen = new Set(existing.map((row) => String(row.relatedId)));
+  const fresh = rows.filter((row) => !seen.has(String(row.relatedId)));
+
+  if (fresh.length === 0) return 0;
+
+  await NotificationModel.insertMany(fresh.map((row) => ({ ...row, type })));
+  return fresh.length;
+}
+
 function sameMonthDay(a, b) {
   return a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
@@ -34,22 +55,19 @@ async function generateBirthdayNotifications({ today = new Date(), userId } = {}
   const filter = { dateOfBirth: { $ne: null } };
   if (userId) filter.userId = userId;
 
-  const employees = await EmployeeModel.find(filter);
-  let created = 0;
+  const employees = await EmployeeModel.find(filter).select('name userId dateOfBirth').lean();
 
-  for (const emp of employees) {
-    if (!emp.dateOfBirth || !sameMonthDay(new Date(emp.dateOfBirth), today)) continue;
-    await createNotification({
+  const rows = employees
+    .filter((emp) => emp.dateOfBirth && sameMonthDay(new Date(emp.dateOfBirth), today))
+    .map((emp) => ({
       userId: emp.userId,
-      type: 'birthday',
       title: 'Birthday today',
       message: `${emp.name} has a birthday today. A quick note goes a long way.`,
       relatedType: 'employee',
       relatedId: emp._id
-    });
-    created++;
-  }
-  return { created };
+    }));
+
+  return { created: await createNotifications('birthday', rows) };
 }
 
 // contracts ending within the next `days` days
@@ -60,23 +78,22 @@ async function generateContractExpiryNotifications({ today = new Date(), days = 
   const filter = { contractEndDate: { $ne: null, $gte: today, $lte: cutoff } };
   if (userId) filter.userId = userId;
 
-  const employees = await EmployeeModel.find(filter);
-  let created = 0;
+  const employees = await EmployeeModel.find(filter).select('name userId contractEndDate').lean();
 
-  for (const emp of employees) {
+  const rows = employees.map((emp) => {
     const end = new Date(emp.contractEndDate);
     const daysLeft = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
-    await createNotification({
+
+    return {
       userId: emp.userId,
-      type: 'contract_expiry',
       title: 'Contract expiring soon',
       message: `${emp.name}'s contract ends ${end.toISOString().split('T')[0]} (${daysLeft} day${daysLeft === 1 ? '' : 's'} left).`,
       relatedType: 'employee',
       relatedId: emp._id
-    });
-    created++;
-  }
-  return { created };
+    };
+  });
+
+  return { created: await createNotifications('contract_expiry', rows) };
 }
 
 async function generateCredentialExpiryNotifications({ today = new Date(), days = 30, userId } = {}) {
@@ -86,28 +103,28 @@ async function generateCredentialExpiryNotifications({ today = new Date(), days 
   const filter = { expiresOn: { $ne: null, $gte: today, $lte: cutoff } };
   if (userId) filter.userId = userId;
 
-  const credentials = await CredentialModel.find(filter);
-  let created = 0;
+  const credentials = await CredentialModel.find(filter).lean();
 
-  for (const cred of credentials) {
+  const rows = credentials.map((cred) => {
     const end = new Date(cred.expiresOn);
     const daysLeft = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
     const who = cred.employeeName || 'An employee';
-    await createNotification({
+
+    return {
       userId: cred.userId,
-      type: 'credential_expiry',
       title: 'Credential expiring soon',
       message: `${who}'s ${cred.type} expires ${end.toISOString().split('T')[0]} (${daysLeft} day${daysLeft === 1 ? '' : 's'} left).`,
       relatedType: 'credential',
       relatedId: cred._id
-    });
-    created++;
-  }
-  return { created };
+    };
+  });
+
+  return { created: await createNotifications('credential_expiry', rows) };
 }
 
 module.exports = {
   createNotification,
+  createNotifications,
   generateBirthdayNotifications,
   generateContractExpiryNotifications,
   generateCredentialExpiryNotifications
