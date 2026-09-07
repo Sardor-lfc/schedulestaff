@@ -23,6 +23,9 @@ const { errorHandler, notFound } = require('./middleware/error');
 const { verifyOrigin } = require('./middleware/csrf');
 const { generalLimiter } = require('./middleware/rateLimit');
 const passport = require('./middleware/passport');
+const { authenticateToken } = require('./middleware/auth');
+const { requireCapability } = require('./middleware/rbac');
+const cache = require('./services/cache');
 
 // Import routes
 const userAuthRoutes = require('./routes/userAuth');
@@ -164,7 +167,29 @@ app.use(passport.session());
 
 // serve the React build folder in production
 const buildPath = path.join(__dirname, '../client/build');
-app.use(express.static(buildPath));
+app.use(express.static(buildPath, {
+  maxAge: '1y',
+  immutable: true,
+  index: false,
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('index.html')) {
+      res.setHeader('Cache-Control', 'no-store');
+    }
+  }
+}));
+
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
+app.get('/health/cache', authenticateToken, requireCapability('hr.access'), async (req, res) => {
+  res.json(await cache.stats());
+});
+
+app.use((req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
 
 app.use('/auth', authRoutes);
 app.use('/', userAuthRoutes);

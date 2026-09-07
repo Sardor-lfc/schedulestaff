@@ -1,4 +1,5 @@
 const EmployeeAvailabilityModel = require('../models/employeeAvailability');
+const { invalidateAvailability } = require('../services/scheduleCache');
 const { createUserScopedRecord } = require('../middleware/userScoping');
 
 async function getAvailability(req, res) {
@@ -52,6 +53,7 @@ async function createAvailability(req, res) {
       availabilityData
     );
 
+    await invalidateAvailability(req.user.id);
     res.status(201).json(availability);
   } catch (error) {
     console.error('Create employee availability error:', error);
@@ -81,6 +83,7 @@ async function updateAvailability(req, res) {
       return res.status(404).json({ error: 'Availability record not found' });
     }
 
+    await invalidateAvailability(req.user.id);
     res.json(availability);
   } catch (error) {
     console.error('Update employee availability error:', error);
@@ -101,6 +104,7 @@ async function deleteAvailability(req, res) {
       return res.status(404).json({ error: 'Availability record not found' });
     }
 
+    await invalidateAvailability(req.user.id);
     res.json({ message: 'Employee availability deleted successfully' });
   } catch (error) {
     console.error('Delete employee availability error:', error);
@@ -149,6 +153,7 @@ async function bulkUpdateAvailability(req, res) {
       employeeId
     }).sort({ dayOfWeek: 1 });
 
+    await invalidateAvailability(req.user.id);
     res.json(updated);
   } catch (error) {
     console.error('Bulk update employee availability error:', error);

@@ -8,7 +8,7 @@ const corsMiddleware = require("./config/cors");
 const { isAllowedOrigin } = corsMiddleware;
 const { appRouter } = require("./routes/appRouter");
 const { JWT_SECRET } = require("./config/constants");
-const User = require("./models/User");
+const { loadIdentity } = require("./middleware/auth");
 
 const WS_PORT = process.env.TRPC_WS_PORT || 3002;
 const HTTP_PORT = process.env.TRPC_HTTP_PORT || 3001;
@@ -27,7 +27,7 @@ async function getUserFromCookieHeader(cookieHeader) {
 
     const decoded = jwt.verify(token, JWT_SECRET);
 
-    const user = await User.findById(decoded.id).select('username role passwordChangedAt').lean();
+    const user = await loadIdentity(decoded.id);
     if (!user) return null;
 
     if (user.passwordChangedAt && decoded.iat) {

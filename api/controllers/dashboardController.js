@@ -1,4 +1,5 @@
 const DashboardSettingsModel = require('../models/dashboardSettings');
+const { invalidateSettings } = require('../services/settings');
 
 const defaultSettings = (userId) => ({
   userId,
@@ -45,6 +46,7 @@ async function getSettings(req, res) {
 
     if (!settings) {
       settings = await DashboardSettingsModel.create(defaultSettings(req.user.id));
+      await invalidateSettings(req.user.id);
     }
 
     res.json(settings);
@@ -71,6 +73,7 @@ async function updateSettings(req, res) {
       { new: true, upsert: true, runValidators: true }
     );
 
+    await invalidateSettings(req.user.id);
     res.json(settings);
   } catch (error) {
     console.error('Update dashboard settings error:', error);
@@ -93,6 +96,7 @@ async function patchSetting(req, res) {
       { new: true, upsert: true }
     );
 
+    await invalidateSettings(req.user.id);
     res.json(settings);
   } catch (error) {
     console.error('Update setting error:', error);
@@ -124,6 +128,7 @@ async function createLabel(req, res) {
       { new: true, upsert: true }
     );
 
+    await invalidateSettings(req.user.id);
     res.status(201).json(settings.labels);
   } catch (error) {
     console.error('Create label error:', error);
@@ -156,6 +161,7 @@ async function updateLabel(req, res) {
       return res.status(404).json({ error: 'Settings not found' });
     }
 
+    await invalidateSettings(req.user.id);
     res.json(settings.labels);
   } catch (error) {
     console.error('Update label error:', error);
@@ -179,6 +185,7 @@ async function deleteLabel(req, res) {
     settings.labels.splice(parseInt(labelIndex), 1);
     await settings.save();
 
+    await invalidateSettings(req.user.id);
     res.json(settings.labels);
   } catch (error) {
     console.error('Delete label error:', error);
