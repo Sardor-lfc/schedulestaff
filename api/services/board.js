@@ -3,8 +3,17 @@
 
 const ShiftModel = require('../models/shift');
 const { today, addDays } = require('../utils/dateRange');
+const cache = require('./cache');
 
-async function buildBoard(userId) {
+function buildBoard(userId) {
+  return cache.getOrSet(
+    cache.key('board', userId),
+    { ttl: cache.TTL.board, tags: cache.tagsFor('board', userId) },
+    () => composeBoard(userId)
+  );
+}
+
+async function composeBoard(userId) {
   const start = today();
   const end = addDays(start, 7);
 

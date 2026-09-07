@@ -27,8 +27,10 @@ async function attendanceAnalytics(userId, month) {
   const monthRegex = startsWithRegex(month);
 
   const [shifts, logs] = await Promise.all([
-    ShiftModel.find({ userId, date: monthRegex, status: { $ne: 'cancelled' } }),
+    ShiftModel.find({ userId, date: monthRegex, status: { $ne: 'cancelled' } })
+      .select('title date time').lean(),
     TimeLogModel.find({ userId, date: monthRegex })
+      .select('employeeName date clockIn clockOut').lean()
   ]);
 
   // clock-ins keyed by "name|date" for quick shift lookups

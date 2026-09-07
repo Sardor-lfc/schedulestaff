@@ -11,6 +11,7 @@ const SmsBookingModel = require('../models/SmsBooking');
 const { timeToMinutes } = require('../utils/timeUtils');
 const { sendSms } = require('./twilioClient');
 const { publishBoardUpdate } = require('./boardEvents');
+const { invalidateShifts, invalidateAvailability } = require('./scheduleCache');
 
 // the routes turn a tagged error straight into that status. untagged ones are
 // bugs and become a 500.
@@ -153,6 +154,8 @@ async function approveRequest(request, reviewer) {
   request.shiftId = shift._id;
   await request.save();
 
+  await invalidateShifts(request.userId);
+  await invalidateAvailability(request.userId);
   publishBoardUpdate(request.userId);
 
   await tellEmployee(request, 'APPROVED', shift._id,

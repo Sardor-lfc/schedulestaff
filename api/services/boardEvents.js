@@ -2,6 +2,7 @@
 // each manager gets their own room so an update only reaches their board.
 
 const { publishMessage } = require('../messagePubSub');
+const cache = require('./cache');
 
 function boardRoom(userId) {
   return `board-${userId}`;
@@ -9,8 +10,9 @@ function boardRoom(userId) {
 
 // call after any change that affects coverage. the payload is ignored, it's
 // just a ping and the subscription rebuilds the snapshot itself.
-function publishBoardUpdate(userId) {
+async function publishBoardUpdate(userId) {
   if (!userId) return;
+  await cache.invalidate('board', String(userId));
   publishMessage(boardRoom(String(userId)), { at: Date.now() });
 }
 
