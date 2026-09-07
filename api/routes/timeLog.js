@@ -11,12 +11,15 @@ const {
   distanceMeters,
   validateCoords,
   findJobSite,
+  findJobSites,
   buildPunch
 } = require('../services/geofence');
 const {
   createUserScopedRecord,
   deleteUserScopedRecord
 } = require('../middleware/userScoping');
+
+const { invalidateTimeLogs, invalidateShifts } = require('../services/scheduleCache');
 
 const router = express.Router();
 
@@ -87,12 +90,11 @@ router.get('/my-shifts', async (req, res) => {
       date
     }).sort({ time: 1 });
 
-    const rows = await Promise.all(
-      shifts.map(async (shift) => ({
-        shift,
-        jobSite: await findJobSite(req.user.id, shift.company)
-      }))
-    );
+    const sites = await findJobSites(req.user.id, shifts.map((s) => s.company));
+    const rows = shifts.map((shift) => ({
+      shift,
+      jobSite: sites.get(shift.company) || null
+    }));
 
     // if they're already on the clock, the page hides the start buttons
     const openLog = await TimeLogModel.findOne({
@@ -177,6 +179,8 @@ router.post('/clock-in', async (req, res) => {
     shift.status = 'in_progress';
     await shift.save();
 
+    await invalidateTimeLogs(req.user.id);
+    await invalidateShifts(req.user.id);
     res.status(201).json(log);
   } catch (error) {
     console.error('Clock in error:', error);
@@ -199,6 +203,7 @@ router.post('/:id/break-start', async (req, res) => {
     });
     await log.save();
 
+    await invalidateTimeLogs(req.user.id);
     res.json(log);
   } catch (error) {
     console.error('Break start error:', error);
@@ -223,6 +228,7 @@ router.post('/:id/break-end', async (req, res) => {
     open.end = time;
     await log.save();
 
+    await invalidateTimeLogs(req.user.id);
     res.json(log);
   } catch (error) {
     console.error('Break end error:', error);
@@ -278,8 +284,10 @@ router.post('/:id/clock-out', async (req, res) => {
         { _id: log.shiftId, userId: req.user.id },
         { status: 'completed' }
       );
+      await invalidateShifts(req.user.id);
     }
 
+    await invalidateTimeLogs(req.user.id);
     res.json(log);
   } catch (error) {
     console.error('Clock out error:', error);
@@ -320,6 +328,7 @@ router.post('/', async (req, res) => {
       breaks
     });
 
+    await invalidateTimeLogs(req.user.id);
     res.status(201).json(log);
   } catch (error) {
     console.error('Create time log error:', error);
@@ -382,6 +391,7 @@ router.put('/:id', async (req, res) => {
       summary: `${editor} corrected ${log.employeeName}'s time entry for ${log.date}`
     });
 
+    await invalidateTimeLogs(req.user.id);
     res.json(log);
   } catch (error) {
     console.error('Update time log error:', error);
@@ -407,6 +417,7 @@ router.delete('/:id', async (req, res) => {
       summary: `Deleted ${log.employeeName}'s time entry for ${log.date} (${log.clockIn}-${log.clockOut || 'open'})`
     });
 
+    await invalidateTimeLogs(req.user.id);
     res.json({ message: 'Time log deleted' });
   } catch (error) {
     console.error('Delete time log error:', error);

@@ -10,6 +10,8 @@ const ShiftTemplateModel = require('../models/shiftTemplate');
 const EmployeeAvailabilityModel = require('../models/employeeAvailability');
 const DashboardSettingsModel = require('../models/dashboardSettings');
 const { JWT_SECRET, NODE_ENV } = require('../config/constants');
+const { forgetIdentity } = require('../middleware/auth');
+const cache = require('../services/cache');
 const { checkPassword } = require('../utils/password');
 const { authenticateToken } = require('../middleware/auth');
 const { authLimiter } = require('../middleware/rateLimit');
@@ -145,6 +147,7 @@ router.put('/profile', async (req, res) => {
     }
 
     await user.save();
+    await forgetIdentity(String(user._id));
 
     // keep this session alive, but only after the password actually changed
     if (newPassword) reissueToken(res, user);
@@ -202,6 +205,7 @@ router.post('/profile/create-password', authLimiter, async (req, res) => {
     user.password = await bcrypt.hash(newPassword, 10);
     user.passwordChangedAt = new Date();
     await user.save();
+    await forgetIdentity(String(user._id));
 
     reissueToken(res, user);
 
@@ -260,6 +264,12 @@ router.delete('/delete', authLimiter, async (req, res) => {
     ]);
 
     await User.findByIdAndDelete(userId);
+
+    await cache.invalidate(
+      ['auth', 'employees', 'shifts', 'leave', 'companies', 'jobsite', 'settings',
+       'laborcost', 'weeklysummary', 'timesheet', 'attendance', 'board'],
+      userId
+    );
 
     res.clearCookie('token', tokenCookieOpts).json({ message: 'Account deleted successfully' });
   } catch (err) {

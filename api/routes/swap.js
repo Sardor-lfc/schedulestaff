@@ -13,6 +13,8 @@ const {
   summarizeByRequest
 } = require('../services/shiftOffers');
 
+const { invalidateShifts } = require('../services/scheduleCache');
+
 const router = express.Router();
 
 router.use(authenticateToken);
@@ -57,6 +59,7 @@ router.post('/open', requireCapability('schedule.manage'), async (req, res) => {
     const offers = await startOffers(req.user.id, request);
 
     publishBoardUpdate(req.user.id);
+    await invalidateShifts(req.user.id);
     res.status(201).json({ ...request.toObject(), offersSent: offers.sent });
   } catch (error) {
     console.error('Create open shift error:', error);
@@ -80,6 +83,7 @@ router.post('/:id/claim', async (req, res) => {
     if (result.error) return res.status(409).json({ error: result.error });
 
     publishBoardUpdate(req.user.id);
+    await invalidateShifts(req.user.id);
     res.json({ message: `${employee.name} claimed this shift. Confirm it to make it theirs.`, request: result.request });
   } catch (error) {
     console.error('Claim shift error:', error);
@@ -125,6 +129,7 @@ router.post('/', async (req, res) => {
     const offers = await startOffers(req.user.id, request);
 
     publishBoardUpdate(req.user.id);
+    await invalidateShifts(req.user.id);
     res.status(201).json({ ...request.toObject(), offersSent: offers.sent });
   } catch (error) {
     console.error('Create swap error:', error);
@@ -147,6 +152,7 @@ router.post('/:id/refresh', async (req, res) => {
 
     request.candidates = candidates.slice(0, 5);
     await request.save();
+    await invalidateShifts(req.user.id);
     res.json(request);
   } catch (error) {
     console.error('Refresh swap error:', error);
@@ -175,6 +181,7 @@ router.post('/:id/assign', async (req, res) => {
     await withdrawForRequest(request._id);
 
     publishBoardUpdate(req.user.id);
+    await invalidateShifts(req.user.id);
     res.json({ message: `Shift reassigned to ${employee.name}.`, request, shift: result.shift });
   } catch (error) {
     console.error('Assign swap error:', error);
@@ -197,6 +204,7 @@ router.post('/:id/cancel', async (req, res) => {
     if (request.kind === 'open') {
       await cancelOpenShift(req.user.id, request);
       publishBoardUpdate(req.user.id);
+      await invalidateShifts(req.user.id);
       return res.json({ message: 'Open shift pulled from the schedule.', request });
     }
 
@@ -210,6 +218,7 @@ router.post('/:id/cancel', async (req, res) => {
     );
 
     publishBoardUpdate(req.user.id);
+    await invalidateShifts(req.user.id);
     res.json({ message: 'Swap request cancelled.', request });
   } catch (error) {
     console.error('Cancel swap error:', error);

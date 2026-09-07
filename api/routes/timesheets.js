@@ -4,6 +4,8 @@ const { authenticateToken } = require('../middleware/auth');
 const { requireCapability } = require('../middleware/rbac');
 const { recordAudit } = require('../services/audit');
 const { resolvePayRules, DEFAULT_PAY_RULES } = require('../config/payRules');
+const { invalidateTimeLogs } = require('../services/scheduleCache');
+const { invalidateSettings } = require('../services/settings');
 const {
   buildTimesheet,
   reviewPeriod,
@@ -56,6 +58,7 @@ function review(decision) {
         summary: `${reviewerName} ${decision} ${count} time entries for ${who} (${from} to ${to})`
       });
 
+      await invalidateTimeLogs(req.user.id);
       res.json({ count, message: `${count} entries ${decision}.` });
     } catch (error) {
       console.error('Review timesheet error:', error);
@@ -87,6 +90,7 @@ router.post('/lock', async (req, res) => {
       summary: `${actor} locked ${count} approved time entries (${from} to ${to})`
     });
 
+    await invalidateTimeLogs(req.user.id);
     res.json({
       count,
       message: count > 0
@@ -148,6 +152,7 @@ router.put('/pay-rules', async (req, res) => {
       { new: true, upsert: true, runValidators: true }
     );
 
+    await invalidateSettings(req.user.id);
     res.json(resolvePayRules(settings));
   } catch (error) {
     console.error('Update pay rules error:', error);

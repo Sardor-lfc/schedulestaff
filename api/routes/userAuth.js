@@ -8,6 +8,7 @@ const { sendPasswordResetEmail } = require('../config/email');
 const { findByInvite } = require('../services/employeeAccess');
 const { authLimiter } = require('../middleware/rateLimit');
 const { checkPassword } = require('../utils/password');
+const { forgetIdentity } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -291,6 +292,7 @@ router.post('/reset-password', async (req, res) => {
     user.failedLoginAttempts = 0;
     user.lockUntil = null;
     await user.save();
+    await forgetIdentity(String(user._id));
 
     res.json({ message: 'Password has been reset successfully. You can now login with your new password.' });
   } catch (error) {

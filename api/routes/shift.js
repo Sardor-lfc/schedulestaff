@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const ShiftModel = require('../models/shift');
 const NotificationModel = require('../models/notification');
 const { authenticateToken } = require('../middleware/auth');
@@ -10,6 +11,8 @@ const { requireCapability } = require('../middleware/rbac');
 const { checkBudget, getWeekLaborCost } = require('../services/laborCost');
 const { draftSchedule } = require('../services/optimizerClient');
 const { publishBoardUpdate } = require('../services/boardEvents');
+const { invalidateShifts } = require('../services/scheduleCache');
+const cache = require('../services/cache');
 const {
   attachUserId,
   checkOwnership,
@@ -40,6 +43,7 @@ function reviewShift(decision) {
       shift.reviewedAt = new Date();
       shift.reviewNote = req.body.note || '';
       await shift.save();
+      await invalidateShifts(shift.userId);
 
       const approved = decision === 'approved';
       const when = `${shift.date} shift (${shift.time}-${shift.timeEnd})`;
@@ -86,7 +90,11 @@ router.get('/', async (req, res) => {
       filter.date = { $gte: startDate, $lt: endDate };
     }
 
-    const shifts = await ShiftModel.find(filter).sort({ date: 1, time: 1 });
+    const shifts = await cache.getOrSet(
+      cache.key('shifts', req.user.id, 'list', { date, employee, company, month, year }),
+      { ttl: cache.TTL.shifts, tags: cache.tagsFor('shifts', req.user.id) },
+      () => ShiftModel.find(filter).sort({ date: 1, time: 1 }).lean()
+    );
     res.json(shifts);
   } catch (error) {
     console.error('Get shifts error:', error);
@@ -137,6 +145,7 @@ router.post('/', requireCapability('schedule.manage'), attachUserId, async (req,
 
     if (isRecurring && recurringPattern && recurringEndDate) {
       const recurringShifts = await createRecurringShifts(req.user.id, shiftData);
+      await invalidateShifts(req.user.id);
       publishBoardUpdate(req.user.id);
       res.status(201).json({
         message: `Created ${recurringShifts.length} recurring shifts`,
@@ -147,6 +156,7 @@ router.post('/', requireCapability('schedule.manage'), attachUserId, async (req,
       const hoursWarning = await checkWeeklyHours(req.user.id, shiftData);
       const budgetWarning = await checkBudget(req.user.id, shiftData);
       const shift = await createUserScopedRecord(ShiftModel, req.user.id, shiftData);
+      await invalidateShifts(req.user.id);
       publishBoardUpdate(req.user.id);
       res.status(201).json({
         ...shift.toObject(),
@@ -226,6 +236,7 @@ router.put('/:shiftId', requireCapability('schedule.manage'), checkOwnership('sh
     const hoursWarning = await checkWeeklyHours(req.user.id, updatedShift, shiftId);
     const budgetWarning = await checkBudget(req.user.id, updatedShift, shiftId);
 
+    await invalidateShifts(req.user.id);
     publishBoardUpdate(req.user.id);
     res.json({
       ...updatedShift.toObject(),
@@ -241,6 +252,7 @@ router.delete('/:shiftId', requireCapability('schedule.manage'), checkOwnership(
   try {
     const { shiftId } = req.params;
     await deleteUserScopedRecord(ShiftModel, req.user.id, shiftId);
+    await invalidateShifts(req.user.id);
     publishBoardUpdate(req.user.id);
     res.json({ message: 'Shift deleted successfully' });
   } catch (error) {
@@ -255,14 +267,13 @@ router.get('/stats', async (req, res) => {
     const dateFilter = { date: buildPeriodDateFilter(period) };
 
     const pipeline = [
-      { $match: { userId: req.user.id, ...dateFilter } },
+      { $match: { userId: new mongoose.Types.ObjectId(req.user.id), ...dateFilter } },
       {
         $group: {
           _id: null,
           totalShifts: { $sum: 1 },
           uniqueEmployees: { $addToSet: '$title' },
-          uniqueCompanies: { $addToSet: '$company' },
-          shifts: { $push: '$$ROOT' }
+          uniqueCompanies: { $addToSet: '$company' }
         }
       },
       {
@@ -276,7 +287,11 @@ router.get('/stats', async (req, res) => {
       }
     ];
 
-    const result = await ShiftModel.aggregate(pipeline);
+    const result = await cache.getOrSet(
+      cache.key('shiftStats', req.user.id, period),
+      { ttl: cache.TTL.shiftStats, tags: cache.tagsFor('shifts', req.user.id) },
+      () => ShiftModel.aggregate(pipeline)
+    );
     const stats = result[0] || {
       totalShifts: 0,
       uniqueEmployeeCount: 0,
@@ -296,7 +311,7 @@ router.get('/employee-hours', async (req, res) => {
   try {
     const { period = 'month', employee } = req.query;
 
-    let filter = { userId: req.user.id };
+    let filter = { userId: new mongoose.Types.ObjectId(req.user.id) };
     filter.date = buildPeriodDateFilter(period);
 
     if (typeof employee === 'string' && employee) {
@@ -321,14 +336,17 @@ router.get('/employee-hours', async (req, res) => {
               ]
             }
           },
-          shiftCount: { $sum: 1 },
-          shifts: { $push: '$$ROOT' }
+          shiftCount: { $sum: 1 }
         }
       },
       { $sort: { totalHours: -1 } }
     ];
 
-    const employeeHours = await ShiftModel.aggregate(pipeline);
+    const employeeHours = await cache.getOrSet(
+      cache.key('shiftStats', req.user.id, 'hours', period, employee),
+      { ttl: cache.TTL.shiftStats, tags: cache.tagsFor('shifts', req.user.id) },
+      () => ShiftModel.aggregate(pipeline)
+    );
     res.json(employeeHours);
   } catch (error) {
     console.error('Get employee hours error:', error);
