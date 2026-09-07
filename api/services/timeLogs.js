@@ -2,19 +2,14 @@
 // these are hours people actually worked, not what was scheduled. unpaid breaks
 // come off the total, so 9-5 with a 30 min lunch is 7.5h.
 
-const EmployeeModel = require('../models/employee');
 const TimeLogModel = require('../models/timeLog');
-const DashboardSettingsModel = require('../models/dashboardSettings');
 const { minutesBetween } = require('../utils/timeUtils');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
 const { round1 } = require('../utils/numbers');
-const { resolvePayRules } = require('../config/payRules');
+const { getPayRules } = require('./settings');
+const { getWorkTypeMap } = require('./employeeDirectory');
 const { WEEKLY_CAPS } = require('./hoursGuard');
-
-async function getPayRules(userId) {
-  const settings = await DashboardSettingsModel.findOne({ userId });
-  return resolvePayRules(settings);
-}
+const cache = require('./cache');
 
 // how long someone was on the clock, breaks included
 function grossMinutes(log) {
@@ -62,13 +57,19 @@ async function getWeeklySummary(userId, anchorDate) {
   const anchor = anchorDate || new Date().toISOString().split('T')[0];
   const { start, end } = buildWeekRangeForDate(anchor);
 
-  const [logs, employees, rules] = await Promise.all([
-    TimeLogModel.find({ userId, date: { $gte: start, $lte: end } }).sort({ date: 1, clockIn: 1 }),
-    EmployeeModel.find({ userId }),
+  return cache.getOrSet(
+    cache.key('weeklysummary', userId, start),
+    { ttl: cache.TTL.weeklysummary, tags: cache.tagsFor('weeklysummary', userId) },
+    () => buildWeeklySummary(userId, start, end)
+  );
+}
+
+async function buildWeeklySummary(userId, start, end) {
+  const [logs, workTypeByName, rules] = await Promise.all([
+    TimeLogModel.find({ userId, date: { $gte: start, $lte: end } }).sort({ date: 1, clockIn: 1 }).lean(),
+    getWorkTypeMap(userId),
     getPayRules(userId)
   ]);
-
-  const workTypeByName = new Map(employees.map(e => [e.name, e.workType]));
 
   const byName = new Map();
   for (const log of logs) {

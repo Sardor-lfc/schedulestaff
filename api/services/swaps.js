@@ -7,6 +7,7 @@ const { timeToMinutes } = require('../utils/timeUtils');
 const { buildWeekRangeForDate, dayOfWeek } = require('../utils/dateRange');
 const { WEEKLY_CAPS } = require('./hoursGuard');
 const { checkShiftConflicts } = require('./shiftScheduling');
+const { invalidateShifts } = require('./scheduleCache');
 
 // like the autofill scorer, but for one slot. kept separate so autofill stays untouched.
 
@@ -155,6 +156,7 @@ async function openSwap(userId, shift, reason = '') {
 
   shift.swapRequested = true;
   await shift.save();
+  await invalidateShifts(userId);
 
   return request;
 }
@@ -194,6 +196,7 @@ async function assignReplacement(userId, request, employee) {
   request.status = 'filled';
   request.filledByName = employee.name;
   await request.save();
+  await invalidateShifts(userId);
 
   return { shift };
 }

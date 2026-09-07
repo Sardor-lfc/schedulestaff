@@ -1,13 +1,15 @@
 // the timesheet a manager reviews: everyone's entries for a date range, costed.
 // approving, rejecting and locking live here too, along with the payroll CSV.
 
-const EmployeeModel = require('../models/employee');
 const TimeLogModel = require('../models/timeLog');
 const { minutesBetween } = require('../utils/timeUtils');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
 const { round1 } = require('../utils/numbers');
-const { getPayRules, entryHours, unpaidBreakMinutes, isOnBreak } = require('./timeLogs');
+const { entryHours, unpaidBreakMinutes, isOnBreak } = require('./timeLogs');
+const { getPayRules } = require('./settings');
+const { getRateMap } = require('./employeeDirectory');
 const { computeEmployeePay } = require('./payroll');
+const cache = require('./cache');
 
 // no dates given means the current week
 function resolvePeriod(from, to) {
@@ -49,16 +51,22 @@ function toRow(log, rules) {
 async function buildTimesheet(userId, from, to, onlyApproved = false) {
   const period = resolvePeriod(from, to);
 
+  return cache.getOrSet(
+    cache.key('timesheet', userId, period.from, period.to, onlyApproved ? 'approved' : 'all'),
+    { ttl: cache.TTL.timesheet, tags: cache.tagsFor('timesheet', userId) },
+    () => computeTimesheet(userId, period, onlyApproved)
+  );
+}
+
+async function computeTimesheet(userId, period, onlyApproved) {
   const filter = { userId, date: { $gte: period.from, $lte: period.to } };
   if (onlyApproved) filter.approvalStatus = 'approved';
 
-  const [logs, employees, rules] = await Promise.all([
-    TimeLogModel.find(filter).sort({ date: 1, clockIn: 1 }),
-    EmployeeModel.find({ userId }),
+  const [logs, rateByName, rules] = await Promise.all([
+    TimeLogModel.find(filter).sort({ date: 1, clockIn: 1 }).lean(),
+    getRateMap(userId),
     getPayRules(userId)
   ]);
-
-  const rateByName = new Map(employees.map(e => [e.name, e.hourlyRate || 0]));
 
   const byName = new Map();
   for (const log of logs) {

@@ -8,6 +8,7 @@ const { findReplacements, assignReplacement } = require('./swaps');
 const { createNotification } = require('./notificationFeed');
 const { sendSms } = require('./twilioClient');
 const { today } = require('../utils/dateRange');
+const { invalidateShifts } = require('./scheduleCache');
 
 async function rulesFor(userId) {
   const settings = await DashboardSettingsModel.findOne({ userId }).select('offers');
@@ -224,6 +225,7 @@ async function acceptOffer(employee, offerId) {
     relatedId: request._id
   });
 
+  await invalidateShifts(request.userId);
   return { offer, request, assigned };
 }
 
@@ -236,6 +238,7 @@ async function declineOffer(employee, offerId) {
 
   if (!offer) return { error: 'That offer is no longer open.' };
 
+  await invalidateShifts(offer.userId);
   return { offer };
 }
 
@@ -302,6 +305,10 @@ async function runEscalations() {
 
   let widened = 0;
   let sent = 0;
+
+  for (const tenantId of new Set(requests.map((r) => String(r.userId)))) {
+    await invalidateShifts(tenantId);
+  }
 
   for (const request of requests) {
     try {

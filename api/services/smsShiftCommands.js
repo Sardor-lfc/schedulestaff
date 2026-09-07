@@ -2,6 +2,7 @@ const ShiftModel = require('../models/shift');
 const { sendTwimlResponse } = require('../utils/twiml');
 const { logSmsBooking } = require('./smsBookingLog');
 const { publishBoardUpdate } = require('./boardEvents');
+const { invalidateShifts } = require('./scheduleCache');
 
 // handlers for an employee's own shifts they already have: view, cancel, confirm.
 // the dispatcher in smsCommands.js routes here.
@@ -91,6 +92,7 @@ async function handleCancel(res, phoneNumber, messageBody, employee, parsed) {
   shift.notes = (shift.notes ? shift.notes + ' | ' : '') + `Cancelled via SMS from ${phoneNumber}`;
   await shift.save();
 
+  await invalidateShifts(employee.userId);
   publishBoardUpdate(employee.userId);
 
   const cancelMsg = `Shift cancelled:\n${parsed.date} ${shift.time}-${shift.timeEnd}\n\nText STATUS to see your remaining shifts.`;
@@ -149,6 +151,7 @@ async function handleConfirmation(res, phoneNumber, messageBody, employee, decis
   }
   await shift.save();
 
+  await invalidateShifts(employee.userId);
   publishBoardUpdate(employee.userId);
 
   const reply = decision === 'confirmed'
