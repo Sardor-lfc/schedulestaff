@@ -5,6 +5,8 @@ const CompanyModel = require('../models/company');
 const { detectImage, safeFileName, imageUploadMiddleware } = require('../utils/imageUpload');
 const { authenticateToken } = require('../middleware/auth');
 const { requireCapability } = require('../middleware/rbac');
+const { invalidateCompanies } = require('../services/scheduleCache');
+const cache = require('../services/cache');
 const {
   attachUserId,
   checkOwnership,
@@ -116,6 +118,7 @@ router.post('/companyshow', attachUserId, uploadMiddleware.single('file'), async
     }
 
     const companyDoc = await createUserScopedRecord(CompanyModel, req.user.id, companyData);
+    await invalidateCompanies(req.user.id);
 
     res.status(201).json({
       message: 'Company created successfully',
@@ -149,7 +152,11 @@ router.post('/companyshow', attachUserId, uploadMiddleware.single('file'), async
 // Get companies (user-scoped)
 router.get('/companyshow', async (req, res) => {
   try {
-    const companies = await getUserScopedData(CompanyModel, req.user.id);
+    const companies = await cache.getOrSet(
+      cache.key('companies', req.user.id, 'list'),
+      { ttl: cache.TTL.companies, tags: cache.tagsFor('companies', req.user.id) },
+      () => CompanyModel.find({ userId: req.user.id }).lean()
+    );
     res.status(200).json(companies);
   } catch (err) {
     console.error('Error fetching companies:', err);
@@ -192,6 +199,7 @@ router.delete('/companyshow/:id', checkOwnership('company', 'id'), async (req, r
     await removeLogo(req.resource.companyPhoto);
 
     await deleteUserScopedRecord(CompanyModel, req.user.id, companyId);
+    await invalidateCompanies(req.user.id);
     res.status(200).json({ message: 'Company deleted successfully' });
   } catch (err) {
     console.error(err);
@@ -233,6 +241,7 @@ router.put('/companyshow/:id/job-site', checkOwnership('company', 'id'), async (
       return res.status(404).json({ message: 'Company not found' });
     }
 
+    await invalidateCompanies(req.user.id);
     res.status(200).json({ message: 'Job site saved', company });
   } catch (err) {
     console.error('Error saving job site:', err);
@@ -275,6 +284,7 @@ router.put('/companyshow/:id', checkOwnership('company', 'id'), uploadMiddleware
       return res.status(404).json({ message: 'Company not found' });
     }
 
+    await invalidateCompanies(req.user.id);
     res.status(200).json({ message: 'Company updated successfully', company: updatedCompany });
   } catch (err) {
     console.error('Error updating company:', err);

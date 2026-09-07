@@ -2,6 +2,8 @@ const express = require('express');
 const LeaveModel = require('../models/leave');
 const EmployeeModel = require('../models/employee');
 const { createNotification } = require('../services/notificationFeed');
+const { invalidateLeave } = require('../services/scheduleCache');
+const cache = require('../services/cache');
 const { authenticateToken } = require('../middleware/auth');
 const {
   attachUserId,
@@ -25,7 +27,8 @@ router.get('/', async (req, res) => {
         path: 'employeeId',
         select: 'name email position',
         match: { userId: req.user.id }
-      });
+      })
+      .lean();
     res.json(leaves.filter(leave => leave.employeeId !== null));
   } catch (error) {
     console.error('Get leaves error:', error);
@@ -55,6 +58,7 @@ router.post('/', attachUserId, async (req, res) => {
     };
 
     const leave = await createUserScopedRecord(LeaveModel, req.user.id, leaveData);
+    await invalidateLeave(req.user.id);
 
     // ping the manager's feed. a feed failure shouldn't block the request.
     createNotification({
@@ -109,6 +113,8 @@ router.put('/allowance/:employeeId', async (req, res) => {
     }
 
     // Return updated allowance info
+    await invalidateLeave(req.user.id);
+
     const leave = await LeaveModel.findOne({ employeeId, userId: req.user.id })
       .populate({
         path: 'employeeId',
@@ -127,6 +133,7 @@ router.delete('/:leaveId', checkOwnership('leave', 'leaveId'), async (req, res) 
   try {
     const { leaveId } = req.params;
     await deleteUserScopedRecord(LeaveModel, req.user.id, leaveId);
+    await invalidateLeave(req.user.id);
     res.json({ message: 'Leave record deleted successfully' });
   } catch (error) {
     console.error('Delete leave error:', error);
@@ -161,6 +168,8 @@ router.put('/approve/:leaveId', checkOwnership('leave', 'leaveId'), async (req, 
       leaveId,
       updateData
     );
+
+    await invalidateLeave(req.user.id);
 
     // Populate employee data
     const populatedLeave = await LeaveModel.findById(leave._id)
@@ -206,6 +215,8 @@ router.put('/reject/:leaveId', checkOwnership('leave', 'leaveId'), async (req, r
       updateData
     );
 
+    await invalidateLeave(req.user.id);
+
     // Populate employee data
     const populatedLeave = await LeaveModel.findById(leave._id)
       .populate({
@@ -229,7 +240,8 @@ router.get('/pending', async (req, res) => {
         path: 'employeeId',
         select: 'name email position',
         match: { userId: req.user.id }
-      });
+      })
+      .lean();
     res.json(pendingLeaves.filter(leave => leave.employeeId !== null));
   } catch (error) {
     console.error('Get pending leaves error:', error);
@@ -240,52 +252,60 @@ router.get('/pending', async (req, res) => {
 // Get employee allowances and usage summary (user-scoped)
 router.get('/summary', async (req, res) => {
   try {
-    const employees = await EmployeeModel.find(
-      { userId: req.user.id },
-      '_id name position email'
+    const summary = await cache.getOrSet(
+      cache.key('leave', req.user.id, 'summary'),
+      { ttl: cache.TTL.leave, tags: cache.tagsFor('leave', req.user.id) },
+      () => buildLeaveSummary(req.user.id)
     );
-    const leaves = await LeaveModel.find({ userId: req.user.id })
-      .select('employeeId annualAllowance status startDate endDate');
-
-    const allowanceByEmployee = new Map();
-    const usedDaysByEmployee = new Map();
-
-    for (const leave of leaves) {
-      const key = String(leave.employeeId);
-
-      if (!allowanceByEmployee.has(key)) {
-        allowanceByEmployee.set(key, leave.annualAllowance || 0);
-      }
-
-      if (leave.status !== 'approved' || !leave.startDate || !leave.endDate) continue;
-
-      const start = new Date(leave.startDate);
-      const end = new Date(leave.endDate);
-      const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-      usedDaysByEmployee.set(key, (usedDaysByEmployee.get(key) || 0) + days);
-    }
-
-    const summary = employees.map(employee => {
-      const key = String(employee._id);
-      const annualAllowance = allowanceByEmployee.get(key) || 0;
-      const usedDays = usedDaysByEmployee.get(key) || 0;
-
-      return {
-        employeeId: employee._id,
-        employeeName: employee.name,
-        employeePosition: employee.position,
-        employeeEmail: employee.email,
-        annualAllowance,
-        usedDays,
-        remainingDays: annualAllowance - usedDays
-      };
-    });
-
     res.json(summary);
   } catch (error) {
     console.error('Get leave summary error:', error);
     res.status(500).json({ error: 'Failed to fetch leave summary' });
   }
 });
+
+async function buildLeaveSummary(userId) {
+  const employees = await EmployeeModel.find(
+    { userId },
+    '_id name position email'
+  ).lean();
+  const leaves = await LeaveModel.find({ userId })
+    .select('employeeId annualAllowance status startDate endDate')
+    .lean();
+
+  const allowanceByEmployee = new Map();
+  const usedDaysByEmployee = new Map();
+
+  for (const leave of leaves) {
+    const key = String(leave.employeeId);
+
+    if (!allowanceByEmployee.has(key)) {
+      allowanceByEmployee.set(key, leave.annualAllowance || 0);
+    }
+
+    if (leave.status !== 'approved' || !leave.startDate || !leave.endDate) continue;
+
+    const start = new Date(leave.startDate);
+    const end = new Date(leave.endDate);
+    const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+    usedDaysByEmployee.set(key, (usedDaysByEmployee.get(key) || 0) + days);
+  }
+
+  return employees.map(employee => {
+    const key = String(employee._id);
+    const annualAllowance = allowanceByEmployee.get(key) || 0;
+    const usedDays = usedDaysByEmployee.get(key) || 0;
+
+    return {
+      employeeId: employee._id,
+      employeeName: employee.name,
+      employeePosition: employee.position,
+      employeeEmail: employee.email,
+      annualAllowance,
+      usedDays,
+      remainingDays: annualAllowance - usedDays
+  };
+  });
+}
 
 module.exports = router;

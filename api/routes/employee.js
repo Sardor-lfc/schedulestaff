@@ -4,6 +4,8 @@ const SalaryChangeModel = require('../models/salaryChange');
 const { uploadImage, deleteImage } = require('../config/s3');
 const { recordAudit, diffFields } = require('../services/audit');
 const { createInvite } = require('../services/employeeAccess');
+const { forgetIdentity } = require('../middleware/auth');
+const { listEmployees, invalidateEmployees } = require('../services/employeeDirectory');
 const { CLIENT_URL } = require('../config/constants');
 const { detectImage, imageUploadMiddleware } = require('../utils/imageUpload');
 const { authenticateToken } = require('../middleware/auth');
@@ -18,6 +20,14 @@ const {
 } = require('../middleware/userScoping');
 
 const router = express.Router();
+
+function stripSecrets(doc) {
+  if (!doc) return doc;
+  delete doc.inviteTokenHash;
+  delete doc.inviteExpires;
+  delete doc.calendarToken;
+  return doc;
+}
 
 // keep the file in memory instead of writing to disk - we hand the buffer
 // straight to S3. 5mb cap and real images only, see utils/imageUpload.js.
@@ -100,6 +110,7 @@ router.post('/', requireCapability('employees.manage'), attachUserId, uploadMidd
     if (notes !== undefined && notes !== null) employeeData.notes = notes;
 
     const employeeDoc = await createUserScopedRecord(EmployeeModel, req.user.id, employeeData);
+    await invalidateEmployees(req.user.id);
 
     res.json(employeeDoc);
   } catch (error) {
@@ -112,7 +123,7 @@ router.post('/', requireCapability('employees.manage'), attachUserId, uploadMidd
 // Get all employees (user-scoped)
 router.get('/', async (req, res) => {
   try {
-    const employees = await getUserScopedData(EmployeeModel, req.user.id);
+    const employees = await listEmployees(req.user.id, req.query);
     res.json(employees);
   } catch (error) {
     console.error('Get employees error:', error);
@@ -123,7 +134,7 @@ router.get('/', async (req, res) => {
 // Get single employee by ID (user-scoped)
 router.get('/:employeeId', checkOwnership('employee', 'employeeId'), async (req, res) => {
   try {
-    res.json(req.resource);
+    res.json(stripSecrets(req.resource.toObject()));
   } catch (error) {
     console.error('Get employee error:', error);
     res.status(500).json({ error: 'Failed to fetch employee' });
@@ -141,6 +152,7 @@ router.post('/:employeeId/invite', requireCapability('employees.manage'), checkO
     }
 
     const rawToken = await createInvite(employee);
+    await invalidateEmployees(req.user.id);
     const base = CLIENT_URL || '';
     const inviteUrl = `${base}/accept-invite?token=${rawToken}`;
 
@@ -170,6 +182,8 @@ router.post('/:employeeId/revoke-access', requireCapability('employees.manage'),
     employee.inviteTokenHash = null;
     employee.inviteExpires = null;
     await employee.save();
+    await invalidateEmployees(req.user.id);
+    if (had) await forgetIdentity(String(had));
 
     await recordAudit(req, {
       action: 'employee.revokeAccess',
@@ -196,6 +210,7 @@ router.delete('/:employeeId', requireCapability('employees.manage'), checkOwners
     }
 
     await deleteUserScopedRecord(EmployeeModel, req.user.id, employeeId);
+    await invalidateEmployees(req.user.id);
     res.status(200).json({ message: 'Employee deleted successfully' });
   } catch (err) {
     console.error('Delete employee error:', err);
@@ -311,6 +326,8 @@ async function handleEmployeeUpdate(req, res) {
     if (!updatedEmployee) {
       return res.status(404).json({ error: 'Employee not found' });
     }
+
+    await invalidateEmployees(req.user.id);
 
     // log pay changes made from the profile too. req.resource is the old doc.
     const before = req.resource;

@@ -9,6 +9,8 @@ const {
   rejectRequest
 } = require('../services/availabilityRequests');
 
+const { invalidateAvailability } = require('../services/scheduleCache');
+
 const router = express.Router();
 
 router.use(authenticateToken);
@@ -42,6 +44,7 @@ router.get('/pending', async (req, res) => {
 router.put('/:requestId/approve', checkOwnership('availabilityRequest', 'requestId'), async (req, res) => {
   try {
     const { request, shift } = await approveRequest(req.resource, reviewerName(req));
+    await invalidateAvailability(req.user.id);
     res.json({ request, shift });
   } catch (error) {
     handleError(res, error, 'Failed to approve availability request');
@@ -51,6 +54,7 @@ router.put('/:requestId/approve', checkOwnership('availabilityRequest', 'request
 router.put('/:requestId/reject', checkOwnership('availabilityRequest', 'requestId'), async (req, res) => {
   try {
     const request = await rejectRequest(req.resource, reviewerName(req), req.body.note || '');
+    await invalidateAvailability(req.user.id);
     res.json(request);
   } catch (error) {
     handleError(res, error, 'Failed to reject availability request');
@@ -87,6 +91,7 @@ router.put('/batch/:batchId/approve', async (req, res) => {
       }
     }
 
+    await invalidateAvailability(req.user.id);
     res.json({ approved, failed });
   } catch (error) {
     handleError(res, error, 'Failed to approve availability batch');

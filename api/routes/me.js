@@ -11,6 +11,8 @@ const { myOffers, acceptOffer, declineOffer } = require('../services/shiftOffers
 const { ensureToken, rotateToken, feedUrl } = require('../services/calendarFeed');
 const { publishBoardUpdate } = require('../services/boardEvents');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
+const { invalidateTimeLogs, invalidateShifts } = require('../services/scheduleCache');
+const cache = require('../services/cache');
 const { round1 } = require('../utils/numbers');
 const { timeToMinutes } = require('../utils/timeUtils');
 const {
@@ -18,6 +20,7 @@ const {
   distanceMeters,
   validateCoords,
   findJobSite,
+  findJobSites,
   buildPunch
 } = require('../services/geofence');
 
@@ -56,17 +59,45 @@ router.get('/profile', (req, res) => {
   });
 });
 
+async function buildMyTimesheet(ownerId, employeeName, start, end) {
+  const rules = await getPayRules(ownerId);
+
+  const logs = await TimeLogModel.find({
+    userId: ownerId,
+    employeeName,
+    date: { $gte: start, $lte: end }
+  }).sort({ date: 1, clockIn: 1 }).lean();
+
+  const entries = logs.map((l) => ({
+    id: l._id,
+    date: l.date,
+    clockIn: l.clockIn,
+    clockOut: l.clockOut,
+    approvalStatus: l.approvalStatus,
+    locked: l.locked,
+    hours: round1(entryHours(l, rules))
+  }));
+
+  const totalHours = round1(entries.reduce((sum, e) => sum + e.hours, 0));
+
+  return { week: { start, end }, totalHours, entries };
+}
+
 // my upcoming shifts. defaults to today through 30 days out.
 router.get('/schedule', async (req, res) => {
   try {
     const from = req.query.from || nowParts().date;
     const to = req.query.to || shiftDate(from, 30);
 
-    const shifts = await ShiftModel.find({
-      userId: req.ownerId,
-      title: req.employee.name,
-      date: { $gte: from, $lte: to }
-    }).sort({ date: 1, time: 1 });
+    const shifts = await cache.getOrSet(
+      cache.key('me', req.ownerId, 'schedule', String(req.employee._id), from, to),
+      { ttl: cache.TTL.me, tags: cache.tagsFor('me', req.ownerId) },
+      () => ShiftModel.find({
+        userId: req.ownerId,
+        title: req.employee.name,
+        date: { $gte: from, $lte: to }
+      }).sort({ date: 1, time: 1 }).lean()
+    );
 
     res.json({ from, to, shifts });
   } catch (error) {
@@ -80,27 +111,14 @@ router.get('/timesheet', async (req, res) => {
   try {
     const anchor = req.query.week || nowParts().date;
     const { start, end } = buildWeekRangeForDate(anchor);
-    const rules = await getPayRules(req.ownerId);
 
-    const logs = await TimeLogModel.find({
-      userId: req.ownerId,
-      employeeName: req.employee.name,
-      date: { $gte: start, $lte: end }
-    }).sort({ date: 1, clockIn: 1 });
+    const sheet = await cache.getOrSet(
+      cache.key('me', req.ownerId, 'timesheet', String(req.employee._id), start),
+      { ttl: cache.TTL.me, tags: cache.tagsFor('me', req.ownerId) },
+      () => buildMyTimesheet(req.ownerId, req.employee.name, start, end)
+    );
 
-    const entries = logs.map((l) => ({
-      id: l._id,
-      date: l.date,
-      clockIn: l.clockIn,
-      clockOut: l.clockOut,
-      approvalStatus: l.approvalStatus,
-      locked: l.locked,
-      hours: round1(entryHours(l, rules))
-    }));
-
-    const totalHours = round1(entries.reduce((sum, e) => sum + e.hours, 0));
-
-    res.json({ week: { start, end }, totalHours, entries });
+    res.json(sheet);
   } catch (error) {
     console.error('My timesheet error:', error);
     res.status(500).json({ error: 'Failed to load your timesheet' });
@@ -122,6 +140,7 @@ router.post('/offers/:id/accept', async (req, res) => {
     const result = await acceptOffer(req.employee, req.params.id);
     if (result.error) return res.status(409).json({ error: result.error });
 
+    await invalidateShifts(req.ownerId);
     publishBoardUpdate(req.ownerId);
 
     res.json({
@@ -142,6 +161,7 @@ router.post('/offers/:id/decline', async (req, res) => {
     const result = await declineOffer(req.employee, req.params.id);
     if (result.error) return res.status(409).json({ error: result.error });
 
+    await invalidateShifts(req.ownerId);
     res.json({ message: 'No problem, we will pass it on.', offer: result.offer });
   } catch (error) {
     console.error('Decline offer error:', error);
@@ -183,12 +203,11 @@ router.get('/today', async (req, res) => {
       date
     }).sort({ time: 1 });
 
-    const rows = await Promise.all(
-      shifts.map(async (shift) => ({
-        shift,
-        jobSite: await findJobSite(req.ownerId, shift.company)
-      }))
-    );
+    const sites = await findJobSites(req.ownerId, shifts.map((s) => s.company));
+    const rows = shifts.map((shift) => ({
+      shift,
+      jobSite: sites.get(shift.company) || null
+    }));
 
     const openLog = await TimeLogModel.findOne({
       userId: req.ownerId,
@@ -264,6 +283,8 @@ router.post('/clock-in', async (req, res) => {
 
     shift.status = 'in_progress';
     await shift.save();
+    await invalidateTimeLogs(req.ownerId);
+    await invalidateShifts(req.ownerId);
 
     res.status(201).json(log);
   } catch (error) {
@@ -281,6 +302,7 @@ router.post('/:id/break-start', async (req, res) => {
 
     log.breaks.push({ start: nowParts().time, end: null, paid: req.body.paid === true });
     await log.save();
+    await invalidateTimeLogs(req.ownerId);
     res.json(log);
   } catch (error) {
     console.error('My break start error:', error);
@@ -303,6 +325,7 @@ router.post('/:id/break-end', async (req, res) => {
 
     open.end = time;
     await log.save();
+    await invalidateTimeLogs(req.ownerId);
     res.json(log);
   } catch (error) {
     console.error('My break end error:', error);
@@ -351,8 +374,10 @@ router.post('/:id/clock-out', async (req, res) => {
         { _id: log.shiftId, userId: req.ownerId },
         { status: 'completed' }
       );
+      await invalidateShifts(req.ownerId);
     }
 
+    await invalidateTimeLogs(req.ownerId);
     res.json(log);
   } catch (error) {
     console.error('My clock out error:', error);
