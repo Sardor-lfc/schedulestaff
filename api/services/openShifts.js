@@ -7,12 +7,13 @@ const SwapRequestModel = require('../models/swapRequest');
 const { findReplacements } = require('./swaps');
 const { dayOfWeek } = require('../utils/dateRange');
 const { invalidateShifts } = require('./scheduleCache');
+const { snapshotOf } = require('./schedulePublishing');
 
 // the unassigned shift, plus the request that puts it in front of people
 async function createOpenShift(userId, { date, time, timeEnd, company, position, notes }) {
   // the calendar renders title, so give it something readable instead of a blank
   // chip. code always checks isOpen, never the title.
-  const shift = await ShiftModel.create({
+  const draft = {
     userId,
     isOpen: true,
     title: 'Open shift',
@@ -25,6 +26,12 @@ async function createOpenShift(userId, { date, time, timeEnd, company, position,
     day: dayOfWeek(date),
     notes: notes || '',
     swapRequested: true // it's in the pool, so the calendar flags it like a swap
+  };
+
+  const shift = await ShiftModel.create({
+    ...draft,
+    publishedAt: new Date(),
+    publishedVersion: snapshotOf(draft)
   });
 
   // no one to exclude, since nobody had this shift

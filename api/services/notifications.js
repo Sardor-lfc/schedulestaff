@@ -8,6 +8,7 @@ const DashboardSettingsModel = require('../models/dashboardSettings');
 const SmsBookingModel = require('../models/SmsBooking');
 const { sendSms } = require('./twilioClient');
 const { sendEmail } = require('../config/email');
+const { PUBLISHED_ONLY } = require('./schedulePublishing');
 
 function dateStr(date) {
   return date.toISOString().split('T')[0];
@@ -98,7 +99,8 @@ async function sendShiftReminders(targetDate = addDays(new Date(), 1)) {
   const shifts = await ShiftModel.find({
     date,
     status: { $nin: ['cancelled', 'completed'] },
-    reminderSentAt: { $exists: false }
+    reminderSentAt: { $exists: false },
+    ...PUBLISHED_ONLY
   });
 
   const prefsCache = new Map();

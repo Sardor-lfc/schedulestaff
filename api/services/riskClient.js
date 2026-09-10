@@ -9,7 +9,7 @@ const EmployeeAvailabilityModel = require('../models/employeeAvailability');
 const ShiftModel = require('../models/shift');
 const SwapRequestModel = require('../models/swapRequest');
 const TimeLogModel = require('../models/timeLog');
-const { timeToMinutes } = require('../utils/timeUtils');
+const { timeToMinutes, spanHours } = require('../utils/timeUtils');
 const { buildWeekRangeForDate, today, addDays, dayOfWeek } = require('../utils/dateRange');
 const { round1, round2 } = require('../utils/numbers');
 const { request } = require('./analyticsClient');
@@ -20,8 +20,7 @@ const HISTORY_DAYS = 365;
 const NO_HISTORY = { shifts: 0, noShows: 0, lates: 0 };
 
 function shiftHours(shift) {
-  const minutes = timeToMinutes(shift.timeEnd) - timeToMinutes(shift.time);
-  return minutes > 0 ? minutes / 60 : 0;
+  return spanHours(shift.time, shift.timeEnd);
 }
 
 function byDateThenTime(a, b) {

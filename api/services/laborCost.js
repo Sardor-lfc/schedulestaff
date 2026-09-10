@@ -2,7 +2,7 @@
 // like the hours guard, it's a heads up, not a hard stop.
 
 const ShiftModel = require('../models/shift');
-const { timeToMinutes } = require('../utils/timeUtils');
+const { spanHours } = require('../utils/timeUtils');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
 const { round1, round2 } = require('../utils/numbers');
 const { getPayRules, getWeeklyBudget } = require('./settings');
@@ -10,8 +10,7 @@ const { getRateMap } = require('./employeeDirectory');
 const cache = require('./cache');
 
 function shiftHours(shift) {
-  const minutes = timeToMinutes(shift.timeEnd) - timeToMinutes(shift.time);
-  return minutes > 0 ? minutes / 60 : 0;
+  return spanHours(shift.time, shift.timeEnd);
 }
 
 function money(amount) {

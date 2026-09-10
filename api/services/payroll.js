@@ -1,11 +1,6 @@
-// what clocked hours actually cost. laborCost.js estimates off the schedule,
-// this works off what people really punched.
-//
-// order matters: daily overtime, then the seventh day rule, then weekly overtime,
-// then premiums. weekly overtime only touches hours still at the regular rate,
-// so an hour already paid as daily overtime doesn't get upgraded twice.
 
-const { timeToMinutes } = require('../utils/timeUtils');
+const { timeToMinutes, minutesBetween, MINUTES_IN_DAY } = require('../utils/timeUtils');
+const { buildWeekRangeForDate } = require('../utils/dateRange');
 const { round1, round2 } = require('../utils/numbers');
 const { entryHours, unpaidBreakMinutes } = require('./timeLogs');
 
@@ -37,34 +32,34 @@ function seventhDays(dates) {
   return flagged;
 }
 
+function overlapMinutes(start, end, windowStart, windowEnd) {
+  const minutes = Math.min(end, windowEnd) - Math.max(start, windowStart);
+  return minutes > 0 ? minutes : 0;
+}
+
 // hours in an entry that fall inside the night window
 function nightHours(log, rules) {
   if (!log.clockOut || rules.nightPremiumPerHour <= 0) return 0;
 
+  const worked = minutesBetween(log.clockIn, log.clockOut);
+  if (worked <= 0) return 0;
+
   const start = timeToMinutes(log.clockIn);
-  const end = timeToMinutes(log.clockOut);
-  if (end <= start) return 0;
+  const end = start + worked;
 
-  const nightStart = rules.nightStartHour * 60;
-  const nightEnd = rules.nightEndHour * 60;
+  const windowStart = rules.nightStartHour * 60;
+  let windowEnd = rules.nightEndHour * 60;
+  if (windowEnd < windowStart) windowEnd += MINUTES_IN_DAY;
 
-  // 22:00-06:00 wraps midnight, so treat it as two plain ranges
-  const windows = [];
-  if (nightStart > nightEnd) {
-    windows.push([nightStart, 24 * 60]);
-    windows.push([0, nightEnd]);
-  } else {
-    windows.push([nightStart, nightEnd]);
-  }
-
+  // the window comes round once a day, and an overnight shift can touch the
+  // one before it and the one after it as well as its own
   let overlap = 0;
-  for (const [from, to] of windows) {
-    const minutes = Math.min(end, to) - Math.max(start, from);
-    if (minutes > 0) overlap += minutes;
+  for (const day of [-1, 0, 1]) {
+    const offset = day * MINUTES_IN_DAY;
+    overlap += overlapMinutes(start, end, windowStart + offset, windowEnd + offset);
   }
 
   // we don't know when the break was taken, so take it off proportionally
-  const worked = end - start;
   const breakMinutes = unpaidBreakMinutes(log, rules);
   const paidShare = (worked - breakMinutes) / worked;
   if (paidShare <= 0) return 0;
@@ -124,23 +119,36 @@ function computeEmployeePay(entries, rate, rules) {
 
   const sevenths = seventhDays([...hoursByDate.keys()]);
 
+  // the weekly cap is per week, so bucket the days by week before applying it.
+  // over a whole month it would read as 40 regular hours and the rest overtime.
+  const byWeek = new Map();
+
+  for (const [date, hours] of hoursByDate) {
+    const week = buildWeekRangeForDate(date).start;
+    if (!byWeek.has(week)) byWeek.set(week, { regular: 0, overtime: 0, double: 0 });
+
+    const split = splitDay(hours, sevenths.has(date), rules);
+    const row = byWeek.get(week);
+    row.regular += split.regular;
+    row.overtime += split.overtime;
+    row.double += split.double;
+  }
+
+  const weeklyCap = rules.weeklyOvertimeAfter;
+
   let regular = 0;
   let overtime = 0;
   let doubleTime = 0;
 
-  for (const [date, hours] of hoursByDate) {
-    const split = splitDay(hours, sevenths.has(date), rules);
-    regular += split.regular;
-    overtime += split.overtime;
-    doubleTime += split.double;
-  }
+  for (const week of byWeek.values()) {
+    if (weeklyCap > 0 && week.regular > weeklyCap) {
+      week.overtime += week.regular - weeklyCap;
+      week.regular = weeklyCap;
+    }
 
-  // weekly overtime only upgrades hours still sitting at the regular rate
-  const weeklyCap = rules.weeklyOvertimeAfter;
-  if (weeklyCap > 0 && regular > weeklyCap) {
-    const moved = regular - weeklyCap;
-    regular = weeklyCap;
-    overtime += moved;
+    regular += week.regular;
+    overtime += week.overtime;
+    doubleTime += week.double;
   }
 
   const gross =

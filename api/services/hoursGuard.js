@@ -3,7 +3,7 @@
 
 const EmployeeModel = require('../models/employee');
 const ShiftModel = require('../models/shift');
-const { timeToMinutes } = require('../utils/timeUtils');
+const { spanHours } = require('../utils/timeUtils');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
 
 // rough weekly targets per work type. contract hours vary too much to cap.
@@ -15,8 +15,7 @@ const WEEKLY_CAPS = {
 };
 
 function shiftHours(shift) {
-  const minutes = timeToMinutes(shift.timeEnd) - timeToMinutes(shift.time);
-  return minutes > 0 ? minutes / 60 : 0;
+  return spanHours(shift.time, shift.timeEnd);
 }
 
 // returns a warning object when this shift takes the employee over their cap,
