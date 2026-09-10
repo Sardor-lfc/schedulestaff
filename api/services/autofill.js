@@ -2,13 +2,12 @@ const EmployeeModel = require('../models/employee');
 const ShiftModel = require('../models/shift');
 const LeaveModel = require('../models/leave');
 const EmployeeAvailabilityModel = require('../models/employeeAvailability');
-const { timeToMinutes } = require('../utils/timeUtils');
+const { timeToMinutes, spanHours } = require('../utils/timeUtils');
 const { buildWeekRangeForDate, dayOfWeek } = require('../utils/dateRange');
 const { WEEKLY_CAPS } = require('./hoursGuard');
 
 function slotHours(time, timeEnd) {
-  const mins = timeToMinutes(timeEnd) - timeToMinutes(time);
-  return mins > 0 ? mins / 60 : 0;
+  return spanHours(time, timeEnd);
 }
 
 function overlaps(aStart, aEnd, bStart, bEnd) {

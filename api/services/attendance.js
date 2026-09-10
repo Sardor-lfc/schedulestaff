@@ -4,6 +4,7 @@
 const ShiftModel = require('../models/shift');
 const TimeLogModel = require('../models/timeLog');
 const { startsWithRegex } = require('../utils/escapeRegex');
+const { spanHours } = require('../utils/timeUtils');
 
 // minutes past the scheduled start that still count as on time
 const GRACE_MINUTES = 5;
@@ -15,10 +16,8 @@ function toMinutes(hhmm) {
 }
 
 function durationHours(log) {
-  const start = toMinutes(log.clockIn);
-  const end = toMinutes(log.clockOut);
-  if (start === null || end === null || end <= start) return 0;
-  return (end - start) / 60;
+  if (!log.clockIn || !log.clockOut) return 0;
+  return spanHours(log.clockIn, log.clockOut);
 }
 
 // month is 'YYYY-MM'. dates are 'YYYY-MM-DD' strings so a prefix match works.

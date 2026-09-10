@@ -4,7 +4,7 @@ const ShiftModel = require('../models/shift');
 const { authenticateToken } = require('../middleware/auth');
 const { getWeeklySummary, isOnBreak } = require('../services/timeLogs');
 const { recordAudit } = require('../services/audit');
-const { timeToMinutes, minutesToTime } = require('../utils/timeUtils');
+const { timeToMinutes, minutesToTime, minutesBetween } = require('../utils/timeUtils');
 const { containsRegex } = require('../utils/escapeRegex');
 const {
   MAX_CLOCK_OUT_DRIFT_METERS,
@@ -20,6 +20,7 @@ const {
 } = require('../middleware/userScoping');
 
 const { invalidateTimeLogs, invalidateShifts } = require('../services/scheduleCache');
+const { PUBLISHED_ONLY } = require('../services/schedulePublishing');
 
 const router = express.Router();
 
@@ -87,7 +88,8 @@ router.get('/my-shifts', async (req, res) => {
     const shifts = await ShiftModel.find({
       userId: req.user.id,
       title: employee,
-      date
+      date,
+      ...PUBLISHED_ONLY
     }).sort({ time: 1 });
 
     const sites = await findJobSites(req.user.id, shifts.map((s) => s.company));
@@ -138,7 +140,7 @@ router.post('/clock-in', async (req, res) => {
     const coordsError = validateCoords(coords);
     if (coordsError) return res.status(400).json({ error: coordsError });
 
-    const shift = await ShiftModel.findOne({ _id: shiftId, userId: req.user.id });
+    const shift = await ShiftModel.findOne({ _id: shiftId, userId: req.user.id, ...PUBLISHED_ONLY });
     if (!shift) return res.status(404).json({ error: 'Shift not found' });
 
     const open = await TimeLogModel.findOne({
@@ -221,8 +223,8 @@ router.post('/:id/break-end', async (req, res) => {
     if (!open) return res.status(409).json({ error: 'Not on a break' });
 
     const { time } = nowParts();
-    if (timeToMinutes(time) <= timeToMinutes(open.start)) {
-      return res.status(400).json({ error: 'That break would end before it started' });
+    if (time === open.start) {
+      return res.status(400).json({ error: 'That break has not run long enough to record' });
     }
 
     open.end = time;
@@ -273,8 +275,7 @@ router.post('/:id/clock-out', async (req, res) => {
     }
 
     const { time } = nowParts();
-    // if they somehow clock out before the recorded clock-in time (crossed
-    // midnight), leave the time but let the summary treat it as 0 hours
+
     log.clockOut = time;
     log.clockOutLocation = punch;
     await log.save();
@@ -304,12 +305,13 @@ router.post('/', async (req, res) => {
     if (!employeeName || !date || !clockIn) {
       return res.status(400).json({ error: 'employeeName, date and clockIn are required' });
     }
-    if (clockOut && timeToMinutes(clockOut) <= timeToMinutes(clockIn)) {
-      return res.status(400).json({ error: 'clockOut must be after clockIn' });
+    
+    if (clockOut && clockOut === clockIn) {
+      return res.status(400).json({ error: 'clockOut has to be a different time to clockIn' });
     }
 
     const minutes = Number(breakMinutes) || 0;
-    const worked = clockOut ? timeToMinutes(clockOut) - timeToMinutes(clockIn) : 0;
+    const worked = clockOut ? minutesBetween(clockIn, clockOut) : 0;
     if (minutes < 0 || (clockOut && minutes >= worked)) {
       return res.status(400).json({ error: 'The break has to be shorter than the shift' });
     }
@@ -350,8 +352,8 @@ router.put('/:id', async (req, res) => {
 
     const clockIn = req.body.clockIn ?? log.clockIn;
     const clockOut = req.body.clockOut ?? log.clockOut;
-    if (clockIn && clockOut && timeToMinutes(clockOut) <= timeToMinutes(clockIn)) {
-      return res.status(400).json({ error: 'clockOut must be after clockIn' });
+    if (clockIn && clockOut && clockOut === clockIn) {
+      return res.status(400).json({ error: 'clockOut has to be a different time to clockIn' });
     }
 
     const editor = req.user.fullName || req.user.username || 'A manager';

@@ -140,15 +140,14 @@ router.get('/pay-rules', async (req, res) => {
 
 router.put('/pay-rules', async (req, res) => {
   try {
-    // only keys we know about, so nobody writes junk into the settings doc
-    const payroll = {};
+    const update = {};
     for (const key of Object.keys(DEFAULT_PAY_RULES)) {
-      if (req.body[key] !== undefined) payroll[key] = req.body[key];
+      if (req.body[key] !== undefined) update[`payroll.${key}`] = req.body[key];
     }
 
     const settings = await DashboardSettingsModel.findOneAndUpdate(
       { userId: req.user.id },
-      { $set: { payroll } },
+      { $set: update },
       { new: true, upsert: true, runValidators: true }
     );
 

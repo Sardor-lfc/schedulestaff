@@ -12,6 +12,12 @@ const { checkBudget, getWeekLaborCost } = require('../services/laborCost');
 const { draftSchedule } = require('../services/optimizerClient');
 const { publishBoardUpdate } = require('../services/boardEvents');
 const { invalidateShifts } = require('../services/scheduleCache');
+const { recordAudit } = require('../services/audit');
+const {
+  withPublishState,
+  publishRange,
+  noticeShiftRemoved
+} = require('../services/schedulePublishing');
 const cache = require('../services/cache');
 const {
   attachUserId,
@@ -58,7 +64,7 @@ function reviewShift(decision) {
         relatedId: shift._id
       });
 
-      res.json(shift);
+      res.json(withPublishState(shift.toObject()));
     } catch (error) {
       console.error('Review shift error:', error);
       res.status(500).json({ error: 'Failed to update shift approval' });
@@ -95,7 +101,7 @@ router.get('/', async (req, res) => {
       { ttl: cache.TTL.shifts, tags: cache.tagsFor('shifts', req.user.id) },
       () => ShiftModel.find(filter).sort({ date: 1, time: 1 }).lean()
     );
-    res.json(shifts);
+    res.json(shifts.map(withPublishState));
   } catch (error) {
     console.error('Get shifts error:', error);
     res.status(500).json({ error: 'Failed to fetch shifts' });
@@ -144,12 +150,15 @@ router.post('/', requireCapability('schedule.manage'), attachUserId, async (req,
     }
 
     if (isRecurring && recurringPattern && recurringEndDate) {
-      const recurringShifts = await createRecurringShifts(req.user.id, shiftData);
+      const { created, skipped } = await createRecurringShifts(req.user.id, shiftData);
       await invalidateShifts(req.user.id);
       publishBoardUpdate(req.user.id);
+
       res.status(201).json({
-        message: `Created ${recurringShifts.length} recurring shifts`,
-        shifts: recurringShifts
+        message: `Created ${created.length} recurring shifts`,
+        shifts: created.map((shift) => withPublishState(shift.toObject())),
+        skipped,
+        warnings: skipped.map((date) => `${date} was skipped, ${title} is already booked then.`)
       });
     } else {
       // warn on weekly hours or budget, but still create. these are heads ups.
@@ -159,7 +168,7 @@ router.post('/', requireCapability('schedule.manage'), attachUserId, async (req,
       await invalidateShifts(req.user.id);
       publishBoardUpdate(req.user.id);
       res.status(201).json({
-        ...shift.toObject(),
+        ...withPublishState(shift.toObject()),
         warnings: [hoursWarning, budgetWarning].filter(Boolean).map(w => w.message)
       });
     }
@@ -239,7 +248,7 @@ router.put('/:shiftId', requireCapability('schedule.manage'), checkOwnership('sh
     await invalidateShifts(req.user.id);
     publishBoardUpdate(req.user.id);
     res.json({
-      ...updatedShift.toObject(),
+      ...withPublishState(updatedShift.toObject()),
       warnings: [hoursWarning, budgetWarning].filter(Boolean).map(w => w.message)
     });
   } catch (error) {
@@ -251,10 +260,14 @@ router.put('/:shiftId', requireCapability('schedule.manage'), checkOwnership('sh
 router.delete('/:shiftId', requireCapability('schedule.manage'), checkOwnership('shift', 'shiftId'), async (req, res) => {
   try {
     const { shiftId } = req.params;
+    const actor = req.user.fullName || req.user.username || 'A manager';
+
+    const told = await noticeShiftRemoved(req.resource, actor);
+
     await deleteUserScopedRecord(ShiftModel, req.user.id, shiftId);
     await invalidateShifts(req.user.id);
     publishBoardUpdate(req.user.id);
-    res.json({ message: 'Shift deleted successfully' });
+    res.json({ message: told ? 'Shift deleted, they have been told.' : 'Shift deleted successfully' });
   } catch (error) {
     console.error('Delete shift error:', error);
     res.status(500).json({ error: 'Failed to delete shift' });
@@ -412,6 +425,47 @@ router.get('/labor-cost', async (req, res) => {
   } catch (error) {
     console.error('Get labor cost error:', error);
     res.status(500).json({ error: 'Failed to calculate labor cost' });
+  }
+});
+
+router.post('/publish', requireCapability('schedule.manage'), async (req, res) => {
+  try {
+    const { from, to } = req.body;
+    if (!from || !to) {
+      return res.status(400).json({ error: 'from and to are required' });
+    }
+    if (to < from) {
+      return res.status(400).json({ error: 'to has to be on or after from' });
+    }
+
+    const actor = req.user.fullName || req.user.username || 'A manager';
+    const result = await publishRange(req.user.id, { from, to, actorName: actor });
+
+    if (result.published === 0) {
+      return res.json({ ...result, message: 'Nothing to publish, this range is already up to date.' });
+    }
+
+    await recordAudit(req, {
+      action: 'publish',
+      entityType: 'schedule',
+      entityId: null,
+      entityName: `${from} to ${to}`,
+      summary: `${actor} published ${result.published} shifts for ${from} to ${to} (${result.added} new, ${result.changed} changed)`
+    });
+
+    publishBoardUpdate(req.user.id);
+
+    const parts = [];
+    if (result.added > 0) parts.push(`${result.added} new`);
+    if (result.changed > 0) parts.push(`${result.changed} changed`);
+
+    res.json({
+      ...result,
+      message: `Published ${parts.join(' and ')}. ${result.notified} ${result.notified === 1 ? 'person was' : 'people were'} notified.`
+    });
+  } catch (error) {
+    console.error('Publish schedule error:', error);
+    res.status(500).json({ error: 'Failed to publish the schedule' });
   }
 });
 

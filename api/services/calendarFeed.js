@@ -3,6 +3,7 @@ const CompanyModel = require('../models/company');
 const EmployeeModel = require('../models/employee');
 const ShiftModel = require('../models/shift');
 const { today, addDays } = require('../utils/dateRange');
+const { PUBLISHED_ONLY } = require('./schedulePublishing');
 
 const PAST_DAYS = 60;
 const FUTURE_DAYS = 180;
@@ -145,7 +146,8 @@ async function buildIcs(employee, domain) {
     ShiftModel.find({
       userId: employee.userId,
       title: employee.name,
-      date: { $gte: from, $lte: to }
+      date: { $gte: from, $lte: to },
+      ...PUBLISHED_ONLY
     }).sort({ date: 1, time: 1 }),
     jobSiteAddresses(employee.userId)
   ]);

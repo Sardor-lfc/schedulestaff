@@ -115,6 +115,11 @@ router.post('/', async (req, res) => {
 
     const shift = await ShiftModel.findOne({ _id: shiftId, userId: req.user.id });
     if (!shift) return res.status(404).json({ error: 'Shift not found' });
+    if (!shift.publishedAt) {
+      return res.status(409).json({
+        error: 'This shift is still a draft. Publish the schedule before putting it up for cover.'
+      });
+    }
 
     const existing = await SwapRequestModel.findOne({
       shiftId,
