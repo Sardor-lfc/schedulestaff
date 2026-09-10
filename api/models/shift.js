@@ -1,6 +1,15 @@
 const mongoose = require('mongoose');
 const { Schema, model } = mongoose;
 
+const publishedVersionSchema = new Schema({
+  date: { type: String, default: '' },
+  time: { type: String, default: '' },
+  timeEnd: { type: String, default: '' },
+  title: { type: String, default: '' },
+  company: { type: String, default: '' },
+  position: { type: String, default: '' }
+}, { _id: false });
+
 const shiftSchema = new Schema({
   // nobody is on an open shift yet, so it has no employee to name until someone
   // takes it. see services/openShifts.js.
@@ -67,7 +76,10 @@ const shiftSchema = new Schema({
   },
   reviewedBy: { type: String },   // name of the manager/admin who decided
   reviewedAt: { type: Date },
-  reviewNote: { type: String }    // optional reason, mainly used when rejecting
+  reviewNote: { type: String },   // optional reason, mainly used when rejecting
+
+  publishedAt: { type: Date, default: null },
+  publishedVersion: { type: publishedVersionSchema, default: null }
 }, {
   timestamps: true
 });
@@ -77,5 +89,7 @@ shiftSchema.index({ userId: 1, date: 1 });
 shiftSchema.index({ userId: 1, title: 1 }); // For employee-based queries
 shiftSchema.index({ userId: 1, company: 1 }); // For company-based queries
 shiftSchema.index({ userId: 1, date: 1, status: 1 });
+shiftSchema.index({ userId: 1, publishedAt: 1, date: 1 });
+shiftSchema.index({ userId: 1, title: 1, publishedAt: 1, date: 1 });
 
 module.exports = model('Shift', shiftSchema);

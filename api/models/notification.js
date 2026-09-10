@@ -7,7 +7,7 @@ const notificationSchema = new Schema({
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   type: {
     type: String,
-    enum: ['birthday', 'contract_expiry', 'credential_expiry', 'leave_request', 'shift_comment', 'shift_approval', 'availability_request', 'shift_offer', 'system'],
+    enum: ['birthday', 'contract_expiry', 'credential_expiry', 'leave_request', 'shift_comment', 'shift_approval', 'availability_request', 'shift_offer', 'schedule_published', 'system'],
     default: 'system'
   },
   title: { type: String, required: true },

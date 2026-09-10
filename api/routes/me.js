@@ -12,9 +12,9 @@ const { ensureToken, rotateToken, feedUrl } = require('../services/calendarFeed'
 const { publishBoardUpdate } = require('../services/boardEvents');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
 const { invalidateTimeLogs, invalidateShifts } = require('../services/scheduleCache');
+const { PUBLISHED_ONLY } = require('../services/schedulePublishing');
 const cache = require('../services/cache');
 const { round1 } = require('../utils/numbers');
-const { timeToMinutes } = require('../utils/timeUtils');
 const {
   MAX_CLOCK_OUT_DRIFT_METERS,
   distanceMeters,
@@ -95,7 +95,8 @@ router.get('/schedule', async (req, res) => {
       () => ShiftModel.find({
         userId: req.ownerId,
         title: req.employee.name,
-        date: { $gte: from, $lte: to }
+        date: { $gte: from, $lte: to },
+        ...PUBLISHED_ONLY
       }).sort({ date: 1, time: 1 }).lean()
     );
 
@@ -200,7 +201,8 @@ router.get('/today', async (req, res) => {
     const shifts = await ShiftModel.find({
       userId: req.ownerId,
       title: req.employee.name,
-      date
+      date,
+      ...PUBLISHED_ONLY
     }).sort({ time: 1 });
 
     const sites = await findJobSites(req.ownerId, shifts.map((s) => s.company));
@@ -243,7 +245,8 @@ router.post('/clock-in', async (req, res) => {
     const shift = await ShiftModel.findOne({
       _id: shiftId,
       userId: req.ownerId,
-      title: req.employee.name
+      title: req.employee.name,
+      ...PUBLISHED_ONLY
     });
     if (!shift) return res.status(404).json({ error: 'That shift is not on your schedule' });
 
@@ -319,8 +322,10 @@ router.post('/:id/break-end', async (req, res) => {
     if (!open) return res.status(409).json({ error: 'Not on a break' });
 
     const { time } = nowParts();
-    if (timeToMinutes(time) <= timeToMinutes(open.start)) {
-      return res.status(400).json({ error: 'That break would end before it started' });
+    // the clock only moves forward, so an end before the start means the break
+    // ran over midnight. only the same minute twice has nothing to record.
+    if (time === open.start) {
+      return res.status(400).json({ error: 'That break has not run long enough to record' });
     }
 
     open.end = time;
