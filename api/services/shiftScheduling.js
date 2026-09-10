@@ -1,81 +1,83 @@
 const mongoose = require('mongoose');
 const ShiftModel = require('../models/shift');
-const { timeToMinutes } = require('../utils/timeUtils');
+const { shiftSpan } = require('../utils/timeUtils');
+const { addDays } = require('../utils/dateRange');
+const { escapeRegex } = require('../utils/escapeRegex');
 const { createUserScopedRecord } = require('../middleware/userScoping');
 
-// Returns the shifts that clash with newShift. Titles are matched
-// case-insensitively and trimmed so "John Smith" and " john smith " count
-// as the same employee.
+
 async function checkShiftConflicts(userId, newShift, excludeShiftId = null) {
-  const normalizedTitle = String(newShift.title || '').trim();
-  const titleRegex = new RegExp(`^${normalizedTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+  const name = escapeRegex(String(newShift.title || '').trim());
+
 
   const filter = {
     userId,
-    title: titleRegex,
-    date: newShift.date
+    title: new RegExp(`^${name}$`, 'i'),
+    date: { $in: [addDays(newShift.date, -1), newShift.date, addDays(newShift.date, 1)] }
   };
 
   if (excludeShiftId) {
     filter._id = { $ne: excludeShiftId };
   }
 
-  const existingShifts = await ShiftModel.find(filter);
+  const existing = await ShiftModel.find(filter);
+  const wanted = shiftSpan(newShift);
 
-  return existingShifts.filter(existingShift => {
-    const existingStart = timeToMinutes(existingShift.time);
-    const existingEnd = timeToMinutes(existingShift.timeEnd);
-    const newStart = timeToMinutes(newShift.time);
-    const newEnd = timeToMinutes(newShift.timeEnd);
-
-    return (
-      (newStart < existingEnd && newEnd > existingStart) ||
-      (existingStart < newEnd && existingEnd > newStart)
-    );
+  return existing.filter((shift) => {
+    const other = shiftSpan(shift);
+    return wanted.start < other.end && wanted.end > other.start;
   });
 }
 
+
+function nextDate(dateString, pattern) {
+  if (pattern === 'daily') return addDays(dateString, 1);
+  if (pattern === 'weekly') return addDays(dateString, 7);
+  if (pattern !== 'monthly') return null;
+
+  const [year, month, day] = dateString.split('-').map(Number);
+  const nextYear = month === 12 ? year + 1 : year;
+  const nextMonth = month === 12 ? 1 : month + 1;
+  const lastDayOfMonth = new Date(Date.UTC(nextYear, nextMonth, 0)).getUTCDate();
+
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${nextYear}-${pad(nextMonth)}-${pad(Math.min(day, lastDayOfMonth))}`;
+}
+
 async function createRecurringShifts(userId, baseShift) {
-  const shifts = [];
-  const startDate = new Date(baseShift.date);
-  const endDate = new Date(baseShift.recurringEndDate);
-  let currentDate = new Date(startDate);
+  const created = [];
+  const skipped = [];
 
   // ObjectId is unique per call, unlike Date.now() which can collide
   const parentRecurringId = new mongoose.Types.ObjectId().toString();
 
-  while (currentDate <= endDate) {
+  let date = baseShift.date;
+
+  while (date && date <= baseShift.recurringEndDate) {
     const shiftData = {
       ...baseShift,
-      date: currentDate.toISOString().split('T')[0],
-      day: currentDate.valueOf(),
+      date,
+      day: new Date(`${date}T00:00:00Z`).valueOf(),
       parentRecurringId,
       isRecurring: false // the individual instances are not themselves recurring
     };
 
-    try {
-      const shift = await createUserScopedRecord(ShiftModel, userId, shiftData);
-      shifts.push(shift);
-    } catch (error) {
-      console.error(`Failed to create shift for ${shiftData.date}:`, error);
+    const conflicts = await checkShiftConflicts(userId, shiftData);
+
+    if (conflicts.length > 0) {
+      skipped.push(date);
+    } else {
+      try {
+        created.push(await createUserScopedRecord(ShiftModel, userId, shiftData));
+      } catch (error) {
+        console.error(`Failed to create shift for ${date}:`, error);
+      }
     }
 
-    switch (baseShift.recurringPattern) {
-      case 'daily':
-        currentDate.setDate(currentDate.getDate() + 1);
-        break;
-      case 'weekly':
-        currentDate.setDate(currentDate.getDate() + 7);
-        break;
-      case 'monthly':
-        currentDate.setMonth(currentDate.getMonth() + 1);
-        break;
-      default:
-        return shifts;
-    }
+    date = nextDate(date, baseShift.recurringPattern);
   }
 
-  return shifts;
+  return { created, skipped };
 }
 
-module.exports = { checkShiftConflicts, createRecurringShifts };
+module.exports = { checkShiftConflicts, createRecurringShifts, nextDate };

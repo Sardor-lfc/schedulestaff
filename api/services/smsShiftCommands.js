@@ -3,6 +3,7 @@ const { sendTwimlResponse } = require('../utils/twiml');
 const { logSmsBooking } = require('./smsBookingLog');
 const { publishBoardUpdate } = require('./boardEvents');
 const { invalidateShifts } = require('./scheduleCache');
+const { PUBLISHED_ONLY } = require('./schedulePublishing');
 
 // handlers for an employee's own shifts they already have: view, cancel, confirm.
 // the dispatcher in smsCommands.js routes here.
@@ -17,7 +18,8 @@ async function handleStatus(res, phoneNumber, messageBody, employee) {
     userId: employee.userId,
     title: employee.name,
     date: { $gte: today },
-    status: { $ne: 'cancelled' }
+    status: { $ne: 'cancelled' },
+    ...PUBLISHED_ONLY
   })
     .sort({ date: 1, time: 1 })
     .limit(5);
@@ -66,7 +68,8 @@ async function handleCancel(res, phoneNumber, messageBody, employee, parsed) {
     userId: employee.userId,
     title: employee.name,
     date: parsed.date,
-    status: { $ne: 'cancelled' }
+    status: { $ne: 'cancelled' },
+    ...PUBLISHED_ONLY
   });
 
   if (!shift) {

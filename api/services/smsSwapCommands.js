@@ -5,6 +5,7 @@ const { startOffers } = require('./shiftOffers');
 const { timeToMinutes } = require('../utils/timeUtils');
 const { sendTwimlResponse } = require('../utils/twiml');
 const { logSmsBooking } = require('./smsBookingLog');
+const { PUBLISHED_ONLY } = require('./schedulePublishing');
 
 // handlers for the swap marketplace: drop a shift, list open ones, claim one.
 // the dispatcher in smsCommands.js routes here.
@@ -25,7 +26,8 @@ async function handleSwap(res, phoneNumber, messageBody, employee, parsed) {
     userId: employee.userId,
     title: employee.name,
     date: parsed.date,
-    status: { $ne: 'cancelled' }
+    status: { $ne: 'cancelled' },
+    ...PUBLISHED_ONLY
   });
 
   if (!shift) {

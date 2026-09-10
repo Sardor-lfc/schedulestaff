@@ -1,10 +1,10 @@
-// convert "09:00" to total minutes (540) for overlap checks
+const MINUTES_IN_DAY = 24 * 60;
+
 function timeToMinutes(timeString) {
   const [hours, minutes] = timeString.split(':').map(Number);
   return hours * 60 + minutes;
 }
 
-// the other way round: 540 back to "09:00"
 function minutesToTime(minutes) {
   const clamped = Math.max(0, Math.round(minutes));
   const h = Math.floor(clamped / 60) % 24;
@@ -12,12 +12,37 @@ function minutesToTime(minutes) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
-// minutes between two HH:mm times. never negative, so a clock out that landed
-// before the clock in (crossed midnight, bad manual entry) reads as 0.
 function minutesBetween(from, to) {
   if (!from || !to) return 0;
-  const diff = timeToMinutes(to) - timeToMinutes(from);
-  return diff > 0 ? diff : 0;
+
+  const start = timeToMinutes(from);
+  const end = timeToMinutes(to);
+
+  if (end === start) return 0;
+  if (end > start) return end - start;
+
+  return end + MINUTES_IN_DAY - start;
 }
 
-module.exports = { timeToMinutes, minutesToTime, minutesBetween };
+function spanHours(from, to) {
+  return minutesBetween(from, to) / 60;
+}
+
+function dayNumber(dateString) {
+  const [year, month, day] = dateString.split('-').map(Number);
+  return Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+}
+
+function shiftSpan(shift) {
+  const start = dayNumber(shift.date) * MINUTES_IN_DAY + timeToMinutes(shift.time);
+  return { start, end: start + minutesBetween(shift.time, shift.timeEnd) };
+}
+
+module.exports = {
+  MINUTES_IN_DAY,
+  timeToMinutes,
+  minutesToTime,
+  minutesBetween,
+  spanHours,
+  shiftSpan
+};

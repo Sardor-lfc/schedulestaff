@@ -8,6 +8,7 @@ const { buildWeekRangeForDate, dayOfWeek } = require('../utils/dateRange');
 const { WEEKLY_CAPS } = require('./hoursGuard');
 const { checkShiftConflicts } = require('./shiftScheduling');
 const { invalidateShifts } = require('./scheduleCache');
+const { markPublished } = require('./schedulePublishing');
 
 // like the autofill scorer, but for one slot. kept separate so autofill stays untouched.
 
@@ -191,6 +192,7 @@ async function assignReplacement(userId, request, employee) {
     (request.kind === 'open'
       ? `Open shift filled by ${employee.name}`
       : `Reassigned from ${request.requestedByName} to ${employee.name} via swap`);
+  markPublished(shift);
   await shift.save();
 
   request.status = 'filled';
