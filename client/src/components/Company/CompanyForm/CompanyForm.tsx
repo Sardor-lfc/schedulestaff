@@ -8,6 +8,7 @@ import SuccessModal from '../shared/modals/SuccessModal';
 import LogoDropzone from './LogoDropzone';
 import { validateCompanyForm } from './companyFormValidation';
 import { CompanyFormData, ValidationErrors } from './types';
+import { todayString } from '../../../utils/localDate';
 
 const emptyForm: CompanyFormData = {
   companyName: '',
@@ -27,7 +28,7 @@ const CompanyForm: React.FC = () => {
   const [errors, setErrors] = useState<ValidationErrors>({});
 
   useEffect(() => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = todayString();
     setFormData(prev => ({ ...prev, companyDate: today }));
   }, []);
 

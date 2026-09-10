@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import React, { useContext, useState, useEffect } from 'react';
 import { Plus, Clock } from 'lucide-react';
 import GlobalContext from '../context/GlobalContext';
+import { draftLabel, draftRing } from './publishStyles';
 
 export default function Day({ day, rowIdx }) {
   const [dayEvents, setDayEvents] = useState([]);
@@ -65,24 +66,33 @@ export default function Day({ day, rowIdx }) {
 
         {/* Events */}
         <div className="space-y-2">
-          {dayEvents.slice(0, 4).map((evt, idx) => (
+          {dayEvents.slice(0, 4).map((evt, idx) => {
+            const draft = draftLabel(evt);
+
+            return (
             <div
               key={idx}
               onClick={(e) => {
                 e.stopPropagation();
                 setSelectedEvent(evt);
               }}
-              className="bg-gradient-to-r from-blue-500 to-indigo-600 dark:from-blue-600 dark:to-indigo-700 text-white text-xs rounded-lg p-2 shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 cursor-pointer"
+              className={`bg-gradient-to-r from-blue-500 to-indigo-600 dark:from-blue-600 dark:to-indigo-700 text-white text-xs rounded-lg p-2 shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 cursor-pointer ${draftRing(evt)}`}
             >
               <div className="flex items-center space-x-1 mb-1">
                 <Clock className="w-3 h-3" />
                 <span className="font-semibold truncate">{evt.title}</span>
+                {draft && (
+                  <span className="ml-auto text-[10px] font-bold uppercase tracking-wide bg-white/25 rounded px-1 py-px shrink-0">
+                    {draft}
+                  </span>
+                )}
               </div>
               <div className="text-xs opacity-90">
                 {evt.time} - {evt.timeEnd}
               </div>
             </div>
-          ))}
+            );
+          })}
 
           {dayEvents.length > 4 && (
             <div className="text-xs text-gray-500 dark:text-gray-400 font-semibold text-center py-1">

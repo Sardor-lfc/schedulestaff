@@ -3,6 +3,7 @@ import GlobalContext, { CalendarEvent } from '../context/GlobalContext';
 import dayjs, { Dayjs } from 'dayjs';
 import { Clock, User, Building, FileText, AlertTriangle } from 'lucide-react';
 import { getApprovalView, toneClasses } from '../../../utils/shiftApproval';
+import { draftLabel, draftRing } from './publishStyles';
 
 interface DayViewProps {
   selectedDate: Dayjs;
@@ -163,7 +164,7 @@ const DayView: React.FC<DayViewProps> = ({ selectedDate }) => {
                         className={`
                           absolute left-2 right-2 rounded-lg border-l-4 p-3 cursor-pointer
                           transition-all duration-200 hover:shadow-md z-10 overflow-hidden
-                          ${getPriorityColor(event.priority)}
+                          ${getPriorityColor(event.priority)} ${draftRing(event)}
                         `}
                         style={{
                           height: `${calculateEventHeight(event)}px`,
@@ -179,6 +180,11 @@ const DayView: React.FC<DayViewProps> = ({ selectedDate }) => {
                             </span>
                             {conflicts.length > 0 && (
                               <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                            )}
+                            {draftLabel(event) && (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold flex-shrink-0 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                                {draftLabel(event)}
+                              </span>
                             )}
                           </div>
 

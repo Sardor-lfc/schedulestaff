@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FileSpreadsheet, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMyTimesheet } from './queries';
+import { addDays, fromDateString } from '../../utils/localDate';
 import { SkeletonTableRows } from '../ui/skeleton';
 
 const STATUS_STYLES: Record<string, string> = {
@@ -9,16 +10,8 @@ const STATUS_STYLES: Record<string, string> = {
   rejected: 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300'
 };
 
-// shift a YYYY-MM-DD by whole days, so prev/next week stay on the same weekday
-function addDays(date: string, days: number) {
-  const [y, m, d] = date.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + days));
-  return dt.toISOString().split('T')[0];
-}
-
 function prettyDate(date: string) {
-  const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  return fromDateString(date).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 function MyTimesheetPage() {

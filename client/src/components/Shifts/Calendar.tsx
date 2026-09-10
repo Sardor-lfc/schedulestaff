@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect, useMemo } from "react";
 import { getMonth } from "./util";
 import AdvancedCalendarHeader from "./CalendarComponents/AdvancedCalendarHeader";
 import Sidebar from "./CalendarComponents/Sidebar";
@@ -7,7 +7,10 @@ import WeekView from "./CalendarComponents/WeekView";
 import DayView from "./CalendarComponents/DayView";
 import GlobalContext from "./context/GlobalContext";
 import EventModal from "./CalendarComponents/EventModal";
+import PublishBar from "./CalendarComponents/PublishBar";
 import { Skeleton } from "../ui/skeleton";
+import { can } from "../../utils/permissions";
+import { useUserContext } from "../../UserContext";
 import dayjs from "dayjs";
 
 interface CalendarProps {
@@ -56,12 +59,37 @@ function CalendarSkeleton() {
 function Calendar({ activeTab, onTabChange }: CalendarProps) {
 	const [currentMonth, setCurrentMonth] = useState(getMonth());
 	const { monthIndex, showEventModal, calendarView, loading } = useContext(GlobalContext);
+	const canPublish = can(useUserContext()?.userInfo?.role, 'schedule.manage');
 
 	useEffect(() => {
 		setCurrentMonth(getMonth(monthIndex));
 	}, [monthIndex]);
 
 	const currentDate = dayjs().month(monthIndex);
+
+	const visibleRange = useMemo(() => {
+		if (calendarView === 'day') {
+			const day = currentDate.format('YYYY-MM-DD');
+			return { from: day, to: day, label: currentDate.format('D MMM') };
+		}
+
+		if (calendarView === 'week') {
+			const start = currentDate.startOf('week');
+			const end = start.add(6, 'day');
+			return {
+				from: start.format('YYYY-MM-DD'),
+				to: end.format('YYYY-MM-DD'),
+				label: `Week of ${start.format('D MMM')}`
+			};
+		}
+
+		const grid = currentMonth.flat();
+		return {
+			from: grid[0].format('YYYY-MM-DD'),
+			to: grid[grid.length - 1].format('YYYY-MM-DD'),
+			label: currentDate.format('MMMM')
+		};
+	}, [calendarView, currentDate, currentMonth]);
 
 	const renderCalendarView = () => {
 		// first load only, after that the shifts sit in context
@@ -111,6 +139,14 @@ function Calendar({ activeTab, onTabChange }: CalendarProps) {
 				<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
 					<AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
 				</div>
+
+				{canPublish && !loading && (
+					<PublishBar
+						from={visibleRange.from}
+						to={visibleRange.to}
+						rangeLabel={visibleRange.label}
+					/>
+				)}
 
 				{/* Calendar Content - Clean Layout */}
 				<div className="min-h-[calc(100vh-200px)]">
