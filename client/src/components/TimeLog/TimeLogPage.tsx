@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Clock, RefreshCw, LogOut, Trash2, Plus, MapPin, Coffee, Play } from 'lucide-react';
 import { getCurrentCoords } from '../../utils/geolocation';
+import { todayString } from '../../utils/localDate';
 import { useEmployees } from '../../hooks/useEmployeesQuery';
 import { TimeLog } from './types';
 import WeeklySummaryTable from './WeeklySummary';
@@ -65,7 +66,7 @@ function TimeLogPage() {
   // manual entry form
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
-    date: new Date().toISOString().split('T')[0],
+    date: todayString(),
     clockIn: '',
     clockOut: '',
     breakMinutes: ''
@@ -131,7 +132,7 @@ function TimeLogPage() {
         clockOut: form.clockOut,
         breakMinutes: Number(form.breakMinutes) || 0
       });
-      setForm({ date: new Date().toISOString().split('T')[0], clockIn: '', clockOut: '', breakMinutes: '' });
+      setForm({ date: todayString(), clockIn: '', clockOut: '', breakMinutes: '' });
       setShowForm(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save entry');

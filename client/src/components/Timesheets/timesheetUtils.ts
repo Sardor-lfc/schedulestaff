@@ -19,20 +19,4 @@ export const statusBadge: Record<ApprovalStatus, string> = {
   rejected: 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400'
 };
 
-// the sunday-to-saturday week a date falls in, same as the server works it out
-export function weekOf(date: Date): { from: string; to: string } {
-  const start = new Date(date);
-  start.setDate(date.getDate() - date.getDay());
-  const end = new Date(start);
-  end.setDate(start.getDate() + 6);
-
-  const fmt = (d: Date) => d.toISOString().split('T')[0];
-  return { from: fmt(start), to: fmt(end) };
-}
-
-// jump forward or back a week from the one starting on `from`
-export function shiftWeek(from: string, weeks: number): { from: string; to: string } {
-  const [year, month, day] = from.split('-').map(Number);
-  const anchor = new Date(year, month - 1, day + weeks * 7);
-  return weekOf(anchor);
-}
+export { weekOf, shiftWeek } from '../../utils/localDate';
