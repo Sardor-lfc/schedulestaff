@@ -16,6 +16,7 @@ import ShiftAttendance from './ShiftAttendance';
 import { useUserContext } from '../../../UserContext';
 import { can } from '../../../utils/permissions';
 import { getApprovalView, toneClasses } from '../../../utils/shiftApproval';
+import { draftLabel } from './publishStyles';
 
 interface EventModalProps {
   onClose: () => void;
@@ -171,6 +172,25 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
                 <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-sm text-amber-800 dark:text-amber-300">
                   View only. You don't have permission to change shifts. You can still
                   read the details and post in the comments below.
+                </div>
+              )}
+
+              {selectedEvent && draftLabel(selectedEvent) && (
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-sm text-amber-800 dark:text-amber-300">
+                  {selectedEvent.publishState === 'draft' ? (
+                    <span>
+                      <span className="font-semibold">Draft.</span> {selectedEvent.title} cannot see
+                      this yet. Publish the schedule to send it out.
+                    </span>
+                  ) : (
+                    <span>
+                      <span className="font-semibold">Changed since it was published.</span>{' '}
+                      {selectedEvent.pendingChanges?.length
+                        ? `The ${selectedEvent.pendingChanges.join(' and ')} moved. `
+                        : ''}
+                      {selectedEvent.title} still sees the old version until you publish again.
+                    </span>
+                  )}
                 </div>
               )}
 

@@ -3,6 +3,7 @@ import GlobalContext, { CalendarEvent } from '../context/GlobalContext';
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import { Clock, User, Building } from 'lucide-react';
+import { draftLabel, draftRing } from './publishStyles';
 
 dayjs.extend(isoWeek);
 
@@ -129,7 +130,7 @@ const WeekView: React.FC<WeekViewProps> = ({ currentDate }) => {
                         className={`
                           absolute inset-x-1 rounded-md border-l-4 p-1 text-xs cursor-pointer
                           transition-all duration-200 hover:shadow-sm z-10
-                          ${getPriorityColor(event.priority)}
+                          ${getPriorityColor(event.priority)} ${draftRing(event)}
                         `}
                         style={{
                           top: `${index * 20}px`,
@@ -142,6 +143,11 @@ const WeekView: React.FC<WeekViewProps> = ({ currentDate }) => {
                           <span className="font-medium truncate">
                             {event.title}
                           </span>
+                          {draftLabel(event) && (
+                            <span className="ml-auto text-[10px] font-bold uppercase shrink-0">
+                              {draftLabel(event)}
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center space-x-1 text-xs opacity-75">
                           <Clock className="w-3 h-3" />
