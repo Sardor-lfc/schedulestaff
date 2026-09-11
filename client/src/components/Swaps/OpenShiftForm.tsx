@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useEmployees } from '../../hooks/useEmployeesQuery';
 import { usePostOpenShift } from './queries';
+import { todayString } from '../../utils/localDate';
 
 interface Props {
   onPosted: () => void;
@@ -12,7 +13,7 @@ function OpenShiftForm({ onPosted }: Props) {
   const { data: employees = [] } = useEmployees();
   const postOpenShift = usePostOpenShift();
   const [form, setForm] = useState({
-    date: new Date().toISOString().split('T')[0],
+    date: todayString(),
     time: '09:00',
     timeEnd: '17:00',
     company: '',

@@ -1,6 +1,7 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiGet, apiPost } from '../../utils/api';
 import { queryKeys } from '../../lib/reactQuery';
+import { todayString } from '../../utils/localDate';
 import { optimistic } from '../../lib/optimistic';
 import { SwapRequest, SwapStats, UpcomingShift } from './types';
 
@@ -24,7 +25,7 @@ export const useUpcomingShifts = () =>
     queryKey: queryKeys.shifts.all,
     queryFn: (): Promise<UpcomingShift[]> => apiGet('/shifts'),
     select: (shifts) => {
-      const today = new Date().toISOString().split('T')[0];
+      const today = todayString();
       return shifts.filter((s) => s.date >= today && !s.swapRequested);
     }
   });

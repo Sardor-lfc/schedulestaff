@@ -1,6 +1,17 @@
 import React from "react";
 import { Dayjs } from "dayjs";
 
+export type PublishState = 'draft' | 'published' | 'edited';
+
+export interface PublishResult {
+  published: number;
+  added: number;
+  changed: number;
+  notified: number;
+  unreachable: string[];
+  message: string;
+}
+
 export interface CalendarEvent {
   id: number | string; // Support both old number IDs and new MongoDB string IDs
   _id?: string; // MongoDB ID from API
@@ -24,6 +35,10 @@ export interface CalendarEvent {
   reviewedBy?: string; // manager/admin who approved or rejected
   reviewedAt?: string;
   reviewNote?: string;
+  publishState?: PublishState;
+  pendingChanges?: string[];
+  publishedAt?: string | null;
+  isOpen?: boolean;
   userId?: string; // For API compatibility
 }
 
@@ -81,6 +96,7 @@ interface GlobalContextType {
   setCalendarView: (view: 'month' | 'week' | 'day') => void;
   checkConflicts: (newEvent: CalendarEvent) => CalendarEvent[];
   createRecurringShifts: (event: CalendarEvent) => CalendarEvent[];
+  publishSchedule: (from: string, to: string) => Promise<PublishResult>;
   loading: boolean;
   error: string | null;
   setError: (error: string | null) => void;
@@ -112,6 +128,14 @@ const GlobalContext = React.createContext<GlobalContextType>({
   setCalendarView: () => {},
   checkConflicts: () => [],
   createRecurringShifts: () => [],
+  publishSchedule: async () => ({
+    published: 0,
+    added: 0,
+    changed: 0,
+    notified: 0,
+    unreachable: [],
+    message: ''
+  }),
   loading: false,
   error: null,
   setError: () => {},

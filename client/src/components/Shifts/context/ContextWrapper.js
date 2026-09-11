@@ -217,6 +217,18 @@ export default function ContextWrapper(props) {
     return enhancedDispatchCalEvent({ type: 'push', payload: baseEvent })
   }
 
+  const publishSchedule = async (from, to) => {
+    const result = await apiCall('/shifts/publish', {
+      method: 'POST',
+      body: JSON.stringify({ from, to })
+    })
+
+    const shifts = await initEvents()
+    dispatchCalEvent({ type: 'set', payload: shifts })
+
+    return result
+  }
+
   return (
     <GlobalContext.Provider
       value={{
@@ -245,6 +257,7 @@ export default function ContextWrapper(props) {
         setCalendarView: updateCalendarView,
         checkConflicts,
         createRecurringShifts,
+        publishSchedule,
         loading,
         error,
         setError
