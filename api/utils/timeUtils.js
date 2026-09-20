@@ -38,11 +38,17 @@ function shiftSpan(shift) {
   return { start, end: start + minutesBetween(shift.time, shift.timeEnd) };
 }
 
+function shiftEndsAt(shift) {
+  const start = new Date(`${shift.date}T${shift.time}`).getTime();
+  return new Date(start + minutesBetween(shift.time, shift.timeEnd) * 60 * 1000);
+}
+
 module.exports = {
   MINUTES_IN_DAY,
   timeToMinutes,
   minutesToTime,
   minutesBetween,
   spanHours,
-  shiftSpan
+  shiftSpan,
+  shiftEndsAt
 };
