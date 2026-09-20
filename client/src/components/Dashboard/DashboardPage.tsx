@@ -3,6 +3,7 @@ import GlobalContext from '../Shifts/context/GlobalContext';
 import dayjs from 'dayjs';
 import { Users, Building2, Calendar, Clock, BarChart3, TrendingUp } from 'lucide-react';
 import LaborCostWidget from './LaborCostWidget';
+import CoverageAlertsWidget from './CoverageAlertsWidget';
 import { useEmployees } from '../../hooks/useEmployeesQuery';
 import { useCompanies } from '../Company/queries';
 import { Skeleton, SkeletonTableRows } from '../ui/skeleton';
@@ -81,6 +82,9 @@ const DashboardPage = () => {
           );
         })}
       </div>
+
+      {/* what's wrong with the schedule coming up, before anyone finds out the hard way */}
+      <CoverageAlertsWidget />
 
       {/* Labor cost vs budget for the week */}
       <LaborCostWidget />

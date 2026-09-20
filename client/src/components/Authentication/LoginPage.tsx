@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui
 import { Loader2, Mail, Lock, Github, Eye, EyeOff, Chrome, UserCircle } from 'lucide-react';
 import { initializeUserSession } from '../../utils/clearLocalStorage';
 import { AuthService } from './services';
-import { OAUTH_ERROR_TYPES, OAUTH_ERROR_MESSAGES, AUTH_ROUTES } from './constants';
+import { OAUTH_ERROR_MESSAGES, AUTH_ROUTES } from './constants';
 import { getOAuthErrorFromUrl, clearUrlParams, validateRequiredFields } from './utils';
 
 export default function LoginPage() {
