@@ -34,6 +34,38 @@ export const useLaborCost = () =>
     queryFn: (): Promise<LaborCost> => apiGet('/shifts/labor-cost')
   });
 
+export type AlertSeverity = 'high' | 'medium' | 'low';
+
+export type AlertType =
+  | 'no_coverage'
+  | 'open_shift'
+  | 'on_leave'
+  | 'unavailable'
+  | 'short_rest'
+  | 'overtime'
+  | 'unpublished';
+
+export interface CoverageAlert {
+  type: AlertType;
+  severity: AlertSeverity;
+  date: string;
+  employee: string | null;
+  message: string;
+}
+
+export interface CoverageAlerts {
+  window: { from: string; to: string; days: number };
+  counts: Record<AlertSeverity, number>;
+  total: number;
+  alerts: CoverageAlert[];
+}
+
+export const useCoverageAlerts = (days: number) =>
+  useQuery({
+    queryKey: queryKeys.coverage.alerts(days),
+    queryFn: (): Promise<CoverageAlerts> => apiGet(`/coverage/alerts?days=${days}`)
+  });
+
 // the bar and the over/under line come straight off the number they typed
 export const useSaveWeeklyBudget = () => {
   const client = useQueryClient();

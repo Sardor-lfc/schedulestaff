@@ -1,7 +1,6 @@
 import React from 'react';
 import { Trash2, AlertTriangle, X, Download, Shield, AlertCircle, UserCheck } from 'lucide-react';
 import { useUserContext } from '../../UserContext';
-import { useNavigate } from 'react-router-dom';
 import { apiDelete } from '../../utils/api';
 import { showNotification } from './settingsHelpers';
 import { API_ENDPOINTS, MESSAGES } from './settingsConstants';
@@ -35,7 +34,6 @@ const DELETION_WARNINGS = [
 
 function DeleteAccount() {
   const context = useUserContext();
-  const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
   const [error, setError] = React.useState('');

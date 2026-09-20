@@ -30,7 +30,6 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
     dispatchCalEvent,
     selectedEvent,
     checkConflicts,
-    createRecurringShifts,
   } = useContext(GlobalContext);
 
   const { data: employees = [] } = useEmployees();
@@ -119,19 +118,12 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
       notes,
     };
 
-    if (selectedEvent) {
-      dispatchCalEvent({ type: 'update', payload: calendarEvent });
-    } else {
-      if (isRecurring) {
-        // Create recurring shifts
-        const recurringShifts = createRecurringShifts(calendarEvent);
-        recurringShifts.forEach(shift => {
-          dispatchCalEvent({ type: 'push', payload: shift });
-        });
-      } else {
-        dispatchCalEvent({ type: 'push', payload: calendarEvent });
-      }
-    }
+    // the server expands a recurring shift into its dates, so both cases are
+    // one request and the calendar gets back whatever it created
+    dispatchCalEvent({
+      type: selectedEvent ? 'update' : 'push',
+      payload: calendarEvent
+    });
 
     handleClose();
   }
