@@ -11,6 +11,7 @@ const {
 const { isEnabled } = require('../services/analyticsClient');
 const { trainEveryAccount } = require('../services/riskClient');
 const { runEscalations } = require('../services/shiftOffers');
+const { notifyAccountsWithProblems } = require('../services/coverageAlerts');
 
 // reminders go out the evening before, digest goes out first thing in the morning
 const REMINDER_CRON = process.env.REMINDER_CRON || '0 18 * * *';
@@ -19,6 +20,8 @@ const DIGEST_CRON = process.env.DIGEST_CRON || '0 7 * * *';
 const FEED_CRON = process.env.FEED_CRON || '0 6 * * *';
 const RISK_TRAINING_CRON = process.env.RISK_TRAINING_CRON || '0 3 * * *';
 const OFFER_CRON = process.env.OFFER_CRON || '*/2 * * * *';
+// early enough that a gap in the coming week is still fixable that morning
+const COVERAGE_CRON = process.env.COVERAGE_CRON || '30 6 * * *';
 
 function startNotificationJobs() {
   cron.schedule(REMINDER_CRON, async () => {
@@ -53,6 +56,15 @@ function startNotificationJobs() {
     }
   });
 
+  cron.schedule(COVERAGE_CRON, async () => {
+    try {
+      const result = await notifyAccountsWithProblems();
+      console.log(`[coverage] scan run: told ${result.notified} of ${result.accounts} accounts`);
+    } catch (error) {
+      console.error('[coverage] scan job failed:', error.message);
+    }
+  });
+
   cron.schedule(OFFER_CRON, async () => {
     try {
       const result = await runEscalations();
@@ -83,6 +95,7 @@ function startNotificationJobs() {
 
   console.log(`[notify] scheduled reminders (${REMINDER_CRON}), digest (${DIGEST_CRON}), feed (${FEED_CRON})`);
   console.log(`[offers] scheduled the offer cascade (${OFFER_CRON})`);
+  console.log(`[coverage] scheduled the schedule scan (${COVERAGE_CRON})`);
   if (isEnabled()) console.log(`[risk] scheduled no-show model training (${RISK_TRAINING_CRON})`);
 }
 
