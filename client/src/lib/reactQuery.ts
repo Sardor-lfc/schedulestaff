@@ -39,6 +39,9 @@ export const queryKeys = {
     pendingApproval: ['shifts', 'pending-approval'] as const,
     laborCost: ['shifts', 'labor-cost'] as const,
   },
+  coverage: {
+    alerts: (days: number) => ['coverage', 'alerts', days] as const,
+  },
   swaps: {
     all: ['swaps'] as const,
     stats: ['swaps', 'stats'] as const,

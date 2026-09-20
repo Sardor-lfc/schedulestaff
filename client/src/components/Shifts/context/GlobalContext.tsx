@@ -79,7 +79,7 @@ interface GlobalContextType {
   setDaySelected: (day: Dayjs) => void;
   showEventModal: boolean;
   setShowEventModal: (show: boolean) => void;
-  dispatchCalEvent: (action: { type: string; payload: CalendarEvent }) => Promise<CalendarEvent | void>;
+  dispatchCalEvent: (action: { type: string; payload: CalendarEvent }) => Promise<CalendarEvent[] | void>;
   savedEvents: CalendarEvent[];
   selectedEvent: CalendarEvent | null;
   setSelectedEvent: (event: CalendarEvent | null) => void;
@@ -95,7 +95,6 @@ interface GlobalContextType {
   calendarView: 'month' | 'week' | 'day';
   setCalendarView: (view: 'month' | 'week' | 'day') => void;
   checkConflicts: (newEvent: CalendarEvent) => CalendarEvent[];
-  createRecurringShifts: (event: CalendarEvent) => CalendarEvent[];
   publishSchedule: (from: string, to: string) => Promise<PublishResult>;
   loading: boolean;
   error: string | null;
@@ -127,7 +126,6 @@ const GlobalContext = React.createContext<GlobalContextType>({
   calendarView: 'month',
   setCalendarView: () => {},
   checkConflicts: () => [],
-  createRecurringShifts: () => [],
   publishSchedule: async () => ({
     published: 0,
     added: 0,

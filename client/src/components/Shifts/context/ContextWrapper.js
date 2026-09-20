@@ -80,9 +80,10 @@ export default function ContextWrapper(props) {
 
       if (action.type === 'push') {
         const created = await apiCall('/shifts', { method: 'POST', body: JSON.stringify(action.payload) })
-        const shift = transformShift(created)
-        dispatchCalEvent({ type: 'push', payload: shift })
-        return shift
+
+        const shifts = (Array.isArray(created.shifts) ? created.shifts : [created]).map(transformShift)
+        dispatchCalEvent({ type: 'pushMany', payload: shifts })
+        return shifts
       }
 
       if (action.type === 'update') {
@@ -211,12 +212,6 @@ export default function ContextWrapper(props) {
     })
   }
 
-  // Create recurring shifts via API
-  function createRecurringShifts(baseEvent) {
-    // The API handles recurring shift creation
-    return enhancedDispatchCalEvent({ type: 'push', payload: baseEvent })
-  }
-
   const publishSchedule = async (from, to) => {
     const result = await apiCall('/shifts/publish', {
       method: 'POST',
@@ -256,7 +251,6 @@ export default function ContextWrapper(props) {
         calendarView,
         setCalendarView: updateCalendarView,
         checkConflicts,
-        createRecurringShifts,
         publishSchedule,
         loading,
         error,

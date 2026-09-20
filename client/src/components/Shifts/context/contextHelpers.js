@@ -39,6 +39,8 @@ export function savedEventsReducer(state, { type, payload }) {
       return payload;
     case 'push':
       return [...state, payload];
+    case 'pushMany':
+      return [...state, ...payload];
     case 'update':
       return state.map((evt) => (evt.id === payload.id ? payload : evt));
     case 'delete':
