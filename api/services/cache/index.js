@@ -29,7 +29,8 @@ const TTL = {
   attendanceClosed: 60 * MINUTE,
   attendanceOpen: 60 * SECOND,
   leave: 30 * SECOND,
-  me: 60 * SECOND
+  me: 60 * SECOND,
+  coverage: 2 * MINUTE
 };
 
 const JITTER_FRACTION = 0.1;

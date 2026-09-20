@@ -4,6 +4,7 @@ const ShiftModel = require('../models/shift');
 const NotificationModel = require('../models/notification');
 const { authenticateToken } = require('../middleware/auth');
 const { buildPeriodDateFilter } = require('../utils/dateRange');
+const { shiftEndsAt } = require('../utils/timeUtils');
 const { containsRegex } = require('../utils/escapeRegex');
 const { checkShiftConflicts, createRecurringShifts } = require('../services/shiftScheduling');
 const { checkWeeklyHours } = require('../services/hoursGuard');
@@ -33,8 +34,7 @@ router.use(authenticateToken);
 
 // a shift counts as "worked" once its end time has passed
 function hasEnded(shift, now = new Date()) {
-  const end = new Date(`${shift.date}T${shift.timeEnd}`);
-  return end.getTime() <= now.getTime();
+  return shiftEndsAt(shift).getTime() <= now.getTime();
 }
 
 // approve or reject a worked shift, then drop a note in the employee's feed
@@ -331,24 +331,39 @@ router.get('/employee-hours', async (req, res) => {
       filter.title = { $regex: containsRegex(employee) };
     }
 
+    // HH:mm to minutes past midnight, the aggregation version of timeToMinutes
+    const minutesOf = (field) => ({
+      $add: [
+        { $multiply: [{ $toInt: { $substrBytes: [field, 0, 2] } }, 60] },
+        { $toInt: { $substrBytes: [field, 3, 2] } }
+      ]
+    });
+
     const pipeline = [
       { $match: filter },
       {
+        $addFields: {
+          spanMinutes: {
+            $let: {
+              vars: { start: minutesOf('$time'), end: minutesOf('$timeEnd') },
+              in: {
+                $switch: {
+                  branches: [
+                    { case: { $eq: ['$$end', '$$start'] }, then: 0 },
+                    { case: { $gt: ['$$end', '$$start'] }, then: { $subtract: ['$$end', '$$start'] } }
+                  ],
+                  // ends before it starts, so it ran past midnight
+                  default: { $subtract: [{ $add: ['$$end', 24 * 60] }, '$$start'] }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
         $group: {
           _id: '$title',
-          totalHours: {
-            $sum: {
-              $divide: [
-                {
-                  $subtract: [
-                    { $dateFromString: { dateString: { $concat: ['1970-01-01T', '$timeEnd', ':00Z'] } } },
-                    { $dateFromString: { dateString: { $concat: ['1970-01-01T', '$time', ':00Z'] } } }
-                  ]
-                },
-                1000 * 60 * 60 // ms to hours
-              ]
-            }
-          },
+          totalHours: { $sum: { $divide: ['$spanMinutes', 60] } },
           shiftCount: { $sum: 1 }
         }
       },

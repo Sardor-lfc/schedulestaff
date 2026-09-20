@@ -1,6 +1,6 @@
 const cache = require('./cache');
 
-const SHIFT_DEPENDENTS = ['shifts', 'board', 'laborcost', 'attendance', 'me'];
+const SHIFT_DEPENDENTS = ['shifts', 'board', 'laborcost', 'attendance', 'me', 'coverage'];
 const TIMELOG_DEPENDENTS = ['timesheet', 'weeklysummary', 'attendance', 'me'];
 
 function invalidateShifts(ownerId) {
@@ -12,7 +12,7 @@ function invalidateTimeLogs(ownerId) {
 }
 
 function invalidateLeave(ownerId) {
-  return cache.invalidate(['leave', 'shifts'], ownerId);
+  return cache.invalidate(['leave', 'shifts', 'coverage'], ownerId);
 }
 
 function invalidateCompanies(ownerId) {
@@ -20,7 +20,7 @@ function invalidateCompanies(ownerId) {
 }
 
 function invalidateAvailability(ownerId) {
-  return cache.invalidate(['availability', 'shifts'], ownerId);
+  return cache.invalidate(['availability', 'shifts', 'coverage'], ownerId);
 }
 
 module.exports = {

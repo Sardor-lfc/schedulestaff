@@ -44,6 +44,8 @@ function nextDate(dateString, pattern) {
   return `${nextYear}-${pad(nextMonth)}-${pad(Math.min(day, lastDayOfMonth))}`;
 }
 
+const MAX_SERIES_LENGTH = 366;
+
 async function createRecurringShifts(userId, baseShift) {
   const created = [];
   const skipped = [];
@@ -52,8 +54,11 @@ async function createRecurringShifts(userId, baseShift) {
   const parentRecurringId = new mongoose.Types.ObjectId().toString();
 
   let date = baseShift.date;
+  let steps = 0;
 
-  while (date && date <= baseShift.recurringEndDate) {
+  while (date && date <= baseShift.recurringEndDate && steps < MAX_SERIES_LENGTH) {
+    steps += 1;
+
     const shiftData = {
       ...baseShift,
       date,

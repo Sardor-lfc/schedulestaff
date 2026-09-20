@@ -103,6 +103,15 @@ async function sendShiftReminders(targetDate = addDays(new Date(), 1)) {
     ...PUBLISHED_ONLY
   });
 
+  const employees = await EmployeeModel.find({
+    userId: { $in: [...new Set(shifts.map((shift) => String(shift.userId)))] },
+    name: { $in: [...new Set(shifts.map((shift) => shift.title))] }
+  }).select('name userId phone').lean();
+
+  const employeeByOwnerAndName = new Map(
+    employees.map((employee) => [`${employee.userId}:${employee.name}`, employee])
+  );
+
   const prefsCache = new Map();
   let sent = 0;
 
@@ -110,10 +119,7 @@ async function sendShiftReminders(targetDate = addDays(new Date(), 1)) {
     const prefs = await getNotificationPrefs(shift.userId, prefsCache);
     if (!prefs.shiftReminders) continue;
 
-    const employee = await EmployeeModel.findOne({
-      userId: shift.userId,
-      name: shift.title
-    });
+    const employee = employeeByOwnerAndName.get(`${shift.userId}:${shift.title}`);
 
     const message =
       `Reminder: you have a shift on ${shift.date} from ${shift.time} to ${shift.timeEnd}.\n` +
@@ -159,11 +165,17 @@ async function sendDailyDigest(targetDate = new Date()) {
     'notifications.emailNotifications': true
   });
 
+  const managers = await UserModel.find({
+    _id: { $in: optedIn.map((settings) => settings.userId) }
+  }).select('email').lean();
+
+  const emailByUserId = new Map(managers.map((user) => [String(user._id), user.email]));
+
   let sent = 0;
 
   for (const settings of optedIn) {
-    const user = await UserModel.findById(settings.userId);
-    if (!user?.email) continue;
+    const email = emailByUserId.get(String(settings.userId));
+    if (!email) continue;
 
     const shifts = await ShiftModel.find({
       userId: settings.userId,
@@ -172,7 +184,7 @@ async function sendDailyDigest(targetDate = new Date()) {
     }).sort({ time: 1 });
 
     try {
-      await sendEmail(user.email, `Your schedule for ${date}`, digestEmailHtml(date, shifts));
+      await sendEmail(email, `Your schedule for ${date}`, digestEmailHtml(date, shifts));
       sent++;
     } catch (error) {
       console.error('[notify] digest email failed:', error.message);
