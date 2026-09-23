@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiGet, apiPost } from '../../utils/api';
+import { apiDelete, apiGet, apiPost, apiPut } from '../../utils/api';
 import { queryKeys } from '../../lib/reactQuery';
 
 export interface MyShift {
@@ -65,6 +65,24 @@ export interface ShiftOffer {
   tier: number;
   reasons: string[];
   expiresAt: string;
+}
+
+export interface AvailabilityDay {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  isAvailable: boolean;
+}
+
+export interface LeaveRequest {
+  _id: string;
+  startDate: string;
+  endDate: string;
+  type: string;
+  description: string;
+  status: 'pending' | 'approved' | 'rejected';
+  rejectionReason?: string;
+  createdAt: string;
 }
 
 export interface MyTimesheet {
@@ -154,6 +172,58 @@ export const useRotateCalendarUrl = () => {
     mutationFn: (): Promise<{ url: string }> => apiPost('/me/calendar/rotate', {}),
     onSuccess: (data) => {
       client.setQueryData(queryKeys.me.calendar, { url: data.url });
+    }
+  });
+};
+
+export const useMyAvailability = () =>
+  useQuery({
+    queryKey: queryKeys.me.availability,
+    queryFn: async (): Promise<AvailabilityDay[]> => {
+      const data = await apiGet('/me/availability');
+      return data.days || [];
+    }
+  });
+
+export const useSaveMyAvailability = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (days: AvailabilityDay[]) => apiPut('/me/availability', { days }),
+    onSuccess: (data) => {
+      client.setQueryData(queryKeys.me.availability, data.days || []);
+    }
+  });
+};
+
+export const useMyLeave = () =>
+  useQuery({
+    queryKey: queryKeys.me.leave,
+    queryFn: async (): Promise<LeaveRequest[]> => {
+      const data = await apiGet('/me/leave');
+      return data.requests || [];
+    }
+  });
+
+export const useRequestLeave = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (request: { startDate: string; endDate: string; type: string; description: string }) =>
+      apiPost('/me/leave', request),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: queryKeys.me.leave });
+    }
+  });
+};
+
+export const useWithdrawLeave = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => apiDelete(`/me/leave/${id}`),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: queryKeys.me.leave });
     }
   });
 };

@@ -83,3 +83,70 @@ export const useSaveWeeklyBudget = () => {
     }))
   });
 };
+
+export interface ForecastBlock {
+  start: string;
+  end: string;
+  headcount: number;
+}
+
+export interface ForecastDay {
+  date: string;
+  dayOfWeek: number;
+  holiday: string | null;
+  peak: number;
+  staffHours: number;
+  blocks: ForecastBlock[];
+}
+
+export interface ForecastBudget {
+  weeklyAmount: number;
+  averageRate: number;
+  staffHours: number;
+  estimatedCost: number;
+  horizonDays: number;
+  over: number;
+}
+
+export interface ForecastCoverage {
+  range: { start: string; end: string };
+  source: string;
+  method: string;
+  observedDays: number;
+  days: ForecastDay[];
+  warnings: string[];
+  budget: ForecastBudget;
+}
+
+export interface RiskyShift {
+  shiftId: string;
+  employee: string;
+  date: string;
+  risk: number;
+  band: string;
+  reasons: string[];
+  time: string | null;
+  timeEnd: string | null;
+  position: string;
+  confirmation: string;
+}
+
+export interface UpcomingRisk {
+  source: string;
+  trainedAt?: string;
+  shifts: RiskyShift[];
+}
+
+export const useForecastCoverage = () =>
+  useQuery({
+    queryKey: queryKeys.forecast.coverage,
+    queryFn: (): Promise<ForecastCoverage> => apiGet('/forecast/coverage'),
+    retry: false
+  });
+
+export const useUpcomingRisk = (days: number) =>
+  useQuery({
+    queryKey: queryKeys.risk.upcoming(days),
+    queryFn: (): Promise<UpcomingRisk> => apiGet(`/risk/upcoming?days=${days}`),
+    retry: false
+  });
