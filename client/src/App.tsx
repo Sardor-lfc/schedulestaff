@@ -22,6 +22,8 @@ import MySchedulePage from './components/Me/MySchedulePage';
 import MyClockPage from './components/Me/MyClockPage';
 import MyTimesheetPage from './components/Me/MyTimesheetPage';
 import MyOffersPage from './components/Me/MyOffersPage';
+import MyAvailabilityPage from './components/Me/MyAvailabilityPage';
+import MyTimeOffPage from './components/Me/MyTimeOffPage';
 import { Navigate } from 'react-router-dom';
 import { normalizeRole } from './utils/permissions';
 import { UserContextProvider, useUserContext } from './UserContext';
@@ -108,6 +110,8 @@ function AppContent() {
             <Route path="/me/clock" element={<MyClockPage />} />
             <Route path="/me/timesheet" element={<MyTimesheetPage />} />
             <Route path="/me/offers" element={<MyOffersPage />} />
+            <Route path="/me/availability" element={<MyAvailabilityPage />} />
+            <Route path="/me/time-off" element={<MyTimeOffPage />} />
           </Route>
 
           {/* landing sends employees to their portal, everyone else to the dashboard */}

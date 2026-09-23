@@ -1,9 +1,11 @@
 import { useContext, useMemo } from 'react';
 import GlobalContext from '../Shifts/context/GlobalContext';
 import dayjs from 'dayjs';
-import { Users, Building2, Calendar, Clock, BarChart3, TrendingUp } from 'lucide-react';
+import { Users, Building2, Calendar, Clock, BarChart3 } from 'lucide-react';
 import LaborCostWidget from './LaborCostWidget';
 import CoverageAlertsWidget from './CoverageAlertsWidget';
+import ForecastCoverageWidget from './ForecastCoverageWidget';
+import NoShowRiskWidget from './NoShowRiskWidget';
 import { useEmployees } from '../../hooks/useEmployeesQuery';
 import { useCompanies } from '../Company/queries';
 import { Skeleton, SkeletonTableRows } from '../ui/skeleton';
@@ -183,54 +185,23 @@ const DashboardPage = () => {
         </div>
       </div>
 
-      {/* Analytics Section */}
       <div className="space-y-6">
         <div className="flex items-center space-x-3">
           <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
             <BarChart3 className="w-6 h-6 text-blue-600 dark:text-blue-400" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Analytics Overview</h2>
-            <p className="text-gray-600 dark:text-gray-400">Performance metrics and insights</p>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Looking Ahead</h2>
+            <p className="text-gray-600 dark:text-gray-400">What next week needs, and who might not turn up</p>
           </div>
         </div>
 
-        {/* Analytics Charts Placeholder */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {[
-            { title: "Employee Growth", icon: TrendingUp, description: "Track employee recruitment and retention trends" },
-            { title: "Shift Distribution", icon: Calendar, description: "Analyze shift patterns across departments" },
-            { title: "Company Performance", icon: Building2, description: "Monitor company productivity metrics" },
-            { title: "Revenue Analytics", icon: BarChart3, description: "Financial performance and revenue streams" }
-          ].map((chart, index) => {
-            const IconComponent = chart.icon;
-            return (
-              <div key={index} className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200">
-                <div className="flex items-center space-x-3 mb-6">
-                  <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-                    <IconComponent className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{chart.title}</h3>
-                    <p className="text-gray-600 dark:text-gray-400 text-sm">{chart.description}</p>
-                  </div>
-                </div>
-
-                <div className="h-64 bg-gray-50 dark:bg-gray-700/50 rounded-xl flex items-center justify-center relative overflow-hidden">
-                  <div className="text-center z-10">
-                    <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                      <IconComponent className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-                    </div>
-                    <p className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">Chart Implementation</p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Advanced analytics charts will be integrated here</p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <ForecastCoverageWidget />
+          <NoShowRiskWidget />
         </div>
-
       </div>
+
     </div>
   );
 };
