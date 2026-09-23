@@ -42,6 +42,15 @@ export const queryKeys = {
   coverage: {
     alerts: (days: number) => ['coverage', 'alerts', days] as const,
   },
+  replan: {
+    current: ['replan', 'current'] as const,
+  },
+  forecast: {
+    coverage: ['forecast', 'coverage'] as const,
+  },
+  risk: {
+    upcoming: (days: number) => ['risk', 'upcoming', days] as const,
+  },
   swaps: {
     all: ['swaps'] as const,
     stats: ['swaps', 'stats'] as const,
@@ -70,6 +79,8 @@ export const queryKeys = {
     timesheet: (week: string) => ['me', 'timesheet', week] as const,
     offers: ['me', 'offers'] as const,
     calendar: ['me', 'calendar'] as const,
+    availability: ['me', 'availability'] as const,
+    leave: ['me', 'leave'] as const,
   },
   sms: {
     logs: (page: number) => ['sms', 'logs', page] as const,

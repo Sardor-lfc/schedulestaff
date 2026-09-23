@@ -12,6 +12,24 @@ export interface PublishResult {
   message: string;
 }
 
+export interface CopyWeekSkip {
+  date: string;
+  time: string;
+  timeEnd: string;
+  employee: string | null;
+  reason: string;
+}
+
+export interface CopyWeekResult {
+  from: { start: string; end: string };
+  to: { start: string; end: string };
+  weeks: number;
+  source: number;
+  copied: number;
+  skipped: CopyWeekSkip[];
+  preview: boolean;
+}
+
 export interface CalendarEvent {
   id: number | string; // Support both old number IDs and new MongoDB string IDs
   _id?: string; // MongoDB ID from API
@@ -96,6 +114,8 @@ interface GlobalContextType {
   setCalendarView: (view: 'month' | 'week' | 'day') => void;
   checkConflicts: (newEvent: CalendarEvent) => CalendarEvent[];
   publishSchedule: (from: string, to: string) => Promise<PublishResult>;
+  copyWeek: (from: string, to: string, options?: { includeOpen?: boolean; preview?: boolean }) => Promise<CopyWeekResult>;
+  refreshShifts: () => Promise<void>;
   loading: boolean;
   error: string | null;
   setError: (error: string | null) => void;
@@ -134,6 +154,16 @@ const GlobalContext = React.createContext<GlobalContextType>({
     unreachable: [],
     message: ''
   }),
+  copyWeek: async () => ({
+    from: { start: '', end: '' },
+    to: { start: '', end: '' },
+    weeks: 0,
+    source: 0,
+    copied: 0,
+    skipped: [],
+    preview: true
+  }),
+  refreshShifts: async () => {},
   loading: false,
   error: null,
   setError: () => {},
