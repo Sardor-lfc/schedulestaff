@@ -42,6 +42,30 @@ export function useAutofill() {
     }
   };
 
+  const generateFromForecast = async (options: AutofillOptions) => {
+    setError('');
+    setSaveResult(null);
+    setLoading(true);
+
+    try {
+      const res = await fetch(`${serverUrl}/forecast/draft`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(options)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to build a draft from the forecast');
+      setDraft(data);
+      setRows(data.assignments);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong');
+      setDraft(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // swapping the employee on a row pulls that person's email and company so the
   // shift still saves with the contact fields the api requires. an empty name
   // (Skip) clears the row.
@@ -112,6 +136,7 @@ export function useAutofill() {
     saving,
     saveResult,
     generate,
+    generateFromForecast,
     changeEmployee,
     removeRow,
     save

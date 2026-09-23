@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import GlobalContext from '../context/GlobalContext';
 import dayjs from 'dayjs';
-import { Save } from 'lucide-react';
+import { Save, UserMinus } from 'lucide-react';
 import { Employee } from '../../../types/employee';
 import { useEmployees } from '../../../hooks/useEmployeesQuery';
 import EventModalHeader from '../FormComponents/EventModalHeader';
@@ -13,6 +13,7 @@ import RecurringOptions from '../FormComponents/RecurringOptions';
 import NotesSection from '../FormComponents/NotesSection';
 import ShiftComments from './ShiftComments';
 import ShiftAttendance from './ShiftAttendance';
+import ReplanPanel from '../Replan/ReplanPanel';
 import { useUserContext } from '../../../UserContext';
 import { can } from '../../../utils/permissions';
 import { getApprovalView, toneClasses } from '../../../utils/shiftApproval';
@@ -30,6 +31,7 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
     dispatchCalEvent,
     selectedEvent,
     checkConflicts,
+    refreshShifts,
   } = useContext(GlobalContext);
 
   const { data: employees = [] } = useEmployees();
@@ -62,6 +64,7 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
   );
   const [notes, setNotes] = useState(selectedEvent?.notes || '');
   const [conflicts, setConflicts] = useState<any[]>([]);
+  const [findingCover, setFindingCover] = useState(false);
 
   // employees can read a shift and comment, but not create/edit/delete.
   // the server enforces this too.
@@ -240,6 +243,21 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
                 notes={notes}
                 onNotesChange={setNotes}
               />
+
+              {canManage && selectedEvent?._id && !selectedEvent.isOpen && (
+                findingCover ? (
+                  <ReplanPanel shift={selectedEvent} onApplied={refreshShifts} />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setFindingCover(true)}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    <UserMinus className="w-4 h-4" />
+                    {selectedEvent.title} called out, find cover
+                  </button>
+                )
+              )}
 
               {/* clock in/out record, only there once someone has started the shift */}
               {selectedEvent?._id && <ShiftAttendance shiftId={selectedEvent._id} />}

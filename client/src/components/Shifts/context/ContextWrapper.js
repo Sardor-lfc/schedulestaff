@@ -224,6 +224,30 @@ export default function ContextWrapper(props) {
     return result
   }
 
+  const refreshShifts = async () => {
+    const shifts = await initEvents()
+    dispatchCalEvent({ type: 'set', payload: shifts })
+  }
+
+  const copyWeek = async (from, to, options = {}) => {
+    const result = await apiCall('/shifts/copy-week', {
+      method: 'POST',
+      body: JSON.stringify({
+        from,
+        to,
+        includeOpen: options.includeOpen === true,
+        preview: options.preview === true
+      })
+    })
+
+    if (!result.preview && result.copied > 0) {
+      const shifts = await initEvents()
+      dispatchCalEvent({ type: 'set', payload: shifts })
+    }
+
+    return result
+  }
+
   return (
     <GlobalContext.Provider
       value={{
@@ -252,6 +276,8 @@ export default function ContextWrapper(props) {
         setCalendarView: updateCalendarView,
         checkConflicts,
         publishSchedule,
+        copyWeek,
+        refreshShifts,
         loading,
         error,
         setError
