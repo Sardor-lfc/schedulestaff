@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import dayjs from 'dayjs';
-import { Wand2, AlertTriangle } from 'lucide-react';
+import { Wand2, AlertTriangle, TrendingUp } from 'lucide-react';
 import WeekdayPicker from './WeekdayPicker';
 import ShiftTemplateList from './ShiftTemplateList';
 import { buildSlots } from './autofillUtils';
@@ -10,6 +10,7 @@ interface AutofillFormProps {
   loading: boolean;
   error: string;
   onGenerate: (slots: Slot[], options: AutofillOptions) => void;
+  onGenerateFromForecast: (options: AutofillOptions) => void;
 }
 
 const defaultTemplate: SlotTemplate = { time: '09:00', timeEnd: '17:00', position: '', staff: 1 };
@@ -17,7 +18,12 @@ const defaultTemplate: SlotTemplate = { time: '09:00', timeEnd: '17:00', positio
 const dateClass =
   'mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-white';
 
-const AutofillForm: React.FC<AutofillFormProps> = ({ loading, error, onGenerate }) => {
+const AutofillForm: React.FC<AutofillFormProps> = ({
+  loading,
+  error,
+  onGenerate,
+  onGenerateFromForecast
+}) => {
   const [startDate, setStartDate] = useState(dayjs().format('YYYY-MM-DD'));
   const [endDate, setEndDate] = useState(dayjs().add(6, 'day').format('YYYY-MM-DD'));
   const [selectedDays, setSelectedDays] = useState<number[]>([1, 2, 3, 4, 5]);
@@ -85,14 +91,30 @@ const AutofillForm: React.FC<AutofillFormProps> = ({ loading, error, onGenerate 
         </div>
       )}
 
-      <button
-        onClick={submit}
-        disabled={loading}
-        className="inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition-all duration-200 disabled:opacity-50"
-      >
-        <Wand2 className="w-4 h-4 mr-2" />
-        {loading ? 'Building draft...' : 'Generate draft'}
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          onClick={submit}
+          disabled={loading}
+          className="inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition-all duration-200 disabled:opacity-50"
+        >
+          <Wand2 className="w-4 h-4 mr-2" />
+          {loading ? 'Building draft...' : 'Generate draft'}
+        </button>
+
+        <button
+          onClick={() => onGenerateFromForecast({ assumeAvailableIfUnset: assumeAvailable })}
+          disabled={loading}
+          className="inline-flex items-center px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl transition-all duration-200 disabled:opacity-50"
+        >
+          <TrendingUp className="w-4 h-4 mr-2" />
+          Work the shifts out for me
+        </button>
+      </div>
+
+      <p className="text-xs text-gray-500 dark:text-gray-400">
+        The second button skips the days and shifts above. It forecasts next week from what your
+        team actually worked, turns that into slots, and fills those instead.
+      </p>
     </div>
   );
 };

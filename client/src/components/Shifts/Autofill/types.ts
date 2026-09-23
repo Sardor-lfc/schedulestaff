@@ -36,6 +36,9 @@ export interface AutofillDraft {
   summary: { slots: number; filled: number; unfilled: number };
   assignments: DraftAssignment[];
   unfilled: UnfilledSlot[];
+  range?: { start: string; end: string };
+  source?: string;
+  warnings?: string[];
 }
 
 export interface AutofillOptions {

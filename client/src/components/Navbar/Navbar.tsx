@@ -24,7 +24,9 @@ import {
   FileSpreadsheet,
   UserCheck,
   Bell,
-  Hand
+  Hand,
+  CalendarClock,
+  Plane
 } from 'lucide-react';
 
 function Navbar() {
@@ -119,6 +121,8 @@ function Navbar() {
     { path: '/me/offers', icon: Hand, text: 'Offers', badge: offerCount },
     { path: '/me/clock', icon: Clock, text: 'Time Clock' },
     { path: '/me/timesheet', icon: FileSpreadsheet, text: 'My Timesheet' },
+    { path: '/me/availability', icon: CalendarClock, text: 'My Availability' },
+    { path: '/me/time-off', icon: Plane, text: 'Time Off' },
     { path: '/setting', icon: Settings, text: 'Settings' },
   ];
 

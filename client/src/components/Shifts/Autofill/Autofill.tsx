@@ -12,7 +12,7 @@ interface AutofillProps {
 const Autofill: React.FC<AutofillProps> = ({ activeTab, onTabChange }) => {
   const {
     employees, draft, rows, loading, error, saving, saveResult,
-    generate, changeEmployee, removeRow, save
+    generate, generateFromForecast, changeEmployee, removeRow, save
   } = useAutofill();
 
   return (
@@ -21,7 +21,12 @@ const Autofill: React.FC<AutofillProps> = ({ activeTab, onTabChange }) => {
         <AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
       </div>
 
-      <AutofillForm loading={loading} error={error} onGenerate={generate} />
+      <AutofillForm
+        loading={loading}
+        error={error}
+        onGenerate={generate}
+        onGenerateFromForecast={generateFromForecast}
+      />
 
       {draft && (
         <DraftReview

@@ -8,6 +8,7 @@ import DayView from "./CalendarComponents/DayView";
 import GlobalContext from "./context/GlobalContext";
 import EventModal from "./CalendarComponents/EventModal";
 import PublishBar from "./CalendarComponents/PublishBar";
+import CopyWeekPanel from "./CalendarComponents/CopyWeekPanel";
 import { Skeleton } from "../ui/skeleton";
 import { can } from "../../utils/permissions";
 import { useUserContext } from "../../UserContext";
@@ -141,11 +142,14 @@ function Calendar({ activeTab, onTabChange }: CalendarProps) {
 				</div>
 
 				{canPublish && !loading && (
-					<PublishBar
-						from={visibleRange.from}
-						to={visibleRange.to}
-						rangeLabel={visibleRange.label}
-					/>
+					<>
+						<PublishBar
+							from={visibleRange.from}
+							to={visibleRange.to}
+							rangeLabel={visibleRange.label}
+						/>
+						<CopyWeekPanel />
+					</>
 				)}
 
 				{/* Calendar Content - Clean Layout */}
