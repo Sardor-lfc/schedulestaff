@@ -379,6 +379,7 @@ module.exports = {
   findShortRest,
   findUnpublished,
   getCoverageAlerts,
+  loadApprovedLeave,
   notifyAccountsWithProblems,
   scan
 };

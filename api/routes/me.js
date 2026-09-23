@@ -4,6 +4,8 @@
 const express = require('express');
 const TimeLogModel = require('../models/timeLog');
 const ShiftModel = require('../models/shift');
+const EmployeeAvailabilityModel = require('../models/employeeAvailability');
+const LeaveModel = require('../models/leave');
 const { authenticateToken } = require('../middleware/auth');
 const { requireEmployeeSelf } = require('../middleware/employeeContext');
 const { getPayRules, entryHours, isOnBreak } = require('../services/timeLogs');
@@ -11,7 +13,14 @@ const { myOffers, acceptOffer, declineOffer } = require('../services/shiftOffers
 const { ensureToken, rotateToken, feedUrl } = require('../services/calendarFeed');
 const { publishBoardUpdate } = require('../services/boardEvents');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
-const { invalidateTimeLogs, invalidateShifts } = require('../services/scheduleCache');
+const { timeToMinutes } = require('../utils/timeUtils');
+const { createNotification } = require('../services/notificationFeed');
+const {
+  invalidateTimeLogs,
+  invalidateShifts,
+  invalidateAvailability,
+  invalidateLeave
+} = require('../services/scheduleCache');
 const { PUBLISHED_ONLY } = require('../services/schedulePublishing');
 const cache = require('../services/cache');
 const { round1 } = require('../utils/numbers');
@@ -25,6 +34,11 @@ const {
 } = require('../services/geofence');
 
 const router = express.Router();
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+const LEAVE_TYPES = ['vacation', 'sick', 'personal'];
+const MAX_LEAVE_ROWS = 50;
 
 router.use(authenticateToken, requireEmployeeSelf);
 
@@ -190,6 +204,189 @@ router.post('/calendar/rotate', async (req, res) => {
   } catch (error) {
     console.error('Calendar rotate error:', error);
     res.status(500).json({ error: 'Failed to make a new calendar link' });
+  }
+});
+
+function readAvailabilityDays(value) {
+  if (!Array.isArray(value) || value.length > 7) {
+    throw new Error('days must be an array with at most one row per weekday');
+  }
+
+  const seen = new Set();
+
+  return value.map((row) => {
+    const dayOfWeek = Number(row && row.dayOfWeek);
+
+    if (!Number.isInteger(dayOfWeek) || dayOfWeek < 0 || dayOfWeek > 6) {
+      throw new Error('dayOfWeek must be a whole number between 0 and 6');
+    }
+    if (seen.has(dayOfWeek)) {
+      throw new Error('Each day can only appear once');
+    }
+    seen.add(dayOfWeek);
+
+    const startTime = String(row.startTime || '');
+    const endTime = String(row.endTime || '');
+    const isAvailable = row.isAvailable !== false;
+
+    if (!TIME_PATTERN.test(startTime) || !TIME_PATTERN.test(endTime)) {
+      throw new Error('startTime and endTime must both be times in HH:MM form');
+    }
+    if (isAvailable && timeToMinutes(endTime) <= timeToMinutes(startTime)) {
+      throw new Error('On a day you can work, the end time has to come after the start time');
+    }
+
+    return { dayOfWeek, startTime, endTime, isAvailable };
+  });
+}
+
+function myAvailability(req) {
+  return EmployeeAvailabilityModel.find({
+    userId: req.ownerId,
+    employeeId: String(req.employee._id)
+  }).sort({ dayOfWeek: 1 }).select('dayOfWeek startTime endTime isAvailable').lean();
+}
+
+router.get('/availability', async (req, res) => {
+  try {
+    res.json({ days: await myAvailability(req) });
+  } catch (error) {
+    console.error('My availability error:', error);
+    res.status(500).json({ error: 'Failed to load your availability' });
+  }
+});
+
+router.put('/availability', async (req, res) => {
+  let days;
+  try {
+    days = readAvailabilityDays(req.body.days);
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
+  }
+
+  try {
+    const employeeId = String(req.employee._id);
+
+    if (days.length > 0) {
+      await EmployeeAvailabilityModel.bulkWrite(days.map((day) => ({
+        updateOne: {
+          filter: { userId: req.ownerId, employeeId, dayOfWeek: day.dayOfWeek },
+          update: {
+            $set: { ...day, employeeId, employeeName: req.employee.name, userId: req.ownerId }
+          },
+          upsert: true
+        }
+      })));
+    }
+
+    await EmployeeAvailabilityModel.deleteMany({
+      userId: req.ownerId,
+      employeeId,
+      dayOfWeek: { $nin: days.map((day) => day.dayOfWeek) }
+    });
+
+    await invalidateAvailability(req.ownerId);
+
+    res.json({ days: await myAvailability(req) });
+  } catch (error) {
+    console.error('Save my availability error:', error);
+    res.status(500).json({ error: 'Failed to save your availability' });
+  }
+});
+
+router.get('/leave', async (req, res) => {
+  try {
+    const requests = await LeaveModel.find({
+      userId: req.ownerId,
+      employeeId: req.employee._id,
+      startDate: { $ne: null }
+    })
+      .sort({ startDate: -1 })
+      .limit(MAX_LEAVE_ROWS)
+      .select('startDate endDate type description status rejectionReason createdAt')
+      .lean();
+
+    res.json({ requests });
+  } catch (error) {
+    console.error('My leave error:', error);
+    res.status(500).json({ error: 'Failed to load your time off' });
+  }
+});
+
+router.post('/leave', async (req, res) => {
+  const { startDate, endDate, type, description } = req.body;
+
+  if (!DATE_PATTERN.test(startDate || '') || !DATE_PATTERN.test(endDate || '')) {
+    return res.status(400).json({ error: 'startDate and endDate must both be dates in YYYY-MM-DD form' });
+  }
+  if (endDate < startDate) {
+    return res.status(400).json({ error: 'The last day has to be on or after the first day' });
+  }
+  if (!LEAVE_TYPES.includes(type)) {
+    return res.status(400).json({ error: `type must be one of ${LEAVE_TYPES.join(', ')}` });
+  }
+
+  try {
+    const clash = await LeaveModel.findOne({
+      userId: req.ownerId,
+      employeeId: req.employee._id,
+      status: { $in: ['pending', 'approved'] },
+      startDate: { $lte: new Date(`${endDate}T23:59:59Z`) },
+      endDate: { $gte: new Date(`${startDate}T00:00:00Z`) }
+    });
+
+    if (clash) {
+      return res.status(409).json({ error: 'You already have time off booked or waiting over those dates' });
+    }
+
+    const leave = await LeaveModel.create({
+      userId: req.ownerId,
+      employeeId: req.employee._id,
+      startDate: new Date(`${startDate}T00:00:00Z`),
+      endDate: new Date(`${endDate}T00:00:00Z`),
+      type,
+      description: String(description || '').slice(0, 500),
+      status: 'pending'
+    });
+
+    await invalidateLeave(req.ownerId);
+
+    createNotification({
+      userId: req.ownerId,
+      type: 'leave_request',
+      title: 'New leave request',
+      message: `${req.employee.name} requested ${type} from ${startDate} to ${endDate}.`,
+      relatedType: 'leave',
+      relatedId: leave._id
+    }).catch((err) => console.error('[notify] leave request notification failed:', err.message));
+
+    res.status(201).json(leave);
+  } catch (error) {
+    console.error('Request leave error:', error);
+    res.status(500).json({ error: 'Failed to send your request' });
+  }
+});
+
+router.delete('/leave/:id', async (req, res) => {
+  try {
+    const leave = await LeaveModel.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.ownerId,
+      employeeId: req.employee._id,
+      status: 'pending'
+    });
+
+    if (!leave) {
+      return res.status(404).json({
+        error: 'That request is not yours, or your manager has already decided on it'
+      });
+    }
+
+    await invalidateLeave(req.ownerId);
+    res.json({ message: 'Request withdrawn' });
+  } catch (error) {
+    console.error('Withdraw leave error:', error);
+    res.status(500).json({ error: 'Failed to withdraw your request' });
   }
 });
 

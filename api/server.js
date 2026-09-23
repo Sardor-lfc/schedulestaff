@@ -56,6 +56,7 @@ const forecastRoutes = require('./routes/forecast');
 const riskRoutes = require('./routes/risk');
 const calendarRoutes = require('./routes/calendar');
 const coverageRoutes = require('./routes/coverage');
+const replanRoutes = require('./routes/replan');
 
 const app = express();
 const isProduction = NODE_ENV === 'production';
@@ -220,6 +221,7 @@ app.use('/forecast', forecastRoutes);
 app.use('/risk', riskRoutes);
 app.use('/calendar', calendarRoutes);
 app.use('/coverage', coverageRoutes);
+app.use('/replan', replanRoutes);
 
 // Error handling middleware (must be last)
 app.use(notFound);

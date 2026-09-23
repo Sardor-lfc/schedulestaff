@@ -11,6 +11,7 @@ const { checkWeeklyHours } = require('../services/hoursGuard');
 const { requireCapability } = require('../middleware/rbac');
 const { checkBudget, getWeekLaborCost } = require('../services/laborCost');
 const { draftSchedule } = require('../services/optimizerClient');
+const { copyWeek } = require('../services/scheduleCopy');
 const { publishBoardUpdate } = require('../services/boardEvents');
 const { invalidateShifts } = require('../services/scheduleCache');
 const { recordAudit } = require('../services/audit');
@@ -29,6 +30,8 @@ const {
 } = require('../middleware/userScoping');
 
 const router = express.Router();
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 router.use(authenticateToken);
 
@@ -199,6 +202,38 @@ router.post('/autofill', requireCapability('schedule.manage'), async (req, res) 
   } catch (error) {
     console.error('Autofill error:', error);
     res.status(500).json({ error: 'Failed to generate schedule draft' });
+  }
+});
+
+router.post('/copy-week', requireCapability('schedule.manage'), async (req, res) => {
+  const { from, to, includeOpen, preview } = req.body;
+
+  if (!DATE_PATTERN.test(from || '') || !DATE_PATTERN.test(to || '')) {
+    return res.status(400).json({ error: 'from and to must both be dates in YYYY-MM-DD form' });
+  }
+
+  try {
+    const result = await copyWeek(req.user.id, { from, to, includeOpen, preview });
+
+    if (!result.preview && result.copied > 0) {
+      await invalidateShifts(req.user.id);
+      publishBoardUpdate(req.user.id);
+
+      await recordAudit(req, {
+        action: 'shift.copyWeek',
+        entityType: 'shift',
+        summary: `Copied ${result.copied} shifts from the week of ${result.from.start} to the week of ${result.to.start}`
+      });
+    }
+
+    res.json({
+      ...result,
+      shifts: result.shifts.map((shift) => withPublishState(shift.toObject()))
+    });
+  } catch (error) {
+    if (error.statusCode === 400) return res.status(400).json({ error: error.message });
+    console.error('Copy week error:', error);
+    res.status(500).json({ error: 'Failed to copy the week' });
   }
 });
 
