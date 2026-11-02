@@ -1,6 +1,6 @@
-const express = require('express');
+const createRouter = require('../utils/createRouter');
 const passport = require('passport');
-const router = express.Router();
+const router = createRouter();
 
 // registers the Google + GitHub passport strategies on require
 require('../config/passportStrategies');

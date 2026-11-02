@@ -1,8 +1,8 @@
-const express = require('express');
+const createRouter = require('../utils/createRouter');
 const { calendarLimiter } = require('../middleware/rateLimit');
 const { findByToken, buildIcs } = require('../services/calendarFeed');
 
-const router = express.Router();
+const router = createRouter();
 
 router.get('/:token.ics', calendarLimiter, async (req, res) => {
   try {
