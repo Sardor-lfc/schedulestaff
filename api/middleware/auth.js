@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { JWT_SECRET } = require('../config/constants');
 const cache = require('../services/cache');
+const { sendError } = require('../utils/httpError');
 
 const IDENTITY_FIELDS = 'username email firstName lastName fullName phone bio role isGuest passwordChangedAt';
 
@@ -31,7 +32,7 @@ const authenticateToken = async (req, res, next) => {
   const { token } = req.cookies;
 
   if (!token) {
-    return res.status(401).json({ error: 'Unauthorized - No token provided' });
+    return sendError(res, 401, 'Unauthorized - No token provided');
   }
 
   let decoded;
@@ -39,7 +40,7 @@ const authenticateToken = async (req, res, next) => {
     decoded = jwt.verify(token, JWT_SECRET);
   } catch (err) {
     res.clearCookie('token');
-    return res.status(401).json({ error: 'Invalid token' });
+    return sendError(res, 401, 'Invalid token');
   }
 
   try {
@@ -47,7 +48,7 @@ const authenticateToken = async (req, res, next) => {
 
     if (!user) {
       res.clearCookie('token');
-      return res.status(401).json({ error: 'Invalid token' });
+      return sendError(res, 401, 'Invalid token');
     }
 
     // a password change kills older tokens, so a stolen cookie dies on reset
@@ -55,7 +56,7 @@ const authenticateToken = async (req, res, next) => {
       const changedAt = Math.floor(new Date(user.passwordChangedAt).getTime() / 1000);
       if (decoded.iat < changedAt) {
         res.clearCookie('token');
-        return res.status(401).json({ error: 'Session expired, please sign in again' });
+        return sendError(res, 401, 'Session expired, please sign in again');
       }
     }
 
@@ -76,7 +77,7 @@ const authenticateToken = async (req, res, next) => {
     next();
   } catch (err) {
     console.error('Auth lookup error:', err);
-    return res.status(500).json({ error: 'Could not verify your session' });
+    return sendError(res, 500, 'Could not verify your session');
   }
 };
 

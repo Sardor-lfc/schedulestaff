@@ -1,4 +1,5 @@
 const { isAllowedOrigin } = require('../config/cors');
+const { sendError } = require('../utils/httpError');
 
 // second layer behind SameSite=Lax. browsers always send Origin on a cross-site
 // write, so refuse a wrong one, fall back to Referer, allow when neither is set.
@@ -26,7 +27,7 @@ function verifyOrigin(req, res, next) {
 
   if (origin) {
     if (isAllowedOrigin(origin) || sameOriginRequest(req)) return next();
-    return res.status(403).json({ error: 'Request blocked: origin not allowed' });
+    return sendError(res, 403, 'Request blocked: origin not allowed');
   }
 
   // no origin. referer gets stripped a lot, but its what's left to go on.
@@ -37,9 +38,9 @@ function verifyOrigin(req, res, next) {
       if (isAllowedOrigin(refOrigin) || refOrigin === `${req.protocol}://${req.headers.host}`) {
         return next();
       }
-      return res.status(403).json({ error: 'Request blocked: referer not allowed' });
+      return sendError(res, 403, 'Request blocked: referer not allowed');
     } catch {
-      return res.status(403).json({ error: 'Request blocked: bad referer' });
+      return sendError(res, 403, 'Request blocked: bad referer');
     }
   }
 

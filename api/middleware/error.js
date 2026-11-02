@@ -1,5 +1,6 @@
 const multer = require('multer');
 const { NODE_ENV } = require('../config/constants');
+const { HttpError, sendError } = require('../utils/httpError');
 
 const isDev = NODE_ENV === 'development';
 
@@ -17,54 +18,53 @@ const errorHandler = (err, req, res, next) => {
     return next(err);
   }
 
-  console.error(err.stack);
-
-  if (err.name === 'ValidationError') {
-    return res.status(400).json({
-      message: 'Validation Error',
-      error: Object.values(err.errors || {}).map(val => val.message)
-    });
+  if (err instanceof HttpError) {
+    return sendError(res, err.status, err.message, err.details);
   }
 
-  // bad ObjectId, so a 400 not a 500. the real message names our model and field.
+  if (err.name === 'ValidationError') {
+    const problems = Object.values(err.errors || {}).map((e) => e.message);
+    return sendError(res, 400, 'Validation failed', problems);
+  }
+
+  // bad ObjectId. the real message names our model and field.
   if (err.name === 'CastError') {
-    return res.status(400).json({ message: 'Invalid identifier' });
+    return sendError(res, 400, 'Invalid identifier');
   }
 
   if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
     res.clearCookie('token', clearTokenOpts);
-    return res.status(401).json({
-      message: 'Invalid token',
-      error: isDev ? err.message : undefined
-    });
+    return sendError(res, 401, 'Invalid token');
   }
 
-  // upload errors, otherwise a too-big file comes back as "Something broke!"
   if (err instanceof multer.MulterError) {
     const message = err.code === 'LIMIT_FILE_SIZE'
       ? 'That file is too large (5MB maximum)'
       : 'Upload rejected';
-    return res.status(400).json({ message, error: err.code });
+    return sendError(res, 400, message);
+  }
+
+  if (err.type === 'entity.parse.failed') {
+    return sendError(res, 400, 'Request body is not valid JSON');
+  }
+
+  if (err.type === 'entity.too.large') {
+    return sendError(res, 413, 'Request body is too large');
   }
 
   if (err.code === 11000) {
-    // keyPattern isn't always set, and Object.keys(undefined) throws in here
-    const field = Object.keys(err.keyPattern || err.keyValue || {})[0] || 'value';
-    return res.status(400).json({
-      message: `Duplicate ${field}`,
-      error: `A record with this ${field} already exists`
-    });
+    const fields = Object.keys(err.keyPattern || err.keyValue || {}).filter((f) => f !== 'userId');
+    const field = fields[0] || 'value';
+    return sendError(res, 409, `A record with this ${field} already exists`);
   }
 
-  res.status(500).json({
-    message: 'Something broke!',
-    error: isDev ? err.message : undefined
-  });
+  console.error(`${req.method} ${req.originalUrl} failed:`, err);
+  sendError(res, 500, 'Something went wrong', isDev ? err.message : undefined);
 };
 
 // don't echo the path back, it just tells a scanner which routes are real
-const notFound = (req, res, next) => {
-  res.status(404).json({ message: 'Route not found' });
+const notFound = (req, res) => {
+  sendError(res, 404, 'Route not found');
 };
 
 module.exports = {
