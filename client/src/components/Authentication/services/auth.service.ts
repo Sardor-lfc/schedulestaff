@@ -1,4 +1,5 @@
 import { API_BASE_URL, AUTH_ROUTES } from '../constants';
+import { readError } from '../../../utils/api';
 import { RegisterData } from '../types';
 
 // attaches credentials cookie to every request
@@ -9,7 +10,7 @@ const getRequestConfig = (options: RequestInit = {}): RequestInit => ({
 
 export class AuthService {
   static async login(username: string, password: string) {
-    const response = await fetch(`${API_BASE_URL}/login`, {
+    const response = await fetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -19,8 +20,8 @@ export class AuthService {
     });
 
     if (!response.ok) {
-      const data = await response.json();
-      throw new Error(data.message || 'Login failed');
+      const data = await response.json().catch(() => null);
+      throw new Error(readError(data, 'Login failed'));
     }
 
     return response.json();
@@ -29,7 +30,7 @@ export class AuthService {
   static async register(userData: RegisterData) {
     const fullName = `${userData.firstName} ${userData.lastName}`;
 
-    const response = await fetch(`${API_BASE_URL}/register`, {
+    const response = await fetch(`${API_BASE_URL}/auth/register`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -44,15 +45,15 @@ export class AuthService {
     });
 
     if (!response.ok) {
-      const data = await response.json();
-      throw new Error(data.message || 'Registration failed');
+      const data = await response.json().catch(() => null);
+      throw new Error(readError(data, 'Registration failed'));
     }
 
     return response.json();
   }
 
   static async forgotPassword(email: string) {
-    const response = await fetch(`${API_BASE_URL}/forgot-password`, {
+    const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -62,15 +63,15 @@ export class AuthService {
     });
 
     if (!response.ok) {
-      const data = await response.json();
-      throw new Error(data.message || 'Failed to send reset email');
+      const data = await response.json().catch(() => null);
+      throw new Error(readError(data, 'Failed to send reset email'));
     }
 
     return response.json();
   }
 
   static async resetPassword(token: string, newPassword: string) {
-    const response = await fetch(`${API_BASE_URL}/reset-password`, {
+    const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -80,8 +81,8 @@ export class AuthService {
     });
 
     if (!response.ok) {
-      const data = await response.json();
-      throw new Error(data.message || 'Failed to reset password');
+      const data = await response.json().catch(() => null);
+      throw new Error(readError(data, 'Failed to reset password'));
     }
 
     return response.json();

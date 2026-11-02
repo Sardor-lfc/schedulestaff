@@ -1,5 +1,6 @@
-// API base URL. Set REACT_APP_SERVER_URL in .env, no silent fallback
-export const API_BASE_URL = process.env.REACT_APP_SERVER_URL;
+// Set REACT_APP_SERVER_URL in .env, no silent fallback
+export const SERVER_URL = process.env.REACT_APP_SERVER_URL;
+export const API_BASE_URL = `${SERVER_URL}/api/v1`;
 
 // OAuth error types from URL params
 export const OAUTH_ERROR_TYPES = {
@@ -42,7 +43,7 @@ export const AUTH_ROUTES = {
   DASHBOARD: '/dashboard',
   FORGOT_PASSWORD: '/forgot-password',
   RESET_PASSWORD: '/reset-password',
-  GOOGLE_AUTH: `${API_BASE_URL}/auth/google`,
-  GITHUB_AUTH: `${API_BASE_URL}/auth/github`,
+  GOOGLE_AUTH: `${SERVER_URL}/auth/google`,
+  GITHUB_AUTH: `${SERVER_URL}/auth/github`,
   GUEST_AUTH: `${API_BASE_URL}/auth/guest`
 } as const;

@@ -30,7 +30,7 @@ function AcceptInvitePage() {
       setChecking(false);
       return;
     }
-    apiGet(`/invite/${token}`)
+    apiGet(`/auth/invite/${token}`)
       .then((data) => setPreview(data))
       .catch((e) => setInvalid(e.message))
       .finally(() => setChecking(false));
@@ -45,7 +45,7 @@ function AcceptInvitePage() {
     }
     setSubmitting(true);
     try {
-      const user = await apiPost('/accept-invite', { token, username: username.trim(), password });
+      const user = await apiPost('/auth/accept-invite', { token, username: username.trim(), password });
       context?.setUserInfo(user);
       navigate('/me/schedule');
     } catch (err: any) {

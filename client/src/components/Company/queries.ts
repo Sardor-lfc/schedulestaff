@@ -8,7 +8,7 @@ import { CompanyData } from './EditCompany/types';
 export const useCompanies = () =>
   useQuery({
     queryKey: queryKeys.companies.all,
-    queryFn: (): Promise<Company[]> => apiGet('/companyshow'),
+    queryFn: (): Promise<Company[]> => apiGet('/companies'),
     // companies barely change, so keep them longer than the default
     staleTime: 10 * 60 * 1000
   });
@@ -17,7 +17,7 @@ export const useCompanies = () =>
 export const useCompany = (companyId?: string) =>
   useQuery({
     queryKey: queryKeys.companies.detail(companyId || ''),
-    queryFn: (): Promise<CompanyData> => apiGet(`/companyshow/${companyId}`),
+    queryFn: (): Promise<CompanyData> => apiGet(`/companies/${companyId}`),
     enabled: !!companyId
   });
 
@@ -25,7 +25,7 @@ export const useDeleteCompany = () => {
   const client = useQueryClient();
 
   return useMutation({
-    mutationFn: (companyId: string) => apiDelete(`/companyshow/${companyId}`),
+    mutationFn: (companyId: string) => apiDelete(`/companies/${companyId}`),
     ...optimistic(client, queryKeys.companies.all, (list: Company[], id: string) =>
       list.filter((c) => c._id !== id)
     )

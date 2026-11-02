@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Message, ChatResponse, ErrorResponse } from './types';
 import { LEAVE_REFRESH_DELAY } from './constants';
 import { saveShiftToLocalStorage, isLeaveBookedMessage, isShiftBookedMessage } from './helpers';
+import { API_URL, readError } from '../../utils/api';
 
 interface UseChatProps {
   onLeaveBooked: () => void;
@@ -76,7 +77,7 @@ export const useChat = ({ onLeaveBooked, onShiftBooked }: UseChatProps) => {
     setIsTyping(true);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/ai/chat`, {
+      const response = await fetch(`${API_URL}/ai/chat`, {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -88,8 +89,8 @@ export const useChat = ({ onLeaveBooked, onShiftBooked }: UseChatProps) => {
       });
 
       if (!response.ok) {
-        const errorData: ErrorResponse = await response.json().catch(() => ({ error: 'Unknown error' }));
-        throw new Error(errorData.error || `Server error: ${response.status}`);
+        const errorData: ErrorResponse | null = await response.json().catch(() => null);
+        throw new Error(readError(errorData, `Server error: ${response.status}`));
       }
 
       const data: ChatResponse = await response.json();

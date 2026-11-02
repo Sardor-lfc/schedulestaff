@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { API_URL } from '../../utils/api';
 import { useNavigate } from 'react-router-dom';
 import { useUserContext } from '../../UserContext';
 import { OAUTH_ERROR_MESSAGES, AUTH_ROUTES } from './constants';
@@ -39,7 +40,7 @@ function AuthCallback() {
         if (userData.id && userData.username) {
           // double check with the server that the session cookie is valid
           try {
-            const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/auth/check`, {
+            const response = await fetch(`${API_URL}/auth/check`, {
               credentials: 'include',
               headers: {
                 'Accept': 'application/json',
