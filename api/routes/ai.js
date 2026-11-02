@@ -1,4 +1,4 @@
-const express = require('express');
+const createRouter = require('../utils/createRouter');
 const OpenAI = require('openai');
 const EmployeeModel = require('../models/employee');
 const LeaveModel = require('../models/leave');
@@ -6,8 +6,9 @@ const { authenticateToken } = require('../middleware/auth');
 const { createUserScopedRecord } = require('../middleware/userScoping');
 const { escapeRegex } = require('../utils/escapeRegex');
 const { aiLimiter } = require('../middleware/rateLimit');
+const { HttpError } = require('../utils/httpError');
 
-const router = express.Router();
+const router = createRouter();
 
 // Simple in-memory rate limiting to prevent excessive API calls
 const rateLimitMap = new Map();
@@ -44,21 +45,19 @@ router.post('/chat', aiLimiter, async (req, res) => {
 
   // Check rate limit first
   if (!checkRateLimit(req.user.id)) {
-    return res.status(429).json({
-      error: 'Too many requests. Please wait a minute before sending more messages.'
-    });
+    throw new HttpError(429, 'Too many requests. Please wait a minute before sending more messages.');
   }
 
   if (!messages || !Array.isArray(messages)) {
-    return res.status(400).json({ error: 'Invalid request: messages array is required' });
+    throw new HttpError(400, 'Invalid request: messages array is required');
   }
 
   // we only send the last 5 turns on, but the whole array gets walked first
   if (messages.length > 50) {
-    return res.status(400).json({ error: 'Too many messages in one request' });
+    throw new HttpError(400, 'Too many messages in one request');
   }
   if (messages.some((msg) => typeof msg?.content === 'string' && msg.content.length > 4000)) {
-    return res.status(400).json({ error: 'That message is too long' });
+    throw new HttpError(400, 'That message is too long');
   }
 
   // only accept user messages from the client. if we trusted role here a
@@ -71,13 +70,13 @@ router.post('/chat', aiLimiter, async (req, res) => {
       msg.content.trim() === ''
   );
   if (invalidMessage) {
-    return res.status(400).json({ error: 'Messages must have role "user" and non-empty content' });
+    throw new HttpError(400, 'Messages must have role "user" and non-empty content');
   }
 
   // Check if OpenAI API key is configured
   if (!process.env.OPENAI_API_KEY) {
     console.error('OPENAI_API_KEY is not configured');
-    return res.status(500).json({ error: 'AI service is not configured. Please contact administrator.' });
+    throw new HttpError(500, 'AI service is not configured. Please contact administrator.');
   }
 
   try {
@@ -266,7 +265,7 @@ router.post('/chat', aiLimiter, async (req, res) => {
       status = 429;
     }
 
-    res.status(status).json({ error: errorMessage });
+    throw new HttpError(status, errorMessage);
   }
 });
 

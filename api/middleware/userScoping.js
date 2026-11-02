@@ -6,6 +6,7 @@ const ShiftTemplateModel = require('../models/shiftTemplate');
 const EmployeeAvailabilityModel = require('../models/employeeAvailability');
 const AvailabilityRequestModel = require('../models/availabilityRequest');
 const DashboardSettingsModel = require('../models/dashboardSettings');
+const { sendError } = require('../utils/httpError');
 
 // internal lookup for checkOwnership
 const modelMap = {
@@ -21,7 +22,7 @@ const modelMap = {
 
 const attachUserId = (req, res, next) => {
   if (!req.user || !req.user.id) {
-    return res.status(401).json({ error: 'User authentication required' });
+    return sendError(res, 401, 'User authentication required');
   }
 
   // never trust a client-supplied userId, always pull it from the auth token
@@ -35,18 +36,18 @@ const attachUserId = (req, res, next) => {
 const checkOwnership = (modelName, idParam = 'id') => {
   return async (req, res, next) => {
     if (!req.user || !req.user.id) {
-      return res.status(401).json({ error: 'User authentication required' });
+      return sendError(res, 401, 'User authentication required');
     }
 
     const Model = modelMap[modelName];
     if (!Model) {
-      return res.status(500).json({ error: 'Invalid model specified' });
+      return sendError(res, 500, 'Invalid model specified');
     }
 
     const resourceId = req.params[idParam] || req.params.employeeId || req.params.companyId || req.params.leaveId;
 
     if (!resourceId) {
-      return res.status(400).json({ error: 'Resource ID is required' });
+      return sendError(res, 400, 'Resource ID is required');
     }
 
     try {
@@ -56,15 +57,13 @@ const checkOwnership = (modelName, idParam = 'id') => {
       });
 
       if (!resource) {
-        return res.status(403).json({
-          error: 'Access forbidden: Resource not found or does not belong to you'
-        });
+        return sendError(res, 403, 'Access forbidden: Resource not found or does not belong to you');
       }
 
       req.resource = resource;
       next();
     } catch (error) {
-      res.status(500).json({ error: 'Failed to verify ownership' });
+      sendError(res, 500, 'Failed to verify ownership');
     }
   };
 };

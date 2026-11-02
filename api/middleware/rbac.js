@@ -1,17 +1,17 @@
 const { can, normalizeRole } = require('../config/roles');
+const { sendError } = require('../utils/httpError');
 
 // block a route unless the user's role has the capability.
 // run this after authenticateToken, it needs req.user.
 function requireCapability(capability) {
   return (req, res, next) => {
     if (!req.user) {
-      return res.status(401).json({ error: 'Authentication required' });
+      return sendError(res, 401, 'Authentication required');
     }
     if (!can(req.user.role, capability)) {
-      return res.status(403).json({
-        error: 'You do not have permission to do this',
+      return sendError(res, 403, 'You do not have permission to do this', {
         requiredCapability: capability,
-        yourRole: normalizeRole(req.user.role),
+        yourRole: normalizeRole(req.user.role)
       });
     }
     next();
@@ -22,13 +22,12 @@ function requireCapability(capability) {
 function requireRole(...allowed) {
   return (req, res, next) => {
     if (!req.user) {
-      return res.status(401).json({ error: 'Authentication required' });
+      return sendError(res, 401, 'Authentication required');
     }
     if (!allowed.includes(normalizeRole(req.user.role))) {
-      return res.status(403).json({
-        error: 'You do not have permission to do this',
+      return sendError(res, 403, 'You do not have permission to do this', {
         allowedRoles: allowed,
-        yourRole: normalizeRole(req.user.role),
+        yourRole: normalizeRole(req.user.role)
       });
     }
     next();

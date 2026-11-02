@@ -1,6 +1,7 @@
 const rateLimit = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
 const { NODE_ENV } = require('../config/constants');
+const { errorBody } = require('../utils/httpError');
 
 // counters live in this process's memory, which is fine for one server. running two
 // means each keeps its own count, so move to redis at that point.
@@ -16,7 +17,7 @@ function limiter({ windowMs, max, message, keyGenerator }) {
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     keyGenerator,
-    message: { error: message },
+    message: errorBody(429, message),
   });
 }
 
