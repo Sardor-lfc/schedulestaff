@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { JWT_SECRET, NODE_ENV } = require('../config/constants');
+const { sendError } = require('../utils/httpError');
 
 const CLIENT_URL = process.env.CLIENT_URL;
 
@@ -109,81 +110,71 @@ function toAuthUser(user) {
 }
 
 async function checkAuth(req, res) {
-  try {
-    if (req.user) {
-      return res.json({ isAuthenticated: true, user: toAuthUser(req.user) });
-    }
-
-    const { token } = req.cookies;
-    if (token) {
-      try {
-        const decoded = jwt.verify(token, JWT_SECRET);
-        const user = await User.findById(decoded.id);
-        if (user) {
-          return res.json({ isAuthenticated: true, user: toAuthUser(user) });
-        }
-      } catch (jwtError) {
-        // invalid token, fall through to not authenticated
-      }
-    }
-
-    res.json({ isAuthenticated: false });
-  } catch (error) {
-    console.error('Auth check error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+  if (req.user) {
+    return res.json({ isAuthenticated: true, user: toAuthUser(req.user) });
   }
+
+  const { token } = req.cookies;
+  if (token) {
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET);
+      const user = await User.findById(decoded.id);
+      if (user) {
+        return res.json({ isAuthenticated: true, user: toAuthUser(user) });
+      }
+    } catch (jwtError) {
+      // invalid token, fall through to not authenticated
+    }
+  }
+
+  res.json({ isAuthenticated: false });
 }
 
 // logout works whether the user has a JWT cookie or only a session, so we
 // dont gate it on authenticateToken
 async function logout(req, res) {
-  try {
-    let userId = null;
+  let userId = null;
 
-    const cookieToken = req.cookies && req.cookies.token;
-    if (cookieToken) {
-      try {
-        const decoded = jwt.verify(cookieToken, JWT_SECRET);
-        userId = decoded.id;
-      } catch (e) {
-        // bad token is fine here, we still clear it below
-      }
+  const cookieToken = req.cookies && req.cookies.token;
+  if (cookieToken) {
+    try {
+      const decoded = jwt.verify(cookieToken, JWT_SECRET);
+      userId = decoded.id;
+    } catch (e) {
+      // bad token is fine here, we still clear it below
     }
-
-    if (!userId && req.session && req.session.user) {
-      userId = req.session.user._id;
-    }
-
-    if (userId) {
-      const user = await User.findById(userId);
-      if (user && user.isGuest) {
-        // hand off to guestLogout so it can clean up the guest's data
-        req.user = { id: String(userId) };
-        const { guestLogout } = require('./guestAuthController');
-        return guestLogout(req, res);
-      }
-    }
-
-    const finishLogout = () => {
-      res.clearCookie('token', tokenCookieOpts);
-      if (req.session) {
-        return req.session.destroy(() => res.json({ success: true }));
-      }
-      res.json({ success: true });
-    };
-
-    if (typeof req.logout === 'function') {
-      return req.logout((err) => {
-        if (err) return res.status(500).json({ error: 'Error logging out' });
-        finishLogout();
-      });
-    }
-
-    finishLogout();
-  } catch (error) {
-    console.error('Logout error:', error);
-    res.status(500).json({ error: 'Logout failed' });
   }
+
+  if (!userId && req.session && req.session.user) {
+    userId = req.session.user._id;
+  }
+
+  if (userId) {
+    const user = await User.findById(userId);
+    if (user && user.isGuest) {
+      // hand off to guestLogout so it can clean up the guest's data
+      req.user = { id: String(userId) };
+      const { guestLogout } = require('./guestAuthController');
+      return guestLogout(req, res);
+    }
+  }
+
+  const finishLogout = () => {
+    res.clearCookie('token', tokenCookieOpts);
+    if (req.session) {
+      return req.session.destroy(() => res.json({ success: true }));
+    }
+    res.json({ success: true });
+  };
+
+  if (typeof req.logout === 'function') {
+    return req.logout((err) => {
+      if (err) return sendError(res, 500, 'Error logging out');
+      finishLogout();
+    });
+  }
+
+  finishLogout();
 }
 
 module.exports = { oauthCallback, authSuccess, checkAuth, logout, isAuthenticated };

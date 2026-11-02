@@ -28,35 +28,10 @@ const { requireCapability } = require('./middleware/rbac');
 const cache = require('./services/cache');
 
 // Import routes
-const userAuthRoutes = require('./routes/userAuth');
-const userProfileRoutes = require('./routes/userProfile');
-const companyRoutes = require('./routes/company');
-const employeeRoutes = require('./routes/employee');
-const leaveRoutes = require('./routes/leave');
-const aiRoutes = require('./routes/ai');
+const apiRoutes = require('./routes');
 const authRoutes = require('./routes/auth');
-const shiftRoutes = require('./routes/shift');
-const shiftTemplateRoutes = require('./routes/shiftTemplate');
-const dashboardRoutes = require('./routes/dashboard');
 const smsRoutes = require('./routes/sms');
-const availabilityRequestRoutes = require('./routes/availabilityRequests');
-const swapRoutes = require('./routes/swap');
-const timeLogRoutes = require('./routes/timeLog');
-const timesheetRoutes = require('./routes/timesheets');
-const auditRoutes = require('./routes/audit');
-const salaryHistoryRoutes = require('./routes/salaryHistory');
-const promotionRoutes = require('./routes/promotion');
-const attendanceRoutes = require('./routes/attendance');
-const notificationRoutes = require('./routes/notifications');
-const budgetRoutes = require('./routes/budget');
-const onboardingRoutes = require('./routes/onboarding');
-const performanceRoutes = require('./routes/performance');
-const meRoutes = require('./routes/me');
-const forecastRoutes = require('./routes/forecast');
-const riskRoutes = require('./routes/risk');
 const calendarRoutes = require('./routes/calendar');
-const coverageRoutes = require('./routes/coverage');
-const replanRoutes = require('./routes/replan');
 
 const app = express();
 const isProduction = NODE_ENV === 'production';
@@ -193,35 +168,11 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use('/api/v1', apiRoutes);
+
 app.use('/auth', authRoutes);
-app.use('/', userAuthRoutes);
-app.use('/', userProfileRoutes);
-app.use('/', companyRoutes);
-app.use('/employees', employeeRoutes);
-app.use('/leave', leaveRoutes);
-app.use('/ai', aiRoutes);
-app.use('/shifts', shiftRoutes);
-app.use('/shift-templates', shiftTemplateRoutes);
-app.use('/dashboard', dashboardRoutes);
 app.use('/sms', smsRoutes);
-app.use('/availability-requests', availabilityRequestRoutes);
-app.use('/swaps', swapRoutes);
-app.use('/time-logs', timeLogRoutes);
-app.use('/timesheets', timesheetRoutes);
-app.use('/audit', auditRoutes);
-app.use('/salary-history', salaryHistoryRoutes);
-app.use('/promotions', promotionRoutes);
-app.use('/attendance', attendanceRoutes);
-app.use('/notifications', notificationRoutes);
-app.use('/budgets', budgetRoutes);
-app.use('/onboarding', onboardingRoutes);
-app.use('/performance', performanceRoutes);
-app.use('/me', meRoutes);
-app.use('/forecast', forecastRoutes);
-app.use('/risk', riskRoutes);
 app.use('/calendar', calendarRoutes);
-app.use('/coverage', coverageRoutes);
-app.use('/replan', replanRoutes);
 
 // Error handling middleware (must be last)
 app.use(notFound);
