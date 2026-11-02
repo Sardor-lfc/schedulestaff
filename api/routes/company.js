@@ -1,4 +1,5 @@
-const express = require('express');
+const createRouter = require('../utils/createRouter');
+const { z } = require('zod');
 const path = require('path');
 const fs = require('fs/promises');
 const CompanyModel = require('../models/company');
@@ -7,17 +8,18 @@ const { authenticateToken } = require('../middleware/auth');
 const { requireCapability } = require('../middleware/rbac');
 const { invalidateCompanies } = require('../services/scheduleCache');
 const cache = require('../services/cache');
+const { HttpError } = require('../utils/httpError');
+const validate = require('../middleware/validate');
 const {
   attachUserId,
   checkOwnership,
-  getUserScopedData,
   getUserScopedRecord,
   createUserScopedRecord,
   updateUserScopedRecord,
   deleteUserScopedRecord
 } = require('../middleware/userScoping');
 
-const router = express.Router();
+const router = createRouter();
 
 const uploadMiddleware = imageUploadMiddleware();
 
@@ -28,7 +30,7 @@ const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
 async function storeLogo(file) {
   const detected = detectImage(file.buffer);
   if (!detected) {
-    throw new Error('That file is not a valid image');
+    throw new HttpError(400, 'That file is not a valid image');
   }
 
   const fileName = safeFileName(detected.ext);
@@ -60,236 +62,101 @@ router.use((req, res, next) => {
   return requireCapability('companies.manage')(req, res, next);
 });
 
-// Create company
-router.post('/companyshow', attachUserId, uploadMiddleware.single('file'), async (req, res) => {
-  let newPath = null;
+const companyFields = {
+  companyName: z.string().trim().min(2, 'must be at least 2 characters'),
+  companyCity: z.string().trim().min(2, 'must be at least 2 characters'),
+  companyCountry: z.string().trim().min(2, 'must be at least 2 characters'),
+  companyCategory: z.string().trim().min(2, 'must be at least 2 characters'),
+  companyDate: z.string().min(1, 'is required')
+};
+
+const createCompanySchema = z.object(companyFields);
+const updateCompanySchema = z.object(companyFields).partial();
+
+const jobSiteSchema = z.object({
+  address: z.string().trim().max(300).optional().default(''),
+  lat: z.coerce.number().min(-90, 'must be between -90 and 90').max(90, 'must be between -90 and 90'),
+  lng: z.coerce.number().min(-180, 'must be between -180 and 180').max(180, 'must be between -180 and 180'),
+  // under 25m and normal GPS drift locks people out, over 2km and the fence
+  // stops meaning anything
+  radiusMeters: z.coerce.number().min(25, 'must be between 25 and 2000 metres').max(2000, 'must be between 25 and 2000 metres')
+});
+
+router.post('/', attachUserId, uploadMiddleware.single('file'), validate(createCompanySchema), async (req, res) => {
+  const companyData = { ...req.body };
 
   if (req.file) {
-    try {
-      newPath = await storeLogo(req.file);
-    } catch (fileError) {
-      console.error('File upload error:', fileError);
-      return res.status(400).json({
-        message: 'File upload failed',
-        error: fileError.message
-      });
-    }
+    companyData.companyPhoto = await storeLogo(req.file);
   }
 
-  const { companyName, companyCity, companyCountry, companyDate, companyCategory } = req.body;
+  const companyDoc = await createUserScopedRecord(CompanyModel, req.user.id, companyData);
+  await invalidateCompanies(req.user.id);
 
-  // Validation
-  const errors = [];
-  if (!companyName || companyName.trim().length < 2) {
-    errors.push('Company name is required and must be at least 2 characters');
-  }
-  if (!companyCity || companyCity.trim().length < 2) {
-    errors.push('City is required and must be at least 2 characters');
-  }
-  if (!companyCountry || companyCountry.trim().length < 2) {
-    errors.push('Country is required and must be at least 2 characters');
-  }
-  if (!companyCategory || companyCategory.trim().length < 2) {
-    errors.push('Category is required and must be at least 2 characters');
-  }
-  if (!companyDate) {
-    errors.push('Registration date is required');
-  }
-
-  if (errors.length > 0) {
-    return res.status(400).json({
-      message: 'Validation failed',
-      errors: errors
-    });
-  }
-
-  try {
-    const companyData = {
-      companyName: companyName.trim(),
-      companyCity: companyCity.trim(),
-      companyCountry: companyCountry.trim(),
-      companyDate,
-      companyCategory: companyCategory.trim(),
-    };
-
-    // Only add photo if file was uploaded
-    if (newPath) {
-      companyData.companyPhoto = newPath;
-    }
-
-    const companyDoc = await createUserScopedRecord(CompanyModel, req.user.id, companyData);
-    await invalidateCompanies(req.user.id);
-
-    res.status(201).json({
-      message: 'Company created successfully',
-      company: companyDoc
-    });
-  } catch (err) {
-    console.error('Database error creating company:', err);
-
-    // Handle specific MongoDB errors
-    if (err.name === 'ValidationError') {
-      return res.status(400).json({
-        message: 'Database validation failed',
-        error: Object.values(err.errors).map(e => e.message)
-      });
-    }
-
-    if (err.code === 11000) {
-      return res.status(400).json({
-        message: 'Company already exists',
-        error: 'A company with this information already exists'
-      });
-    }
-
-    res.status(500).json({
-      message: 'Failed to create company',
-      error: process.env.NODE_ENV === 'development' ? err.message : 'Internal server error'
-    });
-  }
+  res.status(201).json({
+    message: 'Company created successfully',
+    company: companyDoc
+  });
 });
 
-// Get companies (user-scoped)
-router.get('/companyshow', async (req, res) => {
-  try {
-    const companies = await cache.getOrSet(
-      cache.key('companies', req.user.id, 'list'),
-      { ttl: cache.TTL.companies, tags: cache.tagsFor('companies', req.user.id) },
-      () => CompanyModel.find({ userId: req.user.id }).lean()
-    );
-    res.status(200).json(companies);
-  } catch (err) {
-    console.error('Error fetching companies:', err);
-    res.status(500).json({
-      message: 'Failed to fetch companies',
-      error: process.env.NODE_ENV === 'development' ? err.message : 'Internal server error'
-    });
-  }
+router.get('/', async (req, res) => {
+  const companies = await cache.getOrSet(
+    cache.key('companies', req.user.id, 'list'),
+    { ttl: cache.TTL.companies, tags: cache.tagsFor('companies', req.user.id) },
+    () => CompanyModel.find({ userId: req.user.id }).lean()
+  );
+  res.json(companies);
 });
 
-// Get individual company by ID (user-scoped)
-router.get('/companyshow/:id', async (req, res) => {
+router.get('/:id', async (req, res) => {
   const companyId = req.params.id;
 
-  // Validate ObjectId format
   if (!companyId.match(/^[0-9a-fA-F]{24}$/)) {
-    return res.status(400).json({ message: 'Invalid company ID format' });
+    throw new HttpError(400, 'Invalid company ID format');
   }
 
-  try {
-    const company = await getUserScopedRecord(CompanyModel, req.user.id, companyId);
-    if (!company) {
-      return res.status(404).json({ message: 'Company not found' });
-    }
-    res.status(200).json(company);
-  } catch (err) {
-    console.error('Error fetching company:', err);
-    res.status(500).json({
-      message: 'Failed to fetch company',
-      error: process.env.NODE_ENV === 'development' ? err.message : 'Internal server error'
-    });
+  const company = await getUserScopedRecord(CompanyModel, req.user.id, companyId);
+  if (!company) {
+    throw new HttpError(404, 'Company not found');
   }
+  res.json(company);
 });
 
-// Delete company
-router.delete('/companyshow/:id', checkOwnership('company', 'id'), async (req, res) => {
-  const companyId = req.params.id;
-
-  try {
-    await removeLogo(req.resource.companyPhoto);
-
-    await deleteUserScopedRecord(CompanyModel, req.user.id, companyId);
-    await invalidateCompanies(req.user.id);
-    res.status(200).json({ message: 'Company deleted successfully' });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
+router.delete('/:id', checkOwnership('company', 'id'), async (req, res) => {
+  await removeLogo(req.resource.companyPhoto);
+  await deleteUserScopedRecord(CompanyModel, req.user.id, req.params.id);
+  await invalidateCompanies(req.user.id);
+  res.json({ message: 'Company deleted successfully' });
 });
 
 // Pin the job site. kept off the main company form because that one is
 // multipart (it carries the logo), and this is a plain JSON save.
-router.put('/companyshow/:id/job-site', checkOwnership('company', 'id'), async (req, res) => {
-  const { address, lat, lng, radiusMeters } = req.body;
-
-  const latNum = Number(lat);
-  const lngNum = Number(lng);
-  const radiusNum = Number(radiusMeters);
-
-  if (!Number.isFinite(latNum) || Math.abs(latNum) > 90) {
-    return res.status(400).json({ message: 'Latitude must be between -90 and 90' });
-  }
-  if (!Number.isFinite(lngNum) || Math.abs(lngNum) > 180) {
-    return res.status(400).json({ message: 'Longitude must be between -180 and 180' });
-  }
-  // under 25m and normal GPS drift locks people out, over 2km and the fence
-  // stops meaning anything
-  if (!Number.isFinite(radiusNum) || radiusNum < 25 || radiusNum > 2000) {
-    return res.status(400).json({ message: 'Radius must be between 25 and 2000 metres' });
+router.put('/:id/job-site', checkOwnership('company', 'id'), validate(jobSiteSchema), async (req, res) => {
+  const company = await updateUserScopedRecord(CompanyModel, req.user.id, req.params.id, {
+    jobSite: req.body
+  });
+  if (!company) {
+    throw new HttpError(404, 'Company not found');
   }
 
-  try {
-    const company = await updateUserScopedRecord(CompanyModel, req.user.id, req.params.id, {
-      jobSite: {
-        address: (address || '').trim(),
-        lat: latNum,
-        lng: lngNum,
-        radiusMeters: radiusNum
-      }
-    });
-    if (!company) {
-      return res.status(404).json({ message: 'Company not found' });
-    }
-
-    await invalidateCompanies(req.user.id);
-    res.status(200).json({ message: 'Job site saved', company });
-  } catch (err) {
-    console.error('Error saving job site:', err);
-    res.status(500).json({ message: 'Failed to save job site' });
-  }
+  await invalidateCompanies(req.user.id);
+  res.json({ message: 'Job site saved', company });
 });
 
-// Update company
-router.put('/companyshow/:id', checkOwnership('company', 'id'), uploadMiddleware.single('file'), async (req, res) => {
-  const companyId = req.params.id;
-  const { companyName, companyCity, companyCountry, companyDate, companyCategory } = req.body;
-  let newPath = null;
+router.put('/:id', checkOwnership('company', 'id'), uploadMiddleware.single('file'), validate(updateCompanySchema), async (req, res) => {
+  const updateFields = { ...req.body };
 
   if (req.file) {
-    try {
-      newPath = await storeLogo(req.file);
-    } catch (fileError) {
-      console.error('File upload error:', fileError);
-      return res.status(400).json({ message: 'File upload failed', error: fileError.message });
-    }
-
+    updateFields.companyPhoto = await storeLogo(req.file);
     await removeLogo(req.resource.companyPhoto);
   }
 
-  try {
-    const updateFields = {
-      companyName,
-      companyCity,
-      companyCountry,
-      companyDate,
-      companyCategory,
-    };
-
-    if (newPath) {
-      updateFields.companyPhoto = newPath;
-    }
-
-    const updatedCompany = await updateUserScopedRecord(CompanyModel, req.user.id, companyId, updateFields);
-    if (!updatedCompany) {
-      return res.status(404).json({ message: 'Company not found' });
-    }
-
-    await invalidateCompanies(req.user.id);
-    res.status(200).json({ message: 'Company updated successfully', company: updatedCompany });
-  } catch (err) {
-    console.error('Error updating company:', err);
-    res.status(500).json({ message: 'Failed to update company' });
+  const updatedCompany = await updateUserScopedRecord(CompanyModel, req.user.id, req.params.id, updateFields);
+  if (!updatedCompany) {
+    throw new HttpError(404, 'Company not found');
   }
+
+  await invalidateCompanies(req.user.id);
+  res.json({ message: 'Company updated successfully', company: updatedCompany });
 });
 
 module.exports = router;
