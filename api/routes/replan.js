@@ -1,4 +1,4 @@
-const express = require('express');
+const createRouter = require('../utils/createRouter');
 const ShiftModel = require('../models/shift');
 const EmployeeModel = require('../models/employee');
 const { authenticateToken } = require('../middleware/auth');
@@ -15,8 +15,9 @@ const { invalidateShifts } = require('../services/scheduleCache');
 const { recordAudit } = require('../services/audit');
 const { withPublishState } = require('../services/schedulePublishing');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
+const { HttpError } = require('../utils/httpError');
 
-const router = express.Router();
+const router = createRouter();
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DEFAULT_MAX_SECONDS = 30;
@@ -30,20 +31,19 @@ function planKey(req) {
   return String(req.user.id);
 }
 
-function fail(res, error, label) {
+function serviceError(error) {
   if (error.message.includes('OPTIMIZER_URL')) {
-    return res.status(503).json({ error: 'Live replanning is not switched on for this deployment' });
+    return new HttpError(503, 'Live replanning is not switched on for this deployment');
   }
-  console.error(`${label}:`, error);
-  return res.status(500).json({ error: 'Could not work out a new plan' });
+  return error;
 }
 
 function readShiftIds(value) {
   if (!Array.isArray(value) || value.length === 0) {
-    throw new Error('shiftIds must be a non-empty array');
+    throw new HttpError(400, 'shiftIds must be a non-empty array');
   }
   if (value.length > MAX_CALL_OUTS) {
-    throw new Error(`That is more than ${MAX_CALL_OUTS} call-outs at once, replan the week instead`);
+    throw new HttpError(400, `That is more than ${MAX_CALL_OUTS} call-outs at once, replan the week instead`);
   }
   return value.map(String);
 }
@@ -52,162 +52,140 @@ router.post('/', async (req, res) => {
   const { date, shiftIds, maxSeconds } = req.body;
 
   if (!DATE_PATTERN.test(date || '')) {
-    return res.status(400).json({ error: 'date must be a date in YYYY-MM-DD form' });
+    throw new HttpError(400, 'date must be a date in YYYY-MM-DD form');
   }
 
-  let broken;
-  try {
-    broken = readShiftIds(shiftIds);
-  } catch (error) {
-    return res.status(400).json({ error: error.message });
-  }
+  const broken = readShiftIds(shiftIds);
 
   const seconds = maxSeconds === undefined ? DEFAULT_MAX_SECONDS : Number(maxSeconds);
   if (!Number.isInteger(seconds) || seconds < 5 || seconds > 120) {
-    return res.status(400).json({ error: 'maxSeconds must be a whole number between 5 and 120' });
+    throw new HttpError(400, 'maxSeconds must be a whole number between 5 and 120');
   }
 
-  try {
-    const week = buildWeekRangeForDate(date);
+  const week = buildWeekRangeForDate(date);
 
-    const weekShifts = await ShiftModel.find({
-      userId: req.user.id,
-      date: { $gte: week.start, $lte: week.end },
-      status: { $ne: 'cancelled' }
-    }).sort({ date: 1, time: 1 }).lean();
+  const weekShifts = await ShiftModel.find({
+    userId: req.user.id,
+    date: { $gte: week.start, $lte: week.end },
+    status: { $ne: 'cancelled' }
+  }).sort({ date: 1, time: 1 }).lean();
 
-    if (weekShifts.length === 0) {
-      return res.status(400).json({ error: 'That week has no shifts to replan' });
-    }
-
-    const inWeek = new Set(weekShifts.map((shift) => String(shift._id)));
-    const missing = broken.filter((id) => !inWeek.has(id));
-    if (missing.length > 0) {
-      return res.status(400).json({ error: 'Those shifts are not in the week you are replanning' });
-    }
-
-    const { planId, empById, slotById } = await startReplan(req.user.id, weekShifts, broken, {
-      maxSeconds: seconds
-    });
-
-    plans.set(planKey(req), { empById, slotById, week, startedAt: new Date() });
-
-    res.status(202).json({
-      planId,
-      week,
-      slots: weekShifts.length,
-      brokenShiftIds: broken,
-      maxSeconds: seconds
-    });
-  } catch (error) {
-    fail(res, error, 'Start replan error');
+  if (weekShifts.length === 0) {
+    throw new HttpError(400, 'That week has no shifts to replan');
   }
+
+  const inWeek = new Set(weekShifts.map((shift) => String(shift._id)));
+  const missing = broken.filter((id) => !inWeek.has(id));
+  if (missing.length > 0) {
+    throw new HttpError(400, 'Those shifts are not in the week you are replanning');
+  }
+
+  const { planId, empById, slotById } = await startReplan(req.user.id, weekShifts, broken, { maxSeconds: seconds })
+    .catch((error) => { throw serviceError(error); });
+  plans.set(planKey(req), { empById, slotById, week, startedAt: new Date() });
+
+  res.status(202).json({
+    planId,
+    week,
+    slots: weekShifts.length,
+    brokenShiftIds: broken,
+    maxSeconds: seconds
+  });
 });
 
 router.get('/', async (req, res) => {
   const plan = plans.get(planKey(req));
   if (!plan) {
-    return res.status(409).json({ error: 'No replan is running. Start one from the shift that fell through.' });
+    throw new HttpError(409, 'No replan is running. Start one from the shift that fell through.');
   }
 
-  try {
-    const result = await readReplan(req.user.id);
-    if (!result) {
-      return res.status(202).json({ status: 'SOLVING', week: plan.week, changes: [] });
-    }
+  const result = await readReplan(req.user.id).catch((error) => { throw serviceError(error); });
 
-    res.json({ ...mapReplan(result, plan.slotById, plan.empById), week: plan.week });
-  } catch (error) {
-    fail(res, error, 'Read replan error');
+  if (!result) {
+    return res.status(202).json({ status: 'SOLVING', week: plan.week, changes: [] });
   }
+
+  res.json({ ...mapReplan(result, plan.slotById, plan.empById), week: plan.week });
 });
 
 router.post('/call-out', async (req, res) => {
   const plan = plans.get(planKey(req));
   if (!plan) {
-    return res.status(409).json({ error: 'No replan is running, start one first' });
+    throw new HttpError(409, 'No replan is running, start one first');
   }
 
-  let broken;
-  try {
-    broken = readShiftIds(req.body.shiftIds);
-  } catch (error) {
-    return res.status(400).json({ error: error.message });
-  }
+  const broken = readShiftIds(req.body.shiftIds);
 
+  let result;
   try {
-    const result = await reportCallOut(req.user.id, broken);
-    res.status(202).json(result || { released: broken.length });
+    result = await reportCallOut(req.user.id, broken);
   } catch (error) {
     if (error.message.includes('409')) {
       plans.delete(planKey(req));
-      return res.status(409).json({ error: 'That plan has finished. Start a fresh replan.' });
+      throw new HttpError(409, 'That plan has finished. Start a fresh replan.');
     }
-    fail(res, error, 'Replan call-out error');
+    throw serviceError(error);
   }
+
+  res.status(202).json(result || { released: broken.length });
 });
 
 router.post('/apply', async (req, res) => {
   const { changes } = req.body;
 
   if (!Array.isArray(changes) || changes.length === 0) {
-    return res.status(400).json({ error: 'changes must be a non-empty array' });
+    throw new HttpError(400, 'changes must be a non-empty array');
   }
 
-  try {
-    const names = [...new Set(changes.map((change) => change && change.to).filter(Boolean))];
+  const names = [...new Set(changes.map((change) => change && change.to).filter(Boolean))];
 
-    const employees = await EmployeeModel.find({
-      userId: req.user.id,
-      name: { $in: names },
-      employmentStatus: 'Active'
-    }).select('name email company').lean();
+  const employees = await EmployeeModel.find({
+    userId: req.user.id,
+    name: { $in: names },
+    employmentStatus: 'Active'
+  }).select('name email company').lean();
 
-    const byName = new Map(employees.map((employee) => [employee.name, employee]));
+  const byName = new Map(employees.map((employee) => [employee.name, employee]));
 
-    const applied = [];
-    const failures = [];
+  const applied = [];
+  const failures = [];
 
-    for (const change of changes) {
-      const employee = byName.get(change && change.to);
-      if (!employee) {
-        failures.push(`${(change && change.to) || 'Nobody'} is not an active employee`);
-        continue;
-      }
-
-      const shift = await ShiftModel.findOne({ _id: change.shiftId, userId: req.user.id });
-      if (!shift) {
-        failures.push('A shift in the plan no longer exists');
-        continue;
-      }
-
-      shift.title = employee.name;
-      shift.email = employee.email || '';
-      shift.company = employee.company || shift.company;
-      shift.isOpen = false;
-      shift.confirmation = 'pending';
-      shift.reminderSentAt = undefined;
-      await shift.save();
-
-      applied.push(withPublishState(shift.toObject()));
+  for (const change of changes) {
+    const employee = byName.get(change && change.to);
+    if (!employee) {
+      failures.push(`${(change && change.to) || 'Nobody'} is not an active employee`);
+      continue;
     }
 
-    if (applied.length > 0) {
-      await invalidateShifts(req.user.id);
-      publishBoardUpdate(req.user.id);
-
-      await recordAudit(req, {
-        action: 'shift.replan',
-        entityType: 'shift',
-        summary: `Applied ${applied.length} cover ${applied.length === 1 ? 'change' : 'changes'} from a live replan`
-      });
+    const shift = await ShiftModel.findOne({ _id: change.shiftId, userId: req.user.id });
+    if (!shift) {
+      failures.push('A shift in the plan no longer exists');
+      continue;
     }
 
-    res.json({ applied: applied.length, failures, shifts: applied });
-  } catch (error) {
-    console.error('Apply replan error:', error);
-    res.status(500).json({ error: 'Failed to apply the new plan' });
+    shift.title = employee.name;
+    shift.email = employee.email || '';
+    shift.company = employee.company || shift.company;
+    shift.isOpen = false;
+    shift.confirmation = 'pending';
+    shift.reminderSentAt = undefined;
+    await shift.save();
+
+    applied.push(withPublishState(shift.toObject()));
   }
+
+  if (applied.length > 0) {
+    await invalidateShifts(req.user.id);
+    publishBoardUpdate(req.user.id);
+
+    await recordAudit(req, {
+      action: 'shift.replan',
+      entityType: 'shift',
+      summary: `Applied ${applied.length} cover ${applied.length === 1 ? 'change' : 'changes'} from a live replan`
+    });
+  }
+
+  res.json({ applied: applied.length, failures, shifts: applied });
 });
 
 router.delete('/', async (req, res) => {
@@ -217,7 +195,7 @@ router.delete('/', async (req, res) => {
     await stopReplan(req.user.id);
   } catch (error) {
     if (error.message.includes('OPTIMIZER_URL')) {
-      return res.status(503).json({ error: 'Live replanning is not switched on for this deployment' });
+      throw new HttpError(503, 'Live replanning is not switched on for this deployment');
     }
     console.warn('[replan] could not stop the solver:', error.message);
   }

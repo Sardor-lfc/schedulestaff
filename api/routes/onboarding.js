@@ -1,10 +1,11 @@
-const express = require('express');
+const createRouter = require('../utils/createRouter');
 const OnboardingModel = require('../models/onboarding');
 const EmployeeModel = require('../models/employee');
 const { authenticateToken } = require('../middleware/auth');
 const { requireCapability } = require('../middleware/rbac');
+const { HttpError } = require('../utils/httpError');
 
-const router = express.Router();
+const router = createRouter();
 
 router.use(authenticateToken);
 router.use(requireCapability('hr.access'));
@@ -34,91 +35,66 @@ function withProgress(doc) {
 
 // all checklists for this account, with progress rolled up
 router.get('/', async (req, res) => {
-  try {
-    const lists = await OnboardingModel.find({ userId: req.user.id }).sort({ updatedAt: -1 });
-    res.json(lists.map(withProgress));
-  } catch (error) {
-    console.error('Get onboarding lists error:', error);
-    res.status(500).json({ error: 'Failed to fetch onboarding checklists' });
-  }
+  const lists = await OnboardingModel.find({ userId: req.user.id }).sort({ updatedAt: -1 });
+  res.json(lists.map(withProgress));
 });
 
 // start a checklist from the default items. returns the existing one if there
 // already is one, so the button is safe to press twice.
 router.post('/', async (req, res) => {
-  try {
-    const { employeeId } = req.body;
-    const employee = await EmployeeModel.findOne({ _id: employeeId, userId: req.user.id });
-    if (!employee) {
-      return res.status(403).json({ error: 'Employee not found or does not belong to you' });
-    }
-
-    const existing = await OnboardingModel.findOne({ userId: req.user.id, employeeId });
-    if (existing) return res.json(withProgress(existing));
-
-    const list = await OnboardingModel.create({
-      userId: req.user.id,
-      employeeId,
-      employeeName: employee.name,
-      items: DEFAULT_ITEMS.map(i => ({ ...i, done: false, completedAt: null }))
-    });
-
-    res.json(withProgress(list));
-  } catch (error) {
-    console.error('Create onboarding error:', error);
-    res.status(500).json({ error: 'Failed to start onboarding checklist' });
+  const { employeeId } = req.body;
+  const employee = await EmployeeModel.findOne({ _id: employeeId, userId: req.user.id });
+  if (!employee) {
+    throw new HttpError(403, 'Employee not found or does not belong to you');
   }
+
+  const existing = await OnboardingModel.findOne({ userId: req.user.id, employeeId });
+  if (existing) return res.json(withProgress(existing));
+
+  const list = await OnboardingModel.create({
+    userId: req.user.id,
+    employeeId,
+    employeeName: employee.name,
+    items: DEFAULT_ITEMS.map(i => ({ ...i, done: false, completedAt: null }))
+  });
+
+  res.status(201).json(withProgress(list));
 });
 
 // tick a single item on or off by its position in the list
 router.put('/:id/item/:index', async (req, res) => {
-  try {
-    const list = await OnboardingModel.findOne({ _id: req.params.id, userId: req.user.id });
-    if (!list) return res.status(404).json({ error: 'Checklist not found' });
+  const list = await OnboardingModel.findOne({ _id: req.params.id, userId: req.user.id });
+  if (!list) throw new HttpError(404, 'Checklist not found');
 
-    const index = Number(req.params.index);
-    if (!list.items[index]) return res.status(400).json({ error: 'Item not found' });
+  const index = Number(req.params.index);
+  if (!list.items[index]) throw new HttpError(400, 'Item not found');
 
-    const done = !!req.body.done;
-    list.items[index].done = done;
-    list.items[index].completedAt = done ? new Date() : null;
-    await list.save();
+  const done = !!req.body.done;
+  list.items[index].done = done;
+  list.items[index].completedAt = done ? new Date() : null;
+  await list.save();
 
-    res.json(withProgress(list));
-  } catch (error) {
-    console.error('Toggle onboarding item error:', error);
-    res.status(500).json({ error: 'Failed to update checklist item' });
-  }
+  res.json(withProgress(list));
 });
 
 // add a custom task to an existing checklist
 router.post('/:id/item', async (req, res) => {
-  try {
-    const { title, category } = req.body;
-    if (!title) return res.status(400).json({ error: 'A task title is required' });
+  const { title, category } = req.body;
+  if (!title) throw new HttpError(400, 'A task title is required');
 
-    const list = await OnboardingModel.findOne({ _id: req.params.id, userId: req.user.id });
-    if (!list) return res.status(404).json({ error: 'Checklist not found' });
+  const list = await OnboardingModel.findOne({ _id: req.params.id, userId: req.user.id });
+  if (!list) throw new HttpError(404, 'Checklist not found');
 
-    list.items.push({ title, category: category || 'General', done: false, completedAt: null });
-    await list.save();
+  list.items.push({ title, category: category || 'General', done: false, completedAt: null });
+  await list.save();
 
-    res.json(withProgress(list));
-  } catch (error) {
-    console.error('Add onboarding item error:', error);
-    res.status(500).json({ error: 'Failed to add checklist item' });
-  }
+  res.status(201).json(withProgress(list));
 });
 
 router.delete('/:id', async (req, res) => {
-  try {
-    const removed = await OnboardingModel.findOneAndDelete({ _id: req.params.id, userId: req.user.id });
-    if (!removed) return res.status(404).json({ error: 'Checklist not found' });
-    res.json({ message: 'Checklist removed' });
-  } catch (error) {
-    console.error('Delete onboarding error:', error);
-    res.status(500).json({ error: 'Failed to delete checklist' });
-  }
+  const removed = await OnboardingModel.findOneAndDelete({ _id: req.params.id, userId: req.user.id });
+  if (!removed) throw new HttpError(404, 'Checklist not found');
+  res.json({ message: 'Checklist removed' });
 });
 
 module.exports = router;
