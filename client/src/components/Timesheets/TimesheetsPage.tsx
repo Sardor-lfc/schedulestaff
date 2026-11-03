@@ -5,13 +5,13 @@ import EmployeeSheetCard from './EmployeeSheet';
 import PayRulesPanel from './PayRulesPanel';
 import { useTimesheet, useTimesheetAction } from './queries';
 import { Skeleton } from '../ui/skeleton';
+import { API_URL } from '../../utils/api';
 
 // apiGet expects JSON and this comes back as a file, so fetch the blob and click a link at it
 async function downloadCsv(from: string, to: string, detail: 'summary' | 'entries') {
-  const serverUrl = process.env.REACT_APP_SERVER_URL || '';
   const query = `from=${from}&to=${to}&detail=${detail}`;
 
-  const response = await fetch(`${serverUrl}/timesheets/export.csv?${query}`, {
+  const response = await fetch(`${API_URL}/timesheets/export.csv?${query}`, {
     credentials: 'include'
   });
   if (!response.ok) throw new Error('Export failed');

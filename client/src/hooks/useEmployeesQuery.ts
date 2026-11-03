@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '../lib/reactQuery';
-import { apiGet } from '../utils/api';
+import { apiGetAll } from '../utils/api';
 import { Employee } from '../types/employee';
 
 // re-exported so pages get the hook and the type from one import
@@ -10,5 +10,5 @@ export type { Employee };
 export const useEmployees = () =>
   useQuery({
     queryKey: queryKeys.employees.all,
-    queryFn: (): Promise<Employee[]> => apiGet('/employees')
+    queryFn: (): Promise<Employee[]> => apiGetAll('/employees')
   });

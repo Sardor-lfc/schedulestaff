@@ -8,7 +8,7 @@ import { MyShifts, TimeLog, WeeklySummary } from './types';
 export const useTimeLogs = () =>
   useQuery({
     queryKey: queryKeys.timeLogs.all,
-    queryFn: (): Promise<TimeLog[]> => apiGet('/time-logs'),
+    queryFn: (): Promise<TimeLog[]> => apiGet('/time-logs?limit=200'),
     // people punch in and out while this page sits open
     staleTime: 30 * 1000
   });
