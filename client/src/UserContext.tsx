@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { API_URL } from './utils/api';
 
 interface UserInfo {
   id: string;
@@ -51,7 +52,7 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/auth/check`, {
+      const response = await fetch(`${API_URL}/auth/check`, {
         credentials: 'include',
         signal: controller.signal,
         headers: {

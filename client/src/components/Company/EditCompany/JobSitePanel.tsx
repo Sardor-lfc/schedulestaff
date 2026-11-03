@@ -53,7 +53,7 @@ const JobSitePanel: React.FC<Props> = ({ companyId, jobSite }) => {
     setError('');
     setSaving(true);
     try {
-      await apiPut(`/companyshow/${companyId}/job-site`, site);
+      await apiPut(`/companies/${companyId}/job-site`, site);
       setSaved(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save the job site');

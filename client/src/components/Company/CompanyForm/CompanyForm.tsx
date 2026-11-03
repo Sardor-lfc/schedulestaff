@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_URL, readError } from '../../../utils/api';
 import { useNavigate } from 'react-router-dom';
 import { Building2, MapPin, Globe, Calendar, Tag, Save, X } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../shared/ui/Card';
@@ -64,7 +65,7 @@ const CompanyForm: React.FC = () => {
       Object.entries(formData).forEach(([key, value]) => body.append(key, value));
       if (files?.[0]) body.append('file', files[0]);
 
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/companyshow`, {
+      const response = await fetch(`${API_URL}/companies`, {
         method: 'POST',
         body,
         credentials: 'include',
@@ -73,8 +74,8 @@ const CompanyForm: React.FC = () => {
       if (response.ok) {
         setModalOpen(true);
       } else {
-        const data = await response.json();
-        throw new Error(data.message || 'Failed to register company');
+        const data = await response.json().catch(() => null);
+        throw new Error(readError(data, 'Failed to register company'));
       }
     } catch (err) {
       console.error('Error submitting company:', err);

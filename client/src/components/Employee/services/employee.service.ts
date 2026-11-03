@@ -5,8 +5,7 @@ import {
   EmployeeNotFoundError,
   EmployeeDeleteError
 } from '../errors';
-
-const API_BASE_URL = process.env.REACT_APP_SERVER_URL;
+import { API_URL, apiGetAll, readError } from '../../../utils/api';
 
 // Add credentials to all requests
 const getRequestConfig = (options: RequestInit = {}): RequestInit => ({
@@ -22,32 +21,20 @@ export class EmployeeService {
     gender?: string;
     role?: string;
   }): Promise<Employee[]> {
+    const queryString = filters ? buildFilterQueryString(filters) : '';
+
     try {
-      const queryString = filters ? buildFilterQueryString(filters) : '';
-      const url = `${API_BASE_URL}/employees${queryString}`;
-
-      const response = await fetch(url, getRequestConfig());
-
-      if (!response.ok) {
-        throw new EmployeeFetchError(
-          `Failed to fetch employees: ${response.statusText}`,
-          response.status
-        );
-      }
-
-      return response.json();
+      return await apiGetAll<Employee>(`/employees${queryString}`);
     } catch (error) {
-      if (error instanceof EmployeeFetchError) {
-        throw error;
-      }
-      throw new EmployeeFetchError('Network error while fetching employees');
+      const message = error instanceof Error ? error.message : 'Network error while fetching employees';
+      throw new EmployeeFetchError(`Failed to fetch employees: ${message}`);
     }
   }
 
   // Get one employee by ID
   static async fetchEmployeeById(employeeId: string): Promise<Employee> {
     try {
-      const url = `${API_BASE_URL}/employees/${employeeId}`;
+      const url = `${API_URL}/employees/${employeeId}`;
 
       const response = await fetch(url, getRequestConfig());
 
@@ -77,7 +64,7 @@ export class EmployeeService {
     file?: File | null
   ): Promise<Employee> {
     const formData = prepareEmployeeFormData(employeeData, file);
-    const url = `${API_BASE_URL}/employees`;
+    const url = `${API_URL}/employees`;
 
     const response = await fetch(
       url,
@@ -88,7 +75,8 @@ export class EmployeeService {
     );
 
     if (!response.ok) {
-      throw new Error(`Failed to create employee: ${response.status}`);
+      const body = await response.json().catch(() => null);
+      throw new Error(readError(body, `Failed to create employee: ${response.status}`));
     }
 
     return response.json();
@@ -101,7 +89,7 @@ export class EmployeeService {
     file?: File | null
   ): Promise<Employee> {
     const formData = prepareEmployeeFormData(employeeData, file);
-    const url = `${API_BASE_URL}/employees/${employeeId}`;
+    const url = `${API_URL}/employees/${employeeId}`;
 
     const response = await fetch(
       url,
@@ -112,7 +100,8 @@ export class EmployeeService {
     );
 
     if (!response.ok) {
-      throw new Error(`Failed to update employee: ${response.status}`);
+      const body = await response.json().catch(() => null);
+      throw new Error(readError(body, `Failed to update employee: ${response.status}`));
     }
 
     return response.json();
@@ -123,7 +112,7 @@ export class EmployeeService {
     employeeId: string,
     employeeData: Employee
   ): Promise<Employee> {
-    const url = `${API_BASE_URL}/employees/${employeeId}`;
+    const url = `${API_URL}/employees/${employeeId}`;
 
     const response = await fetch(
       url,
@@ -137,7 +126,8 @@ export class EmployeeService {
     );
 
     if (!response.ok) {
-      throw new Error(`Failed to update employee: ${response.status}`);
+      const body = await response.json().catch(() => null);
+      throw new Error(readError(body, `Failed to update employee: ${response.status}`));
     }
 
     return response.json();
@@ -146,7 +136,7 @@ export class EmployeeService {
   // Delete employee
   static async deleteEmployee(employeeId: string): Promise<boolean> {
     try {
-      const url = `${API_BASE_URL}/employees/${employeeId}`;
+      const url = `${API_URL}/employees/${employeeId}`;
 
       const response = await fetch(
         url,
@@ -174,7 +164,7 @@ export class EmployeeService {
 
   // Get all company names for dropdowns
   static async fetchCompanies(): Promise<string[]> {
-    const url = `${API_BASE_URL}/companyshow`;
+    const url = `${API_URL}/companies`;
 
     const response = await fetch(url, getRequestConfig());
 

@@ -11,6 +11,7 @@ import { validateCompanyForm } from './editCompanyValidation';
 import { CompanyData, ValidationErrors } from './types';
 import { useCompany } from '../queries';
 import { Skeleton } from '../../ui/skeleton';
+import { API_URL, readError } from '../../../utils/api';
 
 const emptyCompany: CompanyData = {
   companyName: '',
@@ -90,15 +91,15 @@ const EditCompany: React.FC = () => {
       if (files?.[0]) formData.append('file', files[0]);
 
       const response = await fetch(
-        `${process.env.REACT_APP_SERVER_URL}/companyshow/${companyId}`,
+        `${API_URL}/companies/${companyId}`,
         { method: 'PUT', body: formData, credentials: 'include' }
       );
 
       if (response.ok) {
         setSuccessModalOpen(true);
       } else {
-        const errorData = await response.json();
-        setError(errorData.message || 'Failed to update company');
+        const errorData = await response.json().catch(() => null);
+        setError(readError(errorData, 'Failed to update company'));
       }
     } catch (err) {
       console.error('Error updating company:', err);
