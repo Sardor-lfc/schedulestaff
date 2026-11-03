@@ -1,10 +1,11 @@
-const express = require('express');
+const createRouter = require('../utils/createRouter');
 const { authenticateToken } = require('../middleware/auth');
 const { requireCapability } = require('../middleware/rbac');
 const { getForecast, toSlots, defaultRange } = require('../services/forecastClient');
 const { draftSchedule } = require('../services/optimizerClient');
+const { HttpError } = require('../utils/httpError');
 
-const router = express.Router();
+const router = createRouter();
 
 router.use(authenticateToken);
 router.use(requireCapability('schedule.manage'));
@@ -18,7 +19,7 @@ function readOptions(source) {
 
   if (source.start || source.end) {
     if (!DATE_PATTERN.test(source.start || '') || !DATE_PATTERN.test(source.end || '')) {
-      throw new Error('start and end must both be dates in YYYY-MM-DD form');
+      throw new HttpError(400, 'start and end must both be dates in YYYY-MM-DD form');
     }
     options.start = source.start;
     options.end = source.end;
@@ -27,7 +28,7 @@ function readOptions(source) {
   if (source.weeks !== undefined) {
     const weeks = Number(source.weeks);
     if (!Number.isInteger(weeks) || weeks < 1 || weeks > 52) {
-      throw new Error('weeks must be a whole number between 1 and 52');
+      throw new HttpError(400, 'weeks must be a whole number between 1 and 52');
     }
     options.weeks = weeks;
   }
@@ -39,7 +40,7 @@ function readOptions(source) {
       openFrom >= 0 && openTo <= 24 && openTo > openFrom;
 
     if (!valid) {
-      throw new Error('openFrom and openTo must be whole hours between 0 and 24, with openTo later');
+      throw new HttpError(400, 'openFrom and openTo must be whole hours between 0 and 24, with openTo later');
     }
     options.openFrom = openFrom;
     options.openTo = openTo;
@@ -50,7 +51,7 @@ function readOptions(source) {
   if (source.safetyMargin !== undefined) {
     const margin = Number(source.safetyMargin);
     if (!(margin >= 0 && margin <= 1)) {
-      throw new Error('safetyMargin must be between 0 and 1');
+      throw new HttpError(400, 'safetyMargin must be between 0 and 1');
     }
     options.safetyMargin = margin;
   }
@@ -58,7 +59,7 @@ function readOptions(source) {
   if (source.minHeadcount !== undefined) {
     const min = Number(source.minHeadcount);
     if (!Number.isInteger(min) || min < 0 || min > 50) {
-      throw new Error('minHeadcount must be a whole number between 0 and 50');
+      throw new HttpError(400, 'minHeadcount must be a whole number between 0 and 50');
     }
     options.minHeadcount = min;
   }
@@ -66,92 +67,61 @@ function readOptions(source) {
   return options;
 }
 
-// switched off and broken are different problems, so different codes
-function fail(res, error, label) {
+function serviceError(error) {
   if (error.message.includes('ANALYTICS_URL')) {
-    return res.status(503).json({ error: 'Forecasting is not switched on for this deployment' });
+    return new HttpError(503, 'Forecasting is not switched on for this deployment');
   }
-  console.error(`${label}:`, error);
-  return res.status(500).json({ error: 'Could not build the forecast' });
+  return error;
 }
 
 router.get('/coverage', async (req, res) => {
-  let options;
-  try {
-    options = readOptions(req.query);
-  } catch (error) {
-    return res.status(400).json({ error: error.message });
-  }
-
-  try {
-    const forecast = await getForecast(req.user.id, options);
-    res.json(forecast);
-  } catch (error) {
-    fail(res, error, 'Forecast coverage error');
-  }
+  const options = readOptions(req.query);
+  const forecast = await getForecast(req.user.id, options).catch((error) => { throw serviceError(error); });
+  res.json(forecast);
 });
 
 router.post('/slots', async (req, res) => {
-  let options;
-  try {
-    options = readOptions(req.body || {});
-  } catch (error) {
-    return res.status(400).json({ error: error.message });
-  }
+  const options = readOptions(req.body || {});
+  const forecast = await getForecast(req.user.id, options).catch((error) => { throw serviceError(error); });
+  const slots = toSlots(forecast.days, req.body?.position || '');
 
-  try {
-    const forecast = await getForecast(req.user.id, options);
-    const slots = toSlots(forecast.days, req.body?.position || '');
-    res.json({
-      range: forecast.range,
-      source: forecast.source,
-      warnings: forecast.warnings,
-      budget: forecast.budget,
-      slots
-    });
-  } catch (error) {
-    fail(res, error, 'Forecast slots error');
-  }
+  res.json({
+    range: forecast.range,
+    source: forecast.source,
+    warnings: forecast.warnings,
+    budget: forecast.budget,
+    slots
+  });
 });
 
 // forecast, make slots, then hand them to the same autofill the bulk scheduler
 // uses. nothing is saved, the draft comes back for review.
 router.post('/draft', async (req, res) => {
-  let options;
-  try {
-    options = readOptions(req.body || {});
-  } catch (error) {
-    return res.status(400).json({ error: error.message });
-  }
+  const options = readOptions(req.body || {});
+  const forecast = await getForecast(req.user.id, options).catch((error) => { throw serviceError(error); });
+  const slots = toSlots(forecast.days, req.body?.position || '');
 
-  try {
-    const forecast = await getForecast(req.user.id, options);
-    const slots = toSlots(forecast.days, req.body?.position || '');
-
-    if (slots.length === 0) {
-      return res.json({
-        range: forecast.range,
-        warnings: forecast.warnings.concat('The forecast came back empty, so there is nothing to fill.'),
-        summary: { slots: 0, filled: 0, unfilled: 0 },
-        assignments: [],
-        unfilled: []
-      });
-    }
-
-    const draft = await draftSchedule(req.user.id, slots, {
-      assumeAvailableIfUnset: req.body?.assumeAvailableIfUnset === true
-    });
-
-    res.json({
+  if (slots.length === 0) {
+    return res.json({
       range: forecast.range,
-      source: forecast.source,
-      warnings: forecast.warnings,
-      budget: forecast.budget,
-      ...draft
+      warnings: forecast.warnings.concat('The forecast came back empty, so there is nothing to fill.'),
+      summary: { slots: 0, filled: 0, unfilled: 0 },
+      assignments: [],
+      unfilled: []
     });
-  } catch (error) {
-    fail(res, error, 'Forecast draft error');
   }
+
+  const draft = await draftSchedule(req.user.id, slots, {
+    assumeAvailableIfUnset: req.body?.assumeAvailableIfUnset === true
+  });
+
+  res.json({
+    range: forecast.range,
+    source: forecast.source,
+    warnings: forecast.warnings,
+    budget: forecast.budget,
+    ...draft
+  });
 });
 
 // so the date pickers don't have to work out next week themselves
