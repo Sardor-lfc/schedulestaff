@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { useEmployees } from '../../../hooks/useEmployeesQuery';
+import { API_URL, readError } from '../../../utils/api';
 import { Slot, DraftAssignment, AutofillDraft, AutofillOptions, SaveResult } from './types';
 
 export function useAutofill() {
-  const serverUrl = process.env.REACT_APP_SERVER_URL;
-
   // shared cache, same one the employees page fills
   const { data: employees = [] } = useEmployees();
   const [draft, setDraft] = useState<AutofillDraft | null>(null);
@@ -24,14 +23,14 @@ export function useAutofill() {
 
     setLoading(true);
     try {
-      const res = await fetch(`${serverUrl}/shifts/autofill`, {
+      const res = await fetch(`${API_URL}/shifts/autofill`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slots, options })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to generate draft');
+      if (!res.ok) throw new Error(readError(data, 'Failed to generate draft'));
       setDraft(data);
       setRows(data.assignments);
     } catch (e) {
@@ -48,14 +47,14 @@ export function useAutofill() {
     setLoading(true);
 
     try {
-      const res = await fetch(`${serverUrl}/forecast/draft`, {
+      const res = await fetch(`${API_URL}/forecast/draft`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(options)
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to build a draft from the forecast');
+      if (!res.ok) throw new Error(readError(data, 'Failed to build a draft from the forecast'));
       setDraft(data);
       setRows(data.assignments);
     } catch (e) {
@@ -97,7 +96,7 @@ export function useAutofill() {
 
     for (const row of keep) {
       try {
-        const res = await fetch(`${serverUrl}/shifts`, {
+        const res = await fetch(`${API_URL}/shifts`, {
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
@@ -115,8 +114,8 @@ export function useAutofill() {
         if (res.ok) {
           created += 1;
         } else {
-          const body = await res.json().catch(() => ({}));
-          failures.push(`${row.employee} ${row.date}: ${body.error || res.status}`);
+          const body = await res.json().catch(() => null);
+          failures.push(`${row.employee} ${row.date}: ${readError(body, String(res.status))}`);
         }
       } catch {
         failures.push(`${row.employee} ${row.date}: request failed`);

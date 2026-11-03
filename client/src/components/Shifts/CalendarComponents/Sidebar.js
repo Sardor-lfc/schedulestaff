@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react'
 import { CalendarDays, Users, Clock, TrendingUp } from 'lucide-react'
 import Labels from './Labels'
 import GlobalContext from '../context/GlobalContext'
+import { apiGetAll } from '../../../utils/api'
 
 export default function Sidebar() {
   const { savedEvents, employeeHours } = useContext(GlobalContext);
@@ -9,19 +10,9 @@ export default function Sidebar() {
   const [totalHoursWorked, setTotalHoursWorked] = useState(0);
   
   useEffect(() => {
-    // Fetch employees data
     const fetchEmployees = async () => {
       try {
-        const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/employees`, {
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setEmployees(data);
-        }
+        setEmployees(await apiGetAll('/employees'));
       } catch (error) {
         console.error('Error fetching employees:', error);
       }

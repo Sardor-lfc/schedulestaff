@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useUserContext } from '../../UserContext';
-import { apiGet } from '../../utils/api';
+import { API_URL, apiGet } from '../../utils/api';
 import { can, normalizeRole, ROLE_LABELS, Capability } from '../../utils/permissions';
 import {
   LayoutDashboard,
@@ -76,7 +76,7 @@ function Navbar() {
 
   const logout = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER_URL}/auth/logout`, {
+      const response = await fetch(`${API_URL}/auth/logout`, {
         method: 'POST',
         credentials: 'include',
         headers: {

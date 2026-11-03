@@ -18,9 +18,9 @@ export const THEME_DEFAULTS = {
 
 // API endpoints
 export const API_ENDPOINTS = {
-  profile: '/profile',
-  deleteAccount: '/delete',
-  createPassword: '/profile/create-password',
+  profile: '/account',
+  deleteAccount: '/account',
+  createPassword: '/account/password',
 } as const;
 
 // Messages

@@ -1,5 +1,5 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiDelete, apiGet, apiPost, apiPut } from '../../utils/api';
+import { apiDelete, apiGet, apiGetAll, apiPost, apiPut } from '../../utils/api';
 import { queryKeys } from '../../lib/reactQuery';
 import { optimistic, optimisticMany } from '../../lib/optimistic';
 import { LeaveRequest } from './components/approval/leaveApprovalHelpers';
@@ -32,7 +32,7 @@ export interface LeaveSummaryRow {
 export const useLeaveRequests = () =>
   useQuery({
     queryKey: queryKeys.leave.all,
-    queryFn: (): Promise<LeaveRecord[]> => apiGet('/leave')
+    queryFn: (): Promise<LeaveRecord[]> => apiGetAll('/leave')
   });
 
 export const useLeaveSummary = () =>
@@ -45,7 +45,7 @@ export const useLeaveSummary = () =>
 export const useLeaveRequestsWithEmployee = () =>
   useQuery({
     queryKey: queryKeys.leave.all,
-    queryFn: (): Promise<LeaveRequest[]> => apiGet('/leave')
+    queryFn: (): Promise<LeaveRequest[]> => apiGetAll('/leave')
   });
 
 export const usePendingLeave = () =>
@@ -139,7 +139,7 @@ export const useApproveLeave = () => {
   const client = useQueryClient();
 
   return useMutation({
-    mutationFn: (leaveId: string) => apiPut(`/leave/approve/${leaveId}`, {}),
+    mutationFn: (leaveId: string) => apiPut(`/leave/${leaveId}/approve`, {}),
     ...optimisticMany<string>(client, decidedKeys, (c, leaveId) => decide(c, leaveId, 'approved')),
     onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.leave.summary })
   });
@@ -155,7 +155,7 @@ export const useRejectLeave = () => {
 
   return useMutation({
     mutationFn: ({ leaveId, rejectionReason }: Rejection) =>
-      apiPut(`/leave/reject/${leaveId}`, { rejectionReason }),
+      apiPut(`/leave/${leaveId}/reject`, { rejectionReason }),
     ...optimisticMany<Rejection>(client, decidedKeys, (c, { leaveId }) =>
       decide(c, leaveId, 'rejected')
     ),
