@@ -3,6 +3,7 @@ const EmployeeModel = require('../models/employee');
 const { loadApprovedLeave } = require('./coverageAlerts');
 const { shiftSpan } = require('../utils/timeUtils');
 const { addDays, buildWeekRangeForDate } = require('../utils/dateRange');
+const { HttpError } = require('../utils/httpError');
 
 const DAYS_IN_WEEK = 7;
 const MAX_WEEKS_AHEAD = 52;
@@ -14,9 +15,7 @@ function weeksBetween(fromWeekStart, toWeekStart) {
 }
 
 function badRequest(message) {
-  const error = new Error(message);
-  error.statusCode = 400;
-  return error;
+  return new HttpError(400, message);
 }
 
 function busyByName(shifts) {

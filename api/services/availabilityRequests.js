@@ -12,13 +12,10 @@ const { timeToMinutes } = require('../utils/timeUtils');
 const { sendSms } = require('./twilioClient');
 const { publishBoardUpdate } = require('./boardEvents');
 const { invalidateShifts, invalidateAvailability } = require('./scheduleCache');
+const { HttpError } = require('../utils/httpError');
 
-// the routes turn a tagged error straight into that status. untagged ones are
-// bugs and become a 500.
 function conflict(message) {
-  const error = new Error(message);
-  error.status = 409;
-  return error;
+  return new HttpError(409, message);
 }
 
 function overlaps(aStart, aEnd, bStart, bEnd) {

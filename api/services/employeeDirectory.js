@@ -36,6 +36,23 @@ async function listEmployees(userId, query = {}) {
   );
 }
 
+async function listEmployeePage(userId, query, { page, limit, skip }) {
+  const filters = readAllowedFilters(query);
+  const filter = { userId, ...filters };
+
+  return cache.getOrSet(
+    cache.key('employees', userId, 'page', { ...filters, page, limit }),
+    { ttl: cache.TTL.employees, tags: cache.tagsFor('employees', userId) },
+    async () => {
+      const [items, total] = await Promise.all([
+        EmployeeModel.find(filter).select(SECRET_FIELDS).sort({ name: 1, _id: 1 }).skip(skip).limit(limit).lean(),
+        EmployeeModel.countDocuments(filter)
+      ]);
+      return { items, total };
+    }
+  );
+}
+
 async function getDirectory(userId) {
   return cache.getOrSet(
     cache.key('employees', userId, 'summary'),
@@ -62,6 +79,7 @@ module.exports = {
   SECRET_FIELDS,
   ALLOWED_FILTERS,
   listEmployees,
+  listEmployeePage,
   getDirectory,
   getRateMap,
   getWorkTypeMap,
