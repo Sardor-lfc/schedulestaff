@@ -41,31 +41,8 @@ async function handleIncomingSms(res, { Body, From }) {
     if (interpreted) parsed = interpreted;
   }
 
-  switch (parsed.command) {
-    // texting in no longer books a shift. it raises an availability request
-    // that a manager has to approve. SHIFT/BOOK are parsed into AVAIL too, so
-    // there's only one door in.
-    case 'AVAIL':
-      return handleAvailability(res, From, Body, employee, parsed);
-    case 'STATUS':
-      return handleStatus(res, From, Body, employee);
-    case 'CANCEL':
-      return handleCancel(res, From, Body, employee, parsed);
-    case 'SWAP':
-      return handleSwap(res, From, Body, employee, parsed);
-    case 'OPEN':
-      return handleOpenSwaps(res, From, Body, employee);
-    case 'TAKE':
-      return handleTakeSwap(res, From, Body, employee, parsed);
-    case 'CONFIRM':
-      return handleConfirmation(res, From, Body, employee, 'confirmed');
-    case 'DECLINE':
-      return handleConfirmation(res, From, Body, employee, 'declined');
-    case 'HELP':
-      return handleHelp(res, From, Body, employee);
-    default:
-      return handleUnknown(res, From, Body, employee, parsed);
-  }
+  const handler = COMMANDS[parsed.command] || handleUnknown;
+  return handler(res, From, Body, employee, parsed);
 }
 
 async function handleHelp(res, phoneNumber, messageBody, employee) {
@@ -124,5 +101,17 @@ async function handleUnknown(res, phoneNumber, messageBody, employee, parsed) {
 
   return sendTwimlResponse(res, errorMsg);
 }
+
+const COMMANDS = {
+  AVAIL: handleAvailability,
+  STATUS: handleStatus,
+  CANCEL: handleCancel,
+  SWAP: handleSwap,
+  OPEN: handleOpenSwaps,
+  TAKE: handleTakeSwap,
+  CONFIRM: (res, from, body, employee) => handleConfirmation(res, from, body, employee, 'confirmed'),
+  DECLINE: (res, from, body, employee) => handleConfirmation(res, from, body, employee, 'declined'),
+  HELP: handleHelp
+};
 
 module.exports = { handleIncomingSms };

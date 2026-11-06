@@ -3,7 +3,11 @@
 // come off the total, so 9-5 with a 30 min lunch is 7.5h.
 
 const TimeLogModel = require('../models/timeLog');
-const { minutesBetween } = require('../utils/timeUtils');
+const { minutesBetween, minutesToTime, timeToMinutes } = require('../utils/timeUtils');
+const { containsRegex } = require('../utils/escapeRegex');
+const { HttpError } = require('../utils/httpError');
+const { createUserScopedRecord, deleteUserScopedRecord } = require('../middleware/userScoping');
+const { invalidateTimeLogs } = require('./scheduleCache');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
 const { round1 } = require('../utils/numbers');
 const { getPayRules } = require('./settings');
@@ -111,7 +115,120 @@ async function buildWeeklySummary(userId, start, end) {
   };
 }
 
+async function listTimeLogs(userId, { employee, from, to }, { skip, limit }) {
+  const filter = { userId };
+  if (typeof employee === 'string' && employee) {
+    filter.employeeName = { $regex: containsRegex(employee) };
+  }
+  if (typeof from === 'string' || typeof to === 'string') {
+    filter.date = {};
+    if (typeof from === 'string' && from) filter.date.$gte = from;
+    if (typeof to === 'string' && to) filter.date.$lte = to;
+  }
+
+  const [items, total] = await Promise.all([
+    TimeLogModel.find(filter).sort({ date: -1, clockIn: -1, _id: -1 }).skip(skip).limit(limit),
+    TimeLogModel.countDocuments(filter)
+  ]);
+
+  return { items, total };
+}
+
+function findLogForShift(userId, shiftId) {
+  return TimeLogModel.findOne({ userId, shiftId });
+}
+
+async function addManualEntry(userId, { employeeName, employeeEmail, date, clockIn, clockOut, notes, breakMinutes }) {
+  if (clockOut && clockOut === clockIn) {
+    throw new HttpError(400, 'clockOut has to be a different time to clockIn');
+  }
+
+  const minutes = breakMinutes || 0;
+  const worked = clockOut ? minutesBetween(clockIn, clockOut) : 0;
+  if (clockOut && minutes >= worked) {
+    throw new HttpError(400, 'The break has to be shorter than the shift');
+  }
+
+  const breaks = minutes > 0
+    ? [{ start: clockIn, end: minutesToTime(timeToMinutes(clockIn) + minutes), paid: false }]
+    : [];
+
+  const log = await createUserScopedRecord(TimeLogModel, userId, {
+    employeeName,
+    employeeEmail: employeeEmail || '',
+    date,
+    clockIn,
+    clockOut: clockOut || null,
+    notes: notes || '',
+    breaks
+  });
+
+  await invalidateTimeLogs(userId);
+  return log;
+}
+
+const EDITABLE_FIELDS = ['clockIn', 'clockOut', 'notes'];
+
+async function correctEntry(userId, logId, edit, editor) {
+  const log = await TimeLogModel.findOne({ _id: logId, userId });
+  if (!log) throw new HttpError(404, 'Time log not found');
+  if (log.locked) {
+    throw new HttpError(409, 'This entry is locked. Payroll has already run on it.');
+  }
+
+  const clockIn = edit.clockIn ?? log.clockIn;
+  const clockOut = edit.clockOut ?? log.clockOut;
+  if (clockIn && clockOut && clockOut === clockIn) {
+    throw new HttpError(400, 'clockOut has to be a different time to clockIn');
+  }
+
+  const reason = edit.reason || '';
+  const changes = [];
+
+  for (const field of EDITABLE_FIELDS) {
+    if (edit[field] === undefined) continue;
+
+    const from = log[field] ?? '';
+    const to = edit[field] ?? '';
+    if (String(from) === String(to)) continue;
+
+    log[field] = to;
+    log.edits.push({ field, from: String(from), to: String(to), reason, editedByName: editor });
+    changes.push({ field, from: String(from), to: String(to) });
+  }
+
+  if (changes.length === 0) return { log, changes };
+
+  if (log.approvalStatus === 'approved') {
+    log.approvalStatus = 'pending';
+    log.reviewNote = '';
+  }
+
+  await log.save();
+  await invalidateTimeLogs(userId);
+
+  return { log, changes };
+}
+
+async function deleteEntry(userId, logId) {
+  const existing = await TimeLogModel.findOne({ _id: logId, userId });
+  if (!existing) throw new HttpError(404, 'Time log not found');
+  if (existing.locked) {
+    throw new HttpError(409, 'This entry is locked and cannot be deleted.');
+  }
+
+  const log = await deleteUserScopedRecord(TimeLogModel, userId, logId);
+  await invalidateTimeLogs(userId);
+
+  return log;
+}
+
 module.exports = {
+  listTimeLogs,
+  findLogForShift,
+  addManualEntry,
+  correctEntry,
+  deleteEntry,
   getWeeklySummary,
   getPayRules,
   entryHours,

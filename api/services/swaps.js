@@ -9,6 +9,7 @@ const { WEEKLY_CAPS } = require('./hoursGuard');
 const { checkShiftConflicts } = require('./shiftScheduling');
 const { invalidateShifts } = require('./scheduleCache');
 const { markPublished } = require('./schedulePublishing');
+const { HttpError } = require('../utils/httpError');
 
 // like the autofill scorer, but for one slot. kept separate so autofill stays untouched.
 
@@ -203,4 +204,88 @@ async function assignReplacement(userId, request, employee) {
   return { shift };
 }
 
-module.exports = { findReplacements, openSwap, assignReplacement };
+function listSwaps(userId, { status, kind }) {
+  const filter = { userId };
+  if (status) filter.status = status;
+  if (kind) filter.kind = kind;
+  return SwapRequestModel.find(filter).sort({ createdAt: -1 });
+}
+
+async function swapStats(userId) {
+  const [open, claimed, filled, openShifts] = await Promise.all([
+    SwapRequestModel.countDocuments({ userId, status: 'open' }),
+    SwapRequestModel.countDocuments({ userId, status: 'claimed' }),
+    SwapRequestModel.countDocuments({ userId, status: 'filled' }),
+    SwapRequestModel.countDocuments({ userId, kind: 'open', status: 'open' })
+  ]);
+  return { open, claimed, filled, openShifts };
+}
+
+async function findSwapRequest(userId, requestId, notFoundMessage) {
+  const request = await SwapRequestModel.findOne({ _id: requestId, userId });
+  if (!request) throw new HttpError(404, notFoundMessage);
+  return request;
+}
+
+async function findTeamMember(userId, employeeId) {
+  const employee = await EmployeeModel.findOne({ _id: employeeId, userId });
+  if (!employee) throw new HttpError(404, 'Employee not found');
+  return employee;
+}
+
+async function requestSwap(userId, shiftId, reason) {
+  const shift = await ShiftModel.findOne({ _id: shiftId, userId });
+  if (!shift) throw new HttpError(404, 'Shift not found');
+  if (!shift.publishedAt) {
+    throw new HttpError(409, 'This shift is still a draft. Publish the schedule before putting it up for cover.');
+  }
+
+  const existing = await SwapRequestModel.findOne({
+    shiftId,
+    userId,
+    status: { $in: ['open', 'claimed'] }
+  });
+  if (existing) {
+    throw new HttpError(409, 'This shift already has an open swap request.');
+  }
+
+  return openSwap(userId, shift, reason);
+}
+
+async function refreshCandidates(userId, request) {
+  const candidates = await findReplacements(userId, {
+    date: request.date,
+    time: request.time,
+    timeEnd: request.timeEnd,
+    position: request.position
+  }, request.requestedByName);
+
+  request.candidates = candidates.slice(0, 5);
+  await request.save();
+  await invalidateShifts(userId);
+
+  return request;
+}
+
+async function cancelSwap(userId, request) {
+  request.status = 'cancelled';
+  await request.save();
+
+  await ShiftModel.updateOne({ _id: request.shiftId, userId }, { swapRequested: false });
+  await invalidateShifts(userId);
+
+  return request;
+}
+
+module.exports = {
+  findReplacements,
+  openSwap,
+  assignReplacement,
+  listSwaps,
+  swapStats,
+  findSwapRequest,
+  findTeamMember,
+  requestSwap,
+  refreshCandidates,
+  cancelSwap
+};

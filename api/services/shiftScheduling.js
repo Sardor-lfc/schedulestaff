@@ -4,6 +4,7 @@ const { shiftSpan } = require('../utils/timeUtils');
 const { addDays } = require('../utils/dateRange');
 const { escapeRegex } = require('../utils/escapeRegex');
 const { createUserScopedRecord } = require('../middleware/userScoping');
+const { PUBLISHED_ONLY } = require('./schedulePublishing');
 
 
 async function checkShiftConflicts(userId, newShift, excludeShiftId = null) {
@@ -85,4 +86,13 @@ async function createRecurringShifts(userId, baseShift) {
   return { created, skipped };
 }
 
-module.exports = { checkShiftConflicts, createRecurringShifts, nextDate };
+function publishedShiftsFor(ownerId, employeeName, from, to) {
+  return ShiftModel.find({
+    userId: ownerId,
+    title: employeeName,
+    date: { $gte: from, $lte: to },
+    ...PUBLISHED_ONLY
+  }).sort({ date: 1, time: 1 }).lean();
+}
+
+module.exports = { checkShiftConflicts, createRecurringShifts, nextDate, publishedShiftsFor };

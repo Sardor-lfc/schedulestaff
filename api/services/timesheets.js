@@ -249,8 +249,33 @@ function toEntriesCsv(sheet) {
   return lines.join('\n');
 }
 
+async function buildMyTimesheet(ownerId, employeeName, start, end) {
+  const rules = await getPayRules(ownerId);
+
+  const logs = await TimeLogModel.find({
+    userId: ownerId,
+    employeeName,
+    date: { $gte: start, $lte: end }
+  }).sort({ date: 1, clockIn: 1 }).lean();
+
+  const entries = logs.map((l) => ({
+    id: l._id,
+    date: l.date,
+    clockIn: l.clockIn,
+    clockOut: l.clockOut,
+    approvalStatus: l.approvalStatus,
+    locked: l.locked,
+    hours: round1(entryHours(l, rules))
+  }));
+
+  const totalHours = round1(entries.reduce((sum, e) => sum + e.hours, 0));
+
+  return { week: { start, end }, totalHours, entries };
+}
+
 module.exports = {
   buildTimesheet,
+  buildMyTimesheet,
   reviewPeriod,
   lockPeriod,
   toPayrollCsv,
