@@ -4,16 +4,11 @@
 const EmployeeModel = require('../models/employee');
 const TimeLogModel = require('../models/timeLog');
 const { startsWithRegex } = require('../utils/escapeRegex');
-
-function toMinutes(hhmm) {
-  if (!hhmm || !hhmm.includes(':')) return null;
-  const [h, m] = hhmm.split(':').map(Number);
-  return h * 60 + m;
-}
+const { minutesOrNull } = require('../utils/timeUtils');
 
 function durationHours(log) {
-  const start = toMinutes(log.clockIn);
-  const end = toMinutes(log.clockOut);
+  const start = minutesOrNull(log.clockIn);
+  const end = minutesOrNull(log.clockOut);
   if (start === null || end === null || end <= start) return 0;
   return (end - start) / 60;
 }

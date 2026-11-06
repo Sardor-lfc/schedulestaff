@@ -4,16 +4,10 @@
 const ShiftModel = require('../models/shift');
 const TimeLogModel = require('../models/timeLog');
 const { startsWithRegex } = require('../utils/escapeRegex');
-const { spanHours } = require('../utils/timeUtils');
+const { spanHours, minutesOrNull } = require('../utils/timeUtils');
 
 // minutes past the scheduled start that still count as on time
 const GRACE_MINUTES = 5;
-
-function toMinutes(hhmm) {
-  if (!hhmm || !hhmm.includes(':')) return null;
-  const [h, m] = hhmm.split(':').map(Number);
-  return h * 60 + m;
-}
 
 function durationHours(log) {
   if (!log.clockIn || !log.clockOut) return 0;
@@ -80,10 +74,10 @@ async function attendanceAnalytics(userId, month) {
     stats.worked++;
 
     const earliest = matches.reduce((min, l) => {
-      const t = toMinutes(l.clockIn);
+      const t = minutesOrNull(l.clockIn);
       return t !== null && t < min ? t : min;
     }, Infinity);
-    const scheduledStart = toMinutes(shift.time);
+    const scheduledStart = minutesOrNull(shift.time);
 
     if (scheduledStart !== null && earliest !== Infinity && earliest > scheduledStart + GRACE_MINUTES) {
       stats.late++;

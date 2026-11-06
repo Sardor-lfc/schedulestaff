@@ -45,6 +45,34 @@ async function createNotifications(type, rows) {
   return fresh.length;
 }
 
+function notifyLeaveRequested(userId, leaveId, message) {
+  return createNotification({
+    userId,
+    type: 'leave_request',
+    title: 'New leave request',
+    message,
+    relatedType: 'leave',
+    relatedId: leaveId
+  }).catch((err) => console.error('[notify] leave request notification failed:', err.message));
+}
+
+function notifyShiftReviewed(shift, reviewer) {
+  const approved = shift.approvalStatus === 'approved';
+  const when = `${shift.date} shift (${shift.time}-${shift.timeEnd})`;
+  const reason = shift.reviewNote ? ` Reason: ${shift.reviewNote}` : '';
+
+  return NotificationModel.create({
+    userId: shift.userId,
+    type: 'shift_approval',
+    title: approved ? 'Shift approved' : 'Shift not approved',
+    message: approved
+      ? `Your ${when} was approved by ${reviewer}.`
+      : `Your ${when} was not approved by ${reviewer}.${reason}`,
+    relatedType: 'shift',
+    relatedId: shift._id
+  });
+}
+
 function sameMonthDay(a, b) {
   return a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
@@ -125,6 +153,8 @@ async function generateCredentialExpiryNotifications({ today = new Date(), days 
 module.exports = {
   createNotification,
   createNotifications,
+  notifyLeaveRequested,
+  notifyShiftReviewed,
   generateBirthdayNotifications,
   generateContractExpiryNotifications,
   generateCredentialExpiryNotifications
