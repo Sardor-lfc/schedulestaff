@@ -4,13 +4,12 @@ const { requireCapability } = require('../middleware/rbac');
 const { getForecast, toSlots, defaultRange } = require('../services/forecastClient');
 const { draftSchedule } = require('../services/optimizerClient');
 const { HttpError } = require('../utils/httpError');
+const { DATE_PATTERN } = require('../utils/schemas');
 
 const router = createRouter();
 
 router.use(authenticateToken);
 router.use(requireCapability('schedule.manage'));
-
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 // python validates all this again, but a 422 from there surfaces here as a 500.
 // checking first means the manager gets a sentence they can act on.

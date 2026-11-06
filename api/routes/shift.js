@@ -2,7 +2,6 @@ const createRouter = require('../utils/createRouter');
 const { z } = require('zod');
 const mongoose = require('mongoose');
 const ShiftModel = require('../models/shift');
-const NotificationModel = require('../models/notification');
 const { authenticateToken } = require('../middleware/auth');
 const { buildPeriodDateFilter } = require('../utils/dateRange');
 const { shiftEndsAt } = require('../utils/timeUtils');
@@ -16,6 +15,7 @@ const { copyWeek } = require('../services/scheduleCopy');
 const { publishBoardUpdate } = require('../services/boardEvents');
 const { invalidateShifts } = require('../services/scheduleCache');
 const { recordAudit } = require('../services/audit');
+const { notifyShiftReviewed } = require('../services/notificationFeed');
 const {
   withPublishState,
   publishRange,
@@ -34,8 +34,6 @@ const {
 } = require('../middleware/userScoping');
 
 const router = createRouter();
-
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const shiftFields = {
   title: z.string().trim().min(1, 'is required'),
@@ -82,19 +80,7 @@ function reviewShift(decision) {
     shift.reviewNote = req.body.note || '';
     await shift.save();
     await invalidateShifts(shift.userId);
-
-    const approved = decision === 'approved';
-    const when = `${shift.date} shift (${shift.time}-${shift.timeEnd})`;
-    await NotificationModel.create({
-      userId: shift.userId,
-      type: 'shift_approval',
-      title: approved ? 'Shift approved' : 'Shift not approved',
-      message: approved
-        ? `Your ${when} was approved by ${reviewer}.`
-        : `Your ${when} was not approved by ${reviewer}.${shift.reviewNote ? ` Reason: ${shift.reviewNote}` : ''}`,
-      relatedType: 'shift',
-      relatedId: shift._id
-    });
+    await notifyShiftReviewed(shift, reviewer);
 
     res.json(withPublishState(shift.toObject()));
   };
@@ -218,7 +204,7 @@ router.post('/autofill', requireCapability('schedule.manage'), async (req, res) 
 router.post('/copy-week', requireCapability('schedule.manage'), async (req, res) => {
   const { from, to, includeOpen, preview } = req.body;
 
-  if (!DATE_PATTERN.test(from || '') || !DATE_PATTERN.test(to || '')) {
+  if (!schemas.DATE_PATTERN.test(from || '') || !schemas.DATE_PATTERN.test(to || '')) {
     throw new HttpError(400, 'from and to must both be dates in YYYY-MM-DD form');
   }
 

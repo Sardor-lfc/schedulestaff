@@ -16,10 +16,10 @@ const { recordAudit } = require('../services/audit');
 const { withPublishState } = require('../services/schedulePublishing');
 const { buildWeekRangeForDate } = require('../utils/dateRange');
 const { HttpError } = require('../utils/httpError');
+const { DATE_PATTERN } = require('../utils/schemas');
 
 const router = createRouter();
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DEFAULT_MAX_SECONDS = 30;
 const MAX_CALL_OUTS = 20;
 
