@@ -1,5 +1,6 @@
 import React from 'react';
 import { Employee } from '../../../../types/employee';
+import { useDashboardSettings } from '../../../../hooks/useSettingsQuery';
 
 interface ContactInfoSectionProps {
   formData: Employee;
@@ -10,9 +11,18 @@ export const ContactInfoSection: React.FC<ContactInfoSectionProps> = ({
   formData,
   onFieldChange
 }) => {
+  // names from organisation settings. typing something else still works.
+  const departments = useDashboardSettings().data?.org.departments || [];
+
   return (
     <div className="space-y-4">
       <h4 className="text-md font-medium text-gray-900 border-b border-gray-200 pb-2">Contact Information</h4>
+
+      <datalist id="employee-departments">
+        {departments.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
@@ -35,6 +45,7 @@ export const ContactInfoSection: React.FC<ContactInfoSectionProps> = ({
           <input
             type="text"
             name="department"
+            list="employee-departments"
             value={formData.department || ''}
             onChange={onFieldChange}
             placeholder="e.g., Engineering, Sales"

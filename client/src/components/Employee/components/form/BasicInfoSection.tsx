@@ -1,5 +1,6 @@
 import React from 'react';
 import { Employee } from '../../../../types/employee';
+import { useDashboardSettings } from '../../../../hooks/useSettingsQuery';
 
 interface BasicInfoSectionProps {
   formData: Employee;
@@ -14,6 +15,9 @@ export const BasicInfoSection: React.FC<BasicInfoSectionProps> = ({
   onSelectChange,
   availableCompanies
 }) => {
+  // names from organisation settings. typing something else still works.
+  const positions = useDashboardSettings().data?.org.positions || [];
+
   return (
     <>
       <div className="space-y-2">
@@ -54,6 +58,7 @@ export const BasicInfoSection: React.FC<BasicInfoSectionProps> = ({
           <input
             type="text"
             name="position"
+            list="employee-positions"
             value={formData.position}
             onChange={onFieldChange}
             placeholder="Job title or role"
@@ -61,6 +66,12 @@ export const BasicInfoSection: React.FC<BasicInfoSectionProps> = ({
             className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
           />
         </div>
+
+        <datalist id="employee-positions">
+          {positions.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
 
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">

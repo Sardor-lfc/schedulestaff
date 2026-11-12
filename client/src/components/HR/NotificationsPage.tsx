@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, RefreshCw, Cake, FileClock, ShieldCheck, CalendarCheck, ClipboardCheck, UserCheck, Check } from 'lucide-react';
+import { Bell, RefreshCw, Cake, FileClock, ShieldCheck, CalendarCheck, ClipboardCheck, UserCheck, UserX, Check } from 'lucide-react';
 import {
   useNotifications,
   useRunNotificationChecks,
@@ -16,6 +16,7 @@ const typeIcon: Record<string, any> = {
   shift_comment: Bell,
   shift_approval: ClipboardCheck,
   availability_request: UserCheck,
+  shift_confirmation: UserX,
   system: Bell
 };
 
@@ -27,6 +28,7 @@ const typeColor: Record<string, string> = {
   shift_comment: 'text-blue-600',
   shift_approval: 'text-green-600',
   availability_request: 'text-indigo-600',
+  shift_confirmation: 'text-red-600',
   system: 'text-gray-500'
 };
 

@@ -140,8 +140,12 @@ function MyClockPage() {
                     <div className="mt-1 flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400">
                       <MapPin className="w-4 h-4" />
                       {shift.company}
+                      {jobSite?.locationName ? ` · ${jobSite.locationName}` : ''}
                       {shift.position ? ` · ${shift.position}` : ''}
                     </div>
+                    {jobSite?.address && (
+                      <div className="text-xs text-gray-500 dark:text-gray-500 pl-5">{jobSite.address}</div>
+                    )}
                   </div>
                   <button
                     onClick={() => clockIn(shift._id)}
@@ -154,7 +158,7 @@ function MyClockPage() {
                 </div>
                 {!jobSite && (
                   <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
-                    Your manager hasn't pinned a job site for {shift.company} yet.
+                    Your manager hasn't pinned a location for {shift.company} yet.
                   </p>
                 )}
               </div>
