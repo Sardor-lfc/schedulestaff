@@ -15,6 +15,16 @@ export interface JobSite {
   radiusMeters: number;
 }
 
+// one site the company works out of. a shift can point at one of these.
+export interface Location {
+  _id: string;
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  radiusMeters: number;
+}
+
 export interface CompanyData {
   companyName: string;
   companyPhoto: string;
@@ -23,4 +33,5 @@ export interface CompanyData {
   companyDate: string;
   companyCategory: string;
   jobSite?: JobSite | null;
+  locations?: Location[];
 }

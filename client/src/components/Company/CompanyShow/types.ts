@@ -7,4 +7,5 @@ export interface Company {
   companyCategory: string;
   companyPhoto?: string;
   companyDate?: string;
+  locations?: { _id: string; name: string; address: string }[];
 }

@@ -6,6 +6,7 @@ import LaborCostWidget from './LaborCostWidget';
 import CoverageAlertsWidget from './CoverageAlertsWidget';
 import ForecastCoverageWidget from './ForecastCoverageWidget';
 import NoShowRiskWidget from './NoShowRiskWidget';
+import SetupChecklist from './SetupChecklist';
 import { useEmployees } from '../../hooks/useEmployeesQuery';
 import { useCompanies } from '../Company/queries';
 import { Skeleton, SkeletonTableRows } from '../ui/skeleton';
@@ -61,6 +62,9 @@ const DashboardPage = () => {
 
   return (
     <div className="space-y-6 sm:space-y-8">
+      {/* what a new account still has to do. gone once it's all done */}
+      <SetupChecklist />
+
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {stats.map((stat, index) => {

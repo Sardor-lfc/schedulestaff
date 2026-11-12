@@ -19,6 +19,7 @@ import RoleRoute from './components/Authentication/RoleRoute';
 import EmployeeRoute from './components/Authentication/EmployeeRoute';
 import AcceptInvitePage from './components/Authentication/AcceptInvitePage';
 import MySchedulePage from './components/Me/MySchedulePage';
+import TeamSchedulePage from './components/Me/TeamSchedulePage';
 import MyClockPage from './components/Me/MyClockPage';
 import MyTimesheetPage from './components/Me/MyTimesheetPage';
 import MyOffersPage from './components/Me/MyOffersPage';
@@ -107,6 +108,7 @@ function AppContent() {
           {/* employee self-service - only for employee logins */}
           <Route element={<EmployeeRoute />}>
             <Route path="/me/schedule" element={<MySchedulePage />} />
+            <Route path="/me/team" element={<TeamSchedulePage />} />
             <Route path="/me/clock" element={<MyClockPage />} />
             <Route path="/me/timesheet" element={<MyTimesheetPage />} />
             <Route path="/me/offers" element={<MyOffersPage />} />

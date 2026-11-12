@@ -6,7 +6,7 @@ import { Input } from '../shared/ui/Input';
 import { Button } from '../shared/ui/Button';
 import SuccessModal from '../shared/modals/SuccessModal';
 import LogoUpload from './LogoUpload';
-import JobSitePanel from './JobSitePanel';
+import LocationsPanel from './LocationsPanel';
 import { validateCompanyForm } from './editCompanyValidation';
 import { CompanyData, ValidationErrors } from './types';
 import { useCompany } from '../queries';
@@ -84,7 +84,7 @@ const EditCompany: React.FC = () => {
 
     try {
       const formData = new FormData();
-      // jobSite is an object and has its own save button, skip it here
+      // locations is a list with its own save buttons, skip it here
       Object.entries(companyData).forEach(([key, value]) => {
         if (typeof value === 'string') formData.append(key, value);
       });
@@ -289,7 +289,7 @@ const EditCompany: React.FC = () => {
           </form>
         </Card>
 
-        {companyId && <JobSitePanel companyId={companyId} jobSite={companyData.jobSite} />}
+        {companyId && <LocationsPanel companyId={companyId} locations={companyData.locations || []} />}
       </div>
 
       <SuccessModal
