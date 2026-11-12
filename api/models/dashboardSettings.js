@@ -41,7 +41,15 @@ const dashboardSettingsSchema = new Schema({
     sidebarCollapsed: { type: Boolean, default: false },
     showMiniCalendar: { type: Boolean, default: true },
     showUpcomingShifts: { type: Boolean, default: true },
-    showEmployeeHours: { type: Boolean, default: true }
+    showEmployeeHours: { type: Boolean, default: true },
+    showSetupChecklist: { type: Boolean, default: true }
+  },
+
+
+  org: {
+    timezone: { type: String, default: '' },
+    positions: { type: [String], default: [] },
+    departments: { type: [String], default: [] }
   },
 
   // weekly labor budget in dollars. 0 means no budget set, which mutes the warnings.
