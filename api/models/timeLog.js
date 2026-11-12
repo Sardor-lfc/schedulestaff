@@ -17,6 +17,7 @@ const punchSchema = new Schema({
 // company pin later doesn't rewrite old entries.
 const jobSiteSchema = new Schema({
   companyName: { type: String, default: '' },
+  locationName: { type: String, default: '' },
   address: { type: String, default: '' },
   lat: { type: Number, required: true },
   lng: { type: Number, required: true },

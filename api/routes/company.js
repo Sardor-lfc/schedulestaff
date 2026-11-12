@@ -3,6 +3,7 @@ const { z } = require('zod');
 const path = require('path');
 const fs = require('fs/promises');
 const CompanyModel = require('../models/company');
+const ShiftModel = require('../models/shift');
 const { detectImage, safeFileName, imageUploadMiddleware } = require('../utils/imageUpload');
 const { authenticateToken } = require('../middleware/auth');
 const { requireCapability } = require('../middleware/rbac');
@@ -73,6 +74,8 @@ const companyFields = {
 const createCompanySchema = z.object(companyFields);
 const updateCompanySchema = z.object(companyFields).partial();
 
+// kept off the main company form because that one is multipart (it carries
+// the logo), and these are plain JSON saves.
 const jobSiteSchema = z.object({
   address: z.string().trim().max(300).optional().default(''),
   lat: z.coerce.number().min(-90, 'must be between -90 and 90').max(90, 'must be between -90 and 90'),
@@ -81,6 +84,14 @@ const jobSiteSchema = z.object({
   // stops meaning anything
   radiusMeters: z.coerce.number().min(25, 'must be between 25 and 2000 metres').max(2000, 'must be between 25 and 2000 metres')
 });
+
+const locationSchema = jobSiteSchema.extend({
+  name: z.string().trim().min(1, 'is required').max(80)
+});
+
+function findLocation(company, locationId) {
+  return (company.locations || []).find((loc) => String(loc._id) === locationId) || null;
+}
 
 router.post('/', attachUserId, uploadMiddleware.single('file'), validate(createCompanySchema), async (req, res) => {
   const companyData = { ...req.body };
@@ -128,18 +139,51 @@ router.delete('/:id', checkOwnership('company', 'id'), async (req, res) => {
   res.json({ message: 'Company deleted successfully' });
 });
 
-// Pin the job site. kept off the main company form because that one is
-// multipart (it carries the logo), and this is a plain JSON save.
-router.put('/:id/job-site', checkOwnership('company', 'id'), validate(jobSiteSchema), async (req, res) => {
-  const company = await updateUserScopedRecord(CompanyModel, req.user.id, req.params.id, {
-    jobSite: req.body
-  });
-  if (!company) {
-    throw new HttpError(404, 'Company not found');
-  }
+// a company can have as many sites as it has doors. shifts point at one by id
+// and the clock page checks the person is inside that site's radius.
+router.post('/:id/locations', checkOwnership('company', 'id'), validate(locationSchema), async (req, res) => {
+  const company = req.resource;
+  company.locations.push(req.body);
+  await company.save();
 
   await invalidateCompanies(req.user.id);
-  res.json({ message: 'Job site saved', company });
+  res.status(201).json({ message: 'Location added', company });
+});
+
+router.put('/:id/locations/:locationId', checkOwnership('company', 'id'), validate(locationSchema), async (req, res) => {
+  const company = req.resource;
+  const location = findLocation(company, req.params.locationId);
+  if (!location) throw new HttpError(404, 'Location not found');
+
+  Object.assign(location, req.body);
+  await company.save();
+
+  // shifts show the name, so a rename has to reach them too
+  await ShiftModel.updateMany(
+    { userId: req.user.id, locationId: location._id },
+    { $set: { locationName: location.name } }
+  );
+
+  await invalidateCompanies(req.user.id);
+  res.json({ message: 'Location saved', company });
+});
+
+router.delete('/:id/locations/:locationId', checkOwnership('company', 'id'), async (req, res) => {
+  const company = req.resource;
+  const location = findLocation(company, req.params.locationId);
+  if (!location) throw new HttpError(404, 'Location not found');
+
+  // the shifts stay, they just fall back to the company's first site
+  await ShiftModel.updateMany(
+    { userId: req.user.id, locationId: location._id },
+    { $set: { locationId: null, locationName: '' } }
+  );
+
+  company.locations.pull(location._id);
+  await company.save();
+
+  await invalidateCompanies(req.user.id);
+  res.json({ message: 'Location removed', company });
 });
 
 router.put('/:id', checkOwnership('company', 'id'), uploadMiddleware.single('file'), validate(updateCompanySchema), async (req, res) => {

@@ -19,6 +19,31 @@ const availabilityFields = {
   isRecurring: z.boolean().optional().default(true)
 };
 
+
+const nameList = z.array(z.string().trim().min(1).max(60)).max(100)
+  .transform((names) => [...new Set(names)]);
+
+const orgSchema = z.object({
+  timezone: z.string().max(64).optional().refine(
+    (tz) => !tz || isKnownTimezone(tz),
+    'is not a timezone the server knows'
+  ),
+  positions: nameList.optional(),
+  departments: nameList.optional()
+});
+
+// everything else on settings is left as it was, only org gets checked here
+const updateSettingsSchema = z.object({ org: orgSchema.optional() }).passthrough();
+
+function isKnownTimezone(tz) {
+  try {
+    new Intl.DateTimeFormat('en-GB', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const createAvailabilitySchema = z.object(availabilityFields);
 const updateAvailabilitySchema = z.object(availabilityFields).partial();
 
@@ -32,7 +57,7 @@ router.use(authenticateToken);
 
 // Settings
 router.get('/settings', settings.getSettings);
-router.put('/settings', settings.updateSettings);
+router.put('/settings', validate(updateSettingsSchema), settings.updateSettings);
 router.patch('/settings/:settingKey', settings.patchSetting);
 
 // Labels

@@ -7,7 +7,8 @@ const publishedVersionSchema = new Schema({
   timeEnd: { type: String, default: '' },
   title: { type: String, default: '' },
   company: { type: String, default: '' },
-  position: { type: String, default: '' }
+  position: { type: String, default: '' },
+  locationName: { type: String, default: '' }
 }, { _id: false });
 
 const shiftSchema = new Schema({
@@ -16,6 +17,8 @@ const shiftSchema = new Schema({
   isOpen: { type: Boolean, default: false },
 
   title: { type: String, required: function() { return !this.isOpen; }, default: '' }, // Employee name
+
+  employeeId: { type: Schema.Types.ObjectId, ref: 'Employee', default: null },
   time: { type: String, required: true }, // Start time
   timeEnd: { type: String, required: true }, // End time
   date: { type: String, required: true }, // YYYY-MM-DD format
@@ -25,6 +28,9 @@ const shiftSchema = new Schema({
 
   // what the shift needs, e.g. "Barista". used to rank who could take an open one.
   position: { type: String, default: '' },
+
+  locationId: { type: Schema.Types.ObjectId, default: null },
+  locationName: { type: String, default: '' },
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true }, // User scoping
 
   // Additional fields from the frontend interface
@@ -87,6 +93,7 @@ const shiftSchema = new Schema({
 // Indexes for better query performance
 shiftSchema.index({ userId: 1, date: 1 });
 shiftSchema.index({ userId: 1, title: 1 }); // For employee-based queries
+shiftSchema.index({ userId: 1, employeeId: 1, date: 1 });
 shiftSchema.index({ userId: 1, company: 1 }); // For company-based queries
 shiftSchema.index({ userId: 1, date: 1, status: 1 });
 shiftSchema.index({ userId: 1, publishedAt: 1, date: 1 });

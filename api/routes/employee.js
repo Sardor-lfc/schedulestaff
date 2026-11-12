@@ -4,6 +4,8 @@ const SalaryChangeModel = require('../models/salaryChange');
 const { uploadImage, deleteImage } = require('../config/s3');
 const { recordAudit, diffFields } = require('../services/audit');
 const { createInvite } = require('../services/employeeAccess');
+const { syncShiftsToEmployee } = require('../services/shiftAssignee');
+const { invalidateShifts } = require('../services/scheduleCache');
 const { forgetIdentity } = require('../middleware/auth');
 const { listEmployeePage, invalidateEmployees } = require('../services/employeeDirectory');
 const { readPage, sendPage } = require('../utils/pagination');
@@ -299,6 +301,10 @@ async function handleEmployeeUpdate(req, res) {
 
   // log pay changes made from the profile too. req.resource is the old doc.
   const before = req.resource;
+
+  // their shifts carry a copy of the name and email, keep those in step
+  const touched = await syncShiftsToEmployee(req.user.id, updatedEmployee, before);
+  if (touched > 0) await invalidateShifts(req.user.id);
   const payRows = [];
   if (salary !== undefined && Number(salary) !== Number(before.salary || 0)) {
     payRows.push({ field: 'salary', oldValue: Number(before.salary || 0), newValue: Number(salary) });

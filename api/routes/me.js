@@ -2,62 +2,39 @@
 // everything reads req.employee and req.ownerId, never a name from the client.
 
 const createRouter = require('../utils/createRouter');
-const TimeLogModel = require('../models/timeLog');
-const ShiftModel = require('../models/shift');
-const EmployeeAvailabilityModel = require('../models/employeeAvailability');
-const LeaveModel = require('../models/leave');
 const { authenticateToken } = require('../middleware/auth');
 const { requireEmployeeSelf } = require('../middleware/employeeContext');
-const { getPayRules, entryHours, isOnBreak } = require('../services/timeLogs');
 const { myOffers, acceptOffer, declineOffer } = require('../services/shiftOffers');
 const { ensureToken, rotateToken, feedUrl } = require('../services/calendarFeed');
 const { publishBoardUpdate } = require('../services/boardEvents');
-const { buildWeekRangeForDate } = require('../utils/dateRange');
-const { timeToMinutes } = require('../utils/timeUtils');
-const { createNotification } = require('../services/notificationFeed');
+const { invalidateShifts } = require('../services/scheduleCache');
+const { buildMyTimesheet } = require('../services/timesheets');
+const { publishedShiftsFor, teamScheduleFor } = require('../services/shiftScheduling');
+const { respondToShift } = require('../services/shiftConfirmation');
+const { orgNow } = require('../services/orgClock');
+const { getMyAvailability, saveMyAvailability } = require('../services/employeeAvailability');
+const { listMyLeave, requestMyLeave, withdrawMyLeave } = require('../services/leave');
 const {
-  invalidateTimeLogs,
-  invalidateShifts,
-  invalidateAvailability,
-  invalidateLeave
-} = require('../services/scheduleCache');
-const { PUBLISHED_ONLY } = require('../services/schedulePublishing');
+  findLog,
+  findStartableShift,
+  shiftsForDay,
+  checkCoords,
+  clockIn,
+  startBreak,
+  endBreak,
+  clockOut
+} = require('../services/timeClock');
 const cache = require('../services/cache');
-const { round1 } = require('../utils/numbers');
+const { buildWeekRangeForDate, addDays } = require('../utils/dateRange');
+const { DATE_PATTERN } = require('../utils/schemas');
 const { HttpError } = require('../utils/httpError');
-const {
-  MAX_CLOCK_OUT_DRIFT_METERS,
-  distanceMeters,
-  validateCoords,
-  findJobSite,
-  findJobSites,
-  buildPunch
-} = require('../services/geofence');
 
 const router = createRouter();
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const LEAVE_TYPES = ['vacation', 'sick', 'personal'];
-const MAX_LEAVE_ROWS = 50;
 
 router.use(authenticateToken, requireEmployeeSelf);
 
-function nowParts() {
-  const now = new Date();
-  const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  return { date, time };
-}
-
-// YYYY-MM-DD offset by n days, used for the default schedule window
-function shiftDate(base, days) {
-  const [y, m, d] = base.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + days));
-  return dt.toISOString().split('T')[0];
-}
-
-// who am i. no notes or salary, just what i need to see.
 router.get('/profile', (req, res) => {
   const e = req.employee;
   res.json({
@@ -74,52 +51,47 @@ router.get('/profile', (req, res) => {
   });
 });
 
-async function buildMyTimesheet(ownerId, employeeName, start, end) {
-  const rules = await getPayRules(ownerId);
-
-  const logs = await TimeLogModel.find({
-    userId: ownerId,
-    employeeName,
-    date: { $gte: start, $lte: end }
-  }).sort({ date: 1, clockIn: 1 }).lean();
-
-  const entries = logs.map((l) => ({
-    id: l._id,
-    date: l.date,
-    clockIn: l.clockIn,
-    clockOut: l.clockOut,
-    approvalStatus: l.approvalStatus,
-    locked: l.locked,
-    hours: round1(entryHours(l, rules))
-  }));
-
-  const totalHours = round1(entries.reduce((sum, e) => sum + e.hours, 0));
-
-  return { week: { start, end }, totalHours, entries };
-}
-
-// my upcoming shifts. defaults to today through 30 days out.
 router.get('/schedule', async (req, res) => {
-  const from = req.query.from || nowParts().date;
-  const to = req.query.to || shiftDate(from, 30);
+  const from = req.query.from || (await orgNow(req.ownerId)).date;
+  const to = req.query.to || addDays(from, 30);
 
   const shifts = await cache.getOrSet(
     cache.key('me', req.ownerId, 'schedule', String(req.employee._id), from, to),
     { ttl: cache.TTL.me, tags: cache.tagsFor('me', req.ownerId) },
-    () => ShiftModel.find({
-      userId: req.ownerId,
-      title: req.employee.name,
-      date: { $gte: from, $lte: to },
-      ...PUBLISHED_ONLY
-    }).sort({ date: 1, time: 1 }).lean()
+    () => publishedShiftsFor(req.ownerId, req.employee, from, to)
   );
 
   res.json({ from, to, shifts });
 });
 
-// my hours for a week. same math as the manager timesheet so the numbers match.
+// yes or no to a shift, same as texting back after a reminder
+router.post('/shifts/:id/confirm', async (req, res) => {
+  const shift = await respondToShift(req.ownerId, req.employee, req.params.id, 'confirmed');
+  res.json({ message: 'Thanks, you are confirmed.', shift });
+});
+
+router.post('/shifts/:id/decline', async (req, res) => {
+  const shift = await respondToShift(req.ownerId, req.employee, req.params.id, 'declined');
+  res.json({ message: 'Got it. Your manager has been told and will find cover.', shift });
+});
+
+// who else is on, so people can see who they are working with and who to ask
+// about a swap. defaults to the week the given day falls in.
+router.get('/team', async (req, res) => {
+  const anchor = req.query.date || (await orgNow(req.ownerId)).date;
+  const { start, end } = buildWeekRangeForDate(anchor);
+
+  const shifts = await cache.getOrSet(
+    cache.key('me', req.ownerId, 'team', start),
+    { ttl: cache.TTL.me, tags: cache.tagsFor('me', req.ownerId) },
+    () => teamScheduleFor(req.ownerId, start, end)
+  );
+
+  res.json({ from: start, to: end, shifts });
+});
+
 router.get('/timesheet', async (req, res) => {
-  const anchor = req.query.week || nowParts().date;
+  const anchor = req.query.week || (await orgNow(req.ownerId)).date;
   const { start, end } = buildWeekRangeForDate(anchor);
 
   const sheet = await cache.getOrSet(
@@ -173,99 +145,22 @@ router.post('/calendar/rotate', async (req, res) => {
   });
 });
 
-function readAvailabilityDays(value) {
-  if (!Array.isArray(value) || value.length > 7) {
-    throw new Error('days must be an array with at most one row per weekday');
-  }
-
-  const seen = new Set();
-
-  return value.map((row) => {
-    const dayOfWeek = Number(row && row.dayOfWeek);
-
-    if (!Number.isInteger(dayOfWeek) || dayOfWeek < 0 || dayOfWeek > 6) {
-      throw new Error('dayOfWeek must be a whole number between 0 and 6');
-    }
-    if (seen.has(dayOfWeek)) {
-      throw new Error('Each day can only appear once');
-    }
-    seen.add(dayOfWeek);
-
-    const startTime = String(row.startTime || '');
-    const endTime = String(row.endTime || '');
-    const isAvailable = row.isAvailable !== false;
-
-    if (!TIME_PATTERN.test(startTime) || !TIME_PATTERN.test(endTime)) {
-      throw new Error('startTime and endTime must both be times in HH:MM form');
-    }
-    if (isAvailable && timeToMinutes(endTime) <= timeToMinutes(startTime)) {
-      throw new Error('On a day you can work, the end time has to come after the start time');
-    }
-
-    return { dayOfWeek, startTime, endTime, isAvailable };
-  });
-}
-
-function myAvailability(req) {
-  return EmployeeAvailabilityModel.find({
-    userId: req.ownerId,
-    employeeId: String(req.employee._id)
-  }).sort({ dayOfWeek: 1 }).select('dayOfWeek startTime endTime isAvailable').lean();
-}
-
 router.get('/availability', async (req, res) => {
-  res.json({ days: await myAvailability(req) });
+  res.json({ days: await getMyAvailability(req.ownerId, req.employee) });
 });
 
 router.put('/availability', async (req, res) => {
-  let days;
-  try {
-    days = readAvailabilityDays(req.body.days);
-  } catch (error) {
-    throw new HttpError(400, error.message);
-  }
-
-  const employeeId = String(req.employee._id);
-
-  if (days.length > 0) {
-    await EmployeeAvailabilityModel.bulkWrite(days.map((day) => ({
-      updateOne: {
-        filter: { userId: req.ownerId, employeeId, dayOfWeek: day.dayOfWeek },
-        update: {
-          $set: { ...day, employeeId, employeeName: req.employee.name, userId: req.ownerId }
-        },
-        upsert: true
-      }
-    })));
-  }
-
-  await EmployeeAvailabilityModel.deleteMany({
-    userId: req.ownerId,
-    employeeId,
-    dayOfWeek: { $nin: days.map((day) => day.dayOfWeek) }
-  });
-
-  await invalidateAvailability(req.ownerId);
-
-  res.json({ days: await myAvailability(req) });
+  const days = await saveMyAvailability(req.ownerId, req.employee, req.body.days);
+  res.json({ days });
 });
 
 router.get('/leave', async (req, res) => {
-  const requests = await LeaveModel.find({
-    userId: req.ownerId,
-    employeeId: req.employee._id,
-    startDate: { $ne: null }
-  })
-    .sort({ startDate: -1 })
-    .limit(MAX_LEAVE_ROWS)
-    .select('startDate endDate type description status rejectionReason createdAt')
-    .lean();
-
+  const requests = await listMyLeave(req.ownerId, req.employee);
   res.json({ requests });
 });
 
 router.post('/leave', async (req, res) => {
-  const { startDate, endDate, type, description } = req.body;
+  const { startDate, endDate, type } = req.body;
 
   if (!DATE_PATTERN.test(startDate || '') || !DATE_PATTERN.test(endDate || '')) {
     throw new HttpError(400, 'startDate and endDate must both be dates in YYYY-MM-DD form');
@@ -277,220 +172,57 @@ router.post('/leave', async (req, res) => {
     throw new HttpError(400, `type must be one of ${LEAVE_TYPES.join(', ')}`);
   }
 
-  const clash = await LeaveModel.findOne({
-    userId: req.ownerId,
-    employeeId: req.employee._id,
-    status: { $in: ['pending', 'approved'] },
-    startDate: { $lte: new Date(`${endDate}T23:59:59Z`) },
-    endDate: { $gte: new Date(`${startDate}T00:00:00Z`) }
-  });
-
-  if (clash) {
-    throw new HttpError(409, 'You already have time off booked or waiting over those dates');
-  }
-
-  const leave = await LeaveModel.create({
-    userId: req.ownerId,
-    employeeId: req.employee._id,
-    startDate: new Date(`${startDate}T00:00:00Z`),
-    endDate: new Date(`${endDate}T00:00:00Z`),
-    type,
-    description: String(description || '').slice(0, 500),
-    status: 'pending'
-  });
-
-  await invalidateLeave(req.ownerId);
-
-  createNotification({
-    userId: req.ownerId,
-    type: 'leave_request',
-    title: 'New leave request',
-    message: `${req.employee.name} requested ${type} from ${startDate} to ${endDate}.`,
-    relatedType: 'leave',
-    relatedId: leave._id
-  }).catch((err) => console.error('[notify] leave request notification failed:', err.message));
-
+  const leave = await requestMyLeave(req.ownerId, req.employee, req.body);
   res.status(201).json(leave);
 });
 
 router.delete('/leave/:id', async (req, res) => {
-  const leave = await LeaveModel.findOneAndDelete({
-    _id: req.params.id,
-    userId: req.ownerId,
-    employeeId: req.employee._id,
-    status: 'pending'
-  });
-
-  if (!leave) {
-    throw new HttpError(404, 'That request is not yours, or your manager has already decided on it');
-  }
-
-  await invalidateLeave(req.ownerId);
+  await withdrawMyLeave(req.ownerId, req.employee, req.params.id);
   res.json({ message: 'Request withdrawn' });
 });
 
-// what the clock-in screen runs off: today's shifts and whether i'm on the clock.
 router.get('/today', async (req, res) => {
-  const date = req.query.date || nowParts().date;
-
-  const shifts = await ShiftModel.find({
-    userId: req.ownerId,
-    title: req.employee.name,
-    date,
-    ...PUBLISHED_ONLY
-  }).sort({ time: 1 });
-
-  const sites = await findJobSites(req.ownerId, shifts.map((s) => s.company));
-  const rows = shifts.map((shift) => ({
-    shift,
-    jobSite: sites.get(shift.company) || null
-  }));
-
-  const openLog = await TimeLogModel.findOne({
-    userId: req.ownerId,
-    employeeName: req.employee.name,
-    clockOut: null
-  });
-
-  res.json({ date, shifts: rows, openLog });
+  const date = req.query.date || (await orgNow(req.ownerId)).date;
+  res.json(await shiftsForDay(req.ownerId, req.employee, date));
 });
 
-// only finds a log that's mine, so guessing an id gets you nothing.
-function myOpenLog(req, id) {
-  return TimeLogModel.findOne({
-    _id: id,
-    userId: req.ownerId,
-    employeeName: req.employee.name
-  });
+function myLog(req) {
+  return findLog(req.ownerId, req.params.id, req.employee.name);
 }
 
-// start the clock on one of my shifts. same geofence checks, but fixed to me.
 router.post('/clock-in', async (req, res) => {
   const { shiftId, coords } = req.body;
   if (!shiftId) throw new HttpError(400, 'Pick the shift you are starting');
 
-  const coordsError = validateCoords(coords);
-  if (coordsError) throw new HttpError(400, coordsError);
+  checkCoords(coords);
 
-  const shift = await ShiftModel.findOne({
-    _id: shiftId,
-    userId: req.ownerId,
-    title: req.employee.name,
-    ...PUBLISHED_ONLY
-  });
+  const shift = await findStartableShift(req.ownerId, shiftId, req.employee);
   if (!shift) throw new HttpError(404, 'That shift is not on your schedule');
 
-  const open = await TimeLogModel.findOne({
-    userId: req.ownerId,
-    employeeName: req.employee.name,
-    clockOut: null
+  const log = await clockIn(req, {
+    ownerId: req.ownerId,
+    shift,
+    employeeEmail: req.employee.email,
+    coords,
+    messages: {
+      alreadyIn: 'You are already clocked in',
+      noSite: `${shift.company} has no location pinned yet. Your manager needs to set one before you can clock in.`
+    }
   });
-  if (open) throw new HttpError(409, 'You are already clocked in');
-
-  const site = await findJobSite(req.ownerId, shift.company);
-  if (!site) {
-    throw new HttpError(400, `${shift.company} has no job site pinned yet. Your manager needs to set one before you can clock in.`);
-  }
-
-  const distance = distanceMeters(coords, site);
-  if (distance > site.radiusMeters) {
-    throw new HttpError(403, `You are ${distance}m from ${site.companyName}. You have to be within ${site.radiusMeters}m of the job site to clock in.`);
-  }
-
-  const { date, time } = nowParts();
-  const log = await TimeLogModel.create({
-    userId: req.ownerId,
-    employeeName: req.employee.name,
-    employeeEmail: req.employee.email || '',
-    date,
-    clockIn: time,
-    clockOut: null,
-    shiftId: shift._id,
-    jobSite: site,
-    clockInLocation: buildPunch(req, coords, distance)
-  });
-
-  shift.status = 'in_progress';
-  await shift.save();
-  await invalidateTimeLogs(req.ownerId);
-  await invalidateShifts(req.ownerId);
 
   res.status(201).json(log);
 });
 
 router.post('/:id/break-start', async (req, res) => {
-  const log = await myOpenLog(req, req.params.id);
-  if (!log) throw new HttpError(404, 'Time log not found');
-  if (log.clockOut) throw new HttpError(409, 'This entry is already clocked out');
-  if (isOnBreak(log)) throw new HttpError(409, 'Already on a break');
-
-  log.breaks.push({ start: nowParts().time, end: null, paid: req.body.paid === true });
-  await log.save();
-  await invalidateTimeLogs(req.ownerId);
-  res.json(log);
+  res.json(await startBreak(req.ownerId, await myLog(req), req.body.paid));
 });
 
 router.post('/:id/break-end', async (req, res) => {
-  const log = await myOpenLog(req, req.params.id);
-  if (!log) throw new HttpError(404, 'Time log not found');
-
-  const open = log.breaks.find((b) => !b.end);
-  if (!open) throw new HttpError(409, 'Not on a break');
-
-  const { time } = nowParts();
-  // the clock only moves forward, so an end before the start means the break
-  // ran over midnight. only the same minute twice has nothing to record.
-  if (time === open.start) {
-    throw new HttpError(400, 'That break has not run long enough to record');
-  }
-
-  open.end = time;
-  await log.save();
-  await invalidateTimeLogs(req.ownerId);
-  res.json(log);
+  res.json(await endBreak(req.ownerId, await myLog(req)));
 });
 
-// stop the clock. still on site, and near where i started - no clocking out from the car park.
 router.post('/:id/clock-out', async (req, res) => {
-  const log = await myOpenLog(req, req.params.id);
-  if (!log) throw new HttpError(404, 'Time log not found');
-  if (log.clockOut) throw new HttpError(409, 'This entry is already clocked out');
-  if (isOnBreak(log)) throw new HttpError(409, 'End the break before clocking out');
-
-  let punch = null;
-  if (log.jobSite && log.clockInLocation) {
-    const { coords } = req.body;
-    const coordsError = validateCoords(coords);
-    if (coordsError) throw new HttpError(400, coordsError);
-
-    const fromSite = distanceMeters(coords, log.jobSite);
-    if (fromSite > log.jobSite.radiusMeters) {
-      throw new HttpError(403, `You are ${fromSite}m from the job site. Clock out on site, within ${log.jobSite.radiusMeters}m.`);
-    }
-
-    const drift = distanceMeters(coords, log.clockInLocation);
-    if (drift > MAX_CLOCK_OUT_DRIFT_METERS) {
-      throw new HttpError(403, `You are ${drift}m from where you clocked in. Clock out from the same place you started.`);
-    }
-
-    punch = buildPunch(req, coords, fromSite);
-  }
-
-  const { time } = nowParts();
-  log.clockOut = time;
-  log.clockOutLocation = punch;
-  await log.save();
-
-  if (log.shiftId) {
-    await ShiftModel.updateOne(
-      { _id: log.shiftId, userId: req.ownerId },
-      { status: 'completed' }
-    );
-    await invalidateShifts(req.ownerId);
-  }
-
-  await invalidateTimeLogs(req.ownerId);
-  res.json(log);
+  res.json(await clockOut(req, req.ownerId, await myLog(req)));
 });
 
 module.exports = router;
