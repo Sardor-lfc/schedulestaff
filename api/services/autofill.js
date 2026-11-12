@@ -202,6 +202,7 @@ async function generateDraft(userId, slots, options = {}) {
       timeEnd: slot.timeEnd,
       position: slot.position || undefined,
       employee: emp.name,
+      employeeId: emp._id,
       email: emp.email,
       company: emp.company,
       score: best.score,

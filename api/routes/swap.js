@@ -13,6 +13,7 @@ const {
   cancelSwap
 } = require('../services/swaps');
 const { createOpenShift, claim, cancelOpenShift } = require('../services/openShifts');
+const { findJobSite } = require('../services/geofence');
 const { publishBoardUpdate } = require('../services/boardEvents');
 const {
   startOffers,
@@ -45,7 +46,7 @@ router.get('/', async (req, res) => {
 });
 
 router.post('/open', requireCapability('schedule.manage'), async (req, res) => {
-  const { date, time, timeEnd, company, position, notes } = req.body;
+  const { date, time, timeEnd, company, position, notes, locationId } = req.body;
   if (!date || !time || !timeEnd || !company) {
     throw new HttpError(400, 'date, time, timeEnd and company are required');
   }
@@ -53,8 +54,15 @@ router.post('/open', requireCapability('schedule.manage'), async (req, res) => {
     throw new HttpError(400, 'The shift has to end after it starts');
   }
 
+  const site = locationId ? await findJobSite(req.user.id, company, locationId) : null;
+  if (locationId && (!site || String(site.locationId) !== String(locationId))) {
+    throw new HttpError(400, `That location does not belong to ${company}`);
+  }
+
   const { request } = await createOpenShift(req.user.id, {
-    date, time, timeEnd, company, position, notes
+    date, time, timeEnd, company, position, notes,
+    locationId: site ? site.locationId : null,
+    locationName: site ? site.locationName : ''
   });
 
   const offers = await startOffers(req.user.id, request);

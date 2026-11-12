@@ -7,6 +7,8 @@ const { buildPeriodDateFilter } = require('../utils/dateRange');
 const { shiftEndsAt } = require('../utils/timeUtils');
 const { containsRegex } = require('../utils/escapeRegex');
 const { checkShiftConflicts, createRecurringShifts } = require('../services/shiftScheduling');
+const { resolveAssignee } = require('../services/shiftAssignee');
+const { findJobSite } = require('../services/geofence');
 const { checkWeeklyHours } = require('../services/hoursGuard');
 const { requireCapability } = require('../middleware/rbac');
 const { checkBudget, getWeekLaborCost } = require('../services/laborCost');
@@ -37,12 +39,14 @@ const router = createRouter();
 
 const shiftFields = {
   title: z.string().trim().min(1, 'is required'),
+  employeeId: schemas.objectId.nullish(),
   time: schemas.time,
   timeEnd: schemas.time,
   date: schemas.date,
   email: z.string().trim().min(1, 'is required'),
   company: z.string().trim().min(1, 'is required'),
   position: z.string().nullish(),
+  locationId: schemas.objectId.nullish(),
   isRecurring: z.boolean().nullish(),
   recurringPattern: z.enum(['daily', 'weekly', 'monthly']).nullish(),
   recurringEndDate: z.string().nullish(),
@@ -66,6 +70,24 @@ router.use(authenticateToken);
 // a shift counts as "worked" once its end time has passed
 function hasEnded(shift, now = new Date()) {
   return shiftEndsAt(shift).getTime() <= now.getTime();
+}
+
+
+async function withAssignee(userId, data) {
+  const person = await resolveAssignee(userId, data);
+  if (!person) throw new HttpError(400, `${data.title} is not one of your employees`);
+  return { ...data, employeeId: person.employeeId, title: person.title, email: person.email || data.email };
+}
+
+
+async function withLocation(userId, data) {
+  if (!data.locationId) return { ...data, locationId: null, locationName: '' };
+
+  const site = await findJobSite(userId, data.company, data.locationId);
+  if (!site || String(site.locationId) !== String(data.locationId)) {
+    throw new HttpError(400, `That location does not belong to ${data.company}`);
+  }
+  return { ...data, locationId: site.locationId, locationName: site.locationName };
 }
 
 // approve or reject a worked shift, then drop a note in the employee's feed
@@ -128,19 +150,22 @@ router.get('/', async (req, res) => {
 
 router.post('/', requireCapability('schedule.manage'), validate(createShiftSchema), async (req, res) => {
   const {
-    title, time, timeEnd, date, email, company,
+    title, employeeId, time, timeEnd, date, email, company, position, locationId,
     isRecurring, recurringPattern, recurringEndDate,
     templateId, priority, notes
   } = req.body;
 
-  const shiftData = {
+  const shiftData = await withLocation(req.user.id, await withAssignee(req.user.id, {
     title,
+    employeeId,
     time,
     timeEnd,
     date,
     day: new Date(date).valueOf(),
     email,
     company,
+    position: position || '',
+    locationId,
     isRecurring: isRecurring || false,
     recurringPattern,
     recurringEndDate,
@@ -148,7 +173,7 @@ router.post('/', requireCapability('schedule.manage'), validate(createShiftSchem
     priority: priority || 'medium',
     notes: notes || '',
     userId: req.user.id
-  };
+  }));
 
   if (!isRecurring) {
     const conflicts = await checkShiftConflicts(req.user.id, shiftData);
@@ -229,9 +254,26 @@ router.post('/copy-week', requireCapability('schedule.manage'), async (req, res)
 
 router.put('/:shiftId', requireCapability('schedule.manage'), checkOwnership('shift', 'shiftId'), validate(updateShiftSchema), async (req, res) => {
   const { shiftId } = req.params;
-  const updateData = { ...req.body };
+  let updateData = { ...req.body };
 
-  if (updateData.time || updateData.timeEnd || updateData.date) {
+
+  const personChanged = Boolean(
+    (updateData.employeeId && String(updateData.employeeId) !== String(req.resource.employeeId || '')) ||
+    (updateData.title && updateData.title !== req.resource.title)
+  );
+  if (personChanged && updateData.isOpen !== true) {
+    updateData = { ...(await withAssignee(req.user.id, updateData)), isOpen: false };
+  }
+
+  if (updateData.locationId !== undefined || updateData.company) {
+    updateData = await withLocation(req.user.id, {
+      ...updateData,
+      company: updateData.company || req.resource.company,
+      locationId: updateData.locationId === undefined ? req.resource.locationId : updateData.locationId
+    });
+  }
+
+  if (updateData.time || updateData.timeEnd || updateData.date || personChanged) {
     const updatedShiftData = { ...req.resource.toObject(), ...updateData };
     const conflicts = await checkShiftConflicts(req.user.id, updatedShiftData, shiftId);
     if (conflicts.length > 0) {
@@ -372,8 +414,7 @@ router.get('/employee-hours', async (req, res) => {
   res.json(employeeHours);
 });
 
-// upcoming shifts we've sent a reminder for, so the manager can see who has
-// confirmed, who declined, and who hasnt replied yet
+
 router.get('/confirmations', async (req, res) => {
   const today = new Date().toISOString().split('T')[0];
 
@@ -381,7 +422,7 @@ router.get('/confirmations', async (req, res) => {
     userId: req.user.id,
     date: { $gte: today },
     status: { $ne: 'cancelled' },
-    reminderSentAt: { $exists: true }
+    $or: [{ reminderSentAt: { $exists: true } }, { confirmation: { $in: ['confirmed', 'declined'] } }]
   }).sort({ date: 1, time: 1 });
 
   const summary = { confirmed: 0, declined: 0, pending: 0 };

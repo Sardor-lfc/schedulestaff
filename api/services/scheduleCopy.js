@@ -41,6 +41,7 @@ function onLeave(leaveByName, name, date) {
 function buildCopy(shift, date) {
   return {
     title: shift.title || '',
+    employeeId: shift.employeeId || null,
     time: shift.time,
     timeEnd: shift.timeEnd,
     date,
@@ -48,6 +49,8 @@ function buildCopy(shift, date) {
     email: shift.email || '',
     company: shift.company,
     position: shift.position || '',
+    locationId: shift.locationId || null,
+    locationName: shift.locationName || '',
     priority: shift.priority || 'medium',
     notes: shift.notes || '',
     isOpen: shift.isOpen === true

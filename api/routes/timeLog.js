@@ -20,7 +20,7 @@ const {
   clockOut
 } = require('../services/timeClock');
 const { recordAudit } = require('../services/audit');
-const { nowParts } = require('../utils/timeUtils');
+const { orgNow } = require('../services/orgClock');
 const { HttpError } = require('../utils/httpError');
 const { readPage, sendPage } = require('../utils/pagination');
 const validate = require('../middleware/validate');
@@ -68,7 +68,7 @@ router.get('/my-shifts', async (req, res) => {
 
   const date = typeof req.query.date === 'string' && req.query.date
     ? req.query.date
-    : nowParts().date;
+    : (await orgNow(req.user.id)).date;
 
   res.json(await shiftsForDay(req.user.id, employee, date));
 });
@@ -96,7 +96,7 @@ router.post('/clock-in', async (req, res) => {
     coords,
     messages: {
       alreadyIn: `${shift.title} is already clocked in`,
-      noSite: `${shift.company} has no job site pinned yet. A manager needs to set one before anyone can clock in.`
+      noSite: `${shift.company} has no location pinned yet. A manager needs to set one before anyone can clock in.`
     }
   });
 
