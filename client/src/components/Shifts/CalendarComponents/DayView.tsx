@@ -4,13 +4,32 @@ import dayjs, { Dayjs } from 'dayjs';
 import { Clock, User, Building, FileText, AlertTriangle } from 'lucide-react';
 import { getApprovalView, toneClasses } from '../../../utils/shiftApproval';
 import { draftLabel, draftRing } from './publishStyles';
+import { startShiftDrag, isShiftDrag, droppedShiftId } from './dragShift';
+import { confirmationMark } from './confirmationStyles';
+import { useUserContext } from '../../../UserContext';
+import { can } from '../../../utils/permissions';
 
 interface DayViewProps {
   selectedDate: Dayjs;
 }
 
 const DayView: React.FC<DayViewProps> = ({ selectedDate }) => {
-  const { savedEvents, setShowEventModal, setSelectedEvent, checkConflicts } = useContext(GlobalContext);
+  const { filteredEvents, setShowEventModal, setSelectedEvent, checkConflicts, moveShift } = useContext(GlobalContext);
+  const canManage = can(useUserContext()?.userInfo?.role, 'schedule.manage');
+  const savedEvents = filteredEvents;
+
+  // dropping on a slot keeps the date and moves the start to that half hour
+  const dropOn = (time: Dayjs) => (e: React.DragEvent) => {
+    if (!isShiftDrag(e)) return;
+    e.preventDefault();
+    const shift = savedEvents.find((evt) => String(evt.id) === droppedShiftId(e));
+    if (!shift) return;
+    moveShift(shift, { date: selectedDate.format('YYYY-MM-DD'), time: time.format('HH:mm') }).catch(() => {});
+  };
+
+  const allowDrop = (e: React.DragEvent) => {
+    if (isShiftDrag(e)) e.preventDefault();
+  };
 
   // Generate time slots (24 hours in 30-minute intervals)
   const timeSlots = useMemo(() => {
@@ -145,6 +164,8 @@ const DayView: React.FC<DayViewProps> = ({ selectedDate }) => {
                     isCurrentSlot ? 'bg-blue-50 dark:bg-blue-900/30' : 'hover:bg-gray-50 dark:hover:bg-gray-700'
                   }`}
                   onClick={() => handleCellClick(time)}
+                  onDragOver={allowDrop}
+                  onDrop={dropOn(time)}
                 >
                   {/* Current time indicator */}
                   {isCurrentSlot && (
@@ -161,6 +182,8 @@ const DayView: React.FC<DayViewProps> = ({ selectedDate }) => {
                       <div
                         key={event.id}
                         onClick={(e) => handleEventClick(event, e)}
+                        draggable={canManage}
+                        onDragStart={(e) => startShiftDrag(e, event)}
                         className={`
                           absolute left-2 right-2 rounded-lg border-l-4 p-3 cursor-pointer
                           transition-all duration-200 hover:shadow-md z-10 overflow-hidden
@@ -178,6 +201,7 @@ const DayView: React.FC<DayViewProps> = ({ selectedDate }) => {
                             <span className="font-semibold text-sm truncate">
                               {event.title}
                             </span>
+                            {confirmationMark(event)}
                             {conflicts.length > 0 && (
                               <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0" />
                             )}
@@ -217,7 +241,9 @@ const DayView: React.FC<DayViewProps> = ({ selectedDate }) => {
                           {event.company && (
                             <div className="flex items-center space-x-2">
                               <Building className="w-3 h-3" />
-                              <span className="truncate">{event.company}</span>
+                              <span className="truncate">
+                                {event.company}{event.locationName ? ` · ${event.locationName}` : ''}
+                              </span>
                             </div>
                           )}
 

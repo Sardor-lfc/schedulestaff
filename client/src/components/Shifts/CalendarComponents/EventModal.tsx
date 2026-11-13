@@ -11,6 +11,8 @@ import ConflictWarning from '../FormComponents/ConflictWarning';
 import PriorityAndOptions from '../FormComponents/PriorityAndOptions';
 import RecurringOptions from '../FormComponents/RecurringOptions';
 import NotesSection from '../FormComponents/NotesSection';
+import PositionSelector from '../FormComponents/PositionSelector';
+import LocationSelector from '../FormComponents/LocationSelector';
 import ShiftComments from './ShiftComments';
 import ShiftAttendance from './ShiftAttendance';
 import ReplanPanel from '../Replan/ReplanPanel';
@@ -37,14 +39,18 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
   const { data: employees = [] } = useEmployees();
 
   const [selectedEmployee, setSelectedEmployee] = useState<{
+    employeeId?: string;
     name: string;
     email: string;
     company: string;
   }>({
+    employeeId: selectedEvent ? selectedEvent.employeeId || undefined : initialEmployee?._id,
     name: selectedEvent ? selectedEvent.title : initialEmployee?.name || '',
     email: selectedEvent ? selectedEvent.email : initialEmployee?.email || '',
     company: selectedEvent ? selectedEvent.company : initialEmployee?.company || ''
   });
+  const [position, setPosition] = useState(selectedEvent?.position || initialEmployee?.position || '');
+  const [locationId, setLocationId] = useState(selectedEvent?.locationId || '');
   const [time, setTime] = useState(selectedEvent ? selectedEvent.time : '');
   const [timeEnd, setTimeEnd] = useState(selectedEvent ? selectedEvent.timeEnd : '');
   const [eventDate, setEventDate] = useState(
@@ -74,12 +80,23 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
   useEffect(() => {
     if (initialEmployee) {
       setSelectedEmployee({
+        employeeId: initialEmployee._id,
         name: initialEmployee.name,
         email: initialEmployee.email,
         company: initialEmployee.company
       });
     }
   }, [initialEmployee]);
+
+  // picking a person fills the role in from their record, if the field is empty
+  const pickEmployee = (person: { employeeId: string; name: string; email: string; company: string }) => {
+    setSelectedEmployee(person);
+    if (person.company !== selectedEmployee.company) setLocationId('');
+    if (!position) {
+      const record = employees.find((emp) => emp._id === person.employeeId);
+      if (record?.position) setPosition(record.position);
+    }
+  };
 
   // Check for conflicts when key fields change
   useEffect(() => {
@@ -107,6 +124,7 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
 
     const calendarEvent = {
       title: selectedEmployee.name,
+      employeeId: selectedEmployee.employeeId || null,
       time,
       email: selectedEmployee.email,
       timeEnd,
@@ -114,6 +132,8 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
       date: eventDate,
       id: selectedEvent ? selectedEvent.id : Date.now(),
       company: selectedEmployee.company,
+      position,
+      locationId: locationId || null,
       isRecurring,
       recurringPattern: isRecurring ? recurringPattern : undefined,
       recurringEndDate: isRecurring ? recurringEndDate : undefined,
@@ -204,7 +224,16 @@ export default function EventModal({ onClose, initialEmployee }: EventModalProps
               <EmployeeSelector
                 employees={employees}
                 selectedEmployee={selectedEmployee}
-                onEmployeeChange={setSelectedEmployee}
+                onEmployeeChange={pickEmployee}
+              />
+
+              <PositionSelector value={position} onChange={setPosition} disabled={!canManage} />
+
+              <LocationSelector
+                company={selectedEmployee.company}
+                value={locationId}
+                onChange={setLocationId}
+                disabled={!canManage}
               />
 
               {/* Date and Time */}

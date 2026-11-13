@@ -4,6 +4,10 @@ import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import { Clock, User, Building } from 'lucide-react';
 import { draftLabel, draftRing } from './publishStyles';
+import { startShiftDrag, isShiftDrag, droppedShiftId } from './dragShift';
+import { confirmationMark } from './confirmationStyles';
+import { useUserContext } from '../../../UserContext';
+import { can } from '../../../utils/permissions';
 
 dayjs.extend(isoWeek);
 
@@ -12,13 +16,28 @@ interface WeekViewProps {
 }
 
 const WeekView: React.FC<WeekViewProps> = ({ currentDate }) => {
-  const { savedEvents, setShowEventModal, setDaySelected, setSelectedEvent } = useContext(GlobalContext);
+  const { filteredEvents, setShowEventModal, setDaySelected, setSelectedEvent, moveShift, weekStartsOn } = useContext(GlobalContext);
+  const canManage = can(useUserContext()?.userInfo?.role, 'schedule.manage');
+  const savedEvents = filteredEvents;
 
-  // Get the week days starting from Sunday
+  // the week runs from whichever day settings say it starts on
   const weekDays = useMemo(() => {
-    const startOfWeek = currentDate.startOf('week');
+    const startOfWeek = currentDate.subtract((currentDate.day() - weekStartsOn + 7) % 7, 'day');
     return Array.from({ length: 7 }, (_, i) => startOfWeek.add(i, 'day'));
-  }, [currentDate]);
+  }, [currentDate, weekStartsOn]);
+
+  // dropping on an hour cell moves the shift to that day and starts it on the hour
+  const dropOn = (day: Dayjs, hour: number) => (e: React.DragEvent) => {
+    if (!isShiftDrag(e)) return;
+    e.preventDefault();
+    const shift = savedEvents.find((evt) => String(evt.id) === droppedShiftId(e));
+    if (!shift) return;
+    moveShift(shift, { date: day.format('YYYY-MM-DD'), time: `${String(hour).padStart(2, '0')}:00` }).catch(() => {});
+  };
+
+  const allowDrop = (e: React.DragEvent) => {
+    if (isShiftDrag(e)) e.preventDefault();
+  };
 
   // Generate time slots (24 hours)
   const timeSlots = useMemo(() => {
@@ -122,11 +141,15 @@ const WeekView: React.FC<WeekViewProps> = ({ currentDate }) => {
                     key={`${day.format('YYYY-MM-DD')}-${time.hour()}`}
                     className="h-16 border-b border-gray-100 dark:border-gray-700 p-1 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer relative"
                     onClick={() => handleCellClick(day, time.hour())}
+                    onDragOver={allowDrop}
+                    onDrop={dropOn(day, time.hour())}
                   >
                     {events.map((event, index) => (
                       <div
                         key={event.id}
                         onClick={(e) => handleEventClick(event, e)}
+                        draggable={canManage}
+                        onDragStart={(e) => startShiftDrag(e, event)}
                         className={`
                           absolute inset-x-1 rounded-md border-l-4 p-1 text-xs cursor-pointer
                           transition-all duration-200 hover:shadow-sm z-10
@@ -143,6 +166,7 @@ const WeekView: React.FC<WeekViewProps> = ({ currentDate }) => {
                           <span className="font-medium truncate">
                             {event.title}
                           </span>
+                          {confirmationMark(event)}
                           {draftLabel(event) && (
                             <span className="ml-auto text-[10px] font-bold uppercase shrink-0">
                               {draftLabel(event)}
