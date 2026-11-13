@@ -5,11 +5,12 @@ import { Employee } from '../../../types/employee';
 interface EmployeeSelectorProps {
   employees: Employee[];
   selectedEmployee: {
+    employeeId?: string;
     name: string;
     email: string;
     company: string;
   };
-  onEmployeeChange: (employee: { name: string; email: string; company: string }) => void;
+  onEmployeeChange: (employee: { employeeId: string; name: string; email: string; company: string }) => void;
 }
 
 const EmployeeSelector: React.FC<EmployeeSelectorProps> = ({
@@ -21,6 +22,7 @@ const EmployeeSelector: React.FC<EmployeeSelectorProps> = ({
     const employee = employees.find(emp => emp._id === e.target.value);
     if (employee) {
       onEmployeeChange({
+        employeeId: employee._id,
         name: employee.name,
         email: employee.email,
         company: employee.company
@@ -37,7 +39,7 @@ const EmployeeSelector: React.FC<EmployeeSelectorProps> = ({
         </label>
         <div className="relative">
           <select
-            value={employees.find(emp => emp.name === selectedEmployee.name)?._id || ''}
+            value={selectedEmployee.employeeId || employees.find(emp => emp.name === selectedEmployee.name)?._id || ''}
             onChange={handleSelectChange}
             required
             className="w-full px-5 py-4 bg-gray-50/50 dark:bg-gray-900/50 border border-gray-200/50 dark:border-gray-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-black/20 dark:focus:ring-blue-400/20 focus:border-black dark:focus:border-blue-400 focus:bg-white dark:focus:bg-gray-800 text-sm font-medium appearance-none transition-all duration-200 text-gray-900 dark:text-white"

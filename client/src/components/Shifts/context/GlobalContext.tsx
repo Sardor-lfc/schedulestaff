@@ -34,12 +34,17 @@ export interface CalendarEvent {
   id: number | string; // Support both old number IDs and new MongoDB string IDs
   _id?: string; // MongoDB ID from API
   title: string;
+  employeeId?: string | null;
   time: string;
   timeEnd: string;
   day: number;
   email: string;
   date: string;
   company: string;
+  position?: string;
+  locationId?: string | null;
+  locationName?: string;
+  confirmation?: 'pending' | 'confirmed' | 'declined';
   label?: string; // For filtering compatibility
   isRecurring?: boolean;
   recurringPattern?: 'daily' | 'weekly' | 'monthly';
@@ -113,6 +118,11 @@ interface GlobalContextType {
   calendarView: 'month' | 'week' | 'day';
   setCalendarView: (view: 'month' | 'week' | 'day') => void;
   checkConflicts: (newEvent: CalendarEvent) => CalendarEvent[];
+  moveShift: (event: CalendarEvent, target: { date: string; time?: string }) => Promise<CalendarEvent | void>;
+  weekStartsOn: number;
+  orgPositions: string[];
+  locationFilter: string;
+  setLocationFilter: (locationName: string) => void;
   publishSchedule: (from: string, to: string) => Promise<PublishResult>;
   copyWeek: (from: string, to: string, options?: { includeOpen?: boolean; preview?: boolean }) => Promise<CopyWeekResult>;
   refreshShifts: () => Promise<void>;
@@ -146,6 +156,11 @@ const GlobalContext = React.createContext<GlobalContextType>({
   calendarView: 'month',
   setCalendarView: () => {},
   checkConflicts: () => [],
+  moveShift: async () => {},
+  weekStartsOn: 0,
+  orgPositions: [],
+  locationFilter: '',
+  setLocationFilter: () => {},
   publishSchedule: async () => ({
     published: 0,
     added: 0,

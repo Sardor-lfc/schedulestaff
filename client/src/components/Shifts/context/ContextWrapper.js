@@ -2,6 +2,7 @@ import React, { useState, useEffect, useReducer, useMemo } from 'react'
 import GlobalContext from './GlobalContext'
 import dayjs from 'dayjs'
 import { calculateHoursBetweenTimes } from '../../../utils/timeCalculations'
+import { addMinutes, durationMinutes } from '../CalendarComponents/dragShift'
 import {
   apiCall,
   safeApiCall,
@@ -22,6 +23,9 @@ export default function ContextWrapper(props) {
   const [shiftTemplates, setShiftTemplates] = useState([])
   const [employeeAvailability, setEmployeeAvailability] = useState([])
   const [calendarView, setCalendarView] = useState('month')
+  const [weekStartsOn, setWeekStartsOn] = useState(0)
+  const [orgPositions, setOrgPositions] = useState([])
+  const [locationFilter, setLocationFilter] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -68,6 +72,8 @@ export default function ContextWrapper(props) {
 
     if (settings?.labels) setLabels(settings.labels)
     if (settings?.calendarView) setCalendarView(settings.calendarView)
+    if (settings?.preferences?.weekStartsOn != null) setWeekStartsOn(settings.preferences.weekStartsOn)
+    if (settings?.org?.positions) setOrgPositions(settings.org.positions)
     if (templates) setShiftTemplates(templates)
     if (availability) setEmployeeAvailability(availability)
 
@@ -108,13 +114,31 @@ export default function ContextWrapper(props) {
   }
 
   const filteredEvents = useMemo(() => {
+    const checked = labels.filter((lbl) => lbl.checked).map((lbl) => lbl.label)
     return savedEvents.filter((evt) =>
-      labels
-        .filter((lbl) => lbl.checked)
-        .map((lbl) => lbl.label)
-        .includes(evt.label || evt.company),
+      checked.includes(evt.label || evt.company) &&
+      (!locationFilter || (evt.locationName || '') === locationFilter)
     )
-  }, [savedEvents, labels])
+  }, [savedEvents, labels, locationFilter])
+
+  // a drag only changes when, never who. the end time follows so the shift
+  // keeps its length. the server does the conflict check and can say no.
+  const moveShift = async (event, target) => {
+    const time = target.time || event.time
+    const body = { date: target.date, time, timeEnd: addMinutes(time, durationMinutes(event)) }
+    if (body.date === event.date && body.time === event.time) return
+
+    setError(null)
+    try {
+      const updated = await apiCall(`/shifts/${event._id || event.id}`, { method: 'PUT', body: JSON.stringify(body) })
+      const shift = transformShift(updated)
+      dispatchCalEvent({ type: 'update', payload: shift })
+      return shift
+    } catch (err) {
+      setError(err.message)
+      throw err
+    }
+  }
 
   // Update labels via API
   const updateLabel = async (label) => {
@@ -275,6 +299,11 @@ export default function ContextWrapper(props) {
         calendarView,
         setCalendarView: updateCalendarView,
         checkConflicts,
+        moveShift,
+        weekStartsOn,
+        orgPositions,
+        locationFilter,
+        setLocationFilter,
         publishSchedule,
         copyWeek,
         refreshShifts,
