@@ -8,6 +8,7 @@ import NotificationSettings from './NotificationSettings';
 import BillingSettings from './BillingSettings';
 import Appearance from './Appearance';
 import DeleteAccount from './DeleteAccount';
+import OrganisationSettings from './OrganisationSettings';
 
 const Setting = () => {
   const [activeTab, setActiveTab] = useState('account');
@@ -18,6 +19,7 @@ const Setting = () => {
       case 'security': return <SecuritySettings />;
       case 'notifications': return <NotificationSettings />;
       case 'billing': return <BillingSettings />;
+      case 'organisation': return <OrganisationSettings />;
       case 'appearance': return <Appearance />;
       case 'delete': return <DeleteAccount />;
       case 'account':

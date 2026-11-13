@@ -118,6 +118,7 @@ function Navbar() {
   // self-service pages instead of the (empty) manager tools.
   const employeeNavLinks = [
     { path: '/me/schedule', icon: CalendarDays, text: 'My Schedule' },
+    { path: '/me/team', icon: Users, text: 'Team' },
     { path: '/me/offers', icon: Hand, text: 'Offers', badge: offerCount },
     { path: '/me/clock', icon: Clock, text: 'Time Clock' },
     { path: '/me/timesheet', icon: FileSpreadsheet, text: 'My Timesheet' },

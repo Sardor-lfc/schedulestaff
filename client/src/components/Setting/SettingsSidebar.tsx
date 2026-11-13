@@ -1,9 +1,12 @@
 import React from 'react';
-import { User, Shield, Bell, CreditCard, Palette, Trash2, Settings, X, ChevronRight } from 'lucide-react';
+import { User, Shield, Bell, CreditCard, Palette, Trash2, Settings, X, ChevronRight, Building2 } from 'lucide-react';
 import { Button } from '../ui/button';
+import { useUserContext } from '../../UserContext';
+import { can, Capability } from '../../utils/permissions';
 
-export const SETTINGS_MENU = [
+export const SETTINGS_MENU: { id: string; icon: any; label: string; description: string; capability?: Capability }[] = [
   { id: 'account', icon: User, label: 'Account', description: 'Profile information and personal details' },
+  { id: 'organisation', icon: Building2, label: 'Organisation', description: 'Timezone, week start, positions and departments', capability: 'companies.manage' },
   { id: 'security', icon: Shield, label: 'Security', description: 'Password, 2FA, and account security' },
   { id: 'notifications', icon: Bell, label: 'Notifications', description: 'Email alerts and system preferences' },
   { id: 'billing', icon: CreditCard, label: 'Billing', description: 'Subscription plans and payment methods' },
@@ -19,6 +22,9 @@ interface Props {
 }
 
 const SettingsSidebar = ({ activeTab, isOpen, onSelect, onClose }: Props) => {
+  const role = useUserContext()?.userInfo?.role;
+  const menu = SETTINGS_MENU.filter((item) => !item.capability || can(role, item.capability));
+
   return (
     <div className={`lg:w-80 ${isOpen ? 'fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] lg:max-w-none lg:relative' : 'hidden lg:block'}`}>
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden h-fit">
@@ -43,7 +49,7 @@ const SettingsSidebar = ({ activeTab, isOpen, onSelect, onClose }: Props) => {
         </div>
 
         <div className="p-4 space-y-2">
-          {SETTINGS_MENU.map((item) => {
+          {menu.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
