@@ -5,6 +5,11 @@ function timeToMinutes(timeString) {
   return hours * 60 + minutes;
 }
 
+function minutesOrNull(timeString) {
+  if (!timeString || !timeString.includes(':')) return null;
+  return timeToMinutes(timeString);
+}
+
 function minutesToTime(minutes) {
   const clamped = Math.max(0, Math.round(minutes));
   const h = Math.floor(clamped / 60) % 24;
@@ -43,9 +48,34 @@ function shiftEndsAt(shift) {
   return new Date(start + minutesBetween(shift.time, shift.timeEnd) * 60 * 1000);
 }
 
+function nowParts(timezone = '') {
+  const now = new Date();
+
+  if (timezone) {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    }).formatToParts(now);
+
+    const get = (type) => parts.find((part) => part.type === type).value;
+    return { date: `${get('year')}-${get('month')}-${get('day')}`, time: `${get('hour')}:${get('minute')}` };
+  }
+
+  const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  return { date, time };
+}
+
 module.exports = {
   MINUTES_IN_DAY,
   timeToMinutes,
+  minutesOrNull,
+  nowParts,
   minutesToTime,
   minutesBetween,
   spanHours,
