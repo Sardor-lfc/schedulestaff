@@ -21,8 +21,13 @@ const AdvancedCalendarHeader: React.FC<AdvancedCalendarHeaderProps> = ({ activeT
     setShowEventModal,
     savedEvents,
     labels,
-    updateLabel
+    updateLabel,
+    locationFilter,
+    setLocationFilter
   } = useContext(GlobalContext);
+
+  // only sites that actually have shifts on them, so the list stays short
+  const locations = Array.from(new Set(savedEvents.map((event) => event.locationName || '').filter(Boolean)));
 
   const [showFilters, setShowFilters] = useState(false);
 
@@ -195,6 +200,9 @@ const AdvancedCalendarHeader: React.FC<AdvancedCalendarHeaderProps> = ({ activeT
         showFilters={showFilters}
         labels={labels}
         onUpdateLabel={updateLabel}
+        locations={locations}
+        locationFilter={locationFilter}
+        onLocationFilter={setLocationFilter}
       />
     </div>
   );

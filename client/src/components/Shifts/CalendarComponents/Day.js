@@ -3,6 +3,10 @@ import React, { useContext, useState, useEffect } from 'react';
 import { Plus, Clock } from 'lucide-react';
 import GlobalContext from '../context/GlobalContext';
 import { draftLabel, draftRing } from './publishStyles';
+import { startShiftDrag, isShiftDrag, droppedShiftId } from './dragShift';
+import { confirmationMark } from './confirmationStyles';
+import { useUserContext } from '../../../UserContext';
+import { can } from '../../../utils/permissions';
 
 export default function Day({ day, rowIdx }) {
   const [dayEvents, setDayEvents] = useState([]);
@@ -11,7 +15,25 @@ export default function Day({ day, rowIdx }) {
     setShowEventModal,
     filteredEvents,
     setSelectedEvent,
+    moveShift,
   } = useContext(GlobalContext);
+  const canManage = can(useUserContext()?.userInfo?.role, 'schedule.manage');
+  const [dragOver, setDragOver] = useState(false);
+
+  // dropping on a day keeps the shift's times and only changes the date
+  const onDrop = (e) => {
+    setDragOver(false);
+    if (!isShiftDrag(e)) return;
+    e.preventDefault();
+    const shift = filteredEvents.find((evt) => String(evt.id) === droppedShiftId(e));
+    if (shift) moveShift(shift, { date: day.format('YYYY-MM-DD') }).catch(() => {});
+  };
+
+  const onDragOver = (e) => {
+    if (!isShiftDrag(e)) return;
+    e.preventDefault();
+    setDragOver(true);
+  };
 
   useEffect(() => {
     const events = filteredEvents.filter((evt) =>
@@ -50,11 +72,16 @@ export default function Day({ day, rowIdx }) {
 
       {/* Day Content */}
       <div
-        className="flex-1 p-3 cursor-pointer hover:bg-blue-50/50 dark:hover:bg-gray-700/50 transition-colors duration-200 relative group"
+        className={`flex-1 p-3 cursor-pointer hover:bg-blue-50/50 dark:hover:bg-gray-700/50 transition-colors duration-200 relative group ${
+          dragOver ? 'ring-2 ring-inset ring-blue-400 bg-blue-50/70 dark:bg-blue-900/30' : ''
+        }`}
         onClick={() => {
           setDaySelected(day);
           setShowEventModal(true);
         }}
+        onDragOver={onDragOver}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={onDrop}
       >
         {/* Add shift button - shows on hover */}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-blue-50/50 dark:bg-gray-700/50 rounded-b-xl">
@@ -76,11 +103,14 @@ export default function Day({ day, rowIdx }) {
                 e.stopPropagation();
                 setSelectedEvent(evt);
               }}
+              draggable={canManage}
+              onDragStart={(e) => startShiftDrag(e, evt)}
               className={`bg-gradient-to-r from-blue-500 to-indigo-600 dark:from-blue-600 dark:to-indigo-700 text-white text-xs rounded-lg p-2 shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 cursor-pointer ${draftRing(evt)}`}
             >
               <div className="flex items-center space-x-1 mb-1">
                 <Clock className="w-3 h-3" />
                 <span className="font-semibold truncate">{evt.title}</span>
+                {confirmationMark(evt)}
                 {draft && (
                   <span className="ml-auto text-[10px] font-bold uppercase tracking-wide bg-white/25 rounded px-1 py-px shrink-0">
                     {draft}

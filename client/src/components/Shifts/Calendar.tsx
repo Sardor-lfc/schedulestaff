@@ -58,13 +58,13 @@ function CalendarSkeleton() {
 }
 
 function Calendar({ activeTab, onTabChange }: CalendarProps) {
-	const [currentMonth, setCurrentMonth] = useState(getMonth());
-	const { monthIndex, showEventModal, calendarView, loading } = useContext(GlobalContext);
+	const { monthIndex, showEventModal, calendarView, loading, weekStartsOn, error, setError } = useContext(GlobalContext);
+	const [currentMonth, setCurrentMonth] = useState(getMonth(undefined, weekStartsOn));
 	const canPublish = can(useUserContext()?.userInfo?.role, 'schedule.manage');
 
 	useEffect(() => {
-		setCurrentMonth(getMonth(monthIndex));
-	}, [monthIndex]);
+		setCurrentMonth(getMonth(monthIndex, weekStartsOn));
+	}, [monthIndex, weekStartsOn]);
 
 	const currentDate = dayjs().month(monthIndex);
 
@@ -75,7 +75,7 @@ function Calendar({ activeTab, onTabChange }: CalendarProps) {
 		}
 
 		if (calendarView === 'week') {
-			const start = currentDate.startOf('week');
+			const start = currentDate.subtract((currentDate.day() - weekStartsOn + 7) % 7, 'day');
 			const end = start.add(6, 'day');
 			return {
 				from: start.format('YYYY-MM-DD'),
@@ -90,7 +90,7 @@ function Calendar({ activeTab, onTabChange }: CalendarProps) {
 			to: grid[grid.length - 1].format('YYYY-MM-DD'),
 			label: currentDate.format('MMMM')
 		};
-	}, [calendarView, currentDate, currentMonth]);
+	}, [calendarView, currentDate, currentMonth, weekStartsOn]);
 
 	const renderCalendarView = () => {
 		// first load only, after that the shifts sit in context
@@ -140,6 +140,13 @@ function Calendar({ activeTab, onTabChange }: CalendarProps) {
 				<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-300">
 					<AdvancedCalendarHeader activeTab={activeTab} onTabChange={onTabChange} />
 				</div>
+
+				{error && (
+					<div className="flex items-start justify-between gap-3 p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-300">
+						<span>{error}</span>
+						<button onClick={() => setError(null)} className="font-semibold hover:underline shrink-0">Dismiss</button>
+					</div>
+				)}
 
 				{canPublish && !loading && (
 					<>
