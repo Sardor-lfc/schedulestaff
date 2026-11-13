@@ -4,16 +4,21 @@ const { shiftSpan } = require('../utils/timeUtils');
 const { addDays } = require('../utils/dateRange');
 const { escapeRegex } = require('../utils/escapeRegex');
 const { createUserScopedRecord } = require('../middleware/userScoping');
+const { assigneeFilter } = require('./shiftAssignee');
 const { PUBLISHED_ONLY } = require('./schedulePublishing');
 
 
 async function checkShiftConflicts(userId, newShift, excludeShiftId = null) {
   const name = escapeRegex(String(newShift.title || '').trim());
 
+  // match on the id when we have one, the name covers rows from before ids
+  const samePerson = newShift.employeeId
+    ? { $or: [{ employeeId: newShift.employeeId }, { employeeId: null, title: new RegExp(`^${name}$`, 'i') }] }
+    : { title: new RegExp(`^${name}$`, 'i') };
 
   const filter = {
     userId,
-    title: new RegExp(`^${name}$`, 'i'),
+    ...samePerson,
     date: { $in: [addDays(newShift.date, -1), newShift.date, addDays(newShift.date, 1)] }
   };
 
@@ -86,13 +91,40 @@ async function createRecurringShifts(userId, baseShift) {
   return { created, skipped };
 }
 
-function publishedShiftsFor(ownerId, employeeName, from, to) {
+function publishedShiftsFor(ownerId, employee, from, to) {
   return ShiftModel.find({
     userId: ownerId,
-    title: employeeName,
+    ...assigneeFilter(employee),
     date: { $gte: from, $lte: to },
     ...PUBLISHED_ONLY
   }).sort({ date: 1, time: 1 }).lean();
 }
 
-module.exports = { checkShiftConflicts, createRecurringShifts, nextDate, publishedShiftsFor };
+// everyone's published shifts in a range, trimmed to what a coworker needs to
+// see. notes and pay never leave the manager's side.
+async function teamScheduleFor(ownerId, from, to) {
+  const shifts = await ShiftModel.find({
+    userId: ownerId,
+    date: { $gte: from, $lte: to },
+    status: { $ne: 'cancelled' },
+    ...PUBLISHED_ONLY
+  })
+    .select('title date time timeEnd company position locationName isOpen employeeId')
+    .sort({ date: 1, time: 1 })
+    .lean();
+
+  return shifts.map((shift) => ({
+    _id: shift._id,
+    employeeId: shift.employeeId,
+    name: shift.isOpen ? 'Open shift' : shift.title,
+    isOpen: shift.isOpen === true,
+    date: shift.date,
+    time: shift.time,
+    timeEnd: shift.timeEnd,
+    company: shift.company,
+    position: shift.position || '',
+    locationName: shift.locationName || ''
+  }));
+}
+
+module.exports = { checkShiftConflicts, createRecurringShifts, nextDate, publishedShiftsFor, teamScheduleFor };

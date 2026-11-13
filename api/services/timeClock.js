@@ -3,7 +3,8 @@ const ShiftModel = require('../models/shift');
 const { isOnBreak } = require('./timeLogs');
 const { invalidateTimeLogs, invalidateShifts } = require('./scheduleCache');
 const { PUBLISHED_ONLY } = require('./schedulePublishing');
-const { nowParts } = require('../utils/timeUtils');
+const { orgNow } = require('./orgClock');
+const { assigneeFilter } = require('./shiftAssignee');
 const { HttpError } = require('../utils/httpError');
 const {
   MAX_CLOCK_OUT_DRIFT_METERS,
@@ -11,6 +12,7 @@ const {
   validateCoords,
   findJobSite,
   findJobSites,
+  siteKey,
   buildPunch
 } = require('./geofence');
 
@@ -24,26 +26,27 @@ function findLog(ownerId, logId, employeeName) {
   return TimeLogModel.findOne(filter);
 }
 
-function findStartableShift(ownerId, shiftId, employeeName) {
+function findStartableShift(ownerId, shiftId, employee) {
   const filter = { _id: shiftId, userId: ownerId, ...PUBLISHED_ONLY };
-  if (employeeName) filter.title = employeeName;
+  if (employee) Object.assign(filter, assigneeFilter(employee));
   return ShiftModel.findOne(filter);
 }
 
-async function shiftsForDay(ownerId, employeeName, date) {
+async function shiftsForDay(ownerId, employee, date) {
   const shifts = await ShiftModel.find({
     userId: ownerId,
-    title: employeeName,
+    ...assigneeFilter(employee),
     date,
     ...PUBLISHED_ONLY
   }).sort({ time: 1 });
 
-  const sites = await findJobSites(ownerId, shifts.map((s) => s.company));
+  const sites = await findJobSites(ownerId, shifts);
   const rows = shifts.map((shift) => ({
     shift,
-    jobSite: sites.get(shift.company) || null
+    jobSite: sites.get(siteKey(shift)) || null
   }));
 
+  const employeeName = typeof employee === 'string' ? employee : employee.name;
   const openLog = await findOpenLog(ownerId, employeeName);
 
   return { date, shifts: rows, openLog };
@@ -58,15 +61,16 @@ async function clockIn(req, { ownerId, shift, employeeEmail, coords, messages })
   const open = await findOpenLog(ownerId, shift.title);
   if (open) throw new HttpError(409, messages.alreadyIn);
 
-  const site = await findJobSite(ownerId, shift.company);
+  const site = await findJobSite(ownerId, shift.company, shift.locationId);
   if (!site) throw new HttpError(400, messages.noSite);
 
   const distance = distanceMeters(coords, site);
   if (distance > site.radiusMeters) {
-    throw new HttpError(403, `You are ${distance}m from ${site.companyName}. You have to be within ${site.radiusMeters}m of the job site to clock in.`);
+    const where = site.locationName ? `${site.companyName} (${site.locationName})` : site.companyName;
+    throw new HttpError(403, `You are ${distance}m from ${where}. You have to be within ${site.radiusMeters}m of the job site to clock in.`);
   }
 
-  const { date, time } = nowParts();
+  const { date, time } = await orgNow(ownerId);
   const log = await TimeLogModel.create({
     userId: ownerId,
     employeeName: shift.title,
@@ -92,7 +96,8 @@ async function startBreak(ownerId, log, paid) {
   if (log.clockOut) throw new HttpError(409, 'This entry is already clocked out');
   if (isOnBreak(log)) throw new HttpError(409, 'Already on a break');
 
-  log.breaks.push({ start: nowParts().time, end: null, paid: paid === true });
+  const { time } = await orgNow(ownerId);
+  log.breaks.push({ start: time, end: null, paid: paid === true });
   await log.save();
   await invalidateTimeLogs(ownerId);
 
@@ -105,7 +110,7 @@ async function endBreak(ownerId, log) {
   const open = log.breaks.find((b) => !b.end);
   if (!open) throw new HttpError(409, 'Not on a break');
 
-  const { time } = nowParts();
+  const { time } = await orgNow(ownerId);
   if (time === open.start) {
     throw new HttpError(400, 'That break has not run long enough to record');
   }
@@ -140,7 +145,7 @@ async function clockOut(req, ownerId, log) {
     punch = buildPunch(req, coords, fromSite);
   }
 
-  log.clockOut = nowParts().time;
+  log.clockOut = (await orgNow(ownerId)).time;
   log.clockOutLocation = punch;
   await log.save();
 

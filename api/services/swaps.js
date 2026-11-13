@@ -171,6 +171,7 @@ async function assignReplacement(userId, request, employee) {
 
   const conflicts = await checkShiftConflicts(userId, {
     title: employee.name,
+    employeeId: employee._id,
     date: shift.date,
     time: shift.time,
     timeEnd: shift.timeEnd
@@ -181,6 +182,7 @@ async function assignReplacement(userId, request, employee) {
   }
 
   shift.title = employee.name;
+  shift.employeeId = employee._id;
   shift.email = employee.email;
   shift.company = employee.company || shift.company;
   // different person now, so reset the old confirmation and reminder
