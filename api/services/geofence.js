@@ -49,8 +49,7 @@ function escapeRegex(text) {
 }
 
 // shifts store the company as a plain name, so that's what we look it up by.
-// returns null when the company has no site pinned yet.
-async function findJobSite(userId, companyName) {
+async function findJobSite(userId, companyName, locationId = null) {
   if (!companyName) return null;
 
   const company = await CompanyModel.findOne({
@@ -58,15 +57,36 @@ async function findJobSite(userId, companyName) {
     companyName: new RegExp(`^${escapeRegex(companyName)}$`, 'i')
   }).lean();
 
-  return toJobSite(company);
+  return pickSite(company, locationId);
 }
 
-function toJobSite(company) {
-  const site = company?.jobSite;
+function pickSite(company, locationId = null) {
+  if (!company) return null;
+
+  const locations = company.locations || [];
+  const wanted = locationId ? locations.find((loc) => String(loc._id) === String(locationId)) : null;
+  const location = wanted || locations[0];
+
+  if (location) {
+    return {
+      companyName: company.companyName,
+      locationId: location._id,
+      locationName: location.name,
+      address: location.address || '',
+      lat: location.lat,
+      lng: location.lng,
+      radiusMeters: location.radiusMeters || DEFAULT_RADIUS_METERS
+    };
+  }
+
+  // a company set up before locations existed still has its single pin
+  const site = company.jobSite;
   if (!site || site.lat == null || site.lng == null) return null;
 
   return {
     companyName: company.companyName,
+    locationId: null,
+    locationName: '',
     address: site.address || '',
     lat: site.lat,
     lng: site.lng,
@@ -74,21 +94,29 @@ function toJobSite(company) {
   };
 }
 
-async function findJobSites(userId, companyNames) {
-  const wanted = [...new Set((companyNames || []).filter(Boolean))];
+// one lookup for a day's worth of shifts. the map is keyed by siteKey(shift).
+function siteKey(shift) {
+  return `${String(shift.company || '').toLowerCase()}|${shift.locationId || ''}`;
+}
+
+async function findJobSites(userId, shifts) {
   const sites = new Map();
-  if (wanted.length === 0) return sites;
+  const names = [...new Set((shifts || []).map((s) => s.company).filter(Boolean))];
+  if (names.length === 0) return sites;
 
   const companies = await CompanyModel.find({
     userId,
-    companyName: { $in: wanted.map((n) => new RegExp(`^${escapeRegex(n)}$`, 'i')) }
+    companyName: { $in: names.map((n) => new RegExp(`^${escapeRegex(n)}$`, 'i')) }
   }).lean();
 
-  for (const name of wanted) {
+  for (const shift of shifts) {
+    const key = siteKey(shift);
+    if (sites.has(key)) continue;
+
     const match = companies.find(
-      (c) => String(c.companyName).toLowerCase() === String(name).toLowerCase()
+      (c) => String(c.companyName).toLowerCase() === String(shift.company).toLowerCase()
     );
-    sites.set(name, toJobSite(match));
+    sites.set(key, pickSite(match, shift.locationId));
   }
 
   return sites;
@@ -111,6 +139,8 @@ module.exports = {
   MAX_CLOCK_OUT_DRIFT_METERS,
   distanceMeters,
   validateCoords,
+  pickSite,
+  siteKey,
   findJobSite,
   findJobSites,
   buildPunch

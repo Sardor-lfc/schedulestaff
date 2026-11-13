@@ -10,7 +10,7 @@ const { invalidateShifts } = require('./scheduleCache');
 const { snapshotOf } = require('./schedulePublishing');
 
 // the unassigned shift, plus the request that puts it in front of people
-async function createOpenShift(userId, { date, time, timeEnd, company, position, notes }) {
+async function createOpenShift(userId, { date, time, timeEnd, company, position, notes, locationId, locationName }) {
   // the calendar renders title, so give it something readable instead of a blank
   // chip. code always checks isOpen, never the title.
   const draft = {
@@ -20,6 +20,8 @@ async function createOpenShift(userId, { date, time, timeEnd, company, position,
     email: '',
     company,
     position: position || '',
+    locationId: locationId || null,
+    locationName: locationName || '',
     date,
     time,
     timeEnd,

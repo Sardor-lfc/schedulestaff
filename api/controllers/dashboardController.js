@@ -24,10 +24,16 @@ const defaultSettings = (userId) => ({
     sidebarCollapsed: false,
     showMiniCalendar: true,
     showUpcomingShifts: true,
-    showEmployeeHours: true
+    showEmployeeHours: true,
+    showSetupChecklist: true
   },
   budget: {
     weeklyAmount: 0
+  },
+  org: {
+    timezone: '',
+    positions: [],
+    departments: []
   }
 });
 
@@ -38,7 +44,7 @@ const VALID_SETTING_KEYS = [
   'notifications.conflictAlerts', 'notifications.dailyDigest',
   'notifications.emailNotifications', 'layout.sidebarCollapsed',
   'layout.showMiniCalendar', 'layout.showUpcomingShifts', 'layout.showEmployeeHours',
-  'budget.weeklyAmount'
+  'layout.showSetupChecklist', 'budget.weeklyAmount'
 ];
 
 async function getSettings(req, res) {
@@ -54,7 +60,7 @@ async function getSettings(req, res) {
 
 // the only sections this endpoint writes. handing it req.body let a caller send
 // $unset, or edit payroll, which belongs behind timesheets.manage.
-const SETTINGS_SECTIONS = ['calendarView', 'preferences', 'labels', 'notifications', 'layout', 'budget'];
+const SETTINGS_SECTIONS = ['calendarView', 'preferences', 'labels', 'notifications', 'layout', 'budget', 'org'];
 
 async function updateSettings(req, res) {
   const updateData = {};

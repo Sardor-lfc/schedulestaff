@@ -14,7 +14,8 @@ const TOLD_ABOUT = {
   timeEnd: 'end time',
   title: 'who is on it',
   company: 'location',
-  position: 'role'
+  position: 'role',
+  locationName: 'site'
 };
 
 const FIELDS = Object.keys(TOLD_ABOUT);
@@ -86,6 +87,9 @@ function describeChange(shift) {
   }
   if (fields.includes('company')) {
     return `${describeShift(shift)}, moved from ${before.company}`;
+  }
+  if (fields.includes('locationName')) {
+    return `${describeShift(shift)} is now at ${shift.locationName || 'the main site'}, it was ${before.locationName || 'the main site'}`;
   }
   return `${describeShift(shift)}, now a ${shift.position} shift`;
 }
