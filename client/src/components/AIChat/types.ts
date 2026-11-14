@@ -18,5 +18,5 @@ export interface AIChatProps {
 
 // If something goes wrong, the API returns an error object
 export interface ErrorResponse {
-  error?: string;
+  error?: { code: string; message: string };
 }

@@ -10,17 +10,40 @@ export interface MyShift {
   date: string;
   company: string;
   position?: string;
+  locationName?: string;
   status: string;
+  confirmation?: 'pending' | 'confirmed' | 'declined';
   notes?: string;
+}
+
+export interface TeamShift {
+  _id: string;
+  employeeId: string | null;
+  name: string;
+  isOpen: boolean;
+  date: string;
+  time: string;
+  timeEnd: string;
+  company: string;
+  position: string;
+  locationName: string;
+}
+
+export interface TeamWeek {
+  from: string;
+  to: string;
+  shifts: TeamShift[];
 }
 
 export interface JobSite {
   companyName: string;
+  locationName?: string;
+  address?: string;
   radiusMeters: number;
 }
 
 export interface TodayRow {
-  shift: { _id: string; time: string; timeEnd: string; company: string; position?: string };
+  shift: { _id: string; time: string; timeEnd: string; company: string; position?: string; locationName?: string };
   jobSite: JobSite | null;
 }
 
@@ -91,6 +114,23 @@ export interface MyTimesheet {
   entries: TimesheetEntry[];
 }
 
+export interface MyProfile {
+  id: string;
+  name: string;
+  email: string;
+  position: string;
+  department: string;
+  company: string;
+}
+
+// the employee record behind this login, not the login itself
+export const useMyProfile = () =>
+  useQuery({
+    queryKey: queryKeys.me.profile,
+    queryFn: (): Promise<MyProfile> => apiGet('/me/profile'),
+    staleTime: Infinity
+  });
+
 export const useMySchedule = () =>
   useQuery({
     queryKey: queryKeys.me.schedule,
@@ -98,6 +138,26 @@ export const useMySchedule = () =>
       const data = await apiGet('/me/schedule');
       return data.shifts || [];
     }
+  });
+
+// yes or no to one of my shifts. the schedule list re-reads so the pill updates.
+export const useRespondToShift = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, answer }: { id: string; answer: 'confirm' | 'decline' }) =>
+      apiPost(`/me/shifts/${id}/${answer}`, {}),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: queryKeys.me.schedule });
+    }
+  });
+};
+
+// everyone's shifts for the week that holds `date`
+export const useTeamSchedule = (date: string) =>
+  useQuery({
+    queryKey: queryKeys.me.team(date),
+    queryFn: (): Promise<TeamWeek> => apiGet(`/me/team?date=${date}`)
   });
 
 export const useMyToday = () =>
