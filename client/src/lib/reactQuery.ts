@@ -33,6 +33,9 @@ export const queryKeys = {
     all: ['companies'] as const,
     detail: (id: string) => ['companies', 'detail', id] as const,
   },
+  settings: {
+    dashboard: ['settings', 'dashboard'] as const,
+  },
   shifts: {
     all: ['shifts'] as const,
     detail: (id: string) => ['shifts', 'detail', id] as const,
@@ -72,12 +75,14 @@ export const queryKeys = {
     pending: ['leave', 'pending'] as const,
   },
   me: {
+    profile: ['me', 'profile'] as const,
     schedule: ['me', 'schedule'] as const,
     today: ['me', 'today'] as const,
     // the prefix, so invalidating it clears every week at once
     allTimesheets: ['me', 'timesheet'] as const,
     timesheet: (week: string) => ['me', 'timesheet', week] as const,
     offers: ['me', 'offers'] as const,
+    team: (date: string) => ['me', 'team', date] as const,
     calendar: ['me', 'calendar'] as const,
     availability: ['me', 'availability'] as const,
     leave: ['me', 'leave'] as const,

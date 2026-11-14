@@ -1,9 +1,17 @@
-// Utility for making authenticated API calls
-export const apiCall = async (url: string, options: RequestInit = {}) => {
-  const serverUrl = process.env.REACT_APP_SERVER_URL || '';
+export const SERVER_URL = process.env.REACT_APP_SERVER_URL || '';
+export const API_URL = `${SERVER_URL}/api/v1`;
 
-  const response = await fetch(`${serverUrl}${url}`, {
-    credentials: 'include', // Always include authentication cookies
+export const readError = (body: any, fallback: string): string =>
+  body?.error?.message || fallback;
+
+const throwApiError = async (response: Response) => {
+  const body = await response.json().catch(() => null);
+  throw new Error(readError(body, `HTTP ${response.status}`));
+};
+
+export const apiCall = async (url: string, options: RequestInit = {}) => {
+  const response = await fetch(`${API_URL}${url}`, {
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       ...options.headers
@@ -11,32 +19,46 @@ export const apiCall = async (url: string, options: RequestInit = {}) => {
     ...options
   });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Network error' }));
-    throw new Error(error.error || `HTTP ${response.status}`);
-  }
+  if (!response.ok) await throwApiError(response);
 
   return response.json();
 };
 
-// For multipart/form-data requests (file uploads)
 export const apiCallWithFormData = async (url: string, options: RequestInit = {}) => {
-  const serverUrl = process.env.REACT_APP_SERVER_URL || '';
-
-  const response = await fetch(`${serverUrl}${url}`, {
-    credentials: 'include', // Always include authentication cookies
+  const response = await fetch(`${API_URL}${url}`, {
+    credentials: 'include',
     ...options
   });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Network error' }));
-    throw new Error(error.error || `HTTP ${response.status}`);
-  }
+  if (!response.ok) await throwApiError(response);
 
   return response.json();
 };
 
-// Quick helpers for common HTTP methods
+const PAGE_SIZE = 200;
+
+export const apiGetAll = async <T = any>(url: string, options: RequestInit = {}): Promise<T[]> => {
+  const joiner = url.includes('?') ? '&' : '?';
+  const items: T[] = [];
+  let page = 1;
+
+  while (true) {
+    const response = await fetch(`${API_URL}${url}${joiner}page=${page}&limit=${PAGE_SIZE}`, {
+      credentials: 'include',
+      ...options
+    });
+
+    if (!response.ok) await throwApiError(response);
+
+    const rows: T[] = await response.json();
+    items.push(...rows);
+
+    const total = Number(response.headers.get('X-Total-Count'));
+    if (rows.length < PAGE_SIZE || items.length >= total) return items;
+    page += 1;
+  }
+};
+
 export const apiGet = (url: string) => apiCall(url);
 
 export const apiPost = (url: string, data: any) =>
