@@ -20,14 +20,14 @@ export const profileKey = ['profile'] as const;
 export const useProfile = () =>
   useQuery({
     queryKey: profileKey,
-    queryFn: (): Promise<Profile> => apiGet('/profile')
+    queryFn: (): Promise<Profile> => apiGet('/account')
   });
 
 export const useUpdateProfile = () => {
   const client = useQueryClient();
 
   return useMutation({
-    mutationFn: (body: Record<string, unknown>): Promise<Profile> => apiPut('/profile', body),
+    mutationFn: (body: Record<string, unknown>): Promise<Profile> => apiPut('/account', body),
     // the server sends the saved record back, so use it instead of refetching
     onSuccess: (updated) => client.setQueryData(profileKey, updated)
   });
@@ -38,7 +38,7 @@ export const useCreatePassword = () => {
   const client = useQueryClient();
 
   return useMutation({
-    mutationFn: (newPassword: string) => apiPost('/profile/create-password', { newPassword }),
+    mutationFn: (newPassword: string) => apiPost('/account/password', { newPassword }),
     onSuccess: () => client.invalidateQueries({ queryKey: profileKey })
   });
 };

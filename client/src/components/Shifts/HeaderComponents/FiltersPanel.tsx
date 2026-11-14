@@ -4,12 +4,18 @@ interface FiltersPanelProps {
   showFilters: boolean;
   labels: { label: string; checked: boolean }[];
   onUpdateLabel: (label: { label: string; checked: boolean }) => void;
+  locations: string[];
+  locationFilter: string;
+  onLocationFilter: (locationName: string) => void;
 }
 
 const FiltersPanel: React.FC<FiltersPanelProps> = ({
   showFilters,
   labels,
-  onUpdateLabel
+  onUpdateLabel,
+  locations,
+  locationFilter,
+  onLocationFilter
 }) => {
   if (!showFilters) return null;
 
@@ -65,6 +71,24 @@ const FiltersPanel: React.FC<FiltersPanelProps> = ({
 
           {/* Date Range Filter */}
           <div>
+            {locations.length > 0 && (
+              <div className="mb-6">
+                <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-4 tracking-tight">
+                  Location
+                </label>
+                <select
+                  value={locationFilter}
+                  onChange={(e) => onLocationFilter(e.target.value)}
+                  className="w-full px-4 py-3 text-sm bg-white dark:bg-gray-800 border border-gray-200/50 dark:border-gray-600/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-black/20 dark:focus:ring-blue-400/20 font-medium text-gray-900 dark:text-white"
+                >
+                  <option value="">All locations</option>
+                  {locations.map((name) => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-4 tracking-tight">
               Date Range
             </label>

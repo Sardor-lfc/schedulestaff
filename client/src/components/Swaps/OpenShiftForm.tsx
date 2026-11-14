@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useEmployees } from '../../hooks/useEmployeesQuery';
 import { usePostOpenShift } from './queries';
 import { todayString } from '../../utils/localDate';
+import LocationSelector from '../Shifts/FormComponents/LocationSelector';
 
 interface Props {
   onPosted: () => void;
@@ -18,6 +19,7 @@ function OpenShiftForm({ onPosted }: Props) {
     timeEnd: '17:00',
     company: '',
     position: '',
+    locationId: '',
     notes: ''
   });
   const [error, setError] = useState('');
@@ -50,7 +52,7 @@ function OpenShiftForm({ onPosted }: Props) {
     setError('');
     try {
       await postOpenShift.mutateAsync(form);
-      setForm({ ...form, position: '', notes: '' });
+      setForm({ ...form, position: '', locationId: '', notes: '' });
       onPosted();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not post the shift');
@@ -110,6 +112,8 @@ function OpenShiftForm({ onPosted }: Props) {
           ))}
         </select>
       </div>
+
+      <LocationSelector company={form.company} value={form.locationId} onChange={(id) => set('locationId', id)} />
 
       <input
         type="text"
